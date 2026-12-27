@@ -1,2 +1,59 @@
-# TV-Timer
-temporizador para apps 
+# Pausa TV
+
+Control de tiempo para Android TV y Google TV, con PIN de padres. Sin cuenta, sin anuncios y sin permiso de Internet.
+
+## Funciones
+
+- **YouTube por sesiones:** 30 minutos de uso y 2 horas de descanso con todo el TV bloqueado. Ambos tiempos se cambian.
+- **Límite diario por app**, de 15 en 15 minutos. En cero queda bloqueada. Horario igual todos los días, semana y fin de semana, o cada día.
+- **Tiempo total de TV** por día.
+- **Hora de dormir**, distinta para noches de domingo a jueves y de viernes y sábado.
+- **Un programa más:** cuenta de 5 minutos a 2 horas y luego se bloquea.
+- **Bloquear el TV ahora**, hasta ingresar el PIN.
+- **Tiempo extra** de 15, 30 o 60 minutos desde la pantalla de bloqueo, con PIN.
+- **Avisos** a los 5 minutos y a 1 minuto.
+- **Shorts y canales:** bloquear Shorts, bloquear canales o permitir solo los marcados.
+- **Hoy de un vistazo:** tiempo usado, restante y pausas por app.
+- El día se reinicia a las 4:00 (configurable). Cambiar la hora a mano no reinicia los límites.
+- Si se desactiva Accesibilidad, las apps con límite quedan bloqueadas el resto del día (requiere los permisos de respaldo).
+
+## Instalar
+
+1. En el TV, activa las opciones de desarrollador y la depuración por red.
+2. En una PC con `adb`, dentro de esta carpeta y con `PausaTV.apk` en ella:
+
+```
+configurar-tv.bat IP_DEL_TV:5555      (Windows)
+./configurar-tv.sh IP_DEL_TV:5555     (Linux o macOS)
+```
+
+Con "Depuración inalámbrica", vincula primero con `adb pair IP:PUERTO` y usa el puerto que muestre el TV.
+
+3. Crea el PIN en el TV y prueba con **YouTube: sesión y descanso > Probar bloqueo de 1 minuto**.
+4. Desactiva la depuración.
+
+Para que nadie cambie los permisos, pon **Ajustes** del TV en cero dentro de **Límites por app**.
+
+## Permisos
+
+| Permiso | Para qué |
+|---|---|
+| Accesibilidad | Saber qué app está en pantalla y mostrar el bloqueo |
+| Mostrar sobre otras apps y Acceso a uso | Respaldo si se desactiva Accesibilidad |
+| Notificaciones | Ver título y canal de lo que suena en YouTube. No lee notificaciones |
+| Administrador (opcional) | Dificultar la desinstalación |
+
+## Límites conocidos
+
+- **Shorts es aproximado:** Android no informa si un video es Short. Se bloquean los de hasta 61 segundos o con `#short` en el título, así que también caen videos cortos normales y pueden pasar Shorts más largos.
+- Los canales dependen de que la app de YouTube publique el nombre del canal.
+- Cuenta el tiempo con la app abierta, aunque esté en pausa. No detecta YouTube dentro de un navegador.
+- Un restablecimiento de fábrica elimina la app.
+
+## Si olvidas el PIN
+
+`adb uninstall pe.homelab.pausatv` (si activaste el administrador, quítalo primero en los ajustes de seguridad del TV).
+
+## Compilar
+
+`./compilar.sh` en Ubuntu ejecuta las pruebas y genera `PausaTV.apk`. La primera vez crea `clave.jks`. Guárdala: sin ella no se puede actualizar una app instalada. No se sube al repositorio.

@@ -1,0 +1,89 @@
+package pe.homelab.pausatv;
+
+import android.accessibilityservice.AccessibilityService;
+import android.content.Context;
+import android.content.Intent;
+import android.os.Handler;
+import android.os.Looper;
+import android.os.SystemClock;
+import android.util.Log;
+import android.view.KeyEvent;
+import android.view.WindowManager;
+import android.view.accessibility.AccessibilityEvent;
+import android.view.accessibility.AccessibilityNodeInfo;
+
+public class BloqueoService extends AccessibilityService implements Anfitrion {
+    static BloqueoService instancia;
+
+    private Control control;
+    private final Handler h = new Handler(Looper.getMainLooper());
+    private String app = "";
+    private int n;
+    private long gracia;
+
+    private final Runnable ciclo = new Runnable() {
+        @Override public void run() {
+            h.postDelayed(this, 1000);
+            try {
+                if (n++ % 3 == 0 && !control.cubierto() && SystemClock.elapsedRealtime() > gracia) mirarVentana();
+                control.paso(BloqueoService.this, app);
+            } catch (RuntimeException e) { Log.e("PausaTV", "ciclo", e); }
+        }
+    };
+
+    @Override protected void onServiceConnected() {
+        instancia = this;
+        control = Control.de(this);
+        control.datos.p.edit().putBoolean("tuvoAcceso", true).apply();
+        h.removeCallbacks(ciclo);
+        h.post(ciclo);
+        Vigia.iniciar(this);
+    }
+
+    @Override public boolean onUnbind(Intent i) { cerrar(); return super.onUnbind(i); }
+    @Override public void onDestroy() { cerrar(); super.onDestroy(); }
+    @Override public void onInterrupt() { }
+
+    private void cerrar() {
+        h.removeCallbacks(ciclo);
+        if (instancia != this) return;
+        instancia = null;
+        control.guardar();
+        control.soltar(this);
+    }
+
+    @Override public void onAccessibilityEvent(AccessibilityEvent e) {
+        if (e.getEventType() == AccessibilityEvent.TYPE_WINDOW_STATE_CHANGED && e.getPackageName() != null
+                && !ventanaPropia(e)) ponerApp(e.getPackageName().toString());
+    }
+
+    /** Los avisos y la pantalla de bloqueo no cuentan como cambio de app; los ajustes sí. */
+    private boolean ventanaPropia(AccessibilityEvent e) {
+        return getPackageName().contentEquals(e.getPackageName())
+                && !MainActivity.class.getName().contentEquals(e.getClassName() == null ? "" : e.getClassName());
+    }
+
+    private void ponerApp(String p) {
+        if (control == null || p.equals("android") || p.equals("com.android.systemui")) return;
+        if (control.cubierto() && p.equals(getPackageName())) return;
+        app = p;
+    }
+
+    private void mirarVentana() {
+        AccessibilityNodeInfo r = getRootInActiveWindow();
+        if (r == null) return;
+        if (r.getPackageName() != null) ponerApp(r.getPackageName().toString());
+        r.recycle();
+    }
+
+    @Override protected boolean onKeyEvent(KeyEvent e) { return control != null && control.cubierto() && control.tecla(e); }
+
+    @Override public Context contexto() { return this; }
+    @Override public int tipoVentana() { return WindowManager.LayoutParams.TYPE_ACCESSIBILITY_OVERLAY; }
+    @Override public void inicio() {
+        app = "";
+        gracia = SystemClock.elapsedRealtime() + 2000;
+        performGlobalAction(GLOBAL_ACTION_HOME);
+    }
+    @Override public void atras() { performGlobalAction(GLOBAL_ACTION_BACK); }
+}

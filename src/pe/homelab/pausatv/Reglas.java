@@ -1,0 +1,129 @@
+package pe.homelab.pausatv;
+
+import java.util.HashMap;
+import java.util.Map;
+
+/** Todas las reglas de bloqueo, sin dependencias de Android. Días: 0 = lunes ... 6 = domingo. */
+final class Reglas {
+    static final int LIBRE = 0, MANUAL = 1, CICLO = 2, SUENO = 3, TV = 4, APP = 5, MANIPULADO = 6;
+    static final long MIN = 60000L, HORA = 60 * MIN, DIA = 24 * HORA, INF = Long.MAX_VALUE / 4;
+
+    // Configuración. Límites en minutos: -1 sin límite, 0 bloqueada.
+    final Motor motor = new Motor();
+    boolean ciclo = true;
+    final Map<String, int[]> limites = new HashMap<String, int[]>();
+    int[] tv = {-1, -1, -1, -1, -1, -1, -1};
+    int reinicio = 4;
+    /** [0] noches de domingo a jueves, [1] viernes y sábado; en minutos del día. */
+    int[] duerme = {-1, -1}, despierta = {7 * 60, 8 * 60};
+
+    // Estado
+    final Map<String, Long> usado = new HashMap<String, Long>(), bono = new HashMap<String, Long>();
+    final Map<String, Integer> pausas = new HashMap<String, Integer>();
+    long usadoTv, bonoTv, dia, unaMas, permisoSueno, permisoManip, zona;
+    boolean manual, manipulado;
+
+    /** Hora de reapertura del último decidir(); -1 si depende de un adulto. */
+    long hasta;
+    private long ultimo = -1;
+
+    static long de(Map<String, Long> m, String k) { Long v = m.get(k); return v == null ? 0 : v; }
+
+    /** División hacia abajo; Math.floorDiv exige Android 7. */
+    static long div(long a, long b) { long q = a / b; return a % b < 0 ? q - 1 : q; }
+
+    long diaDe(long pared) { return div(pared + zona - reinicio * HORA, DIA); }
+    long finDia(long pared) { return (diaDe(pared) + 1) * DIA + reinicio * HORA - zona; }
+    static int semana(long d) { return (int) (d + 3 - 7 * div(d + 3, 7)); }
+    int hoy(long pared) { return semana(diaDe(pared)); }
+
+    int limiteApp(long pared, String app) {
+        int[] l = limites.get(app);
+        return l == null ? -1 : l[hoy(pared)];
+    }
+
+    void tick(long pared, long elapsed, String app, boolean activo, boolean youtube) {
+        long delta = ultimo < 0 ? 0 : Math.max(0, elapsed - ultimo);
+        ultimo = elapsed;
+        long d = diaDe(pared);
+        if (d > dia) {
+            dia = d;
+            usado.clear(); bono.clear(); pausas.clear();
+            usadoTv = 0; bonoTv = 0;
+        }
+        if (unaMas > 0) {
+            unaMas -= delta;
+            if (unaMas <= 0) { unaMas = 0; manual = true; }
+        }
+        boolean cuenta = activo && decidir(pared, app, youtube) == LIBRE;
+        motor.tick(pared, elapsed, zona - reinicio * HORA, ciclo && cuenta && youtube);
+        if (cuenta) {
+            long x = Math.min(delta, 5000);
+            usadoTv += x;
+            if (app.length() > 0) usado.put(app, de(usado, app) + x);
+        }
+    }
+
+    int decidir(long pared, String app, boolean youtube) {
+        hasta = -1;
+        if (manual) return MANUAL;
+        if (motor.restante > 0) { hasta = pared + motor.restante; return CICLO; }
+        long f = finSueno(pared);
+        if (f > 0 && pared >= permisoSueno) { hasta = f; return SUENO; }
+        hasta = finDia(pared);
+        int l = limiteApp(pared, app);
+        if (manipulado && pared >= permisoManip && (l >= 0 || (ciclo && youtube))) return MANIPULADO;
+        int t = tv[hoy(pared)];
+        if (t >= 0 && usadoTv >= t * MIN + bonoTv) return TV;
+        if (l >= 0 && de(usado, app) >= l * MIN + de(bono, app)) return APP;
+        hasta = 0;
+        return LIBRE;
+    }
+
+    /** Tiempo hasta el próximo bloqueo de lo que está en pantalla. */
+    long queda(long pared, String app, boolean youtube) {
+        long q = INF;
+        if (unaMas > 0) q = unaMas;
+        if (ciclo && youtube) q = Math.min(q, motor.limite - motor.usado);
+        int t = tv[hoy(pared)], l = limiteApp(pared, app);
+        if (t >= 0) q = Math.min(q, t * MIN + bonoTv - usadoTv);
+        if (l >= 0) q = Math.min(q, l * MIN + de(bono, app) - de(usado, app));
+        return Math.min(q, faltaSueno(pared));
+    }
+
+    /** Fin del horario de dormir vigente, o 0. */
+    long finSueno(long pared) {
+        long local = pared + zona, c = div(local, DIA);
+        for (long d = c; d >= c - 1; d--) {
+            int g = noche(d);
+            if (duerme[g] < 0) continue;
+            long i = d * DIA + duerme[g] * MIN, f = finNoche(d, g);
+            if (local >= i && local < f) return f - zona;
+        }
+        return 0;
+    }
+
+    private long faltaSueno(long pared) {
+        long local = pared + zona, d = div(local, DIA);
+        if (finSueno(pared) > 0) return permisoSueno > pared && permisoSueno < finSueno(pared) ? permisoSueno - pared : INF;
+        long falta = duerme[noche(d)] < 0 ? -1 : d * DIA + duerme[noche(d)] * MIN - local;
+        return falta > 0 ? falta : INF;
+    }
+
+    private static int noche(long d) { int s = semana(d); return s == 4 || s == 5 ? 1 : 0; }
+
+    private long finNoche(long d, int g) {
+        return d * DIA + despierta[g] * MIN + (despierta[g] <= duerme[g] ? DIA : 0);
+    }
+
+    /** Tiempo extra autorizado con PIN. ms < 0 quita el bloqueo por completo. */
+    void extra(int tipo, String app, long ms, long pared) {
+        long fin = hasta;
+        if (tipo == MANUAL) { manual = false; unaMas = Math.max(0, ms); }
+        else if (tipo == CICLO) { motor.liberar(); if (ms > 0) motor.usado = motor.limite - ms; }
+        else if (tipo == SUENO) permisoSueno = ms < 0 ? fin : pared + ms;
+        else if (tipo == MANIPULADO) permisoManip = ms < 0 ? fin : pared + ms;
+        else if (tipo == TV) bonoTv = ms < 0 ? DIA : usadoTv - tv[hoy(pared)] * MIN + ms;
+        else if (tipo == APP) bono.put(app, ms < 0 ? DIA : de(usado, app) - limiteApp(pared, app) * MIN + ms);
+    }
+}
