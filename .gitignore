@@ -1,6 +1,7 @@
 build/
 *.jks
 *.apk
+!apk/*.apk
 *.idsig
 .env
 __pycache__/

@@ -3,8 +3,11 @@ rem Uso: configurar-tv.bat IP_DEL_TV:PUERTO   (requiere adb)
 rem Reemplaza otros servicios de accesibilidad que esten activos.
 if "%1"=="" (echo Uso: configurar-tv.bat IP_DEL_TV:PUERTO & exit /b 1)
 set P=pe.homelab.pausatv
+cd /d "%~dp0"
+set APK=PausaTV.apk
+if not exist %APK% set APK=apk\PausaTV-2.1.apk
 adb connect %1
-adb -s %1 install -r PausaTV.apk || exit /b 1
+adb -s %1 install -r %APK% || exit /b 1
 adb -s %1 shell appops set %P% ACCESS_RESTRICTED_SETTINGS allow
 adb -s %1 shell appops set %P% SYSTEM_ALERT_WINDOW allow
 adb -s %1 shell appops set %P% GET_USAGE_STATS allow
