@@ -3,6 +3,7 @@
 Los textos salen de res/values*/strings.xml; medidas y colores, de Ui.java, Control.java y MainActivity.java.
 No son capturas de un TV: para tomarlas, usa docs/capturas.sh.
 """
+import base64, sys
 import pathlib
 import xml.etree.ElementTree as ET
 from playwright.sync_api import sync_playwright
@@ -81,18 +82,22 @@ LEMAS = {"es": ("Tiempo de TV con reglas claras", "Control de apps del TV box, p
          "pt-BR": ("Tempo de TV com regras claras", "Controle de apps da TV box, para mães e pais")}
 
 
+PAREJA = base64.b64encode((SALIDA / "pareja.png").read_bytes()).decode()  # la crea animaciones/icono.py
+
+
 def banner(lema, sub):
     return f"""<div style="height:100%;display:flex;align-items:center;padding:0 72px;font-family:Rubik,Roboto,sans-serif">
 <div style="flex:1"><div style="font-size:104px;font-weight:700;line-height:1.05">Pausa TV</div>
 <div class="a" style="font-size:40px;font-weight:600;margin-top:18px">{lema}</div>
 <div class="g" style="font-size:27px;margin-top:10px">{sub}</div>
 <div style="font-size:21px;margin-top:26px">Android TV&nbsp;&nbsp;|&nbsp;&nbsp;Google TV</div></div>
-<div style="width:86px;height:290px;background:#FFC857;border-radius:14px;margin-right:46px"></div><div style="width:86px;height:290px;background:#FFC857;border-radius:14px"></div></div>"""
+<div style="width:470px;height:420px;margin-right:-72px;background:radial-gradient(circle at 50% 56%,#3A7EC9 190px,#2C6CB5 191px);display:flex;align-items:flex-end;justify-content:center"><img style="height:400px" src="data:image/png;base64,{PAREJA}"></div></div>"""
 
 
 with sync_playwright() as p:
     n = p.chromium.launch()
     for nombre, html, w, h, e in [(f"{i}/{k}", v, 960, 540, 1.5) for i, c in (("es", "values-es"), ("en", "values"), ("pt-BR", "values-pt")) for k, v in pantallas(c).items()] + [(f"banner-{k}", banner(*v), 1280, 420, 1.5) for k, v in LEMAS.items()]:
+        if len(sys.argv) > 1 and not nombre.startswith(sys.argv[1]): continue
         g = n.new_page(viewport={"width": w, "height": h}, device_scale_factor=e)
         g.set_content('<meta charset="utf-8">' + BASE % (w, h) + html)
         g.evaluate("document.fonts.ready")
