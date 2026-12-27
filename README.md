@@ -1,3 +1,7 @@
+![Pausa TV: tiempo de TV con reglas claras](docs/img/banner-es.png)
+
+**Español** | [English](README.en.md) | [Português](README.pt-BR.md)
+
 # Pausa TV
 
 **Ayuda a madres y padres a controlar el tiempo y las apps del TV box.**
@@ -5,6 +9,16 @@
 Tú pones la regla una vez y el TV la cumple: avisa antes de terminar, muestra una pantalla de "Vuelve en 2 horas" y solo se desbloquea con tu PIN. Para Android TV y Google TV. Sin cuenta y sin anuncios. Los datos se quedan en el TV, salvo que actives el envío a tu propio servidor.
 
 > Versión 2.1, en pruebas. Las reglas de tiempo tienen pruebas automáticas; aún no se ha validado en un TV real.
+
+## Pantallas
+
+| | |
+|:---:|:---:|
+| ![Bloqueo al terminar la sesión](docs/img/bloqueo.png)<br>Bloqueo al terminar la sesión | ![PIN de padres](docs/img/pin.png)<br>PIN de padres |
+| ![Tiempo extra con PIN](docs/img/tiempo-extra.png)<br>Tiempo extra con PIN | ![Menú principal](docs/img/menu.png)<br>Menú principal |
+| ![Límite por app](docs/img/limites.png)<br>Límite por app | ![Hoy de un vistazo](docs/img/hoy.png)<br>Hoy de un vistazo |
+
+<sub>Recreaciones hechas a partir del código de la app, con datos de ejemplo. No son capturas de un TV; se reemplazarán con <code>docs/capturas.sh</code>.</sub>
 
 ## Funciones
 
