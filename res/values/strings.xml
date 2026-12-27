@@ -155,9 +155,6 @@
     <string name="f_auto">Automatic</string>
     <string name="f_falta">Not set up</string>
     <string name="k_pausa">Time for a break!</string>
-    <string name="k_pelota">Shall we play ball?</string>
-    <string name="k_libro">Shall we read a story?</string>
-    <string name="k_baile">Shall we dance a little?</string>
     <string name="k_dormir">Shh… it is time to sleep</string>
     <string name="k_adulto">We need a grown-up</string>
     <string name="k_hoy">That is all for today!</string>
@@ -169,6 +166,8 @@
     <string name="enc_siempre">Always</string>
     <string name="k_hola">Hi! Call a grown-up to start</string>
     <string name="k_encender">Enter the PIN to use the TV</string>
+    <string name="k_codigo">en</string>
+    <string name="k_fecha">EEEE, MMMM d, yyyy</string>
     <plurals name="con_limite">
         <item quantity="one">%d with a limit</item>
         <item quantity="other">%d with limits</item>
@@ -197,5 +196,17 @@
         <item>Friday</item>
         <item>Saturday</item>
         <item>Sunday</item>
+    </string-array>
+    <string-array name="k_frases">
+        <item>Shall we play ball?</item>
+        <item>Paint a picture for your family!</item>
+        <item>Shall we go for a bike ride?</item>
+        <item>Put on your skates and roll!</item>
+        <item>Shall we read a story together?</item>
+        <item>Turn on the music and dance!</item>
+        <item>Make up a brand new game!</item>
+        <item>What color would you paint the sky?</item>
+        <item>Helmet on, let\'s pedal!</item>
+        <item>Helmet and knee pads on, let\'s skate!</item>
     </string-array>
 </resources>

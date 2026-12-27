@@ -71,6 +71,10 @@ final class Control {
     private TextView mensaje, tiempo, ayuda;
     private Ui.Globo globo;
     private Ui.Escena escena;
+    /** Una escena por cada frase de k_frases, en el mismo orden. */
+    private static final int[] JUEGOS = {R.raw.pelota, R.raw.pintar, R.raw.bicicleta, R.raw.patines, R.raw.libro, R.raw.baile, R.raw.pelota, R.raw.pintar, R.raw.bicicleta, R.raw.patines};
+    private int desde;
+    private TextView hora, fecha;
     private View banner;
     private Ui.BarraViva barra;
     private LinearLayout centro;
@@ -322,14 +326,30 @@ final class Control {
         LinearLayout v = centro = new LinearLayout(c);
         v.setOrientation(LinearLayout.VERTICAL);
         v.setGravity(Gravity.CENTER);
+        LinearLayout cuando = new LinearLayout(c);
+        cuando.setGravity(Gravity.CENTER_VERTICAL);
+        hora = texto(c, cuando, 44, Ui.TEXTO);
+        fecha = texto(c, cuando, 21, Ui.SUAVE);
+        for (TextView x : new TextView[]{hora, fecha}) { x.setTypeface(Ui.redonda(c)); x.setPadding(dp(8), 0, dp(8), 0); }
+        v.addView(cuando, new LinearLayout.LayoutParams(-2, -2));
         LinearLayout fila = new LinearLayout(c);
         fila.setGravity(Gravity.CENTER_VERTICAL);
-        escena = tipo == Reglas.SUENO ? new Ui.Escena(c, R.raw.dormir)
-                : tipo == Reglas.MANUAL || tipo == Reglas.MANIPULADO ? new Ui.Escena(c, R.raw.candado) : new Ui.Escena(c, R.raw.pelota, R.raw.libro, R.raw.baile);
+        if (tipo == Reglas.SUENO || tipo == Reglas.MANIPULADO) escena = new Ui.Escena(c, tipo == Reglas.SUENO ? R.raw.dormir : R.raw.candado);
+        else {
+            // Empieza en una frase distinta cada vez. El bloqueo de un adulto muestra primero el candado.
+            int n = JUEGOS.length, x = tipo == Reglas.MANUAL ? 1 : 0;
+            int[] r = new int[n + x];
+            desde = (int) (SystemClock.uptimeMillis() / 1000 % n);
+            r[0] = R.raw.candado;
+            for (int i = 0; i < n; i++) r[i + x] = JUEGOS[(desde + i) % n];
+            escena = new Ui.Escena(c, r);
+        }
         fila.addView(escena, new LinearLayout.LayoutParams(dp(440), dp(253)));
         LinearLayout lado = new LinearLayout(c);
         lado.setOrientation(LinearLayout.VERTICAL);
         globo = new Ui.Globo(c);
+        // Alto fijo, para que nada se mueva al cambiar de frase.
+        globo.setMinLines(tipo == Reglas.CICLO || tipo == Reglas.TV || tipo == Reglas.APP ? 3 : 2);
         lado.addView(globo, new LinearLayout.LayoutParams(-1, -2));
         mensaje = texto(c, lado, 24, Ui.LUZ);
         barra = new Ui.BarraViva(c);
@@ -384,7 +404,8 @@ final class Control {
         t.setTextColor(color);
         t.setGravity(Gravity.CENTER);
         t.setPadding(dp(14), dp(10), dp(14), dp(10));
-        v.addView(t);
+        // En una columna, addView sin medidas estira el texto a todo el ancho.
+        v.addView(t, new LinearLayout.LayoutParams(-2, -2));
         return t;
     }
 
@@ -421,6 +442,11 @@ final class Control {
         return Idioma.n(cx, R.plurals.vuelve_dias, (int) d, (int) d, h);
     }
 
+    private String frase(int i) {
+        String[] f = Idioma.de(cx).getStringArray(R.array.k_frases);
+        return f[(desde + i) % f.length];
+    }
+
     private void actualizar() {
         long t = ahora(), e = SystemClock.elapsedRealtime(), hasta = reglas.hasta;
         String s = "", m;
@@ -437,10 +463,17 @@ final class Control {
         // Los niños leen el globo; el detalle va debajo.
         String g = s;
         if (tipo == Reglas.SUENO) g = t(R.string.k_dormir);
-        else if (tipo == Reglas.MANUAL) g = t(encendido ? R.string.k_hola : R.string.k_adulto);
-        else if (tipo == Reglas.TV || tipo == Reglas.APP) g = t(R.string.k_hoy);
-        else if (tipo == Reglas.CICLO) g = t(R.string.k_pausa) + "\n" + t(new int[]{R.string.k_pelota, R.string.k_libro, R.string.k_baile}[escena.actual()]);
+        else if (tipo == Reglas.MANUAL) { int i = escena.actual(); g = i == 0 ? t(encendido ? R.string.k_hola : R.string.k_adulto) : frase(i - 1); }
+        else if (tipo == Reglas.TV || tipo == Reglas.APP) g = t(R.string.k_hoy) + "\n" + frase(escena.actual());
+        else if (tipo == Reglas.CICLO) g = t(R.string.k_pausa) + "\n" + frase(escena.actual());
         globo.setText(g);
+        Locale l = new Locale(t(R.string.k_codigo));
+        SimpleDateFormat f = new SimpleDateFormat("HH:mm", Locale.ROOT), d = new SimpleDateFormat(t(R.string.k_fecha), l);
+        f.setTimeZone(zona());
+        d.setTimeZone(zona());
+        hora.setText(f.format(new Date(t)));
+        String dia = d.format(new Date(t));
+        fecha.setText(dia.substring(0, 1).toUpperCase(l) + dia.substring(1));
         mensaje.setText(m);
         // Solo el descanso de YouTube tiene una duración conocida; en los demás se muestra la hora, sin barra.
         barra.setVisibility(tipo == Reglas.CICLO ? View.VISIBLE : View.GONE);

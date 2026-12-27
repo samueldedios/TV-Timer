@@ -3,7 +3,7 @@
 Cada animación dura 144 cuadros a 30 por segundo y termina igual que empieza.
 Subconjunto usado: capas de forma, grupos, rectángulo, elipse, trazado, relleno, trazo y fotogramas clave.
 """
-import json, pathlib, zipfile
+import json, math, pathlib, zipfile
 AQUI = pathlib.Path(__file__).parent
 RAW = AQUI.parent / "res/raw"
 T = 144
@@ -80,7 +80,7 @@ def rasgos(quien, q, boca):
     return [bo, nariz, hoc], [lazo], ore
 
 
-def nino(x, y, quien, brazo_i=0, brazo_d=0, salto=0, giro=0, aplasta=(100, 100), pierna_i=0, pierna_d=0, mira=(0, 0), ojos="abiertos", boca="feliz", gorro=False, desfase=0):
+def nino(x, y, quien, brazo_i=0, brazo_d=0, salto=0, giro=0, aplasta=(100, 100), pierna_i=0, pierna_d=0, mira=(0, 0), ojos="abiertos", boca="feliz", gorro=False, desfase=0, casco=None, patin=None, mano_i=(), mano_d=(), brazos=None, piernas=None):
     q = GATO if quien == "gato" else OSA
     c, c2, claro = q["c"], q["c2"], q["claro"]
     parp = [(0, [100, 100]), (40 + desfase, [100, 100]), (43 + desfase, [100, 8]), (46 + desfase, [100, 100]), (100 + desfase, [100, 100]), (103 + desfase, [100, 8]), (106 + desfase, [100, 100]), (T, [100, 100])]
@@ -90,14 +90,16 @@ def nino(x, y, quien, brazo_i=0, brazo_d=0, salto=0, giro=0, aplasta=(100, 100),
     else: ojo = [g(sh((s * 14 - 6, -90, 0, 0, 2, 5), (s * 14 + 6, -90, -2, 5, 0, 0)), st(TINTA, 3), n="ojo") for s in (-1, 1)]
     delante, frente, orejas = rasgos(quien, q, boca)
     if gorro: frente = [g(g(el(33, -121, 11, 11), fl(BLANCO)), g(rc(0, -109, 46, 9, 4.5), fl(BLANCO)), g(sh((-21, -110, 0, 0, 2, -20), (4, -134, -14, -2, 16, 2), (32, -121, -4, -10, 0, 0), (21, -110, 0, 0, 0, 0), cerrado=True), fl("#6E8FE8")), n="gorro")]
+    if casco: frente = (frente if quien == "osa" else []) + [g(g(sh((-14, -124, 0, 0, -2, 8), (-15, -107)), sh((1, -127, 0, 0, 0, 8), (1, -107)), sh((16, -124, 0, 0, 2, 8), (17, -107)), st(casco[1], 4)), g(rc(0, -105, 72, 8, 4), fl(casco[1])), g(sh((-34, -104, 0, 0, 0, -20), (0, -133, -22, 0, 22, 0), (34, -104, 0, -20, 0, 0), cerrado=True), fl(casco[0])), n="casco")]
     mej = [g(el(-26, -76, 10, 7), el(26, -76, 10, 7), fl(ROSA, 80), n="mejillas")]
     cab = g(*delante, *mej, *ojo, *frente, g(rc(0, -87, 68, 56, 27), fl(c)), g(rc(2, -85, 68, 56, 27), fl(c2)), *orejas, n="cabeza")
     panuelo = [g(g(sh((-15, -56), (15, -56), (3, -44), cerrado=True), fl("#3E8EDB"), st("#3E8EDB", 5)), n="panuelo")] if quien == "gato" else []
     cuerpo = g(g(el(0, -34, 28, 34), fl(claro)), g(rc(0, -38, 46, 54, 21), fl(c)), g(rc(2, -37, 46, 54, 21), fl(c2)), n="cuerpo")
     cola = g(sh((0, 0, 0, 0, 16, 2), (22, -22, 2, 12, -2, -10), (30, -40, -8, 4, 0, 0)), st(c2, 8), p=(17, -20), r=anim((0, -8), (36, 10), (72, -8), (108, 10), (T, -8)), n="cola") if quien == "gato" else g(el(23, -22, 15, 15), fl(c2), n="cola")
-    def brazo(s, r): return g(g(el(s * 19, 16, 13, 13), fl(c)), g(sh((0, 0, 0, 0, s * 8, 6), (s * 18, 14, -s * 4, -2, 0, 0)), st(c2, 9)), p=(s * 20, -52), r=r, n="brazo")
-    def pierna(s, r): return g(g(rc(s * 3, 16, 20, 11, 5.5), fl(c)), g(sh((0, 0), (0, 12)), st(c2, 11)), p=(s * 12, -20), r=r, n="pierna")
-    arriba = g(cab, *panuelo, brazo(-1, brazo_i), brazo(1, brazo_d), cuerpo, pierna(-1, pierna_i), pierna(1, pierna_d), cola, s=aplasta, r=giro, n="pose")
+    def brazo(s, r): return g(*(mano_i if s < 0 else mano_d), g(el(s * 19, 16, 13, 13), fl(c)), g(sh((0, 0, 0, 0, s * 8, 6), (s * 18, 14, -s * 4, -2, 0, 0)), st(c2, 9)), p=(s * 20, -52), r=r, n="brazo")
+    def bota(s): return [g(el(s * 3 - 7, 31, 8, 8), el(s * 3 + 7, 31, 8, 8), fl("#FFE7A3")), g(rc(s * 3, 25.5, 26, 5, 2.5), fl(BLANCO)), g(sh((s * 3 - 10, 9), (s * 3 + 4, 9), (s * 3 + 11, 19), (s * 3 + 11, 23), (s * 3 - 10, 23), cerrado=True), fl(patin), st(patin, 3))] if patin else []
+    def pierna(s, r): return g(*bota(s), g(rc(s * 3, 16, 20, 11, 5.5), fl(c)), g(sh((0, 0), (0, 12)), st(c2, 11)), p=(s * 12, -20), r=r, n="pierna")
+    arriba = g(cab, *panuelo, *(brazos or (brazo(-1, brazo_i), brazo(1, brazo_d))), cuerpo, *(piernas or (pierna(-1, pierna_i), pierna(1, pierna_d))) if piernas != [] else (), cola, s=aplasta, r=giro, n="pose")
     return g(g(arriba, p=salto) if isinstance(salto, dict) else arriba, p=(x, y), n=quien)
 
 
@@ -170,6 +172,77 @@ def baile():
     return [capa("notas", 1, *n), capa("personajes", 2, d(130, "gato", 1, 0), d(270, "osa", -1, 20)), capa("fondo", 3, *dia())]
 
 
+def pintar():
+    """El cuadro se llena paso a paso y se borra antes de repetir."""
+    pinta = lambda: rep(24, (0, -58), (.5, -36), (1, -58))
+    pincel = lambda s, c: (g(g(sh((s * 19, 16), (s * 34, 25)), st("#C98B4E", 4)), g(sh((s * 36, 26), (s * 41, 29)), st(c, 7)), n="pincel"),)
+    paleta = (g(g(el(-31, 15, 6, 6), fl("#FF7FA8")), g(el(-23, 11, 6, 6), fl(AMAR)), g(el(-20, 19, 6, 6), fl("#4D8DF0")), g(el(-25, 16, 30, 22), fl("#E9C79A")), n="paleta"),)
+    a = nino(88, 206, "gato", brazo_d=pinta(), brazo_i=rep(72, (0, 8), (.5, 16), (1, 8)), mano_d=pincel(1, CORAL), mano_i=paleta, mira=rep(48, (0, [3, -1]), (.5, [3, 2]), (1, [3, -1])), giro=rep(48, (0, 2), (.5, 5), (1, 2)))
+    b = nino(312, 206, "osa", brazo_i=rep(36, (0, 34), (.5, 60), (1, 34)), brazo_d=-12, mano_i=pincel(-1, "#A48BFF"), mira=rep(48, (0, [-3, 2]), (.5, [-3, -1]), (1, [-3, 2])), giro=rep(48, (0, -5), (.5, -2), (1, -5)), desfase=22)
+    def ap(t, x, y, *f): return g(*f, p=(x, y), s=anim((0, [0, 0]), (t, [0, 0]), (t + 9, [118, 118]), (t + 14, [100, 100]), (T, [100, 100])), o=anim((0, 0), (t, 0), (t + 3, 100), (128, 100), (138, 0), (T, 0)), n="trazo")
+    arco = lambda d, c: g(sh((-d, 0, 0, 0, 0, -d * .56 * 2 / 1.12), (0, -d, -d * .56, 0, d * .56, 0), (d, 0, 0, -d * 1, 0, 0)), st(c, 6))
+    petalos = g(*[el(6 * math.cos(q * 1.2566), 6 * math.sin(q * 1.2566), 8, 8) for q in range(5)], fl("#FF7FA8"))
+    dib = [ap(100, 171, 141, g(el(0, 0, 6, 6), fl(AMAR)), petalos, g(sh((0, 6), (0, 20)), st("#3FA66B", 3))),
+           ap(82, 226, 146, g(rc(0, 7, 8, 12, 2), fl("#7A5CE0")), g(rc(0, 3, 26, 20, 2), fl(AMAR)), g(sh((-17, -7), (0, -21), (17, -7), cerrado=True), fl(CORAL2), st(CORAL2, 3))),
+           ap(58, 200, 158, g(rc(0, 0, 100, 16, 5), fl("#6CCB8F"))),
+           ap(34, 194, 146, arco(36, "#FF7A6B"), arco(30, AMAR), arco(24, "#5DB2FF")),
+           ap(10, 234, 90, g(el(0, 0, 20, 20), fl("#FFB52E")))]
+    cab = [*dib, g(rc(200, 121, 108, 92, 4), fl("#FFFDF6")), g(rc(200, 121, 120, 104, 7), fl("#C98B4E")), g(rc(200, 177, 132, 9, 4), fl("#A86F38")), g(sh((176, 180), (164, 208)), sh((224, 180), (236, 208)), sh((200, 70), (200, 60)), st("#A86F38", 8))]
+    return [capa("personajes", 1, a, b), capa("caballete", 2, *cab), capa("fondo", 3, *dia())]
+
+
+def paseo(detras):
+    """Fondo que avanza hacia la izquierda: nubes y rayas del camino, invisibles al reiniciar."""
+    r = []
+    for n in range(6):
+        t0 = n * 24
+        x = lambda t: 356 - (t - t0) % T * 312 / T
+        k, o = ([(0, [x(0), 210]), (T, [x(0) - 312, 210])], [(0, 0), (12, 100), (T - 12, 100), (T, 0)]) if not t0 else ([(0, [x(0), 210]), (t0, [44, 210]), (t0 + 1, [356, 210]), (T, [x(0), 210])], [(0, 100), (t0 - 12, 100), (t0, 0), (t0 + 1, 0), (t0 + 13, 100), (T, 100)])
+        if t0 and t0 + 13 >= T: o = o[:-2] + [(T, 100)]
+        if t0 and t0 - 12 <= 0: o = [(0, 100)] + o[2:]
+        r.append(g(g(sh((-9, 0), (9, 0)), st("#4A6B80", 4)), p=anim(*k, ease=0), o=anim(*o, ease=0), n="raya"))
+    nube = lambda x, y, d: g(g(el(-12, 2, 22, 16), el(2, -4, 28, 24), el(16, 3, 20, 14), fl(DETALLE)), p=anim((0, [x + d, y]), (T, [x - d, y]), ease=0), o=anim((0, 0), (24, 100), (T - 24, 100), (T, 0)), n="nube")
+    return r + [nube(200, 34, 50), nube(70, 52, 34), nube(350, 62, 34), g(el(200, 208, 372, 30), fl(PISO), n="piso")]
+
+
+def bicicleta():
+    def bici(x, quien, color, oscuro, cas, fase, des):
+        H, K, R, A, B = (-12, -61), (-1, -25), 8.5, 24.5, 24   # cadera, eje, biela, muslo y pantorrilla
+        tr_ = GATO if quien == "gato" else OSA
+        def pierna(m, lejos):
+            mu, pa = [], []
+            for f in range(0, T + 1, 4):
+                q = 2 * math.pi * (f / 48) + m
+                px, py = K[0] + R * math.cos(q) - H[0], K[1] - 6 + R * math.sin(q) - H[1]
+                d = min(math.hypot(px, py), A + B - .1)
+                base, al = math.atan2(py, px), math.acos((A * A + d * d - B * B) / (2 * A * d))
+                u = base - al; kx, ky = A * math.cos(u), A * math.sin(u); w = math.atan2(py - ky, px - kx)
+                mu.append((f, math.degrees(u))); pa.append((f, math.degrees(w - u)))
+            c = tr_["c2"] if lejos else tr_["c"]
+            return g(g(g(rc(B + 2, -4, 9, 18, 4.5), fl(oscuro if lejos else color)), g(sh((0, 0), (B - 2, 0)), st(c, 9)), p=(A, 0), r=anim(*pa, ease=0)), g(sh((0, 0), (A, 0)), st(c, 10)), p=H, r=anim(*mu, ease=0), n="pierna")
+        def rueda(rx):
+            return g(g(g(el(0, 0, 7, 7), fl("#DCE6EC")), g(*[sh((19 * math.cos(q), 19 * math.sin(q)), (-19 * math.cos(q), -19 * math.sin(q))) for q in (0, math.pi / 3, 2 * math.pi / 3)], st("#8FA9B8", 2)), g(el(0, 0, 40, 40), st("#DCE6EC", 3)), g(el(0, 0, 46, 46), st("#0C161D", 5)), r=anim((0, 0), (T, 1080), ease=0)), p=(rx, -25), n="rueda")
+        biela = g(g(sh((-R, 0), (R, 0)), st("#DCE6EC", 4)), g(el(0, 0, 13, 13), fl(oscuro)), p=K, r=anim((0, math.degrees(fase)), (T, math.degrees(fase) + 1080), ease=0), n="biela")
+        manillar = g(g(sh((21, -76), (30, -77)), st("#0C161D", 6)), g(sh((38, -25), (28, -66), (30, -77)), st(oscuro, 5)), n="manillar")
+        cuadro = g(g(sh((-20, -58), (-4, -58)), st("#0C161D", 8)), g(sh((-38, -25), K, (30, -56), (-9, -50), (-38, -25)), sh((-12, -57), K), st(color, 6)), n="cuadro")
+        q = tr_["c2"]
+        mano = lambda: g(el(40, -36, 12, 12), fl(tr_["c"]))
+        br = (g(mano(), g(sh((-17, -51, 0, 0, 4, 20), (38, -36, -24, 10, 0, 0)), st(q, 9)), n="brazo"), g(sh((20, -52, 0, 0, 6, 4), (38, -36, -6, -4, 0, 0)), st(q, 9), n="brazo"))
+        n = g(nino(-12, -47, quien, brazos=br, piernas=[], casco=cas, mira=(2.5, 0), giro=rep(48, (0, -1.5), (.5, 1.5), (1, -1.5)), desfase=des), s=(84, 84), a=(-12, -47), p=(-12, -47))
+        return g(pierna(fase, False), n, biela, manillar, cuadro, pierna(fase + math.pi, True), rueda(-38), rueda(38), p=rep(24, (0, [x, 209]), (.5, [x, 207]), (1, [x, 209])), s=(108, 108), n="bicicleta")
+    return [capa("bicicletas", 1, bici(304, "gato", "#FF7A6B", "#C95446", ("#4D8DF0", "#2F69C4"), 0, 0), bici(110, "osa", "#5DC98A", "#3A9A65", ("#FF7FA8", "#D9527F"), 2, 20)), capa("fondo", 2, *paseo(0))]
+
+
+def patines():
+    def p(x, quien, s, cas, bota, des):
+        m = lambda a, b: rep(72, (0, a), (.5, b), (1, a))
+        n = nino(0, 0, quien, casco=cas, patin=bota, giro=m(-7 * s, 7 * s), brazo_i=m(62, 18), brazo_d=m(-18, -62), pierna_i=rep(72, (0, 2), (.25, 26), (.5, 4), (1, 2)), pierna_d=rep(72, (0, -4), (.5, -2), (.75, -26), (1, -4)), mira=m([-2 * s, 0], [2 * s, 0]), desfase=des)
+        return g(n, p=rep(72, (0, [x - 24 * s, 191]), (.25, [x, 188]), (.5, [x + 24 * s, 191]), (.75, [x, 188]), (1, [x - 24 * s, 191])), n="patinador")
+    raya = lambda x, y, t0, d: g(sh((-9, 0), (9, 0)), st("#4A6B80", 4), p=anim((0, [x, y]), (t0, [x, y]), (t0 + 30, [x + d, y]), (T, [x + d, y])), o=anim((0, 0), (t0, 0), (t0 + 8, 100), (t0 + 30, 0), (T, 0)), n="raya")
+    ray = [raya(48, 206, 6, -22), raya(200, 212, 40, 22), raya(352, 206, 78, 22), raya(200, 212, 108, -22)]
+    return [capa("personajes", 1, p(118, "gato", 1, ("#5DC98A", "#3A9A65"), "#4D8DF0", 0), p(282, "osa", -1, ("#FFC857", "#E0A02E"), "#FF6F9F", 20)), capa("rayas", 2, *ray), capa("fondo", 3, *dia())]
+
+
 def dormir():
     res = lambda f: anim((0, [100, 100]), (72, [100 + f, 100 + f]), (T, [100, 100]))
     a = nino(140, 214, "gato", ojos="cerrados", boca="o", gorro=True, giro=5, aplasta=res(3))
@@ -204,7 +277,7 @@ def reloj():
 
 if __name__ == "__main__":
     RAW.mkdir(exist_ok=True)
-    for f, w, h in ((pelota, 400, 230), (libro, 400, 230), (baile, 400, 230), (dormir, 400, 230), (candado, 400, 230), (reloj, 200, 200)):
+    for f, w, h in ((pelota, 400, 230), (libro, 400, 230), (baile, 400, 230), (pintar, 400, 230), (bicicleta, 400, 230), (patines, 400, 230), (dormir, 400, 230), (candado, 400, 230), (reloj, 200, 200)):
         n = f.__name__
         d = json.dumps({"v": "5.7.4", "fr": 30, "ip": 0, "op": T, "w": w, "h": h, "nm": n, "ddd": 0, "assets": [], "layers": f(), "markers": [], "meta": {"g": "Pausa TV", "a": "Samuel Dedios"}}, separators=(",", ":"))
         (AQUI / f"{n}.json").write_text(d)

@@ -155,9 +155,6 @@
     <string name="f_auto">Automático</string>
     <string name="f_falta">Falta ativar</string>
     <string name="k_pausa">Hora de uma pausa!</string>
-    <string name="k_pelota">Vamos jogar bola?</string>
-    <string name="k_libro">Vamos ler uma história?</string>
-    <string name="k_baile">Vamos dançar um pouco?</string>
     <string name="k_dormir">Shh… já é hora de dormir</string>
     <string name="k_adulto">Precisamos de um adulto</string>
     <string name="k_hoy">Isso é tudo por hoje!</string>
@@ -169,6 +166,8 @@
     <string name="enc_siempre">Sempre</string>
     <string name="k_hola">Oi! Chame um adulto para começar</string>
     <string name="k_encender">Digite o PIN para usar a TV</string>
+    <string name="k_codigo">pt</string>
+    <string name="k_fecha">EEEE, d \'de\' MMMM \'de\' yyyy</string>
     <plurals name="con_limite">
         <item quantity="one">%d com limite</item>
         <item quantity="other">%d com limite</item>
@@ -197,5 +196,17 @@
         <item>Sexta</item>
         <item>Sábado</item>
         <item>Domingo</item>
+    </string-array>
+    <string-array name="k_frases">
+        <item>Vamos jogar bola?</item>
+        <item>Pinte um desenho para a família!</item>
+        <item>Vamos andar de bicicleta?</item>
+        <item>Calce os patins e saia rodando!</item>
+        <item>Vamos ler uma história juntos?</item>
+        <item>Ligue a música e dance!</item>
+        <item>Invente uma brincadeira nova!</item>
+        <item>De que cor você pintaria o céu?</item>
+        <item>Capacete na cabeça e vamos pedalar!</item>
+        <item>Capacete e joelheiras: vamos patinar!</item>
     </string-array>
 </resources>

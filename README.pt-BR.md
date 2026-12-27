@@ -8,15 +8,17 @@
 
 Você define a regra uma vez e a TV cumpre: avisa antes de acabar, mostra uma tela de "Volte em 2 horas" e só desbloqueia com o seu PIN. Para Android TV e Google TV. Sem conta e sem anúncios. Os dados ficam na TV, a menos que você ative o envio para o seu próprio servidor.
 
-> Versão 2.7, em testes. As regras de tempo têm testes automáticos, mas o app ainda não foi validado em uma TV real.
+> Versão 2.8, em testes. As regras de tempo têm testes automáticos, mas o app ainda não foi validado em uma TV real.
 
 ## Telas para crianças
 
 | | |
 |:---:|:---:|
-| ![Hora de uma pausa: brincar](docs/img/pt-BR/n-pelota.gif)<br>Hora de uma pausa: brincar | ![Ler uma história](docs/img/pt-BR/n-libro.gif)<br>Ler uma história |
-| ![Dançar](docs/img/pt-BR/n-baile.gif)<br>Dançar | ![Hora de dormir](docs/img/pt-BR/n-dormir.gif)<br>Hora de dormir |
-| ![Pedir ajuda a um adulto](docs/img/pt-BR/n-adulto.png)<br>Pedir ajuda a um adulto | ![Contagem final de 10 segundos](docs/img/pt-BR/n-final.gif)<br>Contagem final de 10 segundos |
+| ![Hora de uma pausa: brincar](docs/img/pt-BR/n-pelota.gif)<br>Hora de uma pausa: brincar | ![Pintar](docs/img/pt-BR/n-pintar.gif)<br>Pintar |
+| ![Andar de bicicleta, com capacete](docs/img/pt-BR/n-bicicleta.gif)<br>Andar de bicicleta, com capacete | ![Patinar](docs/img/pt-BR/n-patines.gif)<br>Patinar |
+| ![Ler uma história](docs/img/pt-BR/n-libro.gif)<br>Ler uma história | ![Dançar](docs/img/pt-BR/n-baile.gif)<br>Dançar |
+| ![Hora de dormir](docs/img/pt-BR/n-dormir.gif)<br>Hora de dormir | ![Pedir ajuda a um adulto](docs/img/pt-BR/n-adulto.png)<br>Pedir ajuda a um adulto |
+| ![Contagem final de 10 segundos](docs/img/pt-BR/n-final.gif)<br>Contagem final de 10 segundos |   |
 
 ## Telas para adultos
 
@@ -30,7 +32,7 @@ Você define a regra uma vez e a TV cumpre: avisa antes de acabar, mostra uma te
 
 ## Recursos
 
-- **Telas para crianças:** um gato e uma ursinha convidam a brincar, ler, dançar ou dormir. São 6 animações Lottie originais, em `animaciones/` (JSON) e `res/raw/` (dotLottie).
+- **Telas para crianças:** um gato e uma ursinha convidam a brincar, pintar, andar de bicicleta, patinar, ler, dançar ou dormir, com 10 frases que se alternam. Também mostram a hora e a data. São 9 animações Lottie originais, em `animaciones/` (JSON) e `res/raw/` (dotLottie).
 - **Configuração rápida:** três perfis prontos: Rígido, Equilibrado e Flexível.
 - **PIN ao ligar:** a TV começa bloqueada até um adulto digitar o PIN. Dá para pedir sempre, só ao reiniciar ou nunca. Depois de reiniciar, a tela aparece quando o Android termina de carregar os apps, não antes.
 - **YouTube em sessões:** 30 minutos de uso e 2 horas de pausa com a TV inteira bloqueada. Os dois tempos podem ser alterados.
@@ -51,7 +53,7 @@ Você define a regra uma vez e a TV cumpre: avisa antes de acabar, mostra uma te
 
 ## Baixar
 
-| | [Direta](https://github.com/samueldedios/TV-Timer/raw/main/apk/PausaTV-2.7-directa.apk) | [Completa](https://github.com/samueldedios/TV-Timer/raw/main/apk/PausaTV-2.7.apk) |
+| | [Direta](https://github.com/samueldedios/TV-Timer/raw/main/apk/PausaTV-2.8-directa.apk) | [Completa](https://github.com/samueldedios/TV-Timer/raw/main/apk/PausaTV-2.8.apk) |
 |---|---|---|
 | Instalação | Na TV, sem computador | Com computador e `adb` |
 | Limites, hora de dormir, sessões, PIN e tempo extra | Sim | Sim |
@@ -63,7 +65,7 @@ São versões de teste para Android 5.1 ou posterior. Certificado de assinatura,
 
 ## Instalar a edição direta
 
-1. Na TV, abra `PausaTV-2.7-directa.apk` com um gerenciador de arquivos.
+1. Na TV, abra `PausaTV-2.8-directa.apk` com um gerenciador de arquivos.
 2. Abra o Pausa TV, crie o PIN e entre em **Permissões e PIN**.
 3. Ative **Sobrepor a outros apps** e **Acesso ao uso**. Ative também **Continuar ativo em segundo plano** se a TV permitir. No Android 15 ou posterior, se aparecerem bloqueados, abra Configurações > Apps > Pausa TV e escolha **Permitir configurações restritas**; se a TV não oferecer essa opção, use `configurar-tv`. O menu deve mostrar "Proteção ativa".
 4. Teste em **YouTube: sessão e pausa > Testar bloqueio de 1 minuto**.

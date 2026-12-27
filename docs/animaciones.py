@@ -1,10 +1,11 @@
 """Arma los GIF de las pantallas para niños con los cuadros de test/grafico/Previa.java. Uso: animaciones.py carpeta_cuadros"""
-import pathlib, subprocess, sys, tempfile, textwrap
+import pathlib, subprocess, sys, tempfile
 import xml.etree.ElementTree as ET
 from PIL import Image, ImageDraw, ImageFont
 C, RAIZ = pathlib.Path(sys.argv[1]), pathlib.Path(__file__).parents[1]
 let = lambda n: ImageFont.truetype(str(RAIZ / "assets/nunito.ttf"), n)
 LUZ, TXT, SUA, TIN = "#FFC857", "#F2F6F7", "#B9CCD8", "#0F2230"
+FECHA = {"es": "Domingo 27 de diciembre de 2026", "en": "Sunday, December 27, 2026", "pt-BR": "Domingo, 27 de dezembro de 2026"}
 ima = lambda n: Image.open(C / n).convert("RGBA")
 
 
@@ -16,19 +17,38 @@ def boton(d, x, y, w, h, s, n, c="#22394A", b="#0D171E", t=TXT):
     d.rounded_rectangle([x, y, x + w, y + h], 16, fill=b); d.rounded_rectangle([x, y, x + w, y + h - 4], 16, fill=c); d.text((x + w / 2, y + h / 2 - 2), s, font=let(n), fill=t, anchor="mm")
 
 
+def partir(s, n, ancho):
+    """Corta por palabras según el ancho real de la letra, como hace el TV."""
+    r = [""]
+    for w in s.split(" "):
+        q = (r[-1] + " " + w).strip()
+        if let(n).getlength(q) <= ancho: r[-1] = q
+        else: r.append(w)
+    return r
+
+
 def bloqueo(i, esc, globo, men, tiempo="", barra=False, abajo="boton"):
+    """Mismas medidas que Control.mostrarCapa, en una pantalla de 960 x 540 dp."""
     im, d = lienzo()
-    y = {"boton": 109, "pin": 82, "extra": 82}[abajo]
-    im.alpha_composite(ima(f"{esc}_{i:03}.png").resize((440, 253), Image.LANCZOS), (54, y))
-    alto = 109 + 55 + (22 if barra else 0) + 47; c = y + (253 - alto) // 2
-    im.alpha_composite(ima("globo.png"), (506, c))
-    globo = "\n".join(l for q in globo.split("\n") for l in textwrap.wrap(q, 24))
-    d.multiline_text((542, c + 54), globo, font=let(28), fill=TXT, anchor="lm", spacing=6)
-    d.text((520, c + 136), men, font=let(24 if let(24).getlength(men) < 390 else 21), fill=LUZ, anchor="lm")
-    if barra: im.alpha_composite(ima(f"b_{i:03}.png"), (520, c + 164))
-    d.text((520, c + (209 if barra else 187)), tiempo, font=let(20), fill=SUA, anchor="lm")
-    y += 271
-    if abajo == "boton": boton(d, 340, y, 280, 51, S["k_padres"], 17)
+    hg = 147 if tiempo else 109
+    lado = hg + 53 + (22 if barra else 0) + 47
+    alto = max(253, lado)
+    y = (540 - 60 - alto - 18 - {"boton": 51, "pin": 119, "extra": 103}[abajo]) // 2
+    ah, af = let(44).getlength("18:29") + 16, let(21).getlength(S["_fecha"]) + 16
+    x = 480 - (ah + af) / 2
+    d.text((x + 8, y + 30), "18:29", font=let(44), fill=TXT, anchor="lm"); d.text((x + ah + 8, y + 33), S["_fecha"], font=let(21), fill=SUA, anchor="lm")
+    y += 60
+    im.alpha_composite(ima(f"{esc}_{i:03}.png").resize((440, 253), Image.LANCZOS), (54, y + (alto - 253) // 2))
+    c = y + (alto - lado) // 2
+    im.alpha_composite(ima(f"globo{hg}.png"), (506, c))
+    lin = [l for q in globo.split("\n") for l in partir(q, 28, 342)]
+    assert len(lin) <= (3 if tiempo else 2), lin
+    for n, l in enumerate(lin): d.text((542, c + hg / 2 + (n - (len(lin) - 1) / 2) * 38), l, font=let(28), fill=TXT, anchor="lm")
+    d.text((520, c + hg + 27), men, font=let(24 if let(24).getlength(men) < 390 else 21), fill=LUZ, anchor="lm")
+    if barra: im.alpha_composite(ima(f"b_{i:03}.png"), (520, c + hg + 53))
+    d.text((520, c + hg + (98 if barra else 76)), tiempo, font=let(20), fill=SUA, anchor="lm")
+    y += alto + 18
+    if abajo == "boton": w = let(17).getlength(S["k_padres"]) + 48; boton(d, 480 - w / 2, y, w, 51, S["k_padres"], 17)
     elif abajo == "pin":
         for n, s in enumerate(("•", "•", "4", "")):
             x = 336 + n * 72; d.rounded_rectangle([x, y, x + 60, y + 72], 10, fill="#2B5C7A" if n == 2 else "#1B3242", outline=LUZ if n == 2 else "#3A5568", width=2); d.text((x + 30, y + 35), s, font=let(34), fill=TXT, anchor="mm")
@@ -65,13 +85,17 @@ if __name__ == "__main__":
         r = ET.parse(RAIZ / f"res/{carpeta}/strings.xml").getroot()
         S = {e.get("name"): (e.text or "").replace("\\'", "'") for e in r if e.tag == "string"}
         P = {e.get("name"): [q.text for q in e] for e in r if e.tag == "plurals"}
+        A = [q.text.replace("\\'", "'") for q in r.find("string-array[@name='k_frases']")]
+        S["_fecha"] = FECHA[idioma]
         SAL = RAIZ / f"docs/img/{idioma}"; SAL.mkdir(parents=True, exist_ok=True)
         V = tex("vuelve_en", tex("dur_y", P["horas"][0].replace("%d", "1"), P["minutos"][1].replace("%d", "24")))
-        pausa = lambda k: S["k_pausa"] + "\n" + S[k]
-        E = {"n-pelota": lambda i: bloqueo(i, "pelota", pausa("k_pelota"), V, "1:23:52", True), "n-libro": lambda i: bloqueo(i, "libro", pausa("k_libro"), V, "1:23:33", True),
-             "n-baile": lambda i: bloqueo(i, "baile", pausa("k_baile"), V, "1:23:14", True), "n-dormir": lambda i: bloqueo(i, "dormir", S["k_dormir"], tex("abre_manana", "07:00")),
+        pausa = lambda k: S["k_pausa"] + "\n" + A[k]
+        E = {"n-pelota": lambda i: bloqueo(i, "pelota", pausa(0), V, "1:23:52", True), "n-libro": lambda i: bloqueo(i, "libro", pausa(4), V, "1:23:33", True),
+             "n-baile": lambda i: bloqueo(i, "baile", pausa(5), V, "1:23:14", True), "n-dormir": lambda i: bloqueo(i, "dormir", S["k_dormir"], tex("abre_manana", "07:00")),
+             "n-pintar": lambda i: bloqueo(i, "pintar", A[1], S["pide_adulto"]), "n-bicicleta": lambda i: bloqueo(i, "bicicleta", A[8], S["pide_adulto"]), "n-patines": lambda i: bloqueo(i, "patines", A[3], S["pide_adulto"]),
              "n-adulto": lambda i: bloqueo(i, "candado", S["k_adulto"], S["pide_adulto"]), "n-falta": lambda i: aviso(i, False), "n-final": lambda i: aviso(i, True),
-             "n-extra": lambda i: bloqueo(i, "pelota", pausa("k_pelota"), V, "1:23:42", True, "extra")}
+             "n-extra": lambda i: bloqueo(i, "pelota", pausa(0), V, "1:23:42", True, "extra")}
+        for q in A: bloqueo(0, "pelota", S["k_pausa"] + "\n" + q, V, "1", True); bloqueo(0, "pelota", q, V)  # comprueba que toda frase quepa
         for n, f in E.items():
             if n in ("n-adulto", "n-falta", "n-extra"): f(9).convert("RGB").save(SAL / f"{n}.png"); continue
             with tempfile.TemporaryDirectory() as t:

@@ -8,15 +8,17 @@
 
 You set the rule once and the TV keeps it: it warns before time runs out, shows a "Come back in 2 hours" screen, and unlocks only with your PIN. For Android TV and Google TV. No account and no ads. Data stays on the TV unless you turn on sending to your own server.
 
-> Version 2.7, in testing. The time rules have automated tests, but the app has not yet been validated on a real TV.
+> Version 2.8, in testing. The time rules have automated tests, but the app has not yet been validated on a real TV.
 
 ## Screens for children
 
 | | |
 |:---:|:---:|
-| ![Time for a break: play](docs/img/en/n-pelota.gif)<br>Time for a break: play | ![Read a story](docs/img/en/n-libro.gif)<br>Read a story |
-| ![Dance](docs/img/en/n-baile.gif)<br>Dance | ![Bedtime](docs/img/en/n-dormir.gif)<br>Bedtime |
-| ![Ask a grown-up for help](docs/img/en/n-adulto.png)<br>Ask a grown-up for help | ![Final 10-second countdown](docs/img/en/n-final.gif)<br>Final 10-second countdown |
+| ![Time for a break: play](docs/img/en/n-pelota.gif)<br>Time for a break: play | ![Paint](docs/img/en/n-pintar.gif)<br>Paint |
+| ![Ride a bike, helmet on](docs/img/en/n-bicicleta.gif)<br>Ride a bike, helmet on | ![Skate](docs/img/en/n-patines.gif)<br>Skate |
+| ![Read a story](docs/img/en/n-libro.gif)<br>Read a story | ![Dance](docs/img/en/n-baile.gif)<br>Dance |
+| ![Bedtime](docs/img/en/n-dormir.gif)<br>Bedtime | ![Ask a grown-up for help](docs/img/en/n-adulto.png)<br>Ask a grown-up for help |
+| ![Final 10-second countdown](docs/img/en/n-final.gif)<br>Final 10-second countdown |   |
 
 ## Screens for grown-ups
 
@@ -30,7 +32,7 @@ You set the rule once and the TV keeps it: it warns before time runs out, shows 
 
 ## Features
 
-- **Screens for children:** a cat and a little bear invite them to play, read, dance or sleep. There are 6 original Lottie animations, in `animaciones/` (JSON) and `res/raw/` (dotLottie).
+- **Screens for children:** a cat and a little bear invite them to play, paint, ride bikes, skate, read, dance or sleep, with 10 rotating phrases. The time and date are shown too. There are 9 original Lottie animations, in `animaciones/` (JSON) and `res/raw/` (dotLottie).
 - **Quick setup:** three ready profiles: Strict, Balanced and Flexible.
 - **PIN at power-on:** the TV starts locked until a grown-up enters the PIN. Ask always, only after a restart, or never. After a restart, the screen appears once Android finishes loading apps, not before.
 - **YouTube in sessions:** 30 minutes of viewing, then a 2-hour break with the whole TV locked. You can change both.
@@ -51,7 +53,7 @@ You set the rule once and the TV keeps it: it warns before time runs out, shows 
 
 ## Download
 
-| | [Direct](https://github.com/samueldedios/TV-Timer/raw/main/apk/PausaTV-2.7-directa.apk) | [Full](https://github.com/samueldedios/TV-Timer/raw/main/apk/PausaTV-2.7.apk) |
+| | [Direct](https://github.com/samueldedios/TV-Timer/raw/main/apk/PausaTV-2.8-directa.apk) | [Full](https://github.com/samueldedios/TV-Timer/raw/main/apk/PausaTV-2.8.apk) |
 |---|---|---|
 | Installation | On the TV, no computer | With a computer and `adb` |
 | Limits, bedtime, sessions, PIN and extra time | Yes | Yes |
@@ -63,7 +65,7 @@ These are test versions for Android 5.1 or later. Signing certificate, SHA-256: 
 
 ## Set up the direct edition
 
-1. On the TV, open `PausaTV-2.7-directa.apk` with a file manager.
+1. On the TV, open `PausaTV-2.8-directa.apk` with a file manager.
 2. Open Pausa TV, create the PIN and go to **Permissions and PIN**.
 3. Turn on **Display over other apps** and **Usage access**. Also turn on **Keep running in the background** if your TV allows it. On Android 15 or later, if they are blocked, open Settings > Apps > Pausa TV and choose **Allow restricted settings**; if the TV does not offer it, use `configurar-tv`. The menu should say "Protection is on".
 4. Test it with **YouTube: session and break > Test a 1-minute lock**.

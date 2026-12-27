@@ -94,19 +94,25 @@ final class Ui {
         finally { try { i.close(); } catch (java.io.IOException e) { /* ya se leyó */ } }
     }
 
-    /** Animaciones Lottie. Con varias, cambia cada cuatro bucles, justo cuando una termina. */
+    /** Animaciones Lottie. Con varias, cambia cada tres bucles, justo cuando una termina. Cada una se lee al usarla. */
     static final class Escena extends Animada {
-        private final Lottie[] l;
-        Escena(Context c, int... recursos) {
-            super(c);
-            l = new Lottie[recursos.length];
-            for (int i = 0; i < l.length; i++) l[i] = lottie(c, recursos[i]);
+        private static final long TURNO = 3 * Dibujo.BUCLE;
+        private final int[] recursos;
+        private final android.util.SparseArray<Lottie> leidas = new android.util.SparseArray<Lottie>();
+        private int vista;
+        Escena(Context c, int... recursos) { super(c); this.recursos = recursos; }
+        /** Cuál toca ahora, para que el globo diga lo mismo. */
+        int actual() {
+            int i = (int) ((SystemClock.uptimeMillis() - inicio) / TURNO % recursos.length);
+            if (i != vista) { vista = i; invalidate(); }
+            return i;
         }
-        /** Cuál se está viendo, para que el globo diga lo mismo. */
-        int actual() { return !animar ? 0 : (int) ((SystemClock.uptimeMillis() - inicio) / (4 * Dibujo.BUCLE) % l.length); }
         @Override void cuadro(Canvas k, long t) {
-            Lottie x = l[(int) (t / (4 * Dibujo.BUCLE) % l.length)];
-            if (x != null) x.dibujar(k, getWidth() / x.ancho, t);
+            int r = recursos[animar ? (int) (t / TURNO % recursos.length) : vista];
+            if (leidas.indexOfKey(r) < 0) leidas.put(r, lottie(getContext(), r));
+            Lottie x = leidas.get(r);
+            // Sin animaciones se muestra un cuadro con el dibujo ya completo.
+            if (x != null) x.dibujar(k, getWidth() / x.ancho, animar ? t : 3600);
         }
     }
 
