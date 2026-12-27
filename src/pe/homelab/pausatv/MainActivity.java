@@ -184,7 +184,7 @@ public class MainActivity extends Activity {
 
     private void menu() {
         LinearLayout v = base(t(R.string.app), null);
-        boolean ok = BloqueoService.instancia != null;
+        boolean ok = Permisos.activa(this);
         texto(v, ok ? t(R.string.activa) : t(R.string.inactiva), 18, ok ? 0xFF9BE3B0 : 0xFFFF9B85);
         boton(v, t(R.string.hoy), new Al() { void pulsar() { hoy(); } });
         boton(v, t(R.string.limites_app), new Al() { void pulsar() { apps(); } });
@@ -195,12 +195,12 @@ public class MainActivity extends Activity {
             if (r.unaMas > 0) { r.unaMas = 0; control.guardar(); menu(); } else unaMas();
         }});
         boton(v, t(R.string.bloquear_ya), new Al() { void pulsar() {
-            if (BloqueoService.instancia == null) { avisar(t(R.string.activa_primero)); return; }
+            if (!Permisos.activa(MainActivity.this)) { avisar(t(R.string.activa_primero)); return; }
             r.unaMas = 0;
             r.manual = true;
             control.guardar();
         }});
-        boton(v, t(R.string.shorts_canales), new Al() { void pulsar() { contenido(); } });
+        if (Permisos.completa(this)) boton(v, t(R.string.shorts_canales), new Al() { void pulsar() { contenido(); } });
         boton(v, t(R.string.servidor), new Al() { void pulsar() { servidor(); } });
         boton(v, idiomaActual(), new Al() { void pulsar() { idiomas(); } });
         boton(v, t(R.string.permisos_pin), new Al() { void pulsar() { permisos(); } });
@@ -326,7 +326,7 @@ public class MainActivity extends Activity {
             @Override public void mover(int k) { r.motor.bloqueo = siguiente(DESCANSO, (int) (r.motor.bloqueo / Motor.MIN), k) * Motor.MIN; }
         });
         boton(v, t(R.string.probar), new Al() { void pulsar() {
-            if (BloqueoService.instancia == null) avisar(t(R.string.activa_primero));
+            if (!Permisos.activa(MainActivity.this)) avisar(t(R.string.activa_primero));
             else { r.motor.bloquear(Motor.MIN); control.guardar(); }
         }});
         boton(v, t(R.string.sesion_cero), new Al() { void pulsar() { r.motor.liberar(); control.guardar(); avisar(t(R.string.listo)); } });
@@ -356,7 +356,7 @@ public class MainActivity extends Activity {
         LinearLayout v = base(t(R.string.una_mas_t), alMenu);
         texto(v, t(R.string.una_mas_nota), 16, 0xFFB9CCD8);
         for (final int m : UNA_MAS) boton(v, dur(m * Motor.MIN), new Al() { void pulsar() {
-            if (BloqueoService.instancia == null) { avisar(t(R.string.activa_primero)); return; }
+            if (!Permisos.activa(MainActivity.this)) { avisar(t(R.string.activa_primero)); return; }
             r.unaMas = m * Motor.MIN;
             control.guardar();
             finish();
@@ -394,12 +394,13 @@ public class MainActivity extends Activity {
     private void permisos() {
         LinearLayout v = base(t(R.string.permisos_pin), alMenu);
         final boolean acc = BloqueoService.instancia != null;
-        boton(v, (acc ? "\u2713  " : "\u25cb  ") + t(R.string.p_acc), new Al() { void pulsar() { consentir(); } });
-        permiso(v, t(R.string.p_sobre), Permisos.superponer(this), "android.settings.action.MANAGE_OVERLAY_PERMISSION");
-        permiso(v, t(R.string.p_uso), Permisos.uso(this), Settings.ACTION_USAGE_ACCESS_SETTINGS);
-        permiso(v, t(R.string.p_notif), Permisos.avisos(this), "android.settings.ACTION_NOTIFICATION_LISTENER_SETTINGS");
+        if (Permisos.completa(this)) boton(v, (acc ? "\u2713  " : "\u25cb  ") + t(R.string.p_acc), new Al() { void pulsar() { consentir(); } });
+        final boolean completa = Permisos.completa(this);
+        permiso(v, t(completa ? R.string.p_sobre : R.string.p_sobre_ob), Permisos.superponer(this), "android.settings.action.MANAGE_OVERLAY_PERMISSION");
+        permiso(v, t(completa ? R.string.p_uso : R.string.p_uso_ob), Permisos.uso(this), Settings.ACTION_USAGE_ACCESS_SETTINGS);
+        if (completa) permiso(v, t(R.string.p_notif), Permisos.avisos(this), "android.settings.ACTION_NOTIFICATION_LISTENER_SETTINGS");
         final boolean admin = Permisos.admin(this);
-        boton(v, (admin ? "\u2713  " : "\u25cb  ") + t(R.string.p_admin), new Al() { void pulsar() {
+        if (completa) boton(v, (admin ? "\u2713  " : "\u25cb  ") + t(R.string.p_admin), new Al() { void pulsar() {
             ComponentName c = new ComponentName(MainActivity.this, Admin.class);
             if (admin) { ((DevicePolicyManager) getSystemService(DEVICE_POLICY_SERVICE)).removeActiveAdmin(c); avisar(t(R.string.listo)); menu(); }
             else abrir(new Intent(DevicePolicyManager.ACTION_ADD_DEVICE_ADMIN).putExtra(DevicePolicyManager.EXTRA_DEVICE_ADMIN, c));
@@ -465,11 +466,14 @@ public class MainActivity extends Activity {
     }
 
     private void permiso(LinearLayout v, String s, boolean ok, final String accion) {
-        boton(v, (ok ? "\u2713  " : "\u25cb  ") + s, new Al() { void pulsar() { abrir(new Intent(accion)); } });
+        boton(v, (ok ? "\u2713  " : "\u25cb  ") + s, new Al() { void pulsar() { abrir(new Intent(accion).setData(accion.endsWith("OVERLAY_PERMISSION") ? android.net.Uri.parse("package:" + getPackageName()) : null)); } });
     }
 
     private void abrir(Intent i) {
         try { startActivity(i); }
-        catch (RuntimeException e) { avisar(t(R.string.sin_pantalla)); }
+        catch (RuntimeException e) {
+            if (i.getData() != null) { abrir(new Intent(i.getAction())); return; }
+            avisar(t(R.string.sin_pantalla));
+        }
     }
 }

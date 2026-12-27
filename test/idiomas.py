@@ -4,7 +4,7 @@ import xml.etree.ElementTree as ET
 R = pathlib.Path(__file__).resolve().parents[1]
 
 # Nombres propios y claves internas
-PROPIOS = {"Pausa TV", "limite", "YouTube"}
+PROPIOS = {"OVERLAY_PERMISSION", "package:", "Pausa TV", "limite", "YouTube"}
 
 
 def leer(d):

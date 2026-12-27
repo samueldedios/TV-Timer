@@ -4,8 +4,10 @@ import android.app.Notification;
 import android.app.Service;
 import android.app.usage.UsageEvents;
 import android.app.usage.UsageStatsManager;
+import android.content.BroadcastReceiver;
 import android.content.Context;
 import android.content.Intent;
+import android.content.IntentFilter;
 import android.os.Build;
 import android.os.Handler;
 import android.os.IBinder;
@@ -15,15 +17,21 @@ import android.util.Log;
 import android.view.WindowManager;
 
 /**
- * Respaldo: si alguien desactiva Accesibilidad, detecta la app con "Acceso a uso"
- * y mantiene bloqueadas por el resto del día las apps que tienen límite.
+ * Mide con "Acceso a uso". En la edición directa aplica todos los límites. En la completa es el respaldo:
+ * si alguien desactiva Accesibilidad, mantiene bloqueadas por el resto del día las apps con límite.
  */
 public class Vigia extends Service implements Anfitrion {
     private final Handler h = new Handler(Looper.getMainLooper());
     private Control control;
     private String app = "";
     private long visto, sinAcceso;
-    private boolean iniciado;
+    static boolean vivo;
+    private boolean iniciado, protector;
+
+    /** El protector de pantalla no cambia la app en primer plano; sin esto seguiría contando. */
+    private final BroadcastReceiver suenos = new BroadcastReceiver() {
+        @Override public void onReceive(Context c, Intent i) { protector = Intent.ACTION_DREAMING_STARTED.equals(i.getAction()); }
+    };
 
     static void iniciar(Context c) {
         Intent i = new Intent(c, Vigia.class);
@@ -49,19 +57,26 @@ public class Vigia extends Service implements Anfitrion {
             control.soltar(this);
             return;
         }
-        if (!control.datos.p.getBoolean("tuvoAcceso", false) || !Permisos.superponer(this) || !Permisos.uso(this)) return;
+        if (!Permisos.superponer(this) || !Permisos.uso(this)) return;
+        if (!Permisos.completa(this)) {
+            control.reglas.manipulado = false;
+            mirarUso();
+            control.paso(this, protector ? "dream" : app);
+            return;
+        }
+        if (!control.datos.p.getBoolean("tuvoAcceso", false)) return;
         // Tras encender el TV, Accesibilidad tarda unos segundos en conectarse.
         if (sinAcceso == 0) sinAcceso = t;
         if (t - sinAcceso < 30000) return;
         control.reglas.manipulado = true;
         mirarUso();
-        control.paso(this, app);
+        control.paso(this, protector ? "dream" : app);
     }
 
     private void mirarUso() {
         long ahora = System.currentTimeMillis();
         UsageEvents q = ((UsageStatsManager) getSystemService("usagestats"))
-                .queryEvents(visto == 0 || visto > ahora ? ahora - 3600000 : visto - 2000, ahora);
+                .queryEvents(visto == 0 || visto > ahora ? ahora - 24 * 3600000L : visto - 2000, ahora);
         visto = ahora;
         UsageEvents.Event e = new UsageEvents.Event();
         while (q != null && q.hasNextEvent()) {
@@ -82,7 +97,11 @@ public class Vigia extends Service implements Anfitrion {
             stopSelf();
             return;
         }
+        IntentFilter f = new IntentFilter(Intent.ACTION_DREAMING_STARTED);
+        f.addAction(Intent.ACTION_DREAMING_STOPPED);
+        registerReceiver(suenos, f);
         iniciado = true;
+        vivo = true;
         h.post(ciclo);
     }
 
@@ -91,7 +110,10 @@ public class Vigia extends Service implements Anfitrion {
         if (iniciado) ((android.app.NotificationManager) getSystemService(NOTIFICATION_SERVICE)).notify(1, aviso());
         return START_STICKY;
     }
-    @Override public void onDestroy() { h.removeCallbacks(ciclo); control.soltar(this); super.onDestroy(); }
+    @Override public void onDestroy() {
+        h.removeCallbacks(ciclo);
+        if (iniciado) { unregisterReceiver(suenos); vivo = false; control.guardar(); }
+        control.soltar(this); super.onDestroy(); }
     @Override public IBinder onBind(Intent i) { return null; }
 
     private Notification aviso() {

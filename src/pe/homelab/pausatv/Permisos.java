@@ -9,6 +9,22 @@ import android.os.Process;
 import android.provider.Settings;
 
 final class Permisos {
+    private static Boolean completa;
+
+    /** La edición directa no declara Accesibilidad ni notificaciones: se instala sin PC y mide con "Acceso a uso". */
+    static boolean completa(Context c) {
+        if (completa == null) try {
+            c.getPackageManager().getServiceInfo(new ComponentName(c, BloqueoService.class), 0);
+            completa = true;
+        } catch (android.content.pm.PackageManager.NameNotFoundException e) { completa = false; }
+        return completa;
+    }
+
+    /** Indica si los límites se están aplicando. */
+    static boolean activa(Context c) {
+        return completa(c) ? BloqueoService.instancia != null : Vigia.vivo && superponer(c) && uso(c);
+    }
+
     static boolean superponer(Context c) { return Build.VERSION.SDK_INT < 23 || Settings.canDrawOverlays(c); }
 
     static boolean uso(Context c) {

@@ -8,7 +8,7 @@
 
 Tú pones la regla una vez y el TV la cumple: avisa antes de terminar, muestra una pantalla de "Vuelve en 2 horas" y solo se desbloquea con tu PIN. Para Android TV y Google TV. Sin cuenta y sin anuncios. Los datos se quedan en el TV, salvo que actives el envío a tu propio servidor.
 
-> Versión 2.2, en pruebas. Las reglas de tiempo tienen pruebas automáticas; aún no se ha validado en un TV real.
+> Versión 2.3, en pruebas. Las reglas de tiempo tienen pruebas automáticas; aún no se ha validado en un TV real.
 
 ## Pantallas
 
@@ -39,11 +39,24 @@ Tú pones la regla una vez y el TV la cumple: avisa antes de terminar, muestra u
 
 ## Descargar
 
-**[PausaTV-2.2.apk](https://github.com/samueldedios/TV-Timer/raw/main/apk/PausaTV-2.2.apk)** (versión de prueba, Android 5.1 o posterior)
+| | [Directa](https://github.com/samueldedios/TV-Timer/raw/main/apk/PausaTV-2.3-directa.apk) | [Completa](https://github.com/samueldedios/TV-Timer/raw/main/apk/PausaTV-2.3.apk) |
+|---|---|---|
+| Instalación | En el TV, sin PC | Con una PC y `adb` |
+| Límites, dormir, sesiones, PIN y tiempo extra | Sí | Sí |
+| Shorts, canales y conteo de pausas | No | Sí |
+| Bloqueo del botón Inicio en la pantalla de bloqueo | No; la pantalla sigue encima | Sí |
+| Permisos | Mostrar sobre otras apps y Acceso a uso | Además, Accesibilidad y notificaciones |
 
-Certificado de firma, SHA-256: `1eec33f5758c36ed4bfb35b535b00ef318ecbcd7fc2cd9e759c508629240c279`
+Son versiones de prueba para Android 5.1 o posterior. Certificado de firma, SHA-256: `1eec33f5758c36ed4bfb35b535b00ef318ecbcd7fc2cd9e759c508629240c279`
 
-## Instalar
+## Instalar la edición directa
+
+1. En el TV, abre `PausaTV-2.3-directa.apk` con un administrador de archivos.
+2. Abre Pausa TV, crea el PIN y entra a **Permisos y PIN**.
+3. Activa **Mostrar sobre otras apps** y **Acceso a uso**. El menú debe decir "Protección activa".
+4. Prueba con **YouTube: sesión y descanso > Probar bloqueo de 1 minuto**.
+
+## Instalar la edición completa
 
 1. En el TV, activa las opciones de desarrollador y la depuración por red.
 2. En una PC con `adb`, descarga este repositorio y ejecuta dentro de su carpeta:
@@ -62,7 +75,7 @@ Para que nadie cambie los permisos, pon **Ajustes** del TV en cero dentro de **L
 
 ### Si aparece "Se bloqueó la app para proteger tu dispositivo"
 
-Google Play Protect [bloquea](https://developers.google.com/android/play-protect/warning-dev-guidance) las apps abiertas desde un navegador, un chat o un administrador de archivos cuando declaran acceso a Accesibilidad o a notificaciones. Pausa TV necesita ambos. Instálala con `configurar-tv` (adb), como se indica arriba. No hace falta desactivar Play Protect.
+Google Play Protect [bloquea](https://developers.google.com/android/play-protect/warning-dev-guidance) las apps abiertas desde un navegador, un chat o un administrador de archivos cuando declaran acceso a Accesibilidad o a notificaciones. La edición completa necesita ambos: instálala con `configurar-tv` (adb), como se indica arriba. No hace falta desactivar Play Protect.
 
 ## Permisos
 
