@@ -35,6 +35,13 @@ final class Permisos {
         return Build.VERSION.SDK_INT < 23 || ((android.os.PowerManager) c.getSystemService(Context.POWER_SERVICE)).isIgnoringBatteryOptimizations(c.getPackageName());
     }
 
+    /** Safety Guard, la app de TCL que decide cuáles pueden iniciarse solas. null si el TV no la tiene. */
+    static android.content.Intent guardiaTcl(Context c) {
+        android.content.pm.PackageManager m = c.getPackageManager();
+        android.content.Intent i = m.getLeanbackLaunchIntentForPackage("com.tcl.guard");
+        return i != null ? i : m.getLaunchIntentForPackage("com.tcl.guard");
+    }
+
     static boolean uso(Context c) {
         return ((AppOpsManager) c.getSystemService(Context.APP_OPS_SERVICE)).checkOpNoThrow(
                 "android:get_usage_stats", Process.myUid(), c.getPackageName()) == AppOpsManager.MODE_ALLOWED;

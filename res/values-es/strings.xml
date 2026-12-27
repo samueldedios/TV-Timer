@@ -168,6 +168,16 @@
     <string name="k_encender">Ingresa el PIN para usar el TV</string>
     <string name="k_codigo">es</string>
     <string name="k_fecha">EEEE d \'de\' MMMM \'de\' yyyy</string>
+    <string name="p_inicio">Iniciar al encender el TV</string>
+    <string name="sin_comprobar">Sin comprobar</string>
+    <string name="inicio_no">El TV no dejó iniciar Pausa TV</string>
+    <string name="inicio_no_sub">Mira cómo permitirlo</string>
+    <string name="inicio_1">Algunos TV impiden que las apps se inicien solas.</string>
+    <string name="inicio_tcl">En los TCL lo decide la app Safety Guard:\n\n1. Entra a Permission Shield.\n2. Entra a Auto Launch Permission.\n3. Apaga Auto Manager.\n4. Permite Pausa TV.\n\nLos nombres pueden salir en español. Si no aparecen, hay que permitirlo desde una PC con configurar-inicio.</string>
+    <string name="inicio_otro">Busca en los ajustes del TV una opción de inicio automático y permite Pausa TV. Quita también el ahorro de energía para esta app.</string>
+    <string name="inicio_prueba">Después desenchufa el TV 10 segundos. Esta pantalla dirá Sí cuando funcione.</string>
+    <string name="inicio_abrir">Abrir Safety Guard</string>
+    <string name="inicio_ajustes">Abrir ajustes de Pausa TV</string>
     <plurals name="con_limite">
         <item quantity="one">%d con límite</item>
         <item quantity="other">%d con límite</item>

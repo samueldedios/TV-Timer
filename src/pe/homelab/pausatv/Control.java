@@ -150,10 +150,23 @@ final class Control {
 
     int alEncender() { return datos.p.getInt("alEncender", 2); }
 
+    private int numero() { return Settings.Global.getInt(cx.getContentResolver(), "boot_count", 0); }
+
+    /** Android avisó que el TV terminó de arrancar. */
+    void avisoArranque() {
+        if (Build.VERSION.SDK_INT >= 24) datos.p.edit().putInt("inicioAviso", numero()).apply();
+        arranque();
+    }
+
+    int inicio() {
+        return Build.VERSION.SDK_INT < 24 ? 0 : Reglas.inicio(datos.p.getInt("inicioBase", numero()), datos.p.getInt("inicioAviso", -1), numero(), SystemClock.elapsedRealtime());
+    }
+
     /** Se llama al crear el proceso y al recibir el aviso de arranque; solo actúa una vez por arranque. */
     void arranque() {
+        if (Build.VERSION.SDK_INT >= 24 && !datos.p.contains("inicioBase")) datos.p.edit().putInt("inicioBase", numero()).apply();
         int visto = datos.p.getInt("arranque", -1);
-        int actual = Build.VERSION.SDK_INT >= 24 ? Settings.Global.getInt(cx.getContentResolver(), "boot_count", 0) : visto + 1;
+        int actual = Build.VERSION.SDK_INT >= 24 ? numero() : visto + 1;
         if (visto == actual) return;
         datos.p.edit().putInt("arranque", actual).apply();
         if (Reglas.pedirAlArrancar(alEncender(), visto, actual)) bloquearEncendido();

@@ -135,6 +135,14 @@ final class Reglas {
      */
     static boolean pedirAlArrancar(int modo, int visto, int actual) { return modo > 0 && visto >= 0 && visto != actual; }
 
+    /**
+     * Si el TV avisa a la app cuando arranca: 0 sin comprobar, 1 sí, 2 no. Algunos fabricantes, como TCL, lo impiden.
+     * base es el arranque en que se instaló; recibido, el último avisado.
+     */
+    static int inicio(int base, int recibido, int actual, long encendido) {
+        return recibido == actual ? 1 : actual == base || encendido < 3 * MIN ? 0 : 2;
+    }
+
     /** Deja el TV bloqueado hasta que un adulto ingrese el PIN. */
     void bloquearAlEncender() { unaMas = 0; manual = true; }
 
