@@ -27,6 +27,11 @@ final class Permisos {
 
     static boolean superponer(Context c) { return Build.VERSION.SDK_INT < 23 || Settings.canDrawOverlays(c); }
 
+    /** Exento del ahorro de energía: permite que el sistema reinicie el servicio si cierra la app. */
+    static boolean sinAhorro(Context c) {
+        return Build.VERSION.SDK_INT < 23 || ((android.os.PowerManager) c.getSystemService(Context.POWER_SERVICE)).isIgnoringBatteryOptimizations(c.getPackageName());
+    }
+
     static boolean uso(Context c) {
         return ((AppOpsManager) c.getSystemService(Context.APP_OPS_SERVICE)).checkOpNoThrow(
                 "android:get_usage_stats", Process.myUid(), c.getPackageName()) == AppOpsManager.MODE_ALLOWED;

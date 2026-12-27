@@ -4,7 +4,7 @@ import xml.etree.ElementTree as ET
 R = pathlib.Path(__file__).resolve().parents[1]
 
 # Nombres propios y claves internas
-PROPIOS = {"OVERLAY_PERMISSION", "package:", "Pausa TV", "limite", "YouTube"}
+PROPIOS = {"rapida", "Shorts", "\\u2039  Pausa TV", "menu", "idiomas", "apps", "semana", "ciclo", "dormir", "unaMas", "contenido", "permisos", "consentir", "servidor", "sans-serif-medium", "OVERLAY_PERMISSION", "package:", "Pausa TV", "limite", "YouTube"}
 
 
 def leer(d):
@@ -28,7 +28,7 @@ errores += [f"sin usar: {k}" for k in {k.split(":")[0] for k in base} - usados]
 for f, s in codigo.items():
     if f.name in ("MainActivity.java", "Control.java"):
         for i, l in enumerate(s.splitlines(), 1):
-            if re.search(r"\b(texto|boton|fila|avisar|setText|campo)\(", l) and "Log." not in l:
+            if re.search(r"\b(texto|ficha|nota|seccion|fila|ajuste|base|medidor|avisar|setText|campo)\(", l) and "Log." not in l:
                 errores += [f"texto fijo en {f.name}:{i}: {m}" for m in re.findall(r'"([^"]*)"', l) if re.search(r"[A-Za-zÁ-ú]{4,}", re.sub(r"\\u[0-9a-f]{4}", "", m)) and m not in PROPIOS]
 print("\n".join(errores) or f"idiomas: {len(base)} textos en es, en y pt")
 sys.exit(bool(errores))

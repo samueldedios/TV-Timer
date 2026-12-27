@@ -21,7 +21,8 @@ final class Reglas {
     final Map<String, Long> usado = new HashMap<String, Long>(), bono = new HashMap<String, Long>();
     final Map<String, Integer> pausas = new HashMap<String, Integer>();
     long usadoTv, bonoTv, dia, unaMas, permisoSueno, permisoManip, zona;
-    boolean manual, manipulado;
+    /** sinUso: la edición directa perdió "Acceso a uso" y ya no sabe qué app está en pantalla. */
+    boolean manual, manipulado, sinUso;
 
     /** Hora de reapertura del último decidir(); -1 si depende de un adulto. */
     long hasta;
@@ -72,12 +73,24 @@ final class Reglas {
         if (f > 0 && pared >= permisoSueno) { hasta = f; return SUENO; }
         hasta = finDia(pared);
         int l = limiteApp(pared, app);
-        if (manipulado && pared >= permisoManip && (l >= 0 || (ciclo && youtube))) return MANIPULADO;
+        if ((sinUso || manipulado) && pared >= permisoManip && (sinUso || l >= 0 || (ciclo && youtube))) return MANIPULADO;
         int t = tv[hoy(pared)];
-        if (t >= 0 && usadoTv >= t * MIN + bonoTv) return TV;
-        if (l >= 0 && de(usado, app) >= l * MIN + de(bono, app)) return APP;
+        if (t >= 0 && usadoTv >= t * MIN + bonoTv) { hasta = proximaLibre(pared, null); return TV; }
+        if (l >= 0 && de(usado, app) >= l * MIN + de(bono, app)) { hasta = proximaLibre(pared, app); return APP; }
         hasta = 0;
         return LIBRE;
+    }
+
+    /** Primer momento en que habrá tiempo de verdad: después de dormir y en un día con límite mayor que cero. -1 si no lo hay en una semana. */
+    private long proximaLibre(long pared, String app) {
+        long c = finDia(pared);
+        for (int i = 0; i < 8; i++) {
+            long s = finSueno(c);
+            if (s > 0) c = s;
+            if (tv[hoy(c)] != 0 && (app == null || limiteApp(c, app) != 0)) return c;
+            c = finDia(c);
+        }
+        return -1;
     }
 
     /** Tiempo hasta el próximo bloqueo de lo que está en pantalla. */

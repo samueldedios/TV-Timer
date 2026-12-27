@@ -1,0 +1,213 @@
+"""Crea las animaciones de Pausa TV en Lottie JSON y dotLottie. Personajes y escenas originales.
+
+Cada animación dura 144 cuadros a 30 por segundo y termina igual que empieza.
+Subconjunto usado: capas de forma, grupos, rectángulo, elipse, trazado, relleno, trazo y fotogramas clave.
+"""
+import json, pathlib, zipfile
+AQUI = pathlib.Path(__file__).parent
+RAW = AQUI.parent / "res/raw"
+T = 144
+AMAR, AMAR2, CORAL, CORAL2 = "#FFC857", "#E8A93A", "#FF8A73", "#E56B55"
+TINTA, BLANCO, ROSA = "#17303F", "#FFFFFF", "#FF9FA0"
+
+
+def rgb(h): return [round(int(h[i:i + 2], 16) / 255, 4) for i in (1, 3, 5)] + [1]
+def fijo(v): return {"a": 0, "k": v}
+
+
+def anim(*k, ease=.42):
+    """anim((cuadro, valor), ...). ease=0 es lineal."""
+    o, i = {"x": [ease], "y": [0 if ease else 0]}, {"x": [1 - ease], "y": [1]}
+    if not ease: o, i = {"x": [.333], "y": [.333]}, {"x": [.667], "y": [.667]}
+    k = [(t, v if isinstance(v, (list, tuple)) else [v]) for t, v in k]
+    return {"a": 1, "k": [{"t": t, "s": list(v), "o": o, "i": i} if n < len(k) - 1 else {"t": t, "s": list(v)} for n, (t, v) in enumerate(k)]}
+
+
+def rep(periodo, *k, desde=0, ease=.42):
+    """Repite k (0 a 1 del período) hasta cubrir la animación."""
+    r = []
+    for n in range(T // periodo): r += [(n * periodo + round(f * periodo), v) for f, v in k if not (n and f == 0)]
+    return anim(*r, ease=ease)
+
+
+def v(x): return x if isinstance(x, dict) else fijo(x)
+def tr(p=(0, 0), a=(0, 0), s=(100, 100), r=0, o=100): return {"ty": "tr", "p": v(p if isinstance(p, dict) else list(p)), "a": v(list(a)), "s": v(s if isinstance(s, dict) else list(s)), "r": v(r), "o": v(o)}
+def g(*it, n="g", **t): return {"ty": "gr", "nm": n, "it": list(it) + [tr(**t)]}
+def fl(c, o=100): return {"ty": "fl", "c": fijo(rgb(c)), "o": v(o), "r": 1}
+def st(c, w): return {"ty": "st", "c": fijo(rgb(c)), "o": fijo(100), "w": fijo(w), "lc": 2, "lj": 2}
+def el(x, y, w, h): return {"ty": "el", "d": 1, "p": fijo([x, y]), "s": fijo([w, h])}
+def rc(x, y, w, h, r): return {"ty": "rc", "d": 1, "p": fijo([x, y]), "s": fijo([w, h]), "r": fijo(r)}
+
+
+def sh(*pts, cerrado=False):
+    """Cada punto: (x, y) o (x, y, entrada_x, entrada_y, salida_x, salida_y) con tangentes relativas."""
+    p = [tuple(q) + (0,) * (6 - len(q)) for q in pts]
+    return {"ty": "sh", "ks": fijo({"i": [[q[2], q[3]] for q in p], "o": [[q[4], q[5]] for q in p], "v": [[q[0], q[1]] for q in p], "c": cerrado})}
+
+
+def capa(n, ind, *it, **t):
+    k = tr(**t); k.pop("ty")
+    for c in ("p", "a", "s"):
+        if not k[c]["a"]: k[c] = fijo(k[c]["k"] + [100 if c == "s" else 0])
+        else:
+            for q in k[c]["k"]: q["s"] = q["s"] + [100 if c == "s" else 0]
+    return {"ddd": 0, "ind": ind, "ty": 4, "nm": n, "sr": 1, "ks": k, "ao": 0, "shapes": list(it), "ip": 0, "op": T, "st": 0, "bm": 0}
+
+
+# ---------- Personaje. El origen está entre los pies ----------
+
+GATO = dict(c="#FFB04D", c2="#E88C2E", claro="#FFF3DF", interior="#FFB9B0")
+OSA = dict(c="#BE8760", c2="#99653F", claro="#F5DFC5", interior="#F2B8A6")
+
+
+def rasgos(quien, q, boca):
+    """Orejas, hocico y adornos. Devuelve lo que va delante de los ojos, en la frente y detrás de la cabeza."""
+    c, c2, claro, inte = q["c"], q["c2"], q["claro"], q["interior"]
+    if boca == "feliz": bo = g(g(el(0, -61.5, 7, 4), fl(ROSA)), g(sh((-7, -70, 0, 0, 4.5, 1.5), (7, -70, -4.5, 1.5, 0, 9), (-7, -70, 0, 9, 0, 0), cerrado=True), fl(TINTA)), n="boca")
+    elif boca == "o": bo = g(el(0, -67, 7, 8), fl(TINTA), n="boca", s=rep(72, (0, [100, 100]), (.5, [80, 60]), (1, [100, 100])), p=(0, -67), a=(0, -67))
+    else: bo = g(sh((-8, -71, 0, 0, 1, 5), (0, -71, -1, 5, 1, 5), (8, -71, -1, 5, 0, 0)), st(TINTA, 2.6), n="boca")
+    if quien == "gato":
+        nariz = g(sh((-4.5, -79), (4.5, -79), (0, -74.5), cerrado=True), fl("#F0787A"), st("#F0787A", 2), n="nariz")
+        big = g(*[sh((s * 19, -75 + 4 * i), (s * 39, -78 + 8 * i)) for s in (-1, 1) for i in (0, 1)], st(claro, 2), n="bigotes")
+        hoc = g(el(-7, -73, 18, 14), el(7, -73, 18, 14), fl(claro), n="hocico")
+        rayas = g(sh((0, -114), (0, -104)), sh((-9, -112), (-7, -104)), sh((9, -112), (7, -104)), sh((-32, -84), (-25, -83)), sh((32, -84), (25, -83)), st(c2, 4), n="rayas")
+        ore = [g(g(sh((s * 24, -106), (s * 24, -118), (s * 14, -110), cerrado=True), fl(inte), st(inte, 3)), g(sh((s * 29, -98), (s * 26, -125), (s * 8, -110), cerrado=True), fl(c), st(c, 7)), n="oreja") for s in (-1, 1)]
+        return [bo, nariz, big, hoc], [rayas], ore
+    nariz = g(g(el(-2, -81.5, 3.5, 2.5), fl(BLANCO, 80)), g(el(0, -80, 11, 8), fl(TINTA)), n="nariz")
+    hoc = g(el(0, -73, 31, 24), fl(claro), n="hocico")
+    lazo = g(g(el(0, 0, 8, 8), fl("#E8487E")), g(sh((0, 0), (-13, -8, 0, 0, -3, 5), (-13, 8, -3, -5, 0, 0), cerrado=True), sh((0, 0), (13, -8, 0, 0, 3, 5), (13, 8, 3, -5, 0, 0), cerrado=True), fl("#FF6F9F"), st("#FF6F9F", 3)), p=(20, -112), r=22, n="lazo")
+    ore = [g(g(el(s * 25, -107, 12, 12), fl(inte)), g(el(s * 25, -108, 24, 24), fl(c)), n="oreja") for s in (-1, 1)]
+    return [bo, nariz, hoc], [lazo], ore
+
+
+def nino(x, y, quien, brazo_i=0, brazo_d=0, salto=0, giro=0, aplasta=(100, 100), pierna_i=0, pierna_d=0, mira=(0, 0), ojos="abiertos", boca="feliz", gorro=False, desfase=0):
+    q = GATO if quien == "gato" else OSA
+    c, c2, claro = q["c"], q["c2"], q["claro"]
+    parp = [(0, [100, 100]), (40 + desfase, [100, 100]), (43 + desfase, [100, 8]), (46 + desfase, [100, 100]), (100 + desfase, [100, 100]), (103 + desfase, [100, 8]), (106 + desfase, [100, 100]), (T, [100, 100])]
+    if ojos == "abiertos":
+        pup = lambda: g(g(el(-2, -3, 3.4, 3.4), fl(BLANCO)), g(el(0, 0, 9, 11), fl(TINTA)), p=mira)
+        ojo = [g(*[g(pup(), p=(s * 13, -91)) for s in (-1, 1)], *[g(el(s * 13, -91, 17, 19), fl(BLANCO)) for s in (-1, 1)], p=(0, -91), a=(0, -91), s=anim(*parp), n="ojos")]
+    else: ojo = [g(sh((s * 14 - 6, -90, 0, 0, 2, 5), (s * 14 + 6, -90, -2, 5, 0, 0)), st(TINTA, 3), n="ojo") for s in (-1, 1)]
+    delante, frente, orejas = rasgos(quien, q, boca)
+    if gorro: frente = [g(g(el(33, -121, 11, 11), fl(BLANCO)), g(rc(0, -109, 46, 9, 4.5), fl(BLANCO)), g(sh((-21, -110, 0, 0, 2, -20), (4, -134, -14, -2, 16, 2), (32, -121, -4, -10, 0, 0), (21, -110, 0, 0, 0, 0), cerrado=True), fl("#6E8FE8")), n="gorro")]
+    mej = [g(el(-26, -76, 10, 7), el(26, -76, 10, 7), fl(ROSA, 80), n="mejillas")]
+    cab = g(*delante, *mej, *ojo, *frente, g(rc(0, -87, 68, 56, 27), fl(c)), g(rc(2, -85, 68, 56, 27), fl(c2)), *orejas, n="cabeza")
+    panuelo = [g(g(sh((-15, -56), (15, -56), (3, -44), cerrado=True), fl("#3E8EDB"), st("#3E8EDB", 5)), n="panuelo")] if quien == "gato" else []
+    cuerpo = g(g(el(0, -34, 28, 34), fl(claro)), g(rc(0, -38, 46, 54, 21), fl(c)), g(rc(2, -37, 46, 54, 21), fl(c2)), n="cuerpo")
+    cola = g(sh((0, 0, 0, 0, 16, 2), (22, -22, 2, 12, -2, -10), (30, -40, -8, 4, 0, 0)), st(c2, 8), p=(17, -20), r=anim((0, -8), (36, 10), (72, -8), (108, 10), (T, -8)), n="cola") if quien == "gato" else g(el(23, -22, 15, 15), fl(c2), n="cola")
+    def brazo(s, r): return g(g(el(s * 19, 16, 13, 13), fl(c)), g(sh((0, 0, 0, 0, s * 8, 6), (s * 18, 14, -s * 4, -2, 0, 0)), st(c2, 9)), p=(s * 20, -52), r=r, n="brazo")
+    def pierna(s, r): return g(g(rc(s * 3, 16, 20, 11, 5.5), fl(c)), g(sh((0, 0), (0, 12)), st(c2, 11)), p=(s * 12, -20), r=r, n="pierna")
+    arriba = g(cab, *panuelo, brazo(-1, brazo_i), brazo(1, brazo_d), cuerpo, pierna(-1, pierna_i), pierna(1, pierna_d), cola, s=aplasta, r=giro, n="pose")
+    return g(g(arriba, p=salto) if isinstance(salto, dict) else arriba, p=(x, y), n=quien)
+
+
+# ---------- Fondos sobrios de 400 x 230, transparentes: solo el piso y unos detalles ----------
+
+PISO, DETALLE = "#22394A", "#2C4A5E"
+
+
+def dia():
+    mota = lambda x, y, r, d: g(el(0, 0, r, r), fl(DETALLE), p=anim((0, [x, y]), (72, [x, y - d]), (T, [x, y])), n="detalle")
+    mas = lambda x, y, d: g(sh((-6, 0), (6, 0)), sh((0, -6), (0, 6)), st(DETALLE, 4), p=(x, y), r=anim((0, 0), (72, d), (T, 0)), n="detalle")
+    return [mota(36, 96, 14, 8), mota(366, 120, 10, 7), mota(196, 26, 9, -6), mas(62, 40, 45), mas(346, 52, -45), g(el(200, 208, 372, 30), fl(PISO), n="piso")]
+
+
+def noche():
+    est = [g(sh((0, -5, 0, 0, 1, 4), (5, 0, -4, -1, -4, 1), (0, 5, 1, -4, -1, -4), (-5, 0, 4, 1, 4, -1), cerrado=True), fl("#FFE7A3"), p=(x, y), s=anim((0, [e, e]), (36 + 12 * (i % 4), [e * .4, e * .4]), (T, [e, e])), n="estrella") for i, (x, y, e) in enumerate(((40, 64, 120), (104, 30, 90), (262, 40, 100), (382, 112, 90)))]
+    luna = g(sh((8, -24, 0, 0, -10, 8), (24, 10, -16, 4, -6, 11), (-2, 25, 11, 0, -14, 0), (-27, 0, 0, 14, 0, -15), (8, -24, -15, -4, 0, 0), cerrado=True), fl("#FFE7A3"), p=anim((0, [338, 52]), (72, [338, 57]), (T, [338, 52])), n="luna")
+    return est + [luna, g(el(200, 214, 372, 28), fl(PISO), n="piso")]
+
+
+def notas(c, x, y, t0, dx):
+    """Nota musical que sube y se desvanece; en el corte es invisible."""
+    f = [(0, 0), (t0, 0), (t0 + 12, 100), (t0 + 40, 100), (t0 + 56, 0), (T, 0)]
+    return g(g(el(0, 0, 11, 8), fl(c)), g(sh((4.5, -1), (4.5, -20), (13, -16)), st(c, 3)), p=anim((0, [x, y]), (t0, [x, y]), (t0 + 56, [x + dx, y - 62]), (T, [x + dx, y - 62])), o=anim(*f), n="nota")
+
+
+# ---------- Escenas ----------
+
+def pelota():
+    # La pelota va y vuelve cada 48 cuadros; 24 por tramo.
+    X = rep(48, (0, [148, 0]), (.5, [252, 0]), (1, [148, 0]), ease=0)
+    y = []
+    for n in range(7):
+        y.append((n * 24, [0, 118]))
+        if n < 6: y.append((n * 24 + 12, [0, 52]))
+    ky = anim(*y)["k"]
+    for n, q in enumerate(ky[:-1]):
+        q["o"], q["i"] = ({"x": [.33], "y": [.6]}, {"x": [.67], "y": [1]}) if n % 2 == 0 else ({"x": [.33], "y": [0]}, {"x": [.67], "y": [.4]})
+    bola = g(g(g(g(el(-4, -5, 6, 6), fl(BLANCO, 80)), g(sh((-12, -5, 0, 0, 8, 5), (12, -5, -8, 5, 0, 0)), sh((-12, 6, 0, 0, 8, -5), (12, 6, -8, -5, 0, 0)), st(BLANCO, 3)), g(el(0, 0, 28, 28), fl("#4D8DF0")), r=rep(48, (0, 0), (.5, 180), (1, 0), ease=0)), p={"a": 1, "k": ky}), p=X, n="pelota")
+    ini = (0, [108, 90]), (.17, [100, 100]), (.83, [98, 103]), (1, [108, 90])
+    med = (0, [100, 100]), (.33, [98, 103]), (.5, [108, 90]), (.67, [100, 100]), (1, [100, 100])
+    m = rep(48, (0, [-3, 1]), (.25, [0, -3]), (.5, [3, 1]), (.75, [0, -3]), (1, [-3, 1]))
+    a = nino(106, 206, "gato", brazo_i=rep(48, (0, 10), (.5, 50), (1, 10)), brazo_d=rep(48, (0, -75), (.25, -20), (.75, -30), (1, -75)), aplasta=rep(48, *ini), giro=rep(48, (0, 5), (.3, 0), (.7, -3), (1, 5)), mira=m)
+    b = nino(294, 206, "osa", brazo_d=rep(48, (0, -50), (.5, -10), (1, -50)), brazo_i=rep(48, (0, 30), (.25, 30), (.5, 75), (.75, 20), (1, 30)), aplasta=rep(48, *med), giro=rep(48, (0, 3), (.3, 3), (.5, -5), (.8, 0), (1, 3)), mira=m, desfase=18)
+    return [capa("pelota", 1, bola), capa("personajes", 2, a, b), capa("fondo", 3, *dia())]
+
+
+def libro():
+    lee = rep(72, (0, [-3, 3]), (.45, [3, 3]), (.55, [-3, 4]), (1, [-3, 3]))
+    a = nino(152, 208, "gato", brazo_d=-8, brazo_i=30, mira=lee, giro=anim((0, 3), (72, 1), (T, 3)), boca="feliz")
+    b = nino(248, 208, "osa", brazo_i=8, brazo_d=-30, mira=lee, giro=anim((0, -3), (72, -1), (T, -3)), desfase=24)
+    hoja = lambda s, c: sh((0, 0, 0, 0, s * 14, -9), (s * 44, -5, -s * 12, -5, 0, 0), (s * 44, 34, 0, 0, -s * 12, -5), (0, 40, s * 14, -9, 0, 0), cerrado=True)
+    lin = lambda s: g(*[sh((s * 10, 8 + i * 8, 0, 0, s * 8, -4), (s * 36, 5 + i * 8, -s * 8, -3, 0, 0)) for i in range(3)], st("#C9D6DC", 2.5))
+    pasa = g(g(hoja(1, 0), fl("#F4F0E2")), p=(200, 162), s=anim((0, [100, 100]), (50, [100, 100]), (66, [0, 104]), (82, [-100, 100]), (T - 1, [-100, 100]), (T, [100, 100])), o=anim((0, 100), (82, 100), (88, 0), (T - 4, 0), (T, 100)), n="hoja")
+    lib = [pasa, g(lin(-1), lin(1), p=(200, 162)), g(hoja(-1, 0), hoja(1, 0), fl(BLANCO), p=(200, 162)), g(rc(200, 182, 98, 46, 7), fl("#7A5CE0"), n="tapa")]
+    ideas = []
+    for n, (x, c, t0) in enumerate(((176, AMAR, 6), (204, "#FF7FA8", 42), (226, "#A48BFF", 78))):
+        ideas.append(g(sh((0, -9), (2.6, -2.8), (9, -2.6), (4, 1.6), (5.6, 8), (0, 4.4), (-5.6, 8), (-4, 1.6), (-9, -2.6), (-2.6, -2.8), cerrado=True), fl(c), st(c, 3), p=anim((0, [x, 140]), (t0, [x, 140]), (t0 + 58, [x + (n - 1) * 26, 44]), (T, [x + (n - 1) * 26, 44])),
+                       o=anim((0, 0), (t0, 0), (t0 + 12, 100), (t0 + 42, 100), (t0 + 58, 0), (T, 0)), r=anim((0, 0), (T, 90)), n="estrella"))
+    return [capa("libro", 1, *lib), capa("personajes", 2, a, b), capa("ideas", 3, *ideas), capa("fondo", 4, *dia())]
+
+
+def baile():
+    def d(x, quien, s, des):
+        sal = (0, [0, 0]), (.25, [0, -16]), (.5, [0, 0]), (.75, [0, -16]), (1, [0, 0])
+        return nino(x, 206, quien, salto=rep(48, *sal), giro=rep(48, (0, 0), (.25, 7 * s), (.5, 0), (.75, -7 * s), (1, 0)), aplasta=rep(48, (0, [107, 91]), (.25, [96, 105]), (.5, [107, 91]), (.75, [96, 105]), (1, [107, 91])),
+                    brazo_i=rep(48, (0, 40), (.25, 115), (.5, 40), (.75, 80), (1, 40)), brazo_d=rep(48, (0, -40), (.25, -80), (.5, -40), (.75, -115), (1, -40)),
+                    pierna_i=rep(48, (0, 0), (.25, 24 * s), (.5, 0), (.75, 4), (1, 0)), pierna_d=rep(48, (0, 0), (.25, -4), (.5, 0), (.75, -24 * s), (1, 0)), desfase=des)
+    n = [notas("#A48BFF", 40, 128, 4, -14), notas(CORAL2, 200, 104, 40, 10), notas("#6FC3FF", 356, 130, 76, 12), notas("#A48BFF", 196, 110, 84, -14)]
+    return [capa("notas", 1, *n), capa("personajes", 2, d(130, "gato", 1, 0), d(270, "osa", -1, 20)), capa("fondo", 3, *dia())]
+
+
+def dormir():
+    res = lambda f: anim((0, [100, 100]), (72, [100 + f, 100 + f]), (T, [100, 100]))
+    a = nino(140, 214, "gato", ojos="cerrados", boca="o", gorro=True, giro=5, aplasta=res(3))
+    b = nino(262, 214, "osa", ojos="cerrados", boca="calma", giro=-6, aplasta=res(-2))
+    manta = [g(*[g(el(x, y, 9, 9), fl("#9FB8FF")) for x, y in ((92, 196), (150, 206), (206, 194), (262, 207), (312, 196))], n="lunares"), g(rc(201, 174, 290, 13, 6.5), fl("#DCE6FF")), g(sh((56, 176, 0, 0, 70, -8), (346, 176, -70, 8, 0, 0), (346, 212, 0, 0, 0, 7), (334, 222, 7, 0, 0, 0), (68, 222, 0, 0, -7, 0), (56, 212, 0, 7, 0, 0), cerrado=True), fl("#6E8FE8"))]
+    z = []
+    for n, t0 in enumerate((2, 44, 84)):
+        z.append(g(sh((-5, -6), (5, -6), (-5, 6), (5, 6)), st(BLANCO, 3.4), p=anim((0, [184, 84]), (t0, [184, 84]), (t0 + 58, [212 + 6 * n, 26]), (T, [212 + 6 * n, 26])), s=anim((0, [60, 60]), (t0, [60, 60]), (t0 + 58, [130, 130]), (T, [130, 130])),
+                   o=anim((0, 0), (t0, 0), (t0 + 14, 100), (t0 + 40, 100), (t0 + 58, 0), (T, 0)), n="z"))
+    return [capa("z", 1, *z), capa("manta", 2, g(*manta, p=(201, 222), a=(201, 222), s=anim((0, [100, 100]), (72, [100, 104]), (T, [100, 100])))), capa("personajes", 3, a, b), capa("fondo", 4, *noche())]
+
+
+def candado():
+    sal = lambda f: anim((0, -f), (36, f), (72, -f), (108, f), (T, -f))
+    a = nino(92, 206, "gato", brazo_i=sal(18), brazo_d=-15, mira=(2.5, 0)); b = nino(308, 206, "osa", brazo_d=sal(18), brazo_i=15, mira=(-2.5, 0), desfase=20)
+    cara = [g(g(el(s * 13 - 1.5, 7, 3.4, 3.4), fl(BLANCO)), g(el(s * 13, 10, 9, 11), fl(TINTA)), p=(s * 13, 10), a=(s * 13, 10), s=anim((0, [100, 100]), (60, [100, 100]), (63, [100, 8]), (66, [100, 100]), (T, [100, 100]))) for s in (-1, 1)]
+    cara += [g(el(-23, 21, 9, 6), el(23, 21, 9, 6), fl(ROSA, 85)), g(sh((-6, 22, 0, 0, 3, 5), (6, 22, -3, 5, 0, 0)), st(TINTA, 3))]
+    can = g(*cara, g(rc(0, 16, 78, 62, 18), fl("#6FA8FF")), g(rc(3, 18, 78, 62, 18), fl("#4A83DE")), g(sh((-20, -12), (-20, -26, 0, 0, 0, -28), (20, -26, 0, -28, 0, 0), (20, -12)), st("#EAF1F6", 11)), p=anim((0, [200, 150]), (36, [200, 142]), (72, [200, 150]), (108, [200, 142]), (T, [200, 150])), r=anim((0, -3), (36, 0), (72, 3), (108, 0), (T, -3)), n="candado")
+    return [capa("candado", 1, can), capa("personajes", 2, a, b), capa("fondo", 3, *dia())]
+
+
+def reloj():
+    """Despertador de 200 x 200 con fondo transparente. La app escribe el número en el centro."""
+    c = 100
+    camp = lambda s: g(sh((-17, 6, 0, 0, 0, -22), (17, 6, 0, -22, 0, 0), cerrado=True), fl(CORAL), p=(c + s * 44, 40), r=s * 38)
+    pie = lambda s: sh((c + s * 42, 160), (c + s * 56, 182))
+    ojos = [g(g(el(s * 15 - 2, -4, 4, 4), fl(BLANCO)), g(el(s * 15, 0, 11, 14), fl(TINTA)), p=(c + s * 15, 78), a=(s * 15, 0), s=anim((0, [100, 100]), (54, [100, 100]), (57, [100, 8]), (60, [100, 100]), (T, [100, 100]))) for s in (-1, 1)]
+    cu = g(*ojos, g(el(c - 30, 92, 11, 7), el(c + 30, 92, 11, 7), fl(ROSA)), g(el(c, 108, 122, 122), fl(BLANCO)), g(el(c, 108, 146, 146), fl(AMAR)), g(pie(-1), pie(1), st(AMAR2, 12)), camp(-1), camp(1),
+           p=(c, 180), a=(c, 180), r=rep(24, (0, -4), (.5, 4), (1, -4)), s=rep(24, (0, [100, 100]), (.5, [103, 97]), (1, [100, 100])), n="reloj")
+    return [capa("reloj", 1, cu)]
+
+
+if __name__ == "__main__":
+    RAW.mkdir(exist_ok=True)
+    for f, w, h in ((pelota, 400, 230), (libro, 400, 230), (baile, 400, 230), (dormir, 400, 230), (candado, 400, 230), (reloj, 200, 200)):
+        n = f.__name__
+        d = json.dumps({"v": "5.7.4", "fr": 30, "ip": 0, "op": T, "w": w, "h": h, "nm": n, "ddd": 0, "assets": [], "layers": f(), "markers": [], "meta": {"g": "Pausa TV", "a": "Samuel Dedios"}}, separators=(",", ":"))
+        (AQUI / f"{n}.json").write_text(d)
+        with zipfile.ZipFile(RAW / f"{n}.lottie", "w", zipfile.ZIP_DEFLATED) as z:
+            for ruta, t in (("manifest.json", json.dumps({"version": "1.0", "generator": "Pausa TV", "author": "Samuel Dedios", "animations": [{"id": n, "loop": True, "autoplay": True, "speed": 1}]})), (f"animations/{n}.json", d)):
+                i = zipfile.ZipInfo(ruta, (2026, 1, 1, 0, 0, 0)); i.compress_type = zipfile.ZIP_DEFLATED; z.writestr(i, t)

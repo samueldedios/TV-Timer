@@ -4,10 +4,8 @@ import android.app.Notification;
 import android.app.Service;
 import android.app.usage.UsageEvents;
 import android.app.usage.UsageStatsManager;
-import android.content.BroadcastReceiver;
 import android.content.Context;
 import android.content.Intent;
-import android.content.IntentFilter;
 import android.os.Build;
 import android.os.Handler;
 import android.os.IBinder;
@@ -26,12 +24,7 @@ public class Vigia extends Service implements Anfitrion {
     private String app = "";
     private long visto, sinAcceso;
     static boolean vivo;
-    private boolean iniciado, protector;
-
-    /** El protector de pantalla no cambia la app en primer plano; sin esto seguiría contando. */
-    private final BroadcastReceiver suenos = new BroadcastReceiver() {
-        @Override public void onReceive(Context c, Intent i) { protector = Intent.ACTION_DREAMING_STARTED.equals(i.getAction()); }
-    };
+    private boolean iniciado, falta;
 
     static void iniciar(Context c) {
         Intent i = new Intent(c, Vigia.class);
@@ -57,20 +50,30 @@ public class Vigia extends Service implements Anfitrion {
             control.soltar(this);
             return;
         }
-        if (!Permisos.superponer(this) || !Permisos.uso(this)) return;
+        boolean uso = Permisos.uso(this);
         if (!Permisos.completa(this)) {
+            boolean listo = uso && Permisos.superponer(this), tuvo = control.datos.p.getBoolean("tuvoDirecta", false);
+            if (listo && !tuvo) control.datos.p.edit().putBoolean("tuvoDirecta", true).apply();
+            if (falta != (tuvo && !listo)) {
+                falta = tuvo && !listo;
+                ((android.app.NotificationManager) getSystemService(NOTIFICATION_SERVICE)).notify(1, aviso());
+            }
+            // Sin "Acceso a uso" no se sabe qué app se ve: se bloquea todo el TV hasta que entre un adulto.
+            control.reglas.sinUso = tuvo && !uso;
             control.reglas.manipulado = false;
+            if (!Permisos.superponer(this) || (!uso && !tuvo)) return;
+            if (!uso) { control.paso(this, ""); return; }
             mirarUso();
-            control.paso(this, protector ? "dream" : app);
+            control.paso(this, app);
             return;
         }
-        if (!control.datos.p.getBoolean("tuvoAcceso", false)) return;
+        if (!uso || !Permisos.superponer(this) || !control.datos.p.getBoolean("tuvoAcceso", false)) return;
         // Tras encender el TV, Accesibilidad tarda unos segundos en conectarse.
         if (sinAcceso == 0) sinAcceso = t;
         if (t - sinAcceso < 30000) return;
         control.reglas.manipulado = true;
         mirarUso();
-        control.paso(this, protector ? "dream" : app);
+        control.paso(this, app);
     }
 
     private void mirarUso() {
@@ -88,18 +91,19 @@ public class Vigia extends Service implements Anfitrion {
     @Override public void onCreate() {
         super.onCreate();
         control = Control.de(this);
+        // Cada 15 minutos comprueba que el servicio siga vivo, por si el sistema lo cerró.
+        ((android.app.AlarmManager) getSystemService(ALARM_SERVICE)).setInexactRepeating(android.app.AlarmManager.ELAPSED_REALTIME,
+                SystemClock.elapsedRealtime() + 900000, 900000, android.app.PendingIntent.getBroadcast(this, 1, new Intent(this, Arranque.class),
+                        android.app.PendingIntent.FLAG_UPDATE_CURRENT | (Build.VERSION.SDK_INT >= 23 ? android.app.PendingIntent.FLAG_IMMUTABLE : 0)));
         try {
             startForeground(1, aviso());
         } catch (RuntimeException e) {
             // Desde Android 12 el sistema puede negarlo si reinicia el servicio en segundo plano.
-            // Accesibilidad sigue activa; el respaldo vuelve al abrir la app o al encender el TV.
+            // En la edición completa, Accesibilidad sigue activa. En la directa se reintenta con la alarma.
             Log.w("PausaTV", "respaldo no permitido ahora", e);
             stopSelf();
             return;
         }
-        IntentFilter f = new IntentFilter(Intent.ACTION_DREAMING_STARTED);
-        f.addAction(Intent.ACTION_DREAMING_STOPPED);
-        registerReceiver(suenos, f);
         iniciado = true;
         vivo = true;
         h.post(ciclo);
@@ -112,13 +116,13 @@ public class Vigia extends Service implements Anfitrion {
     }
     @Override public void onDestroy() {
         h.removeCallbacks(ciclo);
-        if (iniciado) { unregisterReceiver(suenos); vivo = false; control.guardar(); }
+        if (iniciado) { vivo = false; control.guardar(); }
         control.soltar(this); super.onDestroy(); }
     @Override public IBinder onBind(Intent i) { return null; }
 
     private Notification aviso() {
         Notification.Builder b = new Notification.Builder(this).setSmallIcon(R.drawable.icono_aviso)
-                .setContentTitle("Pausa TV").setContentText(Idioma.t(this, R.string.control_activo));
+                .setContentTitle("Pausa TV").setContentText(Idioma.t(this, falta ? R.string.permiso_quitado : R.string.control_activo));
         if (Build.VERSION.SDK_INT >= 26) try {
             Class<?> c = Class.forName("android.app.NotificationChannel");
             Object canal = c.getConstructor(String.class, CharSequence.class, int.class).newInstance("control", Idioma.t(this, R.string.canal_aviso), 2);

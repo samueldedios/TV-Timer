@@ -1,6 +1,6 @@
 """Genera los banners y las recreaciones de pantalla del README (pip install playwright).
 
-Los textos salen de res/values*/strings.xml; tamaños y colores, de Control.java y MainActivity.java.
+Los textos salen de res/values*/strings.xml; medidas y colores, de Ui.java, Control.java y MainActivity.java.
 No son capturas de un TV: para tomarlas, usa docs/capturas.sh.
 """
 import pathlib
@@ -8,27 +8,46 @@ import xml.etree.ElementTree as ET
 from playwright.sync_api import sync_playwright
 
 SALIDA = pathlib.Path(__file__).parent / "img"
-BASE = """<style>*{box-sizing:border-box;margin:0}body{width:%dpx;height:%dpx;background:#0F2230;color:#fff;font-family:Roboto,sans-serif;overflow:hidden}
-.v{height:100%%;display:flex;flex-direction:column;align-items:center;justify-content:center}.m{justify-content:flex-start;padding:28px 48px}
-.t{padding:6px 8px;text-align:center}.c{padding:10px 14px;text-align:center}.f{display:flex;align-items:center}
-.b{width:520px;height:40px;margin:4px;background:#5A595B;border-radius:2px;font-size:18px;font-weight:500;white-space:nowrap;display:flex;align-items:center;justify-content:center;flex:none;box-shadow:0 2px 3px #0006}
-.b.s{width:56px}.foco{background:#8b8a8d}.g{color:#B9CCD8}.a{color:#FFC857}
-.d{width:60px;height:72px;margin:0 6px;border-radius:10px;border:2px solid #3A5568;background:#1B3242;font-size:34px;display:flex;align-items:center;justify-content:center}
-.d.x{border-color:#FFC857;background:#2B5C7A}</style>"""
+BASE = """<style>*{box-sizing:border-box;margin:0}body{width:%dpx;height:%dpx;background:#14222C;color:#F2F6F7;font-family:Roboto,sans-serif;overflow:hidden}
+.p{display:flex;height:100%%}.l{width:330px;flex:none;background:#0F2230;padding:44px 28px 28px 48px}.r{flex:1;padding:28px 48px 28px 28px;display:flex;flex-direction:column;justify-content:center;min-width:0}
+.h{font-size:30px;font-weight:500;color:#FFC857;margin:6px 0 10px;line-height:1.17}.d{font-size:16px;color:#B9CCD8;line-height:22px;white-space:pre-line}.g{color:#B9CCD8}.a{color:#FFC857}
+.f{display:flex;align-items:center;min-height:52px;padding:8px 20px;background:#1A3141;border-radius:12px;margin-bottom:8px}.f>div:first-child{flex:1}.f b{font-size:18px;font-weight:500;display:block}
+.f small{font-size:14px;color:#B9CCD8;display:block;white-space:pre-line;line-height:18px}.f span{font-size:17px;color:#FFC857;margin-left:16px}.f span.si,.f span.no{font-size:15px;padding:4px 14px;border-radius:14px;background:#FFC857;color:#0F2230}.f span.no{background:#2C4A5D;color:#F2F6F7}
+.foco{background:#F2F6F7!important;color:#0F2230;transform:scale(1.025)}.foco small{color:#48606E!important}.foco span:not(.si){color:#0F2230!important}.foco span.no{background:#CBD8DE}
+.c{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}.k{height:104px;background:#1A3141;border-radius:14px;padding:8px 12px 8px 16px;display:flex;flex-direction:column;justify-content:center;min-width:0}
+.k svg{width:30px;height:30px;stroke:#FFC857;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}.k b{font-size:16px;font-weight:500;margin-top:6px;white-space:nowrap}.k small{font-size:14px;color:#B9CCD8;height:17px;white-space:nowrap}.k.foco{transform:scale(1.05)}.k.foco svg{stroke:#0F2230}
+.b{height:8px;border-radius:4px;background:#2C4A5D;margin:8px 0 4px;overflow:hidden}.b i{display:block;height:8px;border-radius:4px;background:#FFC857}
+.s{font-size:15px;font-weight:500;color:#FFC857;margin:12px 0 6px 4px}.m{font-size:14px;color:#B9CCD8;margin-top:18px}.n{font-size:20px;font-weight:500}.pill{display:inline-block;margin-top:16px;padding:5px 14px;border-radius:14px;background:#9BE3B0;color:#0F2230;font-size:15px;font-weight:500}
+.v{height:100%%;display:flex;flex-direction:column;align-items:center;justify-content:center}.t{padding:10px 14px;text-align:center}
+.x{width:60px;height:72px;margin:0 6px;border-radius:10px;border:2px solid #3A5568;background:#1B3242;font-size:34px;display:flex;align-items:center;justify-content:center}.x.o{border-color:#FFC857;background:#2B5C7A}
+.e{font-size:20px;padding:14px 22px;margin:0 6px;border-radius:12px;background:#1A3141}.e.foco{transform:scale(1.05)}</style>"""
+ANDROID = "{http://schemas.android.com/apk/res/android}"
 
 
-def t(s, sp, c="", k="t"): return f'<div class="{k} {c}" style="font-size:{sp}px">{s}</div>'
-def b(s, foco=False): return f'<div class="b{" foco" if foco else ""}">{s}</div>'
-def fila(s): return f'<div class="f"><div class="b s">−</div><div class="t" style="width:440px;font-size:20px">{s}</div><div class="b s">+</div></div>'
+def icono(n):
+    p = ET.parse(SALIDA.parents[1] / f"res/drawable/i_{n}.xml").getroot().find("path").get(ANDROID + "pathData")
+    return f'<svg viewBox="0 0 24 24"><path d="{p}"/></svg>'
 
 
-def bloqueo(titulo, mensaje, cuenta, medio, ayuda):
-    return '<div class="v">' + t(titulo, 24, "a", "c") + t(mensaje, 44, "", "c") + t(cuenta, 30, "g", "c") + medio + t(ayuda, 16, "g", "c") + "</div>"
+def t(s, sp, c=""): return f'<div class="t {c}" style="font-size:{sp}px">{s}</div>'
+def ficha(i, s, v="", f=False): return f'<div class="k{" foco" if f else ""}">{icono(i)}<b>{s}</b><small>{v}</small></div>'
+def barra(f): return f'<div class="b"><i style="width:{f * 100}%"></i></div>'
+
+
+def fila(s, v="", sub="", f=False, ajuste=False, on=None, b=None):
+    v = f"‹ &nbsp; {v} &nbsp; ›" if ajuste and f else v
+    c = "" if on is None else f' class="{"si" if on else "no"}"'
+    return f'<div class="f{" foco" if f else ""}"><div><b>{s}</b>{f"<small>{sub}</small>" if sub else ""}{barra(b) if b is not None else ""}</div>{f"<span{c}>{v}</span>" if v else ""}</div>'
+
+
+def paneles(titulo, desc, derecha, extra="", volver=True):
+    return (f'<div class="p"><div class="l">{"<div class=g style=font-size:15px>‹ &nbsp;Pausa TV</div>" if volver else ""}<div class="h">{titulo}</div>'
+            f'<div class="d">{desc}</div>{extra}</div><div class="r">{derecha}</div></div>')
 
 
 def pantallas(carpeta):
     raiz = ET.parse(SALIDA.parents[1] / f"res/{carpeta}/strings.xml").getroot()
-    S = {e.get("name"): (e.text or "").replace("\\'", "'") for e in raiz if e.tag == "string"}
+    S = {e.get("name"): (e.text or "").replace("\\'", "'").replace("\\n", "\n") for e in raiz if e.tag == "string"}
     P = {e.get("name"): [x.text for x in e] for e in raiz if e.tag == "plurals"}
 
     def x(k, *v):
@@ -39,24 +58,22 @@ def pantallas(carpeta):
 
     def pl(k, n): return P[k][n != 1].replace("%d", str(n))
     def dur(m): return pl("minutos", m) if m < 60 else pl("horas", m // 60) if m % 60 == 0 else x("dur_y", pl("horas", m // 60), pl("minutos", m % 60))
-    def uso(n, u, q, p=None): return f"{x('r_usado', n, dur(u))}, {x('r_quedan', dur(q))}" + (f", {pl('pausas', p)}" if p else "")
-    ciclo = (S["fin_youtube"], x("vuelve_en", dur(120)))
-    pin = '<div class="f">' + "".join(f'<div class="d{" x" if i == 2 else ""}">{y}</div>' for i, y in enumerate(["•", "•", "4", ""])) + "</div>"
-    extra = '<div class="f">' + "".join(
-        f'<div class="c" style="font-size:22px;background:{"#FFC857;color:#0F2230" if i == 1 else "#1B3242"}">{y}</div>'
-        for i, y in enumerate(["+15 min", "+30 min", "+60 min", S["quitar_bloqueo"]])) + "</div>"
-    menu = ["hoy", "limites_app", "total_tv", "yt_sesion", "hora_dormir", "una_mas", "bloquear_ya", "shorts_canales", "servidor"]
+    def uso(n, u, q, p=None, f=False): return fila(n, dur(u), x("r_quedan", dur(q)) + (f", {pl('pausas', p)}" if p else ""), f, b=u / (u + q))
+    def perfil(n, a, b, c, d, f=False): return fila(S[f"perfil_{n}"], sub=x("perfil_d", dur(a), dur(b), c, d), f=f)
+    lado = f'<div class="pill">{S["activa"]}</div><div class="m">{S["usado_hoy"]}</div><div class="n">{dur(65)}</div>{barra(.54)}<div class="m">{S["sesion_yt"]}</div><div class="n">{x("r_quedan", dur(10))}</div>{barra(.67)}'
+    on, off = S["activado"], S["desactivado"]
     return {
-        "bloqueo": bloqueo(*ciclo, "2:00:00", "", S["padres"]),
-        "pin": bloqueo(*ciclo, "1:59:41", pin, S["ayuda_pin"]),
-        "tiempo-extra": bloqueo(*ciclo, "1:59:33", extra, S["elige"]),
-        "menu": '<div class="v m">' + t("Pausa TV", 28, "a") + f'<div class="t" style="font-size:18px;color:#9BE3B0">{S["activa"]}</div>'
-                + "".join(b(S[k], k == "hoy") for k in menu) + "</div>",
-        "limites": '<div class="v">' + t("YouTube", 28, "a") + b(S["horario_2"], True) + fila(x("fila", S["lun_vie"], dur(60)))
-                   + fila(x("fila", S["sab_dom"], dur(90))) + t(S["nota_app"], 16, "g") + "</div>",
-        "hoy": '<div class="v">' + t(S["hoy"], 28, "a") + t(uso("TV", 65, 55), 22) + t(x("antes_descanso", dur(10)), 20)
-               + t(uso("YouTube", 20, 40, 2), 18, "g") + t(uso("Netflix", 45, 15, 1), 18, "g")
-               + t(x("reinicia", "04:00"), 16, "g") + b(S["volver"], True) + "</div>"}
+        "menu": paneles("Pausa TV", S["d_menu"], '<div class="c">' + ficha("hoy", S["f_hoy"], dur(65)) + ficha("unamas", S["una_mas_t"]) + ficha("bloquear", S["f_bloquear"])
+                + ficha("youtube", "YouTube", "30 / 120 min", True) + ficha("apps", S["f_apps"], pl("con_limite", 3)) + ficha("tv", S["f_tv"], dur(120))
+                + ficha("dormir", S["f_dormir"], "20:30 / 22:00") + ficha("rapida", S["rapida"]) + ficha("permisos", S["f_permisos"], S["listo"])
+                + ficha("idioma", S["idioma"], S["f_auto"]) + ficha("servidor", S["f_servidor"], off) + "</div>", lado, False),
+        "rapida": paneles(S["rapida"], S["d_rapida"], perfil(1, 20, 180, "20:00", "21:00") + perfil(2, 30, 120, "20:30", "22:00", True) + perfil(3, 60, 60, "22:00", "23:00") + fila(S["perfil_no"])),
+        "youtube": paneles(S["yt_sesion"], S["ciclo_nota"] + "\n\n" + S["d_ajuste"], fila(S["yt_sesion"], on, on=True) + fila(S["sesion"], dur(30), f=True, ajuste=True) + fila(S["descanso"], dur(120)) + fila(S["probar"]) + fila(S["sesion_cero"])),
+        "limites": paneles("YouTube", S["nota_app"] + "\n\n" + S["d_ajuste"], fila(S["lun_vie"], dur(60), f=True, ajuste=True) + fila(S["sab_dom"], dur(90)) + fila(S["horario"], S["horario_2"])),
+        "dormir": paneles(S["hora_dormir"], S["d_dormir"] + "\n\n" + S["d_ajuste"], f'<div class="s" style="margin-top:0">{S["noches_semana"]}</div>' + fila(S["se_apaga"], "20:30", f=True, ajuste=True) + fila(S["abre"], "07:00")
+                          + f'<div class="s">{S["noches_finde"]}</div>' + fila(S["se_apaga"], "22:00") + fila(S["abre"], "08:00")),
+        "hoy": paneles(S["hoy"], S["d_hoy"] + "\n" + x("reinicia", "04:00"), uso("TV", 65, 55, f=True) + uso("Netflix", 45, 15, 1) + uso("YouTube", 20, 40, 2)),
+        "permisos": paneles(S["permisos_pin"], S["d_permisos"], fila(S["p_sobre_ob"], on, on=True) + fila(S["p_uso_ob"], off, f=True, on=False) + fila(S["reinicio_dia"], "04:00") + fila(S["cambiar_pin"]))}
 
 
 LEMAS = {"es": ("Tiempo de TV con reglas claras", "Control de apps del TV box, para madres y padres"),
