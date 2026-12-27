@@ -1,5 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="app">Pausa TV</string>
-    <string name="descripcion">Detecta qué app está en pantalla para medir su tiempo y muestra la pantalla de bloqueo al llegar al límite. Los datos se quedan en el TV: la app no tiene permiso de Internet.</string>
+    <string name="descripcion">Detecta qué app está en pantalla para medir su tiempo y muestra la pantalla de bloqueo al llegar al límite. Los datos se quedan en el TV, salvo que actives el envío a tu propio servidor.</string>
+    <color name="noche">#0F2230</color>
 </resources>

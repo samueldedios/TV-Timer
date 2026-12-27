@@ -72,7 +72,15 @@ public class Vigia extends Service implements Anfitrion {
     @Override public void onCreate() {
         super.onCreate();
         control = Control.de(this);
-        startForeground(1, aviso());
+        try {
+            startForeground(1, aviso());
+        } catch (RuntimeException e) {
+            // Desde Android 12 el sistema puede negarlo si reinicia el servicio en segundo plano.
+            // Accesibilidad sigue activa; el respaldo vuelve al abrir la app o al encender el TV.
+            Log.w("PausaTV", "respaldo no permitido ahora", e);
+            stopSelf();
+            return;
+        }
         h.post(ciclo);
     }
 
@@ -81,7 +89,7 @@ public class Vigia extends Service implements Anfitrion {
     @Override public IBinder onBind(Intent i) { return null; }
 
     private Notification aviso() {
-        Notification.Builder b = new Notification.Builder(this).setSmallIcon(R.drawable.icono)
+        Notification.Builder b = new Notification.Builder(this).setSmallIcon(R.drawable.icono_aviso)
                 .setContentTitle("Pausa TV").setContentText("Control de tiempo activo");
         if (Build.VERSION.SDK_INT >= 26) try {
             Class<?> c = Class.forName("android.app.NotificationChannel");

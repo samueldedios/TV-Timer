@@ -1,0 +1,14 @@
+# configuration.yaml. En secrets.yaml:  pausa_token: "Bearer TU_PAUSA_TOKEN_LECTURA"
+rest:
+  - resource: http://192.168.1.50:8088/v1/estado
+    scan_interval: 60
+    headers:
+      Authorization: !secret pausa_token
+    sensor:
+      - name: "TV sala uso hoy"
+        unique_id: pausatv_sala_uso
+        unit_of_measurement: min
+        value_template: "{{ (value_json | selectattr('dispositivo','eq','sala') | first).tv_usado_s // 60 }}"
+      - name: "TV sala bloqueo"
+        unique_id: pausatv_sala_bloqueo
+        value_template: "{{ (value_json | selectattr('dispositivo','eq','sala') | first).bloqueo }}"
