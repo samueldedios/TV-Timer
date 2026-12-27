@@ -41,10 +41,12 @@ final class Control {
     }
 
     private static final String[] OPCIONES = {"+15 min", "+30 min", "+60 min", "Quitar bloqueo"};
+    static final String[] MOTIVOS = {"ninguno", "manual", "ciclo", "dormir", "total_tv", "app", "permiso"};
     private static final long[] EXTRA = {15 * Reglas.MIN, 30 * Reglas.MIN, 60 * Reglas.MIN, -1};
 
     final Datos datos;
     final Reglas reglas = new Reglas();
+    final Enlace enlace;
     private final Reloj reloj = new Reloj();
     private final Context cx;
     private final AudioManager audio;
@@ -83,6 +85,7 @@ final class Control {
         reloj.desfase = datos.p.getLong("desfase", 0);
         datos.cargar(reglas);
         cargarContenido();
+        enlace = new Enlace(c, this);
         long t = ahora();
         reglas.motor.reanudar(t, SystemClock.elapsedRealtime());
     }
@@ -129,15 +132,16 @@ final class Control {
         if (tipo != Reglas.LIBRE) {
             quitarBanner();
             if (capa != null && (dueno != a || tipoCapa != tipo)) quitarCapa();
-            if (capa == null) { mostrarCapa(a); guardar(); }
+            if (capa == null) { mostrarCapa(a); guardar(); enlace.evento("bloqueo", MOTIVOS[tipo], 0); enlace.enviar(app, tipo); }
             actualizar();
             if (audio.isMusicActive()) pausar();
         } else {
-            if (capa != null) { quitarCapa(); guardar(); }
+            if (capa != null) { quitarCapa(); guardar(); enlace.evento("libre", MOTIVOS[tipoCapa], 0); enlace.enviar(app, tipo); }
             if (activo) avisar(a, t, yt);
             medios(a, yt);
         }
         if (n % 10 == 0) guardar();
+        if (n % 60 == 0) enlace.enviar(app, tipo);
     }
 
     private void avisar(Anfitrion a, long t, boolean yt) {
@@ -371,6 +375,7 @@ final class Control {
         long t = ahora();
         // Se vuelve a decidir para que "hasta" corresponda al bloqueo visible.
         if (reglas.decidir(t, app, esYoutube(app)) == tipoCapa) reglas.extra(tipoCapa, app, ms, t);
+        enlace.evento("extra", MOTIVOS[tipoCapa], (int) (ms < 0 ? -1 : ms / Reglas.MIN));
         guardar();
         // Fuera del despacho de la tecla, para no retirar la vista que la procesa.
         h.post(new Runnable() { @Override public void run() { quitarCapa(); } });

@@ -10,10 +10,12 @@ import android.graphics.Color;
 import android.os.Bundle;
 import android.os.SystemClock;
 import android.provider.Settings;
+import android.text.InputType;
 import android.view.Gravity;
 import android.view.KeyEvent;
 import android.view.View;
 import android.widget.Button;
+import android.widget.EditText;
 import android.widget.LinearLayout;
 import android.widget.ScrollView;
 import android.widget.TextView;
@@ -55,6 +57,8 @@ public class MainActivity extends Activity {
         r = control.reglas;
         Vigia.iniciar(this);
     }
+
+    @Override protected void onNewIntent(Intent i) { super.onNewIntent(i); setIntent(i); }
 
     @Override protected void onStart() {
         super.onStart();
@@ -101,7 +105,7 @@ public class MainActivity extends Activity {
         if (++fallos >= 5) { fallos = 0; esperaHasta = SystemClock.elapsedRealtime() + 60000; }
     }
 
-    private void entrar() { control.aceptarHora(); modo = DENTRO; menu(); }
+    private void entrar() { control.aceptarHora(); modo = DENTRO; if (getIntent().hasExtra("servidor")) servidor(); else menu(); }
 
     // ---- Piezas de pantalla ----
 
@@ -112,7 +116,7 @@ public class MainActivity extends Activity {
         LinearLayout v = new LinearLayout(this);
         v.setOrientation(LinearLayout.VERTICAL);
         v.setGravity(Gravity.CENTER);
-        v.setPadding(dp(32), dp(28), dp(32), dp(28));
+        v.setPadding(dp(48), dp(28), dp(48), dp(28));
         ScrollView s = new ScrollView(this);
         s.setFillViewport(true);
         s.setBackgroundColor(0xFF0F2230);
@@ -195,6 +199,7 @@ public class MainActivity extends Activity {
             control.guardar();
         }});
         boton(v, "Shorts y canales de YouTube", new Al() { void pulsar() { contenido(); } });
+        boton(v, "Medición en mi servidor", new Al() { void pulsar() { servidor(); } });
         boton(v, "Permisos y PIN", new Al() { void pulsar() { permisos(); } });
     }
 
@@ -366,7 +371,8 @@ public class MainActivity extends Activity {
 
     private void permisos() {
         LinearLayout v = base("Permisos y PIN", alMenu);
-        permiso(v, "Accesibilidad (obligatorio)", BloqueoService.instancia != null, Settings.ACTION_ACCESSIBILITY_SETTINGS);
+        final boolean acc = BloqueoService.instancia != null;
+        boton(v, (acc ? "\u2713  " : "\u25cb  ") + "Accesibilidad (obligatorio)", new Al() { void pulsar() { consentir(); } });
         permiso(v, "Mostrar sobre otras apps (respaldo)", Permisos.superponer(this), "android.settings.action.MANAGE_OVERLAY_PERMISSION");
         permiso(v, "Acceso a uso (respaldo)", Permisos.uso(this), Settings.ACTION_USAGE_ACCESS_SETTINGS);
         permiso(v, "Notificaciones (Shorts, canales y pausas)", Permisos.avisos(this), "android.settings.ACTION_NOTIFICATION_LISTENER_SETTINGS");
@@ -381,6 +387,59 @@ public class MainActivity extends Activity {
             @Override public void mover(int p) { r.reinicio = Math.max(0, Math.min(12, r.reinicio + p)); }
         });
         boton(v, "Cambiar PIN", new Al() { void pulsar() { pedirPin(CREAR); } });
+    }
+
+    /** Aviso previo que pide Google Play a las apps que usan Accesibilidad sin ser ayudas técnicas. */
+    private void consentir() {
+        LinearLayout v = base("Uso de Accesibilidad", new Runnable() { @Override public void run() { permisos(); } });
+        texto(v, "Pausa TV usa el servicio de Accesibilidad para:", 20, Color.WHITE);
+        texto(v, "\u2022 saber qué app está en pantalla y medir su tiempo\n\u2022 mostrar la pantalla de bloqueo\n\u2022 leer las teclas del control remoto solo durante un bloqueo, para el PIN", 18, 0xFFB9CCD8).setGravity(Gravity.START);
+        texto(v, "No lee lo que escribes ni el contenido de otras apps. Los datos quedan en el TV, salvo que actives el envío a tu propio servidor.", 18, 0xFFB9CCD8);
+        boton(v, "Acepto, abrir Accesibilidad", new Al() { void pulsar() { abrir(new Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS)); } });
+        boton(v, "Ahora no", new Al() { void pulsar() { permisos(); } }).requestFocus();
+    }
+
+    private EditText campo(LinearLayout v, String pista, String valor, boolean secreto) {
+        EditText e = new EditText(this);
+        e.setHint(pista);
+        e.setText(valor);
+        e.setSingleLine(true);
+        e.setTextSize(18);
+        e.setInputType(secreto ? InputType.TYPE_CLASS_TEXT | InputType.TYPE_TEXT_VARIATION_PASSWORD
+                : InputType.TYPE_CLASS_TEXT | InputType.TYPE_TEXT_VARIATION_URI);
+        v.addView(e, new LinearLayout.LayoutParams(dp(520), -2));
+        return e;
+    }
+
+    private void servidor() {
+        final Enlace x = control.enlace;
+        LinearLayout v = base("Medición en mi servidor", alMenu);
+        texto(v, "Envía cada minuto el tiempo por app, los límites, las pausas y los bloqueos. No envía títulos ni canales.", 16, 0xFFB9CCD8);
+        final TextView est = texto(v, x.estado(), 18, Color.WHITE);
+        boton(v, x.activo() ? "Envío activado" : "Envío desactivado", new Al() { void pulsar() {
+            if (!x.activo() && !x.listo()) { avisar("Primero guarda la dirección, el nombre y la clave"); return; }
+            x.activar(!x.activo());
+            servidor();
+        }}).requestFocus();
+        Intent i = getIntent();
+        String u = i.getStringExtra("servidor"), d = i.getStringExtra("dispositivo"), k = i.getStringExtra("clave");
+        if (u != null) texto(v, "Datos recibidos por adb. Revísalos y pulsa Guardar.", 18, 0xFFFFC857);
+        final EditText url = campo(v, "Dirección: http://192.168.1.50:8088", u != null ? u : x.url(), false);
+        final EditText dis = campo(v, "Nombre de este TV: sala", d != null ? d : x.dispositivo(), false);
+        final EditText cla = campo(v, x.listo() ? "Clave guardada. Escribe otra para cambiarla" : "Clave del dispositivo", k != null ? k : "", true);
+        boton(v, "Guardar", new Al() { void pulsar() {
+            String error = x.configurar(url.getText().toString().trim(), dis.getText().toString().trim(), cla.getText().toString().trim());
+            if (error != null) { avisar(error); return; }
+            for (String e : new String[]{"servidor", "dispositivo", "clave"}) getIntent().removeExtra(e);
+            avisar("Guardado");
+            servidor();
+        }});
+        boton(v, "Enviar ahora", new Al() { void pulsar() {
+            if (!x.activo()) { avisar("Activa el envío primero"); return; }
+            x.enviar("", 0);
+            est.postDelayed(new Runnable() { @Override public void run() { est.setText(x.estado()); } }, 3000);
+        }});
+        boton(v, "Borrar conexión", new Al() { void pulsar() { x.borrar(); servidor(); } });
     }
 
     private void permiso(LinearLayout v, String s, boolean ok, final String accion) {

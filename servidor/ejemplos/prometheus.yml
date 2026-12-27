@@ -1,0 +1,7 @@
+scrape_configs:
+  - job_name: pausa-tv
+    scrape_interval: 60s
+    authorization:
+      credentials_file: /etc/prometheus/pausa_token   # contiene PAUSA_TOKEN_LECTURA
+    static_configs:
+      - targets: ["192.168.1.50:8088"]

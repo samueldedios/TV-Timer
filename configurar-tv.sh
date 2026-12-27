@@ -9,6 +9,7 @@ adb -s "$1" shell appops set $P ACCESS_RESTRICTED_SETTINGS allow || true
 adb -s "$1" shell appops set $P SYSTEM_ALERT_WINDOW allow
 adb -s "$1" shell appops set $P GET_USAGE_STATS allow
 adb -s "$1" shell cmd notification allow_listener $P/$P.Avisos || true
+adb -s "$1" shell pm grant $P android.permission.POST_NOTIFICATIONS 2>/dev/null || true
 A=$(adb -s "$1" shell settings get secure enabled_accessibility_services | tr -d '\r')
 case "$A" in *$P/*) N="$A";; ""|null) N="$P/$P.BloqueoService";; *) N="$A:$P/$P.BloqueoService";; esac
 adb -s "$1" shell settings put secure enabled_accessibility_services "$N"

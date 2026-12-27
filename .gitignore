@@ -2,3 +2,6 @@ build/
 *.jks
 *.apk
 *.idsig
+.env
+__pycache__/
+.pytest_cache/

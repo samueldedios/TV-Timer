@@ -2,9 +2,9 @@
 
 **Ayuda a madres y padres a controlar el tiempo y las apps del TV box.**
 
-Tú pones la regla una vez y el TV la cumple: avisa antes de terminar, muestra una pantalla de "Vuelve en 2 horas" y solo se desbloquea con tu PIN. Para Android TV y Google TV. Sin cuenta, sin anuncios y sin permiso de Internet.
+Tú pones la regla una vez y el TV la cumple: avisa antes de terminar, muestra una pantalla de "Vuelve en 2 horas" y solo se desbloquea con tu PIN. Para Android TV y Google TV. Sin cuenta y sin anuncios. Los datos se quedan en el TV, salvo que actives el envío a tu propio servidor.
 
-> Versión 2.0, en pruebas. Las reglas de tiempo tienen pruebas automáticas; aún no se ha validado en un TV real.
+> Versión 2.1, en pruebas. Las reglas de tiempo tienen pruebas automáticas; aún no se ha validado en un TV real.
 
 ## Funciones
 
@@ -18,6 +18,7 @@ Tú pones la regla una vez y el TV la cumple: avisa antes de terminar, muestra u
 - **Avisos** a los 5 minutos y a 1 minuto.
 - **Shorts y canales:** bloquear Shorts, bloquear canales o permitir solo los marcados.
 - **Hoy de un vistazo:** tiempo usado, restante y pausas por app.
+- **Medición opcional en tu home lab:** API propia con Prometheus y Home Assistant. Ver [servidor](servidor/README.md).
 - El día se reinicia a las 4:00 (configurable). Cambiar la hora a mano no reinicia los límites.
 - Si se desactiva Accesibilidad, las apps con límite quedan bloqueadas el resto del día (requiere los permisos de respaldo).
 
@@ -45,7 +46,12 @@ Para que nadie cambie los permisos, pon **Ajustes** del TV en cero dentro de **L
 | Accesibilidad | Saber qué app está en pantalla y mostrar el bloqueo |
 | Mostrar sobre otras apps y Acceso a uso | Respaldo si se desactiva Accesibilidad |
 | Notificaciones | Ver título y canal de lo que suena en YouTube. No lee notificaciones |
+| Internet | Solo se usa si activas el envío a tu servidor. Apagado por defecto |
 | Administrador (opcional) | Dificultar la desinstalación |
+
+## Android 16 y anteriores
+
+Funciona desde Android 5.1 (API 22) y apunta a Android 16 (API 36). La revisión está en [docs/ANDROID-16.md](docs/ANDROID-16.md).
 
 ## Límites conocidos
 
