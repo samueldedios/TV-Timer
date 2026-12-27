@@ -103,6 +103,10 @@ Google Play Protect [bloquea](https://developers.google.com/android/play-protect
 
 Funciona desde Android 5.1 (API 22) y apunta a Android 16 (API 36). La revisión está en [docs/ANDROID-16.md](docs/ANDROID-16.md).
 
+## Límites conocidos
+
+La revisión independiente de la app está en [docs/REVISION.md](docs/REVISION.md).
+
 - **La edición directa es más fácil de saltar:** sin «Ajustes» en cero, se le pueden quitar los permisos o desinstalarla. Si se quita «Acceso a uso», bloquea el TV hasta que entre un adulto; si se quita «Mostrar sobre otras apps», solo puede avisar con una notificación.
 - **Shorts es aproximado:** Android no informa si un video es Short. Se bloquean los de hasta 61 segundos o con `#short` en el título, así que también caen videos cortos normales y pueden pasar Shorts más largos.
 - Los canales dependen de que la app de YouTube publique el nombre del canal.
