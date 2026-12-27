@@ -1,0 +1,89 @@
+![Pausa TV: TV time with clear rules](docs/img/banner-en.png)
+
+[Español](README.md) | **English** | [Português](README.pt-BR.md)
+
+# Pausa TV
+
+**Helps parents manage time and apps on the family TV box.**
+
+You set the rule once and the TV keeps it: it warns before time runs out, shows a "Come back in 2 hours" screen, and unlocks only with your PIN. For Android TV and Google TV. No account and no ads. Data stays on the TV unless you turn on sending to your own server.
+
+> Version 2.1, in testing. The time rules have automated tests, but the app has not yet been validated on a real TV. **The app's interface is in Spanish only.**
+
+## Screens
+
+| | |
+|:---:|:---:|
+| ![Lock screen when the session ends](docs/img/bloqueo.png)<br>Lock screen when the session ends | ![Parent PIN](docs/img/pin.png)<br>Parent PIN |
+| ![Extra time with the PIN](docs/img/tiempo-extra.png)<br>Extra time with the PIN | ![Main menu](docs/img/menu.png)<br>Main menu |
+| ![Per-app limit](docs/img/limites.png)<br>Per-app limit | ![Today at a glance](docs/img/hoy.png)<br>Today at a glance |
+
+<sub>Recreated from the app's code with sample data. These are not captures from a TV; <code>docs/capturas.sh</code> will replace them.</sub>
+
+## Features
+
+- **YouTube in sessions:** 30 minutes of viewing, then a 2-hour break with the whole TV locked. You can change both.
+- **Daily limit per app**, in 15-minute steps. Zero blocks the app. Use the same schedule every day, weekdays and weekend, or a different one each day.
+- **Total TV time** per day.
+- **Bedtime**, with separate times for Sunday to Thursday nights and Friday and Saturday nights.
+- **One more show:** a countdown of 5 minutes to 2 hours, then the TV locks.
+- **Lock the TV now**, until the PIN is entered.
+- **Extra time** of 15, 30 or 60 minutes from the lock screen, with the PIN.
+- **Warnings** at 5 minutes and 1 minute.
+- **Shorts and channels:** block Shorts, block channels, or allow only the ones you mark.
+- **Today at a glance:** time used, time left and pauses for each app.
+- **Optional home lab metrics:** your own API with Prometheus and Home Assistant. See [server](servidor/README.md) (in Spanish).
+- The day resets at 4:00 (configurable). Changing the clock by hand does not reset the limits.
+- If Accessibility is turned off, apps with a limit stay locked for the rest of the day (needs the backup permissions).
+
+## Download
+
+**[PausaTV-2.1.apk](https://github.com/samueldedios/TV-Timer/raw/main/apk/PausaTV-2.1.apk)** (test version, Android 5.1 or later)
+
+Signing certificate, SHA-256: `1eec33f5758c36ed4bfb35b535b00ef318ecbcd7fc2cd9e759c508629240c279`
+
+## Install
+
+1. On the TV, turn on developer options and network debugging.
+2. On a computer with `adb`, download this repository and run this inside its folder:
+
+```
+configurar-tv.bat TV_IP:5555      (Windows)
+./configurar-tv.sh TV_IP:5555     (Linux or macOS)
+```
+
+With "Wireless debugging", pair first with `adb pair IP:PORT` and use the port shown on the TV.
+
+3. Create the PIN on the TV and test it with **YouTube: sesión y descanso > Probar bloqueo de 1 minuto** (a 1-minute test lock).
+4. Turn debugging off.
+
+To stop anyone from changing the permissions, set the TV's **Settings** app to zero under **Límites por app** (per-app limits).
+
+## Permissions
+
+| Permission | Purpose |
+|---|---|
+| Accessibility | Know which app is on screen and show the lock |
+| Display over other apps and Usage access | Backup if Accessibility is turned off |
+| Notifications | See the title and channel playing in YouTube. It does not read notifications |
+| Internet | Used only if you turn on sending to your server. Off by default |
+| Device admin (optional) | Makes uninstalling harder |
+
+## Android 16 and earlier
+
+Works from Android 5.1 (API 22) and targets Android 16 (API 36). The review is in [docs/ANDROID-16.md](docs/ANDROID-16.md) (in Spanish).
+
+## Known limits
+
+- **Shorts detection is approximate:** Android does not say whether a video is a Short. The app blocks videos of up to 61 seconds or with `#short` in the title, so some normal short videos are blocked and longer Shorts can get through.
+- Channel rules depend on the YouTube app reporting the channel name.
+- Time counts while the app is open, even when paused. YouTube inside a browser is not detected.
+- A factory reset removes the app.
+
+## If you forget the PIN
+
+`adb uninstall pe.homelab.pausatv` (if you turned on device admin, remove it first in the TV's security settings).
+
+## Build
+
+On Ubuntu, `./compilar.sh` runs the tests and creates `PausaTV.apk`. The first run creates `clave.jks`. Keep it safe: without it you cannot update an installed app. It is not uploaded to the repository.
