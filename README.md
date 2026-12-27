@@ -1,14 +1,14 @@
-![Pausa TV: tiempo de TV con reglas claras](docs/img/banner-es.png)
+![TV Timer: tiempo de TV con reglas claras](docs/img/banner-es.png)
 
 **Español** | [English](README.en.md) | [Português](README.pt-BR.md)
 
-# Pausa TV
+# TV Timer
 
 **Ayuda a madres y padres a controlar el tiempo y las apps del TV box.**
 
 Tú pones la regla una vez y el TV la cumple: avisa antes de terminar, muestra una pantalla de "Vuelve en 2 horas" y solo se desbloquea con tu PIN. Para Android TV y Google TV. Sin cuenta y sin anuncios. Los datos se quedan en el TV, salvo que actives el envío a tu propio servidor.
 
-> Versión 2.13, en pruebas. Las reglas de tiempo tienen pruebas automáticas; aún no se ha validado en un TV real.
+> Versión 2.14, en pruebas. Las reglas de tiempo tienen pruebas automáticas; aún no se ha validado en un TV real.
 
 ## Pantallas para niños
 
@@ -53,7 +53,7 @@ Tú pones la regla una vez y el TV la cumple: avisa antes de terminar, muestra u
 
 ## Descargar
 
-| | [Directa](https://github.com/samueldedios/TV-Timer/raw/main/apk/PausaTV-2.13-directa.apk) | [Completa](https://github.com/samueldedios/TV-Timer/raw/main/apk/PausaTV-2.13.apk) |
+| | [Directa](https://github.com/samueldedios/TV-Timer/raw/main/apk/TV-Timer-2.14-directa.apk) | [Completa](https://github.com/samueldedios/TV-Timer/raw/main/apk/TV-Timer-2.14.apk) |
 |---|---|---|
 | Instalación | En el TV, sin PC | Con una PC y `adb` |
 | Límites, dormir, sesiones, PIN y tiempo extra | Sí | Sí |
@@ -65,18 +65,18 @@ Son versiones de prueba para Android 5.1 o posterior. Certificado de firma, SHA-
 
 ## Instalar la edición directa
 
-1. En el TV, abre `PausaTV-2.13-directa.apk` con un administrador de archivos.
-2. Abre Pausa TV, crea el PIN y entra a **Permisos y PIN**.
-3. Activa **Mostrar sobre otras apps** y **Acceso a uso**. Activa también **Seguir activa en segundo plano** si tu TV lo permite. En Android 15 o posterior, si salen bloqueados, abre Ajustes > Apps > Pausa TV y elige **Permitir ajustes restringidos**; si el TV no ofrece esa opción, usa `configurar-tv`. El menú debe decir "Protección activa".
+1. En el TV, abre `TV-Timer-2.14-directa.apk` con un administrador de archivos.
+2. Abre TV Timer, crea el PIN y entra a **Permisos y PIN**.
+3. Activa **Mostrar sobre otras apps** y **Acceso a uso**. Activa también **Seguir activa en segundo plano** si tu TV lo permite. En Android 15 o posterior, si salen bloqueados, abre Ajustes > Apps > TV Timer y elige **Permitir ajustes restringidos**; si el TV no ofrece esa opción, usa `configurar-tv`. El menú debe decir "Protección activa".
 4. Prueba con **YouTube: sesión y descanso > Probar bloqueo de 1 minuto**.
 5. Pon **Ajustes** del TV en cero dentro de **Apps**, para que nadie quite los permisos.
 
 ### Si no se inicia al encender un TCL
 
-Los TCL traen **Safety Guard**, que puede impedir que otras apps se inicien solas. Pausa TV lo detecta después de un reinicio y lo avisa en el menú.
+Los TCL traen **Safety Guard**, que puede impedir que otras apps se inicien solas. TV Timer lo detecta después de un reinicio y lo avisa en el menú.
 
 1. Abre **Permisos y PIN > Iniciar al encender el TV > Abrir Safety Guard**.
-2. Entra a **Permission Shield > Auto Launch Permission**, apaga **Auto Manager** y permite Pausa TV.
+2. Entra a **Permission Shield > Auto Launch Permission**, apaga **Auto Manager** y permite TV Timer.
 3. Desenchufa el TV 10 segundos para comprobarlo.
 
 Algunos modelos nuevos no muestran esa opción. En ese caso ejecuta `configurar-inicio` desde una PC con `adb`. Según otros usuarios, en unos TCL el permiso se conserva y en otros se pierde al reiniciar.
@@ -132,7 +132,7 @@ La revisión independiente de la app está en [docs/REVISION.md](docs/REVISION.m
 
 ## Compilar
 
-`./compilar.sh` en Ubuntu ejecuta las pruebas y genera `PausaTV.apk`. La primera vez crea `clave.jks`. Guárdala: sin ella no se puede actualizar una app instalada. No se sube al repositorio.
+`./compilar.sh` en Ubuntu ejecuta las pruebas y genera `TV-Timer.apk`. La primera vez crea `clave.jks`. Guárdala: sin ella no se puede actualizar una app instalada. No se sube al repositorio.
 
 ## Licencias
 

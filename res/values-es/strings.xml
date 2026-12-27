@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="app">Pausa TV</string>
+    <string name="app">TV Timer</string>
     <string name="descripcion">Detecta qué app está en pantalla para medir su tiempo y muestra la pantalla de bloqueo al llegar al límite. Los datos se quedan en el TV, salvo que actives el envío a tu propio servidor.</string>
     <string name="dur_y">%1$s y %2$s</string>
     <string name="fin_youtube">Se terminó el tiempo de YouTube</string>
@@ -15,7 +15,7 @@
     <string name="fin_tv">Se terminó el tiempo de TV de hoy</string>
     <string name="app_bloqueada">%1$s: bloqueada hoy</string>
     <string name="fin_app">Se terminó el tiempo de %1$s</string>
-    <string name="permiso_quitado">Se desactivó un permiso de Pausa TV</string>
+    <string name="permiso_quitado">Se desactivó un permiso de TV Timer</string>
     <string name="aviso_shorts">Los Shorts están bloqueados</string>
     <string name="aviso_canal">Este canal no está permitido</string>
     <string name="quitar_bloqueo">Quitar bloqueo</string>
@@ -39,7 +39,7 @@
     <string name="total_tv">Tiempo total de TV</string>
     <string name="yt_sesion">YouTube: sesión y descanso</string>
     <string name="una_mas_cancelar">Cancelar «un programa más» (%1$s)</string>
-    <string name="activa_primero">Primero activa Pausa TV en Permisos</string>
+    <string name="activa_primero">Primero activa TV Timer en Permisos</string>
     <string name="shorts_canales">Shorts y canales de YouTube</string>
     <string name="servidor">Medición en mi servidor</string>
     <string name="permisos_pin">Permisos y PIN</string>
@@ -85,7 +85,7 @@
     <string name="cambiar_pin">Cambiar PIN</string>
     <string name="sin_pantalla">Ábrelo en Ajustes del TV > Apps > Acceso especial de apps.</string>
     <string name="acc_t">Uso de Accesibilidad</string>
-    <string name="acc_1">Pausa TV usa el servicio de Accesibilidad para:</string>
+    <string name="acc_1">TV Timer usa el servicio de Accesibilidad para:</string>
     <string name="acc_2">• saber qué app está en pantalla y medir su tiempo\n• mostrar la pantalla de bloqueo\n• leer las teclas del control remoto solo durante un bloqueo, para el PIN</string>
     <string name="acc_3">No lee lo que escribes ni el contenido de otras apps. Los datos quedan en el TV, salvo que actives el envío a tu propio servidor.</string>
     <string name="acc_si">Acepto, abrir Accesibilidad</string>
@@ -128,7 +128,7 @@
     <string name="d_dormir">El TV se bloquea a la hora que elijas y abre por la mañana.</string>
     <string name="d_contenido">Se aplica a la app de YouTube de este TV.</string>
     <string name="d_permisos">Activa lo obligatorio para que los límites funcionen.</string>
-    <string name="d_idioma">Cambia el idioma de Pausa TV, no el del TV.</string>
+    <string name="d_idioma">Cambia el idioma de TV Timer, no el del TV.</string>
     <string name="d_pin">Solo los adultos deben conocerlo.</string>
     <string name="usado_hoy">TV usado hoy</string>
     <string name="sesion_yt">Sesión de YouTube</string>
@@ -170,14 +170,14 @@
     <string name="k_fecha">EEEE d \'de\' MMMM \'de\' yyyy</string>
     <string name="p_inicio">Iniciar al encender el TV</string>
     <string name="sin_comprobar">Sin comprobar</string>
-    <string name="inicio_no">El TV no dejó iniciar Pausa TV</string>
+    <string name="inicio_no">El TV no dejó iniciar TV Timer</string>
     <string name="inicio_no_sub">Mira cómo permitirlo</string>
     <string name="inicio_1">Algunos TV impiden que las apps se inicien solas.</string>
-    <string name="inicio_tcl">En los TCL lo decide la app Safety Guard:\n\n1. Entra a Permission Shield.\n2. Entra a Auto Launch Permission.\n3. Apaga Auto Manager.\n4. Permite Pausa TV.\n\nLos nombres pueden salir en español. Si no aparecen, hay que permitirlo desde una PC con configurar-inicio.</string>
-    <string name="inicio_otro">Busca en los ajustes del TV una opción de inicio automático y permite Pausa TV. Quita también el ahorro de energía para esta app.</string>
+    <string name="inicio_tcl">En los TCL lo decide la app Safety Guard:\n\n1. Entra a Permission Shield.\n2. Entra a Auto Launch Permission.\n3. Apaga Auto Manager.\n4. Permite TV Timer.\n\nLos nombres pueden salir en español. Si no aparecen, hay que permitirlo desde una PC con configurar-inicio.</string>
+    <string name="inicio_otro">Busca en los ajustes del TV una opción de inicio automático y permite TV Timer. Quita también el ahorro de energía para esta app.</string>
     <string name="inicio_prueba">Después desenchufa el TV 10 segundos. Esta pantalla dirá Sí cuando funcione.</string>
     <string name="inicio_abrir">Abrir Safety Guard</string>
-    <string name="inicio_ajustes">Abrir ajustes de Pausa TV</string>
+    <string name="inicio_ajustes">Abrir ajustes de TV Timer</string>
     <plurals name="con_limite">
         <item quantity="one">%d con límite</item>
         <item quantity="other">%d con límite</item>

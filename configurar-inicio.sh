@@ -1,5 +1,5 @@
 #!/bin/sh
-# Permite que Pausa TV se inicie al encender un TV TCL. Uso: ./configurar-inicio.sh IP_DEL_TV:PUERTO   (requiere adb)
+# Permite que TV Timer se inicie al encender un TV TCL. Uso: ./configurar-inicio.sh IP_DEL_TV:PUERTO   (requiere adb)
 # El permiso es propio de TCL y se llama distinto segun el modelo. No desactiva ninguna app del TV.
 [ -n "$1" ] || { echo "Uso: $0 IP_DEL_TV:PUERTO"; exit 1; }
 P=pe.homelab.pausatv
@@ -10,4 +10,4 @@ for O in AUTO_START APP_AUTO_START; do adb -s "$1" shell appops set $P $O allow 
 adb -s "$1" shell dumpsys deviceidle whitelist +$P >/dev/null 2>&1
 echo "Resultado (debe decir allow):"
 adb -s "$1" shell appops get $P | grep AUTO_START || echo "Este TV no tiene ese permiso."
-echo "Ahora desenchufa el TV 10 segundos y comprueba si aparece Pausa TV."
+echo "Ahora desenchufa el TV 10 segundos y comprueba si aparece TV Timer."

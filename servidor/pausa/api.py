@@ -1,4 +1,4 @@
-"""API de mediciones de Pausa TV. Los TV escriben con firma HMAC; los paneles leen con un token."""
+"""API de mediciones de TV Timer. Los TV escriben con firma HMAC; los paneles leen con un token."""
 import datetime as dt
 import hashlib
 import hmac
@@ -28,7 +28,7 @@ async def vida(_):
     yield
 
 
-app = FastAPI(title="Pausa TV", version="1.0.0", description=__doc__, lifespan=vida, redoc_url=None)
+app = FastAPI(title="TV Timer", version="1.0.0", description=__doc__, lifespan=vida, redoc_url=None)
 portador = HTTPBearer(auto_error=False)
 
 
