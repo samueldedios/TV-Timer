@@ -42,7 +42,7 @@ def fila(s, v="", sub="", f=False, ajuste=False, on=None, b=None):
 
 
 def paneles(titulo, desc, derecha, extra="", volver=True):
-    return (f'<div class="p"><div class="l">{"<div class=g style=font-size:15px>‹ &nbsp;Pausa TV</div>" if volver else ""}<div class="h">{titulo}</div>'
+    return (f'<div class="p"><div class="l">{"<div class=g style=font-size:15px>‹ &nbsp;TV Timer</div>" if volver else ""}<div class="h">{titulo}</div>'
             f'<div class="d">{desc}</div>{extra}</div><div class="r">{derecha}</div></div>')
 
 
@@ -64,7 +64,7 @@ def pantallas(carpeta):
     lado = f'<div class="pill">{S["activa"]}</div><div class="m">{S["usado_hoy"]}</div><div class="n">{dur(65)}</div>{barra(.54)}<div class="m">{S["sesion_yt"]}</div><div class="n">{x("r_quedan", dur(10))}</div>{barra(.67)}'
     on, off = S["activado"], S["desactivado"]
     return {
-        "menu": paneles("Pausa TV", S["d_menu"], '<div class="c">' + ficha("hoy", S["f_hoy"], dur(65)) + ficha("unamas", S["una_mas_t"]) + ficha("bloquear", S["f_bloquear"])
+        "menu": paneles("TV Timer", S["d_menu"], '<div class="c">' + ficha("hoy", S["f_hoy"], dur(65)) + ficha("unamas", S["una_mas_t"]) + ficha("bloquear", S["f_bloquear"])
                 + ficha("youtube", "YouTube", "30 / 120 min", True) + ficha("apps", S["f_apps"], pl("con_limite", 3)) + ficha("tv", S["f_tv"], dur(120))
                 + ficha("dormir", S["f_dormir"], "20:30 / 22:00") + ficha("rapida", S["rapida"]) + ficha("permisos", S["f_permisos"], S["listo"])
                 + ficha("idioma", S["idioma"], S["f_auto"]) + ficha("servidor", S["f_servidor"], off) + "</div>", lado, False),
@@ -87,7 +87,7 @@ PAREJA = base64.b64encode((SALIDA / "pareja.png").read_bytes()).decode()  # la c
 
 def banner(lema, sub):
     return f"""<div style="height:100%;display:flex;align-items:center;padding:0 72px;font-family:Rubik,Roboto,sans-serif">
-<div style="flex:1"><div style="font-size:104px;font-weight:700;line-height:1.05">Pausa TV</div>
+<div style="flex:1"><div style="font-size:104px;font-weight:700;line-height:1.05">TV Timer</div>
 <div class="a" style="font-size:40px;font-weight:600;margin-top:18px">{lema}</div>
 <div class="g" style="font-size:27px;margin-top:10px">{sub}</div>
 <div style="font-size:21px;margin-top:26px">Android TV&nbsp;&nbsp;|&nbsp;&nbsp;Google TV</div></div>

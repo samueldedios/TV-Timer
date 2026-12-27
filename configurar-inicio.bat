@@ -1,5 +1,5 @@
 @echo off
-rem Permite que Pausa TV se inicie al encender un TV TCL. Uso: configurar-inicio.bat IP_DEL_TV:PUERTO   (requiere adb)
+rem Permite que TV Timer se inicie al encender un TV TCL. Uso: configurar-inicio.bat IP_DEL_TV:PUERTO   (requiere adb)
 if "%1"=="" (echo Uso: configurar-inicio.bat IP_DEL_TV:PUERTO & exit /b 1)
 set P=pe.homelab.pausatv
 adb connect %1
@@ -11,4 +11,4 @@ adb -s %1 shell dumpsys deviceidle whitelist +%P%
 echo Una de las dos ordenes puede dar error: el nombre cambia segun el modelo.
 echo Resultado (debe decir allow):
 adb -s %1 shell appops get %P% | findstr AUTO_START
-echo Ahora desenchufa el TV 10 segundos y comprueba si aparece Pausa TV.
+echo Ahora desenchufa el TV 10 segundos y comprueba si aparece TV Timer.

@@ -135,7 +135,7 @@ public class MainActivity extends Activity {
         lado.setBackgroundColor(Ui.PANEL);
         lado.setPadding(dp(48), dp(44), dp(28), dp(28));
         raiz.addView(lado, new LinearLayout.LayoutParams(dp(330), -1));
-        if (atras != null) lado.addView(Ui.texto(this, "\u2039  Pausa TV", 15, Ui.SUAVE, false));
+        if (atras != null) lado.addView(Ui.texto(this, "\u2039  TV Timer", 15, Ui.SUAVE, false));
         titulo = Ui.texto(this, t, 30, Ui.LUZ, true);
         titulo.setPadding(0, dp(6), 0, dp(10));
         lado.addView(titulo);
@@ -239,7 +239,7 @@ public class MainActivity extends Activity {
     // ---- Menú ----
 
     private void menu() {
-        LinearLayout v = base("menu", "Pausa TV", t(R.string.d_menu), null);
+        LinearLayout v = base("menu", "TV Timer", t(R.string.d_menu), null);
         boolean ok = Permisos.activa(this);
         TextView e = Ui.texto(this, t(ok ? R.string.activa : R.string.inactiva), 15, Ui.TINTA, true);
         e.setBackground(Ui.caja(this, ok ? Ui.BIEN : Ui.ALERTA, 14));

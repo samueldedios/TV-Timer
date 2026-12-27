@@ -401,7 +401,7 @@ final class Control {
         f.addView(v, new FrameLayout.LayoutParams(-1, -1));
         WindowManager.LayoutParams lp = new WindowManager.LayoutParams(-1, -1, a.tipoVentana(),
                 WindowManager.LayoutParams.FLAG_LAYOUT_IN_SCREEN | WindowManager.LayoutParams.FLAG_LAYOUT_NO_LIMITS, PixelFormat.OPAQUE);
-        lp.setTitle("Pausa TV");
+        lp.setTitle("TV Timer");
         wm(a).addView(f, lp);
         capa = f;
         dueno = a;

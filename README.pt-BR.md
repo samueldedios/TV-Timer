@@ -1,14 +1,14 @@
-![Pausa TV: tempo de TV com regras claras](docs/img/banner-pt-BR.png)
+![TV Timer: tempo de TV com regras claras](docs/img/banner-pt-BR.png)
 
 [Español](README.md) | [English](README.en.md) | **Português**
 
-# Pausa TV
+# TV Timer
 
 **Ajuda mães e pais a controlar o tempo e os apps da TV box.**
 
 Você define a regra uma vez e a TV cumpre: avisa antes de acabar, mostra uma tela de "Volte em 2 horas" e só desbloqueia com o seu PIN. Para Android TV e Google TV. Sem conta e sem anúncios. Os dados ficam na TV, a menos que você ative o envio para o seu próprio servidor.
 
-> Versão 2.13, em testes. As regras de tempo têm testes automáticos, mas o app ainda não foi validado em uma TV real.
+> Versão 2.14, em testes. As regras de tempo têm testes automáticos, mas o app ainda não foi validado em uma TV real.
 
 ## Telas para crianças
 
@@ -53,7 +53,7 @@ Você define a regra uma vez e a TV cumpre: avisa antes de acabar, mostra uma te
 
 ## Baixar
 
-| | [Direta](https://github.com/samueldedios/TV-Timer/raw/main/apk/PausaTV-2.13-directa.apk) | [Completa](https://github.com/samueldedios/TV-Timer/raw/main/apk/PausaTV-2.13.apk) |
+| | [Direta](https://github.com/samueldedios/TV-Timer/raw/main/apk/TV-Timer-2.14-directa.apk) | [Completa](https://github.com/samueldedios/TV-Timer/raw/main/apk/TV-Timer-2.14.apk) |
 |---|---|---|
 | Instalação | Na TV, sem computador | Com computador e `adb` |
 | Limites, hora de dormir, sessões, PIN e tempo extra | Sim | Sim |
@@ -65,18 +65,18 @@ São versões de teste para Android 5.1 ou posterior. Certificado de assinatura,
 
 ## Instalar a edição direta
 
-1. Na TV, abra `PausaTV-2.13-directa.apk` com um gerenciador de arquivos.
-2. Abra o Pausa TV, crie o PIN e entre em **Permissões e PIN**.
-3. Ative **Sobrepor a outros apps** e **Acesso ao uso**. Ative também **Continuar ativo em segundo plano** se a TV permitir. No Android 15 ou posterior, se aparecerem bloqueados, abra Configurações > Apps > Pausa TV e escolha **Permitir configurações restritas**; se a TV não oferecer essa opção, use `configurar-tv`. O menu deve mostrar "Proteção ativa".
+1. Na TV, abra `TV-Timer-2.14-directa.apk` com um gerenciador de arquivos.
+2. Abra o TV Timer, crie o PIN e entre em **Permissões e PIN**.
+3. Ative **Sobrepor a outros apps** e **Acesso ao uso**. Ative também **Continuar ativo em segundo plano** se a TV permitir. No Android 15 ou posterior, se aparecerem bloqueados, abra Configurações > Apps > TV Timer e escolha **Permitir configurações restritas**; se a TV não oferecer essa opção, use `configurar-tv`. O menu deve mostrar "Proteção ativa".
 4. Teste em **YouTube: sessão e pausa > Testar bloqueio de 1 minuto**.
 5. Coloque o app **Configurações** da TV em zero em **Apps**, para que ninguém retire as permissões.
 
 ### Se não iniciar ao ligar uma TCL
 
-As TVs TCL trazem o **Safety Guard**, que pode impedir que outros apps iniciem sozinhos. O Pausa TV detecta isso depois de reiniciar e avisa no menu.
+As TVs TCL trazem o **Safety Guard**, que pode impedir que outros apps iniciem sozinhos. O TV Timer detecta isso depois de reiniciar e avisa no menu.
 
 1. Abra **Permissões e PIN > Iniciar ao ligar a TV > Abrir Safety Guard**.
-2. Entre em **Permission Shield > Auto Launch Permission**, desligue **Auto Manager** e permita o Pausa TV.
+2. Entre em **Permission Shield > Auto Launch Permission**, desligue **Auto Manager** e permita o TV Timer.
 3. Tire a TV da tomada por 10 segundos para conferir.
 
 Alguns modelos novos não mostram essa opção. Nesse caso, execute `configurar-inicio` em um computador com `adb`. Segundo outros usuários, em algumas TCL a permissão se mantém e em outras se perde ao reiniciar.
@@ -132,7 +132,7 @@ A revisão independente do app está em [docs/REVISION.md](docs/REVISION.md) (em
 
 ## Compilar
 
-No Ubuntu, `./compilar.sh` executa os testes e gera `PausaTV.apk`. A primeira execução cria `clave.jks`. Guarde esse arquivo: sem ele não é possível atualizar um app já instalado. Ele não é enviado ao repositório.
+No Ubuntu, `./compilar.sh` executa os testes e gera `TV-Timer.apk`. A primeira execução cria `clave.jks`. Guarde esse arquivo: sem ele não é possível atualizar um app já instalado. Ele não é enviado ao repositório.
 
 ## Licenças
 

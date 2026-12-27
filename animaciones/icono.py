@@ -115,5 +115,5 @@ if __name__ == "__main__":
         for q in s:
             p = SVGPathPen(gs); gs[cm[ord(q)]].draw(p); r += f'<path transform="translate({x},{y}) scale({t/u},{-t/u})" d="{p.getCommands()}" fill="{c}"/>'; x += gs[cm[ord(q)]].width * t / u
         return r
-    ban = hoja(320, 180, f'<rect width="320" height="180" fill="{AZUL}"/><circle cx="92" cy="100" r="76" fill="{AZUL2}"/>', pareja(92, 80, .98), letras("Pausa", 184, 90, 40, "#FFFFFF"), letras("TV", 184, 132, 40, "#FFC857"))
+    ban = hoja(320, 180, f'<rect width="320" height="180" fill="{AZUL}"/><circle cx="92" cy="100" r="76" fill="{AZUL2}"/>', pareja(92, 80, .98), letras("TV", 184, 90, 40, "#FFFFFF"), letras("Timer", 184, 132, 40, "#FFC857"))
     for d, k in (("xhdpi", 1), ("xxhdpi", 1.5), ("xxxhdpi", 2)): png(ban, RES / f"drawable-{d}/banner.png", round(320 * k))

@@ -122,7 +122,7 @@ public class Vigia extends Service implements Anfitrion {
 
     private Notification aviso() {
         Notification.Builder b = new Notification.Builder(this).setSmallIcon(R.drawable.icono_aviso)
-                .setContentTitle("Pausa TV").setContentText(Idioma.t(this, falta ? R.string.permiso_quitado : R.string.control_activo));
+                .setContentTitle("TV Timer").setContentText(Idioma.t(this, falta ? R.string.permiso_quitado : R.string.control_activo));
         if (Build.VERSION.SDK_INT >= 26) try {
             Class<?> c = Class.forName("android.app.NotificationChannel");
             Object canal = c.getConstructor(String.class, CharSequence.class, int.class).newInstance("control", Idioma.t(this, R.string.canal_aviso), 2);

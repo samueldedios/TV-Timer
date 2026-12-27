@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="app">Pausa TV</string>
+    <string name="app">TV Timer</string>
     <string name="descripcion">Detects which app is on screen to measure its time, and shows the lock screen when the limit is reached. Data stays on the TV unless you turn on sending to your own server.</string>
     <string name="dur_y">%1$s and %2$s</string>
     <string name="fin_youtube">YouTube time is up</string>
@@ -15,7 +15,7 @@
     <string name="fin_tv">TV time is over for today</string>
     <string name="app_bloqueada">%1$s: blocked today</string>
     <string name="fin_app">Time is up for %1$s</string>
-    <string name="permiso_quitado">A Pausa TV permission was turned off</string>
+    <string name="permiso_quitado">A TV Timer permission was turned off</string>
     <string name="aviso_shorts">Shorts are blocked</string>
     <string name="aviso_canal">This channel is not allowed</string>
     <string name="quitar_bloqueo">Remove lock</string>
@@ -39,7 +39,7 @@
     <string name="total_tv">Total TV time</string>
     <string name="yt_sesion">YouTube: session and break</string>
     <string name="una_mas_cancelar">Cancel “one more show” (%1$s)</string>
-    <string name="activa_primero">First turn on Pausa TV in Permissions</string>
+    <string name="activa_primero">First turn on TV Timer in Permissions</string>
     <string name="shorts_canales">YouTube Shorts and channels</string>
     <string name="servidor">Metrics on my server</string>
     <string name="permisos_pin">Permissions and PIN</string>
@@ -85,7 +85,7 @@
     <string name="cambiar_pin">Change PIN</string>
     <string name="sin_pantalla">Open it in TV Settings > Apps > Special app access.</string>
     <string name="acc_t">Use of Accessibility</string>
-    <string name="acc_1">Pausa TV uses the Accessibility service to:</string>
+    <string name="acc_1">TV Timer uses the Accessibility service to:</string>
     <string name="acc_2">• know which app is on screen and measure its time\n• show the lock screen\n• read remote control keys only during a lock, for the PIN</string>
     <string name="acc_3">It does not read what you type or the content of other apps. Data stays on the TV unless you turn on sending to your own server.</string>
     <string name="acc_si">I agree, open Accessibility</string>
@@ -128,7 +128,7 @@
     <string name="d_dormir">The TV locks at the time you choose and opens in the morning.</string>
     <string name="d_contenido">Applies to the YouTube app on this TV.</string>
     <string name="d_permisos">Turn on what is required for the limits to work.</string>
-    <string name="d_idioma">Changes the language of Pausa TV, not of the TV.</string>
+    <string name="d_idioma">Changes the language of TV Timer, not of the TV.</string>
     <string name="d_pin">Only grown-ups should know it.</string>
     <string name="usado_hoy">TV used today</string>
     <string name="sesion_yt">YouTube session</string>
@@ -170,14 +170,14 @@
     <string name="k_fecha">EEEE, MMMM d, yyyy</string>
     <string name="p_inicio">Start when the TV turns on</string>
     <string name="sin_comprobar">Not checked yet</string>
-    <string name="inicio_no">The TV did not let Pausa TV start</string>
+    <string name="inicio_no">The TV did not let TV Timer start</string>
     <string name="inicio_no_sub">See how to allow it</string>
     <string name="inicio_1">Some TVs stop apps from starting by themselves.</string>
-    <string name="inicio_tcl">On TCL TVs the Safety Guard app decides:\n\n1. Open Permission Shield.\n2. Open Auto Launch Permission.\n3. Turn off Auto Manager.\n4. Allow Pausa TV.\n\nNames may vary. If they are missing, allow it from a computer with configurar-inicio.</string>
-    <string name="inicio_otro">Look in the TV settings for an auto-start option and allow Pausa TV. Also turn off energy saving for this app.</string>
+    <string name="inicio_tcl">On TCL TVs the Safety Guard app decides:\n\n1. Open Permission Shield.\n2. Open Auto Launch Permission.\n3. Turn off Auto Manager.\n4. Allow TV Timer.\n\nNames may vary. If they are missing, allow it from a computer with configurar-inicio.</string>
+    <string name="inicio_otro">Look in the TV settings for an auto-start option and allow TV Timer. Also turn off energy saving for this app.</string>
     <string name="inicio_prueba">Then unplug the TV for 10 seconds. This screen will say Yes once it works.</string>
     <string name="inicio_abrir">Open Safety Guard</string>
-    <string name="inicio_ajustes">Open Pausa TV settings</string>
+    <string name="inicio_ajustes">Open TV Timer settings</string>
     <plurals name="con_limite">
         <item quantity="one">%d with a limit</item>
         <item quantity="other">%d with limits</item>

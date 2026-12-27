@@ -1,4 +1,4 @@
-"""Crea las animaciones de Pausa TV en Lottie JSON y dotLottie. Personajes y escenas originales.
+"""Crea las animaciones de TV Timer en Lottie JSON y dotLottie. Personajes y escenas originales.
 
 Cada animación dura 144 cuadros a 30 por segundo y termina igual que empieza.
 Subconjunto usado: capas de forma, grupos, rectángulo, elipse, trazado, relleno, trazo y fotogramas clave.
@@ -279,8 +279,8 @@ if __name__ == "__main__":
     RAW.mkdir(exist_ok=True)
     for f, w, h in ((pelota, 400, 230), (libro, 400, 230), (baile, 400, 230), (pintar, 400, 230), (bicicleta, 400, 230), (patines, 400, 230), (dormir, 400, 230), (candado, 400, 230), (reloj, 200, 200)):
         n = f.__name__
-        d = json.dumps({"v": "5.7.4", "fr": 30, "ip": 0, "op": T, "w": w, "h": h, "nm": n, "ddd": 0, "assets": [], "layers": f(), "markers": [], "meta": {"g": "Pausa TV", "a": "Samuel Dedios"}}, separators=(",", ":"))
+        d = json.dumps({"v": "5.7.4", "fr": 30, "ip": 0, "op": T, "w": w, "h": h, "nm": n, "ddd": 0, "assets": [], "layers": f(), "markers": [], "meta": {"g": "TV Timer", "a": "Samuel Dedios"}}, separators=(",", ":"))
         (AQUI / f"{n}.json").write_text(d)
         with zipfile.ZipFile(RAW / f"{n}.lottie", "w", zipfile.ZIP_DEFLATED) as z:
-            for ruta, t in (("manifest.json", json.dumps({"version": "1.0", "generator": "Pausa TV", "author": "Samuel Dedios", "animations": [{"id": n, "loop": True, "autoplay": True, "speed": 1}]})), (f"animations/{n}.json", d)):
+            for ruta, t in (("manifest.json", json.dumps({"version": "1.0", "generator": "TV Timer", "author": "Samuel Dedios", "animations": [{"id": n, "loop": True, "autoplay": True, "speed": 1}]})), (f"animations/{n}.json", d)):
                 i = zipfile.ZipInfo(ruta, (2026, 1, 1, 0, 0, 0)); i.compress_type = zipfile.ZIP_DEFLATED; z.writestr(i, t)
