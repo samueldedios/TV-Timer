@@ -28,7 +28,6 @@ import java.util.TreeMap;
 
 public class MainActivity extends Activity {
     private static final int ENTRAR = 0, CREAR = 1, CONFIRMAR = 2, DENTRO = 3;
-    private static final String[] DIAS = {"Lunes", "Martes", "Miércoles", "Jueves", "Viernes", "Sábado", "Domingo"};
     private static final int[] SESION = {1, 5, 10, 15, 20, 30, 45, 60, 90, 120, 180};
     private static final int[] DESCANSO = {1, 15, 30, 60, 90, 120, 180, 240, 360, 480};
     private static final int[] UNA_MAS = {5, 10, 15, 30, 45, 60, 90, 120};
@@ -73,10 +72,10 @@ public class MainActivity extends Activity {
 
     private void pedirPin(int m) {
         modo = m;
-        LinearLayout v = base(m == ENTRAR ? "Ingresa el PIN" : m == CREAR ? "Crea un PIN de padres" : "Repite el PIN", null);
+        LinearLayout v = base(m == ENTRAR ? t(R.string.pin_ingresa) : m == CREAR ? t(R.string.pin_crea) : t(R.string.pin_repite), null);
         pin = new PinVista(this);
         v.addView(pin);
-        texto(v, "Arriba y abajo cambian el número. OK avanza.", 16, 0xFFB9CCD8);
+        texto(v, t(R.string.ayuda_pin), 16, 0xFFB9CCD8);
     }
 
     @Override public boolean dispatchKeyEvent(KeyEvent e) {
@@ -86,7 +85,7 @@ public class MainActivity extends Activity {
                 || (k >= KeyEvent.KEYCODE_NUMPAD_0 && k <= KeyEvent.KEYCODE_NUMPAD_9);
         if (modo == DENTRO || !util) return super.dispatchKeyEvent(e);
         if (e.getAction() == KeyEvent.ACTION_DOWN) {
-            if (SystemClock.elapsedRealtime() < esperaHasta) titulo.setText("Demasiados intentos. Espera un minuto.");
+            if (SystemClock.elapsedRealtime() < esperaHasta) titulo.setText(t(R.string.pin_intentos));
             else if (pin.tecla(k)) completo(pin.pin.valor());
         }
         return true;
@@ -96,12 +95,12 @@ public class MainActivity extends Activity {
         if (modo == CREAR) { nuevo = s; pedirPin(CONFIRMAR); return; }
         if (modo == CONFIRMAR) {
             if (s.equals(nuevo)) { control.datos.ponerPin(s); entrar(); }
-            else { pedirPin(CREAR); titulo.setText("No coinciden. Crea el PIN otra vez"); }
+            else { pedirPin(CREAR); titulo.setText(t(R.string.pin_distintos)); }
             return;
         }
         if (control.datos.pinCorrecto(s)) { fallos = 0; entrar(); return; }
         pin.limpiar();
-        titulo.setText("PIN incorrecto");
+        titulo.setText(t(R.string.pin_mal));
         if (++fallos >= 5) { fallos = 0; esperaHasta = SystemClock.elapsedRealtime() + 60000; }
     }
 
@@ -156,7 +155,7 @@ public class MainActivity extends Activity {
         f.setGravity(Gravity.CENTER);
         v.addView(f);
         final TextView[] t = new TextView[1];
-        final Runnable pintar = new Runnable() { @Override public void run() { t[0].setText(nombre + ": " + x.texto()); } };
+        final Runnable pintar = new Runnable() { @Override public void run() { t[0].setText(t(R.string.fila, nombre, x.texto())); } };
         boton(f, "\u2212", 64, new Al() { void pulsar() { x.mover(-1); control.datos.guardarConfig(r); pintar.run(); } });
         t[0] = texto(f, "", 20, Color.WHITE);
         t[0].setWidth(dp(440));
@@ -172,8 +171,11 @@ public class MainActivity extends Activity {
         return op[Math.max(0, Math.min(op.length - 1, i + paso))];
     }
 
-    private static String limite(int m) {
-        return m < 0 ? "sin límite" : m == 0 ? "bloqueada" : Motor.texto(m * Motor.MIN);
+    private String t(int id, Object... v) { return Idioma.t(this, id, v); }
+    private String dur(long ms) { return Idioma.duracion(this, ms); }
+
+    private String limite(int m) {
+        return m < 0 ? t(R.string.sin_limite) : m == 0 ? t(R.string.bloqueada) : dur(m * Motor.MIN);
     }
 
     private static String reloj(int m) { return String.format(java.util.Locale.ROOT, "%02d:%02d", m / 60, m % 60); }
@@ -181,34 +183,54 @@ public class MainActivity extends Activity {
     // ---- Menú ----
 
     private void menu() {
-        LinearLayout v = base("Pausa TV", null);
+        LinearLayout v = base(t(R.string.app), null);
         boolean ok = BloqueoService.instancia != null;
-        texto(v, ok ? "Protección activa" : "Protección INACTIVA: actívala en Permisos", 18, ok ? 0xFF9BE3B0 : 0xFFFF9B85);
-        boton(v, "Hoy de un vistazo", new Al() { void pulsar() { hoy(); } });
-        boton(v, "Límites por app", new Al() { void pulsar() { apps(); } });
-        boton(v, "Tiempo total de TV", new Al() { void pulsar() { semana("Tiempo total de TV", null, 0, alMenu); } });
-        boton(v, "YouTube: sesión y descanso", new Al() { void pulsar() { ciclo(); } });
-        boton(v, "Hora de dormir", new Al() { void pulsar() { dormir(); } });
-        boton(v, r.unaMas > 0 ? "Cancelar \u201cun programa más\u201d (" + Motor.texto(r.unaMas) + ")" : "Un programa más y se bloquea", new Al() { void pulsar() {
+        texto(v, ok ? t(R.string.activa) : t(R.string.inactiva), 18, ok ? 0xFF9BE3B0 : 0xFFFF9B85);
+        boton(v, t(R.string.hoy), new Al() { void pulsar() { hoy(); } });
+        boton(v, t(R.string.limites_app), new Al() { void pulsar() { apps(); } });
+        boton(v, t(R.string.total_tv), new Al() { void pulsar() { semana(t(R.string.total_tv), null, 0, alMenu); } });
+        boton(v, t(R.string.yt_sesion), new Al() { void pulsar() { ciclo(); } });
+        boton(v, t(R.string.hora_dormir), new Al() { void pulsar() { dormir(); } });
+        boton(v, r.unaMas > 0 ? t(R.string.una_mas_cancelar, dur(r.unaMas)) : t(R.string.una_mas), new Al() { void pulsar() {
             if (r.unaMas > 0) { r.unaMas = 0; control.guardar(); menu(); } else unaMas();
         }});
-        boton(v, "Bloquear el TV ahora", new Al() { void pulsar() {
-            if (BloqueoService.instancia == null) { avisar("Primero activa Pausa TV en Permisos"); return; }
+        boton(v, t(R.string.bloquear_ya), new Al() { void pulsar() {
+            if (BloqueoService.instancia == null) { avisar(t(R.string.activa_primero)); return; }
             r.unaMas = 0;
             r.manual = true;
             control.guardar();
         }});
-        boton(v, "Shorts y canales de YouTube", new Al() { void pulsar() { contenido(); } });
-        boton(v, "Medición en mi servidor", new Al() { void pulsar() { servidor(); } });
-        boton(v, "Permisos y PIN", new Al() { void pulsar() { permisos(); } });
+        boton(v, t(R.string.shorts_canales), new Al() { void pulsar() { contenido(); } });
+        boton(v, t(R.string.servidor), new Al() { void pulsar() { servidor(); } });
+        boton(v, idiomaActual(), new Al() { void pulsar() { idiomas(); } });
+        boton(v, t(R.string.permisos_pin), new Al() { void pulsar() { permisos(); } });
+    }
+
+    private String idiomaActual() {
+        int i = java.util.Arrays.asList(Idioma.CODIGOS).indexOf(Idioma.elegido(this));
+        return t(R.string.fila, t(R.string.idioma), i <= 0 ? t(R.string.idioma_auto) : Idioma.NOMBRES[i]);
+    }
+
+    private void idiomas() {
+        LinearLayout v = base(t(R.string.idioma), alMenu);
+        String e = Idioma.elegido(this);
+        for (int i = 0; i < Idioma.CODIGOS.length; i++) {
+            final String k = Idioma.CODIGOS[i];
+            Button b = boton(v, (k.equals(e) ? "\u2713  " : "\u25cb  ") + (i == 0 ? t(R.string.idioma_auto) : Idioma.NOMBRES[i]), new Al() { void pulsar() {
+                Idioma.elegir(MainActivity.this, k);
+                Vigia.iniciar(MainActivity.this);
+                idiomas();
+            }});
+            if (k.equals(e)) b.requestFocus();
+        }
     }
 
     private void hoy() {
-        LinearLayout v = base("Hoy de un vistazo", alMenu);
+        LinearLayout v = base(t(R.string.hoy), alMenu);
         long t = control.ahora();
         int lim = r.tv[r.hoy(t)];
-        texto(v, "TV: " + Motor.texto(r.usadoTv) + " usados" + (lim < 0 ? "" : ", quedan " + Motor.texto(Math.max(0, lim * Motor.MIN + r.bonoTv - r.usadoTv))), 22, Color.WHITE);
-        if (r.ciclo) texto(v, "YouTube: " + Motor.texto(Math.max(0, r.motor.limite - r.motor.usado)) + " antes del descanso", 20, Color.WHITE);
+        texto(v, t(R.string.r_usado, "TV", dur(r.usadoTv)) + (lim < 0 ? "" : ", " + t(R.string.r_quedan, dur(Math.max(0, lim * Motor.MIN + r.bonoTv - r.usadoTv)))), 22, Color.WHITE);
+        if (r.ciclo) texto(v, t(R.string.antes_descanso, dur(Math.max(0, r.motor.limite - r.motor.usado))), 20, Color.WHITE);
         HashSet<String> ps = new HashSet<String>(r.usado.keySet());
         ps.addAll(r.limites.keySet());
         for (String p : ps) {
@@ -216,21 +238,21 @@ public class MainActivity extends Activity {
             int l = r.limiteApp(t, p);
             if ((u < Motor.MIN && l < 0) || p.equals(getPackageName())) continue;
             Integer k = r.pausas.get(p);
-            texto(v, control.nombre(p) + ": " + Motor.texto(u) + " usados"
-                    + (l < 0 ? "" : l == 0 ? ", bloqueada" : ", quedan " + Motor.texto(Math.max(0, l * Motor.MIN + Reglas.de(r.bono, p) - u)))
-                    + (k == null ? "" : ", " + k + (k == 1 ? " pausa" : " pausas")), 18, 0xFFB9CCD8);
+            texto(v, t(R.string.r_usado, control.nombre(p), dur(u))
+                    + (l < 0 ? "" : ", " + (l == 0 ? t(R.string.bloqueada) : t(R.string.r_quedan, dur(Math.max(0, l * Motor.MIN + Reglas.de(r.bono, p) - u)))))
+                    + (k == null ? "" : ", " + Idioma.n(this, R.plurals.pausas, k, k)), 18, 0xFFB9CCD8);
         }
-        texto(v, "Se reinicia a las " + reloj(r.reinicio * 60), 16, 0xFFB9CCD8);
-        boton(v, "Volver", new Al() { void pulsar() { menu(); } }).requestFocus();
+        texto(v, t(R.string.reinicia, reloj(r.reinicio * 60)), 16, 0xFFB9CCD8);
+        boton(v, t(R.string.volver), new Al() { void pulsar() { menu(); } }).requestFocus();
     }
 
     private void apps() {
-        LinearLayout v = base("Límites por app", alMenu);
-        long t = control.ahora();
+        LinearLayout v = base(t(R.string.limites_app), alMenu);
+        final long ahora = control.ahora();
         for (Map.Entry<String, String> e : instaladas().entrySet()) {
             final String p = e.getValue();
             final String nombre = control.nombre(p);
-            boton(v, nombre + "  \u00b7  hoy: " + limite(r.limiteApp(t, p)), new Al() { void pulsar() {
+            boton(v, t(R.string.app_hoy, nombre, limite(r.limiteApp(ahora, p))), new Al() { void pulsar() {
                 semana(nombre, p, 0, new Runnable() { @Override public void run() { apps(); } });
             }});
         }
@@ -259,16 +281,16 @@ public class MainActivity extends Activity {
         }
         final int f = forma;
         LinearLayout v = base(nombre, atras);
-        boton(v, "Horario: " + (f == 1 ? "igual todos los días" : f == 2 ? "semana y fin de semana" : "cada día"), new Al() { void pulsar() {
+        boton(v, t(f == 1 ? R.string.horario_1 : f == 2 ? R.string.horario_2 : R.string.horario_3), new Al() { void pulsar() {
             int nueva = f % 3 + 1;
             if (nueva == 1) for (int i = 1; i < 7; i++) s[i] = s[0];
             control.datos.guardarConfig(r);
             semana(nombre, p, nueva, atras);
         }}).requestFocus();
-        if (f == 1) dia(v, "Cada día", p, s, 0, 6);
-        else if (f == 2) { dia(v, "Lunes a viernes", p, s, 0, 4); dia(v, "Sábado y domingo", p, s, 5, 6); }
-        else for (int i = 0; i < 7; i++) dia(v, DIAS[i], p, s, i, i);
-        texto(v, "De 15 en 15 minutos. En cero queda " + (p == null ? "bloqueado el TV." : "bloqueada."), 16, 0xFFB9CCD8);
+        if (f == 1) dia(v, t(R.string.cada_dia), p, s, 0, 6);
+        else if (f == 2) { dia(v, t(R.string.lun_vie), p, s, 0, 4); dia(v, t(R.string.sab_dom), p, s, 5, 6); }
+        else for (int i = 0; i < 7; i++) dia(v, Idioma.de(this).getStringArray(R.array.dias)[i], p, s, i, i);
+        texto(v, t(p == null ? R.string.nota_tv : R.string.nota_app), 16, 0xFFB9CCD8);
     }
 
     private void dia(LinearLayout v, String nombre, final String p, final int[] s, final int a, final int b) {
@@ -286,44 +308,44 @@ public class MainActivity extends Activity {
     }
 
     private void ciclo() {
-        LinearLayout v = base("YouTube: sesión y descanso", alMenu);
-        texto(v, "Al terminar la sesión se bloquea todo el TV hasta que pase el descanso.", 16, 0xFFB9CCD8);
-        boton(v, r.ciclo ? "Activado" : "Desactivado", new Al() { void pulsar() {
+        LinearLayout v = base(t(R.string.yt_sesion), alMenu);
+        texto(v, t(R.string.ciclo_nota), 16, 0xFFB9CCD8);
+        boton(v, r.ciclo ? t(R.string.activado) : t(R.string.desactivado), new Al() { void pulsar() {
             r.ciclo = !r.ciclo;
             r.motor.liberar();
             control.datos.guardarConfig(r);
             ciclo();
         }}).requestFocus();
         if (!r.ciclo) return;
-        fila(v, "Sesión", new Valor() {
-            @Override public String texto() { return Motor.texto(r.motor.limite); }
+        fila(v, t(R.string.sesion), new Valor() {
+            @Override public String texto() { return dur(r.motor.limite); }
             @Override public void mover(int k) { r.motor.limite = siguiente(SESION, (int) (r.motor.limite / Motor.MIN), k) * Motor.MIN; }
         });
-        fila(v, "Descanso", new Valor() {
-            @Override public String texto() { return Motor.texto(r.motor.bloqueo); }
+        fila(v, t(R.string.descanso), new Valor() {
+            @Override public String texto() { return dur(r.motor.bloqueo); }
             @Override public void mover(int k) { r.motor.bloqueo = siguiente(DESCANSO, (int) (r.motor.bloqueo / Motor.MIN), k) * Motor.MIN; }
         });
-        boton(v, "Probar bloqueo de 1 minuto", new Al() { void pulsar() {
-            if (BloqueoService.instancia == null) avisar("Primero activa Pausa TV en Permisos");
+        boton(v, t(R.string.probar), new Al() { void pulsar() {
+            if (BloqueoService.instancia == null) avisar(t(R.string.activa_primero));
             else { r.motor.bloquear(Motor.MIN); control.guardar(); }
         }});
-        boton(v, "Poner la sesión en cero", new Al() { void pulsar() { r.motor.liberar(); control.guardar(); avisar("Listo"); } });
+        boton(v, t(R.string.sesion_cero), new Al() { void pulsar() { r.motor.liberar(); control.guardar(); avisar(t(R.string.listo)); } });
     }
 
     private void dormir() {
-        LinearLayout v = base("Hora de dormir", alMenu);
-        String[] g = {"Noches de domingo a jueves", "Noches de viernes y sábado"};
+        LinearLayout v = base(t(R.string.hora_dormir), alMenu);
+        String[] g = {t(R.string.noches_semana), t(R.string.noches_finde)};
         for (int i = 0; i < 2; i++) {
             final int k = i;
             texto(v, g[i], 20, 0xFFFFC857);
-            fila(v, "Se apaga", new Valor() {
-                @Override public String texto() { return r.duerme[k] < 0 ? "nunca" : reloj(r.duerme[k]); }
+            fila(v, t(R.string.se_apaga), new Valor() {
+                @Override public String texto() { return r.duerme[k] < 0 ? t(R.string.nunca) : reloj(r.duerme[k]); }
                 @Override public void mover(int p) {
                     int x = r.duerme[k] < 0 ? (p > 0 ? 17 * 60 : -1) : r.duerme[k] + 15 * p;
                     r.duerme[k] = x < 17 * 60 ? -1 : Math.min(x, 23 * 60 + 45);
                 }
             });
-            fila(v, "Abre", new Valor() {
+            fila(v, t(R.string.abre), new Valor() {
                 @Override public String texto() { return reloj(r.despierta[k]); }
                 @Override public void mover(int p) { r.despierta[k] = Math.max(240, Math.min(720, r.despierta[k] + 15 * p)); }
             });
@@ -331,10 +353,10 @@ public class MainActivity extends Activity {
     }
 
     private void unaMas() {
-        LinearLayout v = base("Un programa más", alMenu);
-        texto(v, "Al terminar, el TV se bloquea hasta que ingreses el PIN.", 16, 0xFFB9CCD8);
-        for (final int m : UNA_MAS) boton(v, Motor.texto(m * Motor.MIN), new Al() { void pulsar() {
-            if (BloqueoService.instancia == null) { avisar("Primero activa Pausa TV en Permisos"); return; }
+        LinearLayout v = base(t(R.string.una_mas_t), alMenu);
+        texto(v, t(R.string.una_mas_nota), 16, 0xFFB9CCD8);
+        for (final int m : UNA_MAS) boton(v, dur(m * Motor.MIN), new Al() { void pulsar() {
+            if (BloqueoService.instancia == null) { avisar(t(R.string.activa_primero)); return; }
             r.unaMas = m * Motor.MIN;
             control.guardar();
             finish();
@@ -342,21 +364,21 @@ public class MainActivity extends Activity {
     }
 
     private void contenido() {
-        LinearLayout v = base("Shorts y canales de YouTube", alMenu);
-        if (!Permisos.avisos(this)) texto(v, "Falta el acceso a notificaciones. Actívalo en Permisos.", 18, 0xFFFF9B85);
-        boton(v, "Shorts: " + (control.sinShorts ? "bloqueados" : "permitidos"), new Al() { void pulsar() {
+        LinearLayout v = base(t(R.string.shorts_canales), alMenu);
+        if (!Permisos.avisos(this)) texto(v, t(R.string.falta_notif), 18, 0xFFFF9B85);
+        boton(v, t(control.sinShorts ? R.string.shorts_no : R.string.shorts_si), new Al() { void pulsar() {
             control.datos.p.edit().putBoolean("sinShorts", !control.sinShorts).apply();
             control.cargarContenido();
             contenido();
         }}).requestFocus();
         final int m = control.modoCanales;
-        boton(v, "Canales: " + (m == 0 ? "todos permitidos" : m == 1 ? "bloquear los marcados" : "permitir solo los marcados"), new Al() { void pulsar() {
+        boton(v, t(m == 0 ? R.string.canales_0 : m == 1 ? R.string.canales_1 : R.string.canales_2), new Al() { void pulsar() {
             control.datos.p.edit().putInt("modoCanales", (m + 1) % 3).apply();
             control.cargarContenido();
             contenido();
         }});
         if (m == 0) return;
-        texto(v, control.vistos.isEmpty() ? "Aún no hay canales. Aparecen aquí después de verlos en este TV." : "Canales vistos en este TV", 16, 0xFFB9CCD8);
+        texto(v, control.vistos.isEmpty() ? t(R.string.canales_vacio) : t(R.string.canales_vistos), 16, 0xFFB9CCD8);
         for (final String c : control.vistos) {
             final Button[] b = new Button[1];
             b[0] = boton(v, marca(c), new Al() { void pulsar() {
@@ -370,33 +392,33 @@ public class MainActivity extends Activity {
     private String marca(String c) { return (control.canales.contains(c) ? "\u2611  " : "\u2610  ") + c; }
 
     private void permisos() {
-        LinearLayout v = base("Permisos y PIN", alMenu);
+        LinearLayout v = base(t(R.string.permisos_pin), alMenu);
         final boolean acc = BloqueoService.instancia != null;
-        boton(v, (acc ? "\u2713  " : "\u25cb  ") + "Accesibilidad (obligatorio)", new Al() { void pulsar() { consentir(); } });
-        permiso(v, "Mostrar sobre otras apps (respaldo)", Permisos.superponer(this), "android.settings.action.MANAGE_OVERLAY_PERMISSION");
-        permiso(v, "Acceso a uso (respaldo)", Permisos.uso(this), Settings.ACTION_USAGE_ACCESS_SETTINGS);
-        permiso(v, "Notificaciones (Shorts, canales y pausas)", Permisos.avisos(this), "android.settings.ACTION_NOTIFICATION_LISTENER_SETTINGS");
+        boton(v, (acc ? "\u2713  " : "\u25cb  ") + t(R.string.p_acc), new Al() { void pulsar() { consentir(); } });
+        permiso(v, t(R.string.p_sobre), Permisos.superponer(this), "android.settings.action.MANAGE_OVERLAY_PERMISSION");
+        permiso(v, t(R.string.p_uso), Permisos.uso(this), Settings.ACTION_USAGE_ACCESS_SETTINGS);
+        permiso(v, t(R.string.p_notif), Permisos.avisos(this), "android.settings.ACTION_NOTIFICATION_LISTENER_SETTINGS");
         final boolean admin = Permisos.admin(this);
-        boton(v, (admin ? "\u2713  " : "\u25cb  ") + "Dificultar la desinstalación (opcional)", new Al() { void pulsar() {
+        boton(v, (admin ? "\u2713  " : "\u25cb  ") + t(R.string.p_admin), new Al() { void pulsar() {
             ComponentName c = new ComponentName(MainActivity.this, Admin.class);
-            if (admin) { ((DevicePolicyManager) getSystemService(DEVICE_POLICY_SERVICE)).removeActiveAdmin(c); avisar("Desactivado"); menu(); }
+            if (admin) { ((DevicePolicyManager) getSystemService(DEVICE_POLICY_SERVICE)).removeActiveAdmin(c); avisar(t(R.string.listo)); menu(); }
             else abrir(new Intent(DevicePolicyManager.ACTION_ADD_DEVICE_ADMIN).putExtra(DevicePolicyManager.EXTRA_DEVICE_ADMIN, c));
         }});
-        fila(v, "El día se reinicia a las", new Valor() {
+        fila(v, t(R.string.reinicio_dia), new Valor() {
             @Override public String texto() { return reloj(r.reinicio * 60); }
             @Override public void mover(int p) { r.reinicio = Math.max(0, Math.min(12, r.reinicio + p)); }
         });
-        boton(v, "Cambiar PIN", new Al() { void pulsar() { pedirPin(CREAR); } });
+        boton(v, t(R.string.cambiar_pin), new Al() { void pulsar() { pedirPin(CREAR); } });
     }
 
     /** Aviso previo que pide Google Play a las apps que usan Accesibilidad sin ser ayudas técnicas. */
     private void consentir() {
-        LinearLayout v = base("Uso de Accesibilidad", new Runnable() { @Override public void run() { permisos(); } });
-        texto(v, "Pausa TV usa el servicio de Accesibilidad para:", 20, Color.WHITE);
-        texto(v, "\u2022 saber qué app está en pantalla y medir su tiempo\n\u2022 mostrar la pantalla de bloqueo\n\u2022 leer las teclas del control remoto solo durante un bloqueo, para el PIN", 18, 0xFFB9CCD8).setGravity(Gravity.START);
-        texto(v, "No lee lo que escribes ni el contenido de otras apps. Los datos quedan en el TV, salvo que actives el envío a tu propio servidor.", 18, 0xFFB9CCD8);
-        boton(v, "Acepto, abrir Accesibilidad", new Al() { void pulsar() { abrir(new Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS)); } });
-        boton(v, "Ahora no", new Al() { void pulsar() { permisos(); } }).requestFocus();
+        LinearLayout v = base(t(R.string.acc_t), new Runnable() { @Override public void run() { permisos(); } });
+        texto(v, t(R.string.acc_1), 20, Color.WHITE);
+        texto(v, t(R.string.acc_2), 18, 0xFFB9CCD8).setGravity(Gravity.START);
+        texto(v, t(R.string.acc_3), 18, 0xFFB9CCD8);
+        boton(v, t(R.string.acc_si), new Al() { void pulsar() { abrir(new Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS)); } });
+        boton(v, t(R.string.acc_no), new Al() { void pulsar() { permisos(); } }).requestFocus();
     }
 
     private EditText campo(LinearLayout v, String pista, String valor, boolean secreto) {
@@ -413,33 +435,33 @@ public class MainActivity extends Activity {
 
     private void servidor() {
         final Enlace x = control.enlace;
-        LinearLayout v = base("Medición en mi servidor", alMenu);
-        texto(v, "Envía cada minuto el tiempo por app, los límites, las pausas y los bloqueos. No envía títulos ni canales.", 16, 0xFFB9CCD8);
+        LinearLayout v = base(t(R.string.servidor), alMenu);
+        texto(v, t(R.string.srv_nota), 16, 0xFFB9CCD8);
         final TextView est = texto(v, x.estado(), 18, Color.WHITE);
-        boton(v, x.activo() ? "Envío activado" : "Envío desactivado", new Al() { void pulsar() {
-            if (!x.activo() && !x.listo()) { avisar("Primero guarda la dirección, el nombre y la clave"); return; }
+        boton(v, x.activo() ? t(R.string.srv_on) : t(R.string.srv_off), new Al() { void pulsar() {
+            if (!x.activo() && !x.listo()) { avisar(t(R.string.srv_faltan)); return; }
             x.activar(!x.activo());
             servidor();
         }}).requestFocus();
         Intent i = getIntent();
         String u = i.getStringExtra("servidor"), d = i.getStringExtra("dispositivo"), k = i.getStringExtra("clave");
-        if (u != null) texto(v, "Datos recibidos por adb. Revísalos y pulsa Guardar.", 18, 0xFFFFC857);
-        final EditText url = campo(v, "Dirección: http://192.168.1.50:8088", u != null ? u : x.url(), false);
-        final EditText dis = campo(v, "Nombre de este TV: sala", d != null ? d : x.dispositivo(), false);
-        final EditText cla = campo(v, x.listo() ? "Clave guardada. Escribe otra para cambiarla" : "Clave del dispositivo", k != null ? k : "", true);
-        boton(v, "Guardar", new Al() { void pulsar() {
+        if (u != null) texto(v, t(R.string.srv_adb), 18, 0xFFFFC857);
+        final EditText url = campo(v, t(R.string.srv_url), u != null ? u : x.url(), false);
+        final EditText dis = campo(v, t(R.string.srv_nombre), d != null ? d : x.dispositivo(), false);
+        final EditText cla = campo(v, x.listo() ? t(R.string.srv_clave_ok) : t(R.string.srv_clave), k != null ? k : "", true);
+        boton(v, t(R.string.guardar), new Al() { void pulsar() {
             String error = x.configurar(url.getText().toString().trim(), dis.getText().toString().trim(), cla.getText().toString().trim());
             if (error != null) { avisar(error); return; }
             for (String e : new String[]{"servidor", "dispositivo", "clave"}) getIntent().removeExtra(e);
-            avisar("Guardado");
+            avisar(t(R.string.guardado));
             servidor();
         }});
-        boton(v, "Enviar ahora", new Al() { void pulsar() {
-            if (!x.activo()) { avisar("Activa el envío primero"); return; }
+        boton(v, t(R.string.enviar_ya), new Al() { void pulsar() {
+            if (!x.activo()) { avisar(t(R.string.srv_activa)); return; }
             x.enviar("", 0);
             est.postDelayed(new Runnable() { @Override public void run() { est.setText(x.estado()); } }, 3000);
         }});
-        boton(v, "Borrar conexión", new Al() { void pulsar() { x.borrar(); servidor(); } });
+        boton(v, t(R.string.srv_borrar), new Al() { void pulsar() { x.borrar(); servidor(); } });
     }
 
     private void permiso(LinearLayout v, String s, boolean ok, final String accion) {
@@ -448,6 +470,6 @@ public class MainActivity extends Activity {
 
     private void abrir(Intent i) {
         try { startActivity(i); }
-        catch (RuntimeException e) { avisar("Este TV no tiene esa pantalla. Usa configurar-tv desde una PC."); }
+        catch (RuntimeException e) { avisar(t(R.string.sin_pantalla)); }
     }
 }

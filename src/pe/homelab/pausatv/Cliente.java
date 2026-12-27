@@ -14,16 +14,18 @@ import javax.crypto.Mac;
 final class Cliente {
     static final String RUTA = "/v1/ingesta";
 
-    /** Devuelve un mensaje de error o null si la dirección sirve. */
-    static String validar(String url) {
+    static final String SOLO_LOCAL = "http solo se permite en la red local; usa https";
+
+    /** 0 si la dirección sirve; si no: 1 protocolo, 2 sin servidor, 3 sobran datos, 4 no válida. */
+    static int validar(String url) {
         try {
             URL u = new URL(url);
             boolean s = u.getProtocol().equals("https");
-            if (!s && !u.getProtocol().equals("http")) return "Usa http:// o https://";
-            if (u.getHost().length() == 0) return "Falta la dirección del servidor";
-            if (u.getUserInfo() != null || u.getQuery() != null || u.getRef() != null) return "Escribe solo la dirección y el puerto";
-            return null;
-        } catch (IOException e) { return "La dirección no es válida"; }
+            if (!s && !u.getProtocol().equals("http")) return 1;
+            if (u.getHost().length() == 0) return 2;
+            if (u.getUserInfo() != null || u.getQuery() != null || u.getRef() != null) return 3;
+            return 0;
+        } catch (IOException e) { return 4; }
     }
 
     static String hex(byte[] b) {
@@ -46,7 +48,7 @@ final class Cliente {
         if (!u.getProtocol().equals("https"))
             for (InetAddress a : InetAddress.getAllByName(u.getHost()))
                 if (!a.isSiteLocalAddress() && !a.isLoopbackAddress() && !a.isLinkLocalAddress())
-                    throw new IOException("http solo se permite en la red local; usa https");
+                    throw new IOException(SOLO_LOCAL);
         HttpURLConnection c = (HttpURLConnection) u.openConnection();
         try {
             c.setConnectTimeout(5000);

@@ -10,6 +10,7 @@ aapt package -f -m -J build/gen -M AndroidManifest.xml -S res -I "$F"
 javac -nowarn -encoding UTF-8 -source 8 -target 8 -bootclasspath "$J" -d build/cls $(find src build/gen -name '*.java')
 javac -nowarn -encoding UTF-8 -d build/t src/pe/homelab/pausatv/{Motor,Pin,Reglas,Reloj,Contenido}.java test/Prueba.java
 java -cp build/t pe.homelab.pausatv.Prueba
+python3 test/idiomas.py
 dalvik-exchange --dex --output=build/classes.dex build/cls
 aapt package -f -0 arsc -M AndroidManifest.xml -S res -I "$F" -F build/a.apk
 (cd build && aapt add a.apk classes.dex)

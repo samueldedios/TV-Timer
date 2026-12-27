@@ -1,0 +1,159 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app">Pausa TV</string>
+    <string name="descripcion">Detecta qual app está na tela para medir o tempo e mostra a tela de bloqueio ao atingir o limite. Os dados ficam na TV, a menos que você ative o envio para o seu próprio servidor.</string>
+    <string name="dur_y">%1$s e %2$s</string>
+    <string name="fin_youtube">Acabou o tempo de YouTube</string>
+    <string name="vuelve_en">Volte em %1$s</string>
+    <string name="vuelve_hoy">Volte hoje às %1$s</string>
+    <string name="vuelve_manana">Volte amanhã às %1$s</string>
+    <string name="abre_hoy">A TV abre hoje às %1$s</string>
+    <string name="abre_manana">A TV abre amanhã às %1$s</string>
+    <string name="tv_bloqueado">A TV está bloqueada</string>
+    <string name="pide_adulto">Peça a um adulto para abrir</string>
+    <string name="hora_dormir">Hora de dormir</string>
+    <string name="fin_tv">Acabou o tempo de TV de hoje</string>
+    <string name="app_bloqueada">%1$s: bloqueado hoje</string>
+    <string name="fin_app">Acabou o tempo de %1$s</string>
+    <string name="permiso_quitado">Uma permissão do Pausa TV foi desativada</string>
+    <string name="aviso_queda">Tempo restante: %1$s</string>
+    <string name="aviso_shorts">Os Shorts estão bloqueados</string>
+    <string name="aviso_canal">Este canal não é permitido</string>
+    <string name="quitar_bloqueo">Remover bloqueio</string>
+    <string name="pin_espera">PIN bloqueado. Aguarde %1$d s</string>
+    <string name="elige">Escolha com esquerda e direita. OK confirma.</string>
+    <string name="ayuda_pin">Para cima e para baixo mudam o número. OK avança.</string>
+    <string name="pin_mal">PIN incorreto</string>
+    <string name="padres">Pais: OK para digitar o PIN</string>
+    <string name="ir_inicio">Voltar para ir ao início</string>
+    <string name="canal_aviso">Controle de tempo</string>
+    <string name="control_activo">Controle de tempo ativo</string>
+    <string name="pin_ingresa">Digite o PIN</string>
+    <string name="pin_crea">Crie um PIN dos pais</string>
+    <string name="pin_repite">Repita o PIN</string>
+    <string name="pin_intentos">Muitas tentativas. Aguarde um minuto.</string>
+    <string name="pin_distintos">Não coincidem. Crie o PIN outra vez</string>
+    <string name="sin_limite">sem limite</string>
+    <string name="bloqueada">bloqueado</string>
+    <string name="activa">Proteção ativa</string>
+    <string name="inactiva">Proteção INATIVA: ative em Permissões</string>
+    <string name="hoy">Resumo de hoje</string>
+    <string name="limites_app">Limites por app</string>
+    <string name="total_tv">Tempo total de TV</string>
+    <string name="yt_sesion">YouTube: sessão e pausa</string>
+    <string name="una_mas">Mais um programa e bloqueia</string>
+    <string name="una_mas_cancelar">Cancelar “mais um programa” (%1$s)</string>
+    <string name="bloquear_ya">Bloquear a TV agora</string>
+    <string name="activa_primero">Primeiro ative o Pausa TV em Permissões</string>
+    <string name="shorts_canales">Shorts e canais do YouTube</string>
+    <string name="servidor">Medição no meu servidor</string>
+    <string name="permisos_pin">Permissões e PIN</string>
+    <string name="idioma">Idioma</string>
+    <string name="idioma_auto">Automático (o da TV)</string>
+    <string name="r_usado">%1$s: %2$s de uso</string>
+    <string name="r_quedan">restam %1$s</string>
+    <string name="antes_descanso">YouTube: %1$s antes da pausa</string>
+    <string name="reinicia">Reinicia às %1$s</string>
+    <string name="volver">Voltar</string>
+    <string name="app_hoy">%1$s  ·  hoje: %2$s</string>
+    <string name="horario_1">Horário: igual todos os dias</string>
+    <string name="horario_2">Horário: semana e fim de semana</string>
+    <string name="horario_3">Horário: cada dia</string>
+    <string name="cada_dia">Todos os dias</string>
+    <string name="lun_vie">Segunda a sexta</string>
+    <string name="sab_dom">Sábado e domingo</string>
+    <string name="nota_tv">De 15 em 15 minutos. Em zero, a TV fica bloqueada.</string>
+    <string name="nota_app">De 15 em 15 minutos. Em zero, o app fica bloqueado.</string>
+    <string name="fila">%1$s: %2$s</string>
+    <string name="ciclo_nota">Ao fim da sessão, a TV inteira fica bloqueada até a pausa terminar.</string>
+    <string name="activado">Ativado</string>
+    <string name="desactivado">Desativado</string>
+    <string name="sesion">Sessão</string>
+    <string name="descanso">Pausa</string>
+    <string name="probar">Testar bloqueio de 1 minuto</string>
+    <string name="sesion_cero">Zerar a sessão</string>
+    <string name="listo">Pronto</string>
+    <string name="noches_semana">Noites de domingo a quinta</string>
+    <string name="noches_finde">Noites de sexta e sábado</string>
+    <string name="se_apaga">Bloqueia</string>
+    <string name="abre">Abre</string>
+    <string name="nunca">nunca</string>
+    <string name="una_mas_t">Mais um programa</string>
+    <string name="una_mas_nota">Ao terminar, a TV fica bloqueada até você digitar o PIN.</string>
+    <string name="falta_notif">Falta o acesso a notificações. Ative em Permissões.</string>
+    <string name="shorts_no">Shorts: bloqueados</string>
+    <string name="shorts_si">Shorts: permitidos</string>
+    <string name="canales_0">Canais: todos permitidos</string>
+    <string name="canales_1">Canais: bloquear os marcados</string>
+    <string name="canales_2">Canais: permitir só os marcados</string>
+    <string name="canales_vacio">Ainda não há canais. Eles aparecem aqui depois de assistidos nesta TV.</string>
+    <string name="canales_vistos">Canais vistos nesta TV</string>
+    <string name="p_acc">Acessibilidade (obrigatório)</string>
+    <string name="p_sobre">Sobrepor a outros apps (reserva)</string>
+    <string name="p_uso">Acesso ao uso (reserva)</string>
+    <string name="p_notif">Notificações (Shorts, canais e pausas)</string>
+    <string name="p_admin">Dificultar a desinstalação (opcional)</string>
+    <string name="reinicio_dia">O dia reinicia às</string>
+    <string name="cambiar_pin">Alterar PIN</string>
+    <string name="sin_pantalla">Esta TV não tem essa tela. Use configurar-tv em um computador.</string>
+    <string name="acc_t">Uso da Acessibilidade</string>
+    <string name="acc_1">O Pausa TV usa o serviço de Acessibilidade para:</string>
+    <string name="acc_2">• saber qual app está na tela e medir o tempo\n• mostrar a tela de bloqueio\n• ler as teclas do controle remoto só durante um bloqueio, para o PIN</string>
+    <string name="acc_3">Não lê o que você digita nem o conteúdo de outros apps. Os dados ficam na TV, a menos que você ative o envio para o seu próprio servidor.</string>
+    <string name="acc_si">Aceito, abrir Acessibilidade</string>
+    <string name="acc_no">Agora não</string>
+    <string name="srv_nota">Envia a cada minuto o tempo por app, os limites, as pausas e os bloqueios. Não envia títulos nem canais.</string>
+    <string name="srv_on">Envio ativado</string>
+    <string name="srv_off">Envio desativado</string>
+    <string name="srv_faltan">Primeiro salve o endereço, o nome e a chave</string>
+    <string name="srv_adb">Dados recebidos por adb. Confira e pressione Salvar.</string>
+    <string name="srv_url">Endereço: http://192.168.1.50:8088</string>
+    <string name="srv_nombre">Nome desta TV: sala</string>
+    <string name="srv_clave">Chave do dispositivo</string>
+    <string name="srv_clave_ok">Chave salva. Digite outra para alterar</string>
+    <string name="guardar">Salvar</string>
+    <string name="guardado">Salvo</string>
+    <string name="enviar_ya">Enviar agora</string>
+    <string name="srv_activa">Ative o envio primeiro</string>
+    <string name="srv_borrar">Apagar conexão</string>
+    <string name="est_nada">Nada foi enviado ainda</string>
+    <string name="est_local">Os dados ficam nesta TV</string>
+    <string name="est_ok">Último envio correto: %1$s</string>
+    <string name="est_fallo">Falhou às %1$s: %2$s</string>
+    <string name="est_401">chave, nome ou hora incorretos</string>
+    <string name="est_codigo">o servidor respondeu %1$d</string>
+    <string name="est_red">não foi possível conectar</string>
+    <string name="est_solo_local">http só é permitido na rede local; use https</string>
+    <string name="url_1">Use http:// ou https://</string>
+    <string name="url_2">Falta o endereço do servidor</string>
+    <string name="url_3">Digite só o endereço e a porta</string>
+    <string name="url_4">O endereço não é válido</string>
+    <string name="cfg_nombre">O nome usa minúsculas, números e hifens</string>
+    <string name="cfg_falta">Falta a chave</string>
+    <string name="cfg_corta">A chave deve ter pelo menos 32 caracteres</string>
+    <plurals name="horas">
+        <item quantity="one">%d hora</item>
+        <item quantity="other">%d horas</item>
+    </plurals>
+    <plurals name="minutos">
+        <item quantity="one">%d minuto</item>
+        <item quantity="other">%d minutos</item>
+    </plurals>
+    <plurals name="pausas">
+        <item quantity="one">%d pausa</item>
+        <item quantity="other">%d pausas</item>
+    </plurals>
+    <plurals name="vuelve_dias">
+        <item quantity="one">Volte em %1$d dia às %2$s</item>
+        <item quantity="other">Volte em %1$d dias às %2$s</item>
+    </plurals>
+    <string-array name="dias">
+        <item>Segunda</item>
+        <item>Terça</item>
+        <item>Quarta</item>
+        <item>Quinta</item>
+        <item>Sexta</item>
+        <item>Sábado</item>
+        <item>Domingo</item>
+    </string-array>
+</resources>

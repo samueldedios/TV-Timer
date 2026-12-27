@@ -23,6 +23,7 @@ public class Vigia extends Service implements Anfitrion {
     private Control control;
     private String app = "";
     private long visto, sinAcceso;
+    private boolean iniciado;
 
     static void iniciar(Context c) {
         Intent i = new Intent(c, Vigia.class);
@@ -81,19 +82,24 @@ public class Vigia extends Service implements Anfitrion {
             stopSelf();
             return;
         }
+        iniciado = true;
         h.post(ciclo);
     }
 
-    @Override public int onStartCommand(Intent i, int f, int id) { return START_STICKY; }
+    @Override public int onStartCommand(Intent i, int f, int id) {
+        // Al cambiar el idioma se vuelve a llamar: actualiza el texto de la notificación.
+        if (iniciado) ((android.app.NotificationManager) getSystemService(NOTIFICATION_SERVICE)).notify(1, aviso());
+        return START_STICKY;
+    }
     @Override public void onDestroy() { h.removeCallbacks(ciclo); control.soltar(this); super.onDestroy(); }
     @Override public IBinder onBind(Intent i) { return null; }
 
     private Notification aviso() {
         Notification.Builder b = new Notification.Builder(this).setSmallIcon(R.drawable.icono_aviso)
-                .setContentTitle("Pausa TV").setContentText("Control de tiempo activo");
+                .setContentTitle("Pausa TV").setContentText(Idioma.t(this, R.string.control_activo));
         if (Build.VERSION.SDK_INT >= 26) try {
             Class<?> c = Class.forName("android.app.NotificationChannel");
-            Object canal = c.getConstructor(String.class, CharSequence.class, int.class).newInstance("control", "Control de tiempo", 2);
+            Object canal = c.getConstructor(String.class, CharSequence.class, int.class).newInstance("control", Idioma.t(this, R.string.canal_aviso), 2);
             Object nm = getSystemService(NOTIFICATION_SERVICE);
             nm.getClass().getMethod("createNotificationChannel", c).invoke(nm, canal);
             b.getClass().getMethod("setChannelId", String.class).invoke(b, "control");

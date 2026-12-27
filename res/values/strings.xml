@@ -1,6 +1,159 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="app">Pausa TV</string>
-    <string name="descripcion">Detecta qué app está en pantalla para medir su tiempo y muestra la pantalla de bloqueo al llegar al límite. Los datos se quedan en el TV, salvo que actives el envío a tu propio servidor.</string>
-    <color name="noche">#0F2230</color>
+    <string name="descripcion">Detects which app is on screen to measure its time, and shows the lock screen when the limit is reached. Data stays on the TV unless you turn on sending to your own server.</string>
+    <string name="dur_y">%1$s and %2$s</string>
+    <string name="fin_youtube">YouTube time is up</string>
+    <string name="vuelve_en">Come back in %1$s</string>
+    <string name="vuelve_hoy">Come back today at %1$s</string>
+    <string name="vuelve_manana">Come back tomorrow at %1$s</string>
+    <string name="abre_hoy">The TV opens today at %1$s</string>
+    <string name="abre_manana">The TV opens tomorrow at %1$s</string>
+    <string name="tv_bloqueado">The TV is locked</string>
+    <string name="pide_adulto">Ask a grown-up to open it</string>
+    <string name="hora_dormir">Bedtime</string>
+    <string name="fin_tv">TV time is over for today</string>
+    <string name="app_bloqueada">%1$s: blocked today</string>
+    <string name="fin_app">Time is up for %1$s</string>
+    <string name="permiso_quitado">A Pausa TV permission was turned off</string>
+    <string name="aviso_queda">Time left: %1$s</string>
+    <string name="aviso_shorts">Shorts are blocked</string>
+    <string name="aviso_canal">This channel is not allowed</string>
+    <string name="quitar_bloqueo">Remove lock</string>
+    <string name="pin_espera">PIN locked. Wait %1$d s</string>
+    <string name="elige">Choose with left and right. OK confirms.</string>
+    <string name="ayuda_pin">Up and down change the number. OK moves on.</string>
+    <string name="pin_mal">Wrong PIN</string>
+    <string name="padres">Parents: press OK to enter the PIN</string>
+    <string name="ir_inicio">Back to go to the home screen</string>
+    <string name="canal_aviso">Time control</string>
+    <string name="control_activo">Time control is on</string>
+    <string name="pin_ingresa">Enter the PIN</string>
+    <string name="pin_crea">Create a parent PIN</string>
+    <string name="pin_repite">Repeat the PIN</string>
+    <string name="pin_intentos">Too many tries. Wait one minute.</string>
+    <string name="pin_distintos">They do not match. Create the PIN again</string>
+    <string name="sin_limite">no limit</string>
+    <string name="bloqueada">blocked</string>
+    <string name="activa">Protection is on</string>
+    <string name="inactiva">Protection is OFF: turn it on in Permissions</string>
+    <string name="hoy">Today at a glance</string>
+    <string name="limites_app">Per-app limits</string>
+    <string name="total_tv">Total TV time</string>
+    <string name="yt_sesion">YouTube: session and break</string>
+    <string name="una_mas">One more show, then lock</string>
+    <string name="una_mas_cancelar">Cancel “one more show” (%1$s)</string>
+    <string name="bloquear_ya">Lock the TV now</string>
+    <string name="activa_primero">First turn on Pausa TV in Permissions</string>
+    <string name="shorts_canales">YouTube Shorts and channels</string>
+    <string name="servidor">Metrics on my server</string>
+    <string name="permisos_pin">Permissions and PIN</string>
+    <string name="idioma">Language</string>
+    <string name="idioma_auto">Automatic (same as the TV)</string>
+    <string name="r_usado">%1$s: %2$s used</string>
+    <string name="r_quedan">%1$s left</string>
+    <string name="antes_descanso">YouTube: %1$s before the break</string>
+    <string name="reinicia">Resets at %1$s</string>
+    <string name="volver">Back</string>
+    <string name="app_hoy">%1$s  ·  today: %2$s</string>
+    <string name="horario_1">Schedule: same every day</string>
+    <string name="horario_2">Schedule: weekdays and weekend</string>
+    <string name="horario_3">Schedule: each day</string>
+    <string name="cada_dia">Every day</string>
+    <string name="lun_vie">Monday to Friday</string>
+    <string name="sab_dom">Saturday and Sunday</string>
+    <string name="nota_tv">15-minute steps. Zero locks the TV.</string>
+    <string name="nota_app">15-minute steps. Zero blocks the app.</string>
+    <string name="fila">%1$s: %2$s</string>
+    <string name="ciclo_nota">When the session ends, the whole TV locks until the break is over.</string>
+    <string name="activado">On</string>
+    <string name="desactivado">Off</string>
+    <string name="sesion">Session</string>
+    <string name="descanso">Break</string>
+    <string name="probar">Test a 1-minute lock</string>
+    <string name="sesion_cero">Reset the session</string>
+    <string name="listo">Done</string>
+    <string name="noches_semana">Sunday to Thursday nights</string>
+    <string name="noches_finde">Friday and Saturday nights</string>
+    <string name="se_apaga">Locks</string>
+    <string name="abre">Opens</string>
+    <string name="nunca">never</string>
+    <string name="una_mas_t">One more show</string>
+    <string name="una_mas_nota">When it ends, the TV locks until you enter the PIN.</string>
+    <string name="falta_notif">Notification access is missing. Turn it on in Permissions.</string>
+    <string name="shorts_no">Shorts: blocked</string>
+    <string name="shorts_si">Shorts: allowed</string>
+    <string name="canales_0">Channels: all allowed</string>
+    <string name="canales_1">Channels: block the marked ones</string>
+    <string name="canales_2">Channels: allow only the marked ones</string>
+    <string name="canales_vacio">No channels yet. They appear here after being watched on this TV.</string>
+    <string name="canales_vistos">Channels watched on this TV</string>
+    <string name="p_acc">Accessibility (required)</string>
+    <string name="p_sobre">Display over other apps (backup)</string>
+    <string name="p_uso">Usage access (backup)</string>
+    <string name="p_notif">Notifications (Shorts, channels and pauses)</string>
+    <string name="p_admin">Make uninstalling harder (optional)</string>
+    <string name="reinicio_dia">The day resets at</string>
+    <string name="cambiar_pin">Change PIN</string>
+    <string name="sin_pantalla">This TV does not have that screen. Use configurar-tv from a computer.</string>
+    <string name="acc_t">Use of Accessibility</string>
+    <string name="acc_1">Pausa TV uses the Accessibility service to:</string>
+    <string name="acc_2">• know which app is on screen and measure its time\n• show the lock screen\n• read remote control keys only during a lock, for the PIN</string>
+    <string name="acc_3">It does not read what you type or the content of other apps. Data stays on the TV unless you turn on sending to your own server.</string>
+    <string name="acc_si">I agree, open Accessibility</string>
+    <string name="acc_no">Not now</string>
+    <string name="srv_nota">Every minute, sends time per app, limits, pauses and locks. It does not send titles or channels.</string>
+    <string name="srv_on">Sending is on</string>
+    <string name="srv_off">Sending is off</string>
+    <string name="srv_faltan">First save the address, name and key</string>
+    <string name="srv_adb">Data received through adb. Check it and press Save.</string>
+    <string name="srv_url">Address: http://192.168.1.50:8088</string>
+    <string name="srv_nombre">Name of this TV: sala</string>
+    <string name="srv_clave">Device key</string>
+    <string name="srv_clave_ok">Key saved. Type another to change it</string>
+    <string name="guardar">Save</string>
+    <string name="guardado">Saved</string>
+    <string name="enviar_ya">Send now</string>
+    <string name="srv_activa">Turn on sending first</string>
+    <string name="srv_borrar">Delete connection</string>
+    <string name="est_nada">Nothing has been sent yet</string>
+    <string name="est_local">Data stays on this TV</string>
+    <string name="est_ok">Last successful send: %1$s</string>
+    <string name="est_fallo">Failed at %1$s: %2$s</string>
+    <string name="est_401">wrong key, name or time</string>
+    <string name="est_codigo">the server answered %1$d</string>
+    <string name="est_red">could not connect</string>
+    <string name="est_solo_local">http is allowed only on the local network; use https</string>
+    <string name="url_1">Use http:// or https://</string>
+    <string name="url_2">The server address is missing</string>
+    <string name="url_3">Type only the address and port</string>
+    <string name="url_4">The address is not valid</string>
+    <string name="cfg_nombre">The name uses lowercase letters, numbers and hyphens</string>
+    <string name="cfg_falta">The key is missing</string>
+    <string name="cfg_corta">The key must have at least 32 characters</string>
+    <plurals name="horas">
+        <item quantity="one">%d hour</item>
+        <item quantity="other">%d hours</item>
+    </plurals>
+    <plurals name="minutos">
+        <item quantity="one">%d minute</item>
+        <item quantity="other">%d minutes</item>
+    </plurals>
+    <plurals name="pausas">
+        <item quantity="one">%d pause</item>
+        <item quantity="other">%d pauses</item>
+    </plurals>
+    <plurals name="vuelve_dias">
+        <item quantity="one">Come back in %1$d day at %2$s</item>
+        <item quantity="other">Come back in %1$d days at %2$s</item>
+    </plurals>
+    <string-array name="dias">
+        <item>Monday</item>
+        <item>Tuesday</item>
+        <item>Wednesday</item>
+        <item>Thursday</item>
+        <item>Friday</item>
+        <item>Saturday</item>
+        <item>Sunday</item>
+    </string-array>
 </resources>

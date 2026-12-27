@@ -40,7 +40,6 @@ final class Control {
         return unico;
     }
 
-    private static final String[] OPCIONES = {"+15 min", "+30 min", "+60 min", "Quitar bloqueo"};
     static final String[] MOTIVOS = {"ninguno", "manual", "ciclo", "dormir", "total_tv", "app", "permiso"};
     private static final long[] EXTRA = {15 * Reglas.MIN, 30 * Reglas.MIN, 60 * Reglas.MIN, -1};
 
@@ -148,8 +147,7 @@ final class Control {
         long q = reglas.queda(t, app, yt);
         if (!app.equals(appAviso)) { appAviso = app; quedaba = Reglas.INF; }
         if (q > 0 && ((quedaba > 5 * Reglas.MIN && q <= 5 * Reglas.MIN) || (quedaba > Reglas.MIN && q <= Reglas.MIN))) {
-            String s = Motor.texto(q);
-            mostrarBanner(a, (s.startsWith("1 ") ? "Queda " : "Quedan ") + s);
+            mostrarBanner(a, t(R.string.aviso_queda, Idioma.duracion(cx, q)));
         }
         quedaba = q;
     }
@@ -189,7 +187,7 @@ final class Control {
         if (t < contenidoHasta) return;
         contenidoHasta = t + 4000;
         a.atras();
-        mostrarBanner(a, corto ? "Los Shorts están bloqueados" : "Este canal no está permitido");
+        mostrarBanner(a, t(corto ? R.string.aviso_shorts : R.string.aviso_canal));
     }
 
     private void pausar() {
@@ -252,7 +250,7 @@ final class Control {
         opciones = new LinearLayout(c);
         opciones.setGravity(Gravity.CENTER);
         opciones.setVisibility(View.GONE);
-        for (String s : OPCIONES) texto(c, opciones, 22, Color.WHITE).setText(s);
+        for (long x : EXTRA) texto(c, opciones, 22, Color.WHITE).setText(x < 0 ? t(R.string.quitar_bloqueo) : "+" + x / Reglas.MIN + " min");
         v.addView(opciones);
         ayuda = texto(c, v, 16, 0xFFB9CCD8);
         f.addView(v, new FrameLayout.LayoutParams(-1, -1));
@@ -292,6 +290,8 @@ final class Control {
         if (duenoBanner == a) quitarBanner();
     }
 
+    private String t(int id, Object... v) { return Idioma.t(cx, id, v); }
+
     String nombre(String p) {
         try {
             PackageManager m = cx.getPackageManager();
@@ -299,33 +299,39 @@ final class Control {
         } catch (PackageManager.NameNotFoundException e) { return p; }
     }
 
-    private String hora(long t) {
-        long hoy = Reglas.div(ahora() + reglas.zona, Reglas.DIA), d = Reglas.div(t + reglas.zona, Reglas.DIA);
+    private String reapertura(long t, boolean abre) {
+        long d = Reglas.div(t + reglas.zona, Reglas.DIA) - Reglas.div(ahora() + reglas.zona, Reglas.DIA);
         SimpleDateFormat f = new SimpleDateFormat("HH:mm", Locale.ROOT);
         f.setTimeZone(zona());
-        return (d == hoy ? "hoy" : d == hoy + 1 ? "mañana" : "en " + (d - hoy) + " días") + " a las " + f.format(new Date(t));
+        String h = f.format(new Date(t));
+        if (d <= 0) return t(abre ? R.string.abre_hoy : R.string.vuelve_hoy, h);
+        if (d == 1) return t(abre ? R.string.abre_manana : R.string.vuelve_manana, h);
+        return Idioma.n(cx, R.plurals.vuelve_dias, (int) d, (int) d, h);
     }
 
     private void actualizar() {
         long t = ahora(), e = SystemClock.elapsedRealtime(), hasta = reglas.hasta;
-        String s = "", m = "Vuelve " + hora(hasta);
-        if (tipo == Reglas.MANUAL) { s = "El TV está bloqueado"; m = "Pide a un adulto que lo abra"; }
-        else if (tipo == Reglas.CICLO) { s = "Se terminó el tiempo de YouTube"; m = "Vuelve en " + Motor.texto(hasta - t); }
-        else if (tipo == Reglas.SUENO) { s = "Hora de dormir"; m = "El TV abre " + hora(hasta); }
-        else if (tipo == Reglas.TV) s = "Se terminó el tiempo de TV de hoy";
-        else if (tipo == Reglas.APP) s = reglas.limiteApp(t, app) == 0 ? nombre(app) + " está bloqueada hoy" : "Se terminó el tiempo de " + nombre(app);
-        else if (tipo == Reglas.MANIPULADO) s = "Se desactivó un permiso de Pausa TV";
+        String s = "", m;
+        if (tipo == Reglas.MANUAL) m = t(R.string.pide_adulto);
+        else if (tipo == Reglas.CICLO) m = t(R.string.vuelve_en, Idioma.duracion(cx, hasta - t));
+        else m = reapertura(hasta, tipo == Reglas.SUENO);
+        if (tipo == Reglas.MANUAL) s = t(R.string.tv_bloqueado);
+        else if (tipo == Reglas.CICLO) s = t(R.string.fin_youtube);
+        else if (tipo == Reglas.SUENO) s = t(R.string.hora_dormir);
+        else if (tipo == Reglas.TV) s = t(R.string.fin_tv);
+        else if (tipo == Reglas.APP) s = t(reglas.limiteApp(t, app) == 0 ? R.string.app_bloqueada : R.string.fin_app, nombre(app));
+        else if (tipo == Reglas.MANIPULADO) s = t(R.string.permiso_quitado);
         titulo.setText(s);
         mensaje.setText(m);
         cuenta.setText(hasta < 0 ? "" : Motor.cuenta(hasta - t));
 
         boolean p = pin.getVisibility() == View.VISIBLE, o = opciones.getVisibility() == View.VISIBLE;
         if ((p || o) && e - ultimaTecla > 20000) { pin.setVisibility(View.GONE); opciones.setVisibility(View.GONE); p = o = false; }
-        if (e < esperaHasta) ayuda.setText("PIN bloqueado. Espera " + ((esperaHasta - e) / 1000 + 1) + " s");
-        else if (o) ayuda.setText("Elige con izquierda y derecha. OK confirma.");
-        else if (p) ayuda.setText((fallos > 0 ? "PIN incorrecto. " : "") + "Arriba y abajo cambian el número. OK avanza.");
-        else ayuda.setText("Padres: OK para ingresar el PIN" + (soloApp() ? "  \u00b7  Atrás para ir al inicio" : ""));
-        for (int i = 0; i < OPCIONES.length; i++) {
+        if (e < esperaHasta) ayuda.setText(t(R.string.pin_espera, (int) ((esperaHasta - e) / 1000 + 1)));
+        else if (o) ayuda.setText(t(R.string.elige));
+        else if (p) ayuda.setText((fallos > 0 ? t(R.string.pin_mal) + ". " : "") + t(R.string.ayuda_pin));
+        else ayuda.setText(t(R.string.padres) + (soloApp() ? "  \u00b7  " + t(R.string.ir_inicio) : ""));
+        for (int i = 0; i < EXTRA.length; i++) {
             TextView x = (TextView) opciones.getChildAt(i);
             x.setBackgroundColor(i == opcion ? 0xFFFFC857 : 0xFF1B3242);
             x.setTextColor(i == opcion ? 0xFF0F2230 : Color.WHITE);
@@ -349,7 +355,7 @@ final class Control {
         ultimaTecla = e;
         if (o) {
             if (k == KeyEvent.KEYCODE_DPAD_LEFT) opcion = Math.max(0, opcion - 1);
-            else if (k == KeyEvent.KEYCODE_DPAD_RIGHT) opcion = Math.min(OPCIONES.length - 1, opcion + 1);
+            else if (k == KeyEvent.KEYCODE_DPAD_RIGHT) opcion = Math.min(EXTRA.length - 1, opcion + 1);
             else if (k == KeyEvent.KEYCODE_BACK) opciones.setVisibility(View.GONE);
             else if (PinVista.esOk(k)) { conceder(EXTRA[opcion]); return true; }
         } else if (!p) {

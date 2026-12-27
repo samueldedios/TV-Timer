@@ -1,8 +1,10 @@
 #!/bin/sh
-# Reemplaza las recreaciones por capturas reales. Uso: docs/capturas.sh IP_DEL_TV:PUERTO
+# Reemplaza las recreaciones por capturas reales. Elige antes el idioma en la app.
+# Uso: docs/capturas.sh IP_DEL_TV:PUERTO es|en|pt-BR
 set -eu
-[ $# -eq 1 ] || { echo "Uso: $0 IP_DEL_TV:PUERTO"; exit 1; }
-cd "$(dirname "$0")/img"
+[ $# -eq 2 ] || { echo "Uso: $0 IP_DEL_TV:PUERTO es|en|pt-BR"; exit 1; }
+case "$2" in es|en|pt-BR) ;; *) echo "Idioma no válido: $2"; exit 1;; esac
+cd "$(dirname "$0")/img/$2"
 adb connect "$1"
 for n in bloqueo pin tiempo-extra menu limites hoy; do
   printf 'Abre en el TV la pantalla "%s" (mira %s.png) y pulsa Enter. ' "$n" "$n"

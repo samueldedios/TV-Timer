@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <manifest xmlns:android="http://schemas.android.com/apk/res/android"
-    package="pe.homelab.pausatv" android:versionCode="3" android:versionName="2.1">
+    package="pe.homelab.pausatv" android:versionCode="4" android:versionName="2.2">
     <uses-sdk android:minSdkVersion="22" android:targetSdkVersion="36" />
     <uses-permission android:name="android.permission.INTERNET" />
     <uses-permission android:name="android.permission.SYSTEM_ALERT_WINDOW" />
@@ -27,7 +27,7 @@
          pantalla de bloqueo ni a los ajustes. Es la exclusión temporal documentada por Android. -->
     <application android:label="@string/app" android:icon="@drawable/icono" android:banner="@drawable/banner"
         android:allowBackup="false" android:dataExtractionRules="@xml/copias"
-        android:networkSecurityConfig="@xml/red" android:enableOnBackInvokedCallback="false"
+        android:localeConfig="@xml/idiomas" android:networkSecurityConfig="@xml/red" android:enableOnBackInvokedCallback="false"
         android:theme="@android:style/Theme.Material.NoActionBar">
         <activity android:name=".MainActivity" android:exported="true" android:screenOrientation="landscape"
             android:configChanges="keyboard|keyboardHidden|navigation|orientation|screenSize">
