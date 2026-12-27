@@ -178,6 +178,8 @@
     <string name="inicio_prueba">Después desenchufa el TV 10 segundos. Esta pantalla dirá Sí cuando funcione.</string>
     <string name="inicio_abrir">Abrir Safety Guard</string>
     <string name="inicio_ajustes">Abrir ajustes de TV Timer</string>
+    <string name="mas_usadas">Más usadas hoy</string>
+    <string name="intentos_quedan">Intentos antes de una espera: %1$d</string>
     <plurals name="con_limite">
         <item quantity="one">%d con límite</item>
         <item quantity="other">%d con límite</item>

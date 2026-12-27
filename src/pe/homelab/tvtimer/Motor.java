@@ -1,4 +1,4 @@
-package pe.homelab.pausatv;
+package pe.homelab.tvtimer;
 
 /** Reglas de tiempo, sin dependencias de Android para poder probarlas. */
 final class Motor {

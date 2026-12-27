@@ -1,4 +1,4 @@
-package pe.homelab.pausatv;
+package pe.homelab.tvtimer;
 
 /** Límite de intentos de PIN, común a los ajustes y al bloqueo. Cada cinco errores la espera crece. */
 final class Intentos {
@@ -12,6 +12,9 @@ final class Intentos {
     void mal(long elapsed) {
         if (++fallos % 5 == 0) hasta = elapsed + MINUTOS[Math.min(MINUTOS.length, fallos / 5) - 1] * 60000L;
     }
+
+    /** Errores que faltan para la próxima espera. */
+    int quedan() { return 5 - fallos % 5; }
 
     void bien() { fallos = 0; hasta = 0; }
 }

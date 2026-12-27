@@ -1,4 +1,4 @@
-package pe.homelab.pausatv;
+package pe.homelab.tvtimer;
 
 import android.app.AppOpsManager;
 import android.app.admin.DevicePolicyManager;

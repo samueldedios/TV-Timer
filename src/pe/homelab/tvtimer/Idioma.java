@@ -1,4 +1,4 @@
-package pe.homelab.pausatv;
+package pe.homelab.tvtimer;
 
 import android.content.Context;
 import android.content.res.Configuration;
@@ -14,10 +14,10 @@ final class Idioma {
     private static Resources fijo;
     private static String codigoFijo = "";
 
-    static String elegido(Context c) { return c.getSharedPreferences("pausa", Context.MODE_PRIVATE).getString("idioma", ""); }
+    static String elegido(Context c) { return c.getSharedPreferences("tvtimer", Context.MODE_PRIVATE).getString("idioma", ""); }
 
     static void elegir(Context c, String codigo) {
-        c.getSharedPreferences("pausa", Context.MODE_PRIVATE).edit().putString("idioma", codigo).apply();
+        c.getSharedPreferences("tvtimer", Context.MODE_PRIVATE).edit().putString("idioma", codigo).apply();
     }
 
     static synchronized Resources de(Context c) {

@@ -1,4 +1,4 @@
-package pe.homelab.pausatv;
+package pe.homelab.tvtimer;
 
 import android.content.Context;
 import android.graphics.Color;
@@ -55,9 +55,11 @@ final class PinVista extends LinearLayout {
             boolean activo = i == pin.pos;
             c[i].setText(activo ? "" + pin.d[i] : i < pin.pos ? "\u2022" : "");
             GradientDrawable g = new GradientDrawable();
-            g.setColor(activo ? 0xFF2B5C7A : 0xFF1B3242);
+            // La casilla activa es clara con número oscuro: se lee aunque el TV tenga el brillo muy alto.
+            g.setColor(activo ? Ui.LUZ : 0xFF1B3242);
+            c[i].setTextColor(activo ? Ui.TINTA : Color.WHITE);
             g.setCornerRadius(10 * dp);
-            g.setStroke((int) (2 * dp), activo ? 0xFFFFC857 : 0xFF3A5568);
+            g.setStroke((int) (2 * dp), activo ? 0xFFFFFFFF : 0xFF3A5568);
             c[i].setBackground(g);
         }
     }

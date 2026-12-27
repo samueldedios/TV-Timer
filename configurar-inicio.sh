@@ -2,7 +2,7 @@
 # Permite que TV Timer se inicie al encender un TV TCL. Uso: ./configurar-inicio.sh IP_DEL_TV:PUERTO   (requiere adb)
 # El permiso es propio de TCL y se llama distinto segun el modelo. No desactiva ninguna app del TV.
 [ -n "$1" ] || { echo "Uso: $0 IP_DEL_TV:PUERTO"; exit 1; }
-P=pe.homelab.pausatv
+P=pe.homelab.tvtimer
 adb connect "$1"
 adb -s "$1" shell monkey -p $P -c android.intent.category.LEANBACK_LAUNCHER 1 >/dev/null
 sleep 3

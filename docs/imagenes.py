@@ -46,6 +46,10 @@ def paneles(titulo, desc, derecha, extra="", volver=True):
             f'<div class="d">{desc}</div>{extra}</div><div class="r">{derecha}</div></div>')
 
 
+NUNITO = base64.b64encode((SALIDA.parents[1] / "assets/nunito.ttf").read_bytes()).decode()
+CANDADO = base64.b64encode((SALIDA / "candado.png").read_bytes()).decode()  # un cuadro de candado.lottie
+
+
 def pantallas(carpeta):
     raiz = ET.parse(SALIDA.parents[1] / f"res/{carpeta}/strings.xml").getroot()
     S = {e.get("name"): (e.text or "").replace("\\'", "'").replace("\\n", "\n") for e in raiz if e.tag == "string"}
@@ -63,7 +67,16 @@ def pantallas(carpeta):
     def perfil(n, a, b, c, d, f=False): return fila(S[f"perfil_{n}"], sub=x("perfil_d", dur(a), dur(b), c, d), f=f)
     lado = f'<div class="pill">{S["activa"]}</div><div class="m">{S["usado_hoy"]}</div><div class="n">{dur(65)}</div>{barra(.54)}<div class="m">{S["sesion_yt"]}</div><div class="n">{x("r_quedan", dur(10))}</div>{barra(.67)}'
     on, off = S["activado"], S["desactivado"]
+    fecha = {"values-es": "Domingo 27 de diciembre de 2026", "values": "Sunday, December 27, 2026", "values-pt": "Domingo, 27 de dezembro de 2026"}[carpeta]
+    lado = lado.replace(S["usado_hoy"], S["usado_hoy"] + " · " + x("r_quedan", dur(55)), 1) + f'<div class="m">{S["hora_dormir"]}</div><div class="n">20:30</div>'
+    celda = lambda s, a=False: f'<div style="width:60px;height:72px;margin:0 6px;border-radius:10px;box-sizing:border-box;border:2px solid {"#fff" if a else "#3A5568"};background:{"#FFC857" if a else "#1B3242"};color:{"#0F2230" if a else "#fff"};font-size:34px;display:flex;align-items:center;justify-content:center">{s}</div>'
+    app = lambda n, m: f'<div style="width:168px;box-sizing:border-box;margin:0 5px;padding:8px 14px;border-radius:12px;background:#1A3141"><div style="font-size:15px;font-weight:500">{n}</div><div class="a" style="font-size:14px">{dur(m)}</div></div>'
+    entrada = ('<style>@font-face{font-family:N;src:url(data:font/ttf;base64,' + NUNITO + ')}</style><div style="display:flex;flex-direction:column;align-items:center">'
+               f'<div style="font-family:N;display:flex;align-items:center"><span style="font-size:40px;padding:0 8px">18:48</span><span class="g" style="font-size:19px;padding:0 8px">{fecha}</span></div>'
+               f'<img style="width:270px;height:155px" src="data:image/png;base64,{CANDADO}"><div style="display:flex;margin-top:12px">{celda("•")}{celda("•")}{celda("4", True)}{celda("")}</div>'
+               f'<div class="g" style="font-size:16px;padding:6px 0 10px">{S["ayuda_pin"]}</div><div class="g" style="font-size:14px;padding:6px">{S["mas_usadas"]}</div><div style="display:flex">{app("YouTube", 40)}{app("Netflix", 18)}{app("Disney+", 7)}</div></div>')
     return {
+        "pin": paneles(S["pin_ingresa"], S["d_pin"], entrada, lado, False),
         "menu": paneles("TV Timer", S["d_menu"], '<div class="c">' + ficha("hoy", S["f_hoy"], dur(65)) + ficha("unamas", S["una_mas_t"]) + ficha("bloquear", S["f_bloquear"])
                 + ficha("youtube", "YouTube", "30 / 120 min", True) + ficha("apps", S["f_apps"], pl("con_limite", 3)) + ficha("tv", S["f_tv"], dur(120))
                 + ficha("dormir", S["f_dormir"], "20:30 / 22:00") + ficha("rapida", S["rapida"]) + ficha("permisos", S["f_permisos"], S["listo"])

@@ -1,5 +1,5 @@
 services:
-  pausa-tv:
+  tv-timer:
     build: .
     restart: unless-stopped
     env_file: .env

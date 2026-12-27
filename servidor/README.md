@@ -17,7 +17,7 @@ En el TV, ingresa el PIN, pulsa **Guardar** y activa el envío. También puedes 
 
 ## Leer datos
 
-`Authorization: Bearer PAUSA_TOKEN_LECTURA` en todas, salvo `/salud` y `/docs`.
+`Authorization: Bearer TVTIMER_TOKEN_LECTURA` en todas, salvo `/salud` y `/docs`.
 
 | Ruta | Devuelve |
 |---|---|
@@ -30,9 +30,9 @@ En el TV, ingresa el PIN, pulsa **Guardar** y activa el envío. También puedes 
 Hay ejemplos para Prometheus y Home Assistant en `ejemplos/`. Consultas útiles en Grafana:
 
 ```
-pausatv_tv_usado_segundos / 60
-topk(5, pausatv_app_usado_segundos) / 60
-time() - pausatv_ultimo_reporte_segundos > 300
+tvtimer_tv_usado_segundos / 60
+topk(5, tvtimer_app_usado_segundos) / 60
+time() - tvtimer_ultimo_reporte_segundos > 300
 ```
 
 La última sirve de alerta, pero también se activa con el TV apagado.
@@ -52,13 +52,13 @@ base  = "v1\n" + tiempo_unix + "\n" + dispositivo + "\n" + sha256_hex(cuerpo)
 firma = hmac_sha256_hex(clave, base)
 ```
 
-Cabeceras de `POST /v1/ingesta`: `X-Pausa-Dispositivo`, `X-Pausa-Tiempo`, `X-Pausa-Firma`.
+Cabeceras de `POST /v1/ingesta`: `X-TVTimer-Dispositivo`, `X-TVTimer-Tiempo`, `X-TVTimer-Firma`.
 
 ## Respaldo y pruebas
 
 ```
-docker compose exec pausa-tv python -c "import sqlite3; sqlite3.connect('/datos/pausa.db').execute(\"VACUUM INTO '/datos/respaldo.db'\")"
-docker compose cp pausa-tv:/datos/respaldo.db .
+docker compose exec tv-timer python -c "import sqlite3; sqlite3.connect('/datos/tvtimer.db').execute(\"VACUUM INTO '/datos/respaldo.db'\")"
+docker compose cp tv-timer:/datos/respaldo.db .
 ```
 
 `pip install -r requirements.txt pytest && pytest pruebas` (requiere JDK: usa el cliente Java de la app).

@@ -9,11 +9,11 @@ CLAVE, TOKEN = "k" * 40, "t" * 40
 @pytest.fixture(scope="session")
 def srv(tmp_path_factory):
     tmp = tmp_path_factory.mktemp("s")
-    subprocess.run(["javac", "-encoding", "UTF-8", "-d", tmp, RAIZ / "src/pe/homelab/pausatv/Cliente.java", RAIZ / "servidor/pruebas/Envio.java"], check=True, capture_output=True)
+    subprocess.run(["javac", "-encoding", "UTF-8", "-d", tmp, RAIZ / "src/pe/homelab/tvtimer/Cliente.java", RAIZ / "servidor/pruebas/Envio.java"], check=True, capture_output=True)
     with socket.socket() as s:
         s.bind(("127.0.0.1", 0)); puerto = s.getsockname()[1]
-    env = os.environ | {"PAUSA_DISPOSITIVOS": f"sala:{CLAVE}", "PAUSA_TOKEN_LECTURA": TOKEN, "PAUSA_BD": str(tmp / "p.db")}
-    p = subprocess.Popen([sys.executable, "-m", "uvicorn", "pausa.api:app", "--port", str(puerto), "--log-level", "warning"], cwd=RAIZ / "servidor", env=env)
+    env = os.environ | {"TVTIMER_DISPOSITIVOS": f"sala:{CLAVE}", "TVTIMER_TOKEN_LECTURA": TOKEN, "TVTIMER_BD": str(tmp / "p.db")}
+    p = subprocess.Popen([sys.executable, "-m", "uvicorn", "tvtimer.api:app", "--port", str(puerto), "--log-level", "warning"], cwd=RAIZ / "servidor", env=env)
     url = f"http://127.0.0.1:{puerto}"
     for _ in range(50):
         try: urllib.request.urlopen(url + "/salud"); break
@@ -31,7 +31,7 @@ def resumen(**k):
 
 
 def enviar(srv, cuerpo, clave=CLAVE, disp="sala", desfase=0):
-    r = subprocess.run(["java", "-cp", srv[1], "pe.homelab.pausatv.Envio", srv[0], disp, clave, json.dumps(cuerpo, ensure_ascii=True), str(desfase)], capture_output=True, text=True)
+    r = subprocess.run(["java", "-cp", srv[1], "pe.homelab.tvtimer.Envio", srv[0], disp, clave, json.dumps(cuerpo, ensure_ascii=True), str(desfase)], capture_output=True, text=True)
     assert r.returncode == 0, r.stderr
     return int(r.stdout)
 
@@ -72,7 +72,7 @@ def test_rechaza_datos_malos(srv):
 
 
 def test_limite_de_tamano(srv):
-    q = urllib.request.Request(srv[0] + "/v1/ingesta", data=b"x" * 300000, headers={"X-Pausa-Dispositivo": "sala", "X-Pausa-Tiempo": "1", "X-Pausa-Firma": "0" * 64})
+    q = urllib.request.Request(srv[0] + "/v1/ingesta", data=b"x" * 300000, headers={"X-TVTimer-Dispositivo": "sala", "X-TVTimer-Tiempo": "1", "X-TVTimer-Firma": "0" * 64})
     with pytest.raises(urllib.error.HTTPError) as e: urllib.request.urlopen(q)
     assert e.value.code == 413
 
@@ -85,12 +85,12 @@ def test_lectura_exige_token(srv):
 def test_metricas(srv):
     enviar(srv, resumen(enviado=int(time.time()) + 10, bloqueo="ciclo"))
     m = leer(srv, "/metrics")[1]
-    assert 'pausatv_bloqueado{dispositivo="sala",motivo="ciclo"} 1.0' in m
-    assert 'pausatv_app_usado_segundos{app="com.google.android.youtube.tv",dispositivo="sala"} 600.0' in m
+    assert 'tvtimer_bloqueado{dispositivo="sala",motivo="ciclo"} 1.0' in m
+    assert 'tvtimer_app_usado_segundos{app="com.google.android.youtube.tv",dispositivo="sala"} 600.0' in m
 
 
 def test_http_publico_prohibido(srv):
-    r = subprocess.run(["java", "-cp", srv[1], "pe.homelab.pausatv.Envio", "http://8.8.8.8", "sala", CLAVE, "{}"], capture_output=True, text=True)
+    r = subprocess.run(["java", "-cp", srv[1], "pe.homelab.tvtimer.Envio", "http://8.8.8.8", "sala", CLAVE, "{}"], capture_output=True, text=True)
     assert r.returncode != 0 and "red local" in r.stderr
 
 

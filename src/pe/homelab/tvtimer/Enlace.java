@@ -1,4 +1,4 @@
-package pe.homelab.pausatv;
+package pe.homelab.tvtimer;
 
 import android.content.Context;
 import android.content.SharedPreferences;
@@ -23,7 +23,7 @@ import org.json.JSONObject;
 
 /** Envío opcional de mediciones al servidor propio. Apagado por defecto. */
 final class Enlace {
-    private static final String ALIAS = "pausa-enlace";
+    private static final String ALIAS = "tvtimer-enlace";
     private static final Charset UTF8 = Charset.forName("UTF-8");
     private static final int MAX_EVENTOS = 200;
 
@@ -85,7 +85,7 @@ final class Enlace {
 
     void borrar() {
         p.edit().clear().apply();
-        try { KeyStore k = almacen(); k.deleteEntry(ALIAS); } catch (Exception e) { Log.w("PausaTV", "clave", e); }
+        try { KeyStore k = almacen(); k.deleteEntry(ALIAS); } catch (Exception e) { Log.w("TVTimer", "clave", e); }
         resultado = 0;
     }
 
@@ -102,7 +102,7 @@ final class Enlace {
             almacen().setEntry(ALIAS, new KeyStore.SecretKeyEntry(s), new KeyProtection.Builder(KeyProperties.PURPOSE_SIGN).build());
             p.edit().remove("clave").apply();
             return;
-        } catch (Exception e) { Log.w("PausaTV", "Keystore no disponible; se usa almacenamiento privado", e); }
+        } catch (Exception e) { Log.w("TVTimer", "Keystore no disponible; se usa almacenamiento privado", e); }
         p.edit().putString("clave", clave).apply();
     }
 
@@ -120,7 +120,7 @@ final class Enlace {
             n.put(new JSONObject().put("id", UUID.randomUUID().toString()).put("t", System.currentTimeMillis() / 1000)
                     .put("tipo", tipo).put("motivo", motivo).put("minutos", minutos));
             p.edit().putString("eventos", n.toString()).apply();
-        } catch (JSONException e) { Log.e("PausaTV", "evento", e); }
+        } catch (JSONException e) { Log.e("TVTimer", "evento", e); }
     }
 
     private static Object limite(int min) { return min < 0 ? JSONObject.NULL : (Object) (min * 60); }
@@ -158,12 +158,12 @@ final class Enlace {
             JSONArray v = j.getJSONArray("eventos");
             for (int i = 0; i < v.length(); i++) ids.add(v.getJSONObject(i).getString("id"));
             cuerpo = j.toString().getBytes(UTF8);
-        } catch (JSONException x) { Log.e("PausaTV", "resumen", x); return; }
+        } catch (JSONException x) { Log.e("TVTimer", "resumen", x); return; }
         ocupado = true;
         hilo.execute(new Runnable() { @Override public void run() {
             int c;
             try { c = Cliente.enviar(url, dis, clave(), cuerpo, seg); }
-            catch (Exception x) { Log.w("PausaTV", "envío", x); c = Cliente.SOLO_LOCAL.equals(x.getMessage()) ? -2 : -1; }
+            catch (Exception x) { Log.w("TVTimer", "envío", x); c = Cliente.SOLO_LOCAL.equals(x.getMessage()) ? -2 : -1; }
             final int codigo = c;
             ui.post(new Runnable() { @Override public void run() { terminar(codigo, ids); } });
         }});
@@ -179,7 +179,7 @@ final class Enlace {
                 JSONArray v = new JSONArray(p.getString("eventos", "[]")), n = new JSONArray();
                 for (int i = 0; i < v.length(); i++) if (!ids.contains(v.getJSONObject(i).getString("id"))) n.put(v.get(i));
                 p.edit().putString("eventos", n.toString()).apply();
-            } catch (JSONException e) { Log.e("PausaTV", "eventos", e); }
+            } catch (JSONException e) { Log.e("TVTimer", "eventos", e); }
             return;
         }
         // Espera 1, 2, 4... hasta 30 minutos para no insistir contra un servidor apagado.

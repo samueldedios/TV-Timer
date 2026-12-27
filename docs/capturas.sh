@@ -6,7 +6,7 @@ set -eu
 case "$2" in es|en|pt-BR) ;; *) echo "Idioma no válido: $2"; exit 1;; esac
 cd "$(dirname "$0")/img/$2"
 adb connect "$1"
-for n in menu rapida youtube limites dormir hoy permisos; do
+for n in pin menu rapida youtube limites dormir hoy permisos; do
   printf 'Abre en el TV la pantalla "%s" (mira %s.png) y pulsa Enter. ' "$n" "$n"
   read -r _
   adb -s "$1" exec-out screencap -p > "$n.tmp"

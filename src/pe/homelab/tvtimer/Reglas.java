@@ -1,4 +1,4 @@
-package pe.homelab.pausatv;
+package pe.homelab.tvtimer;
 
 import java.util.HashMap;
 import java.util.Map;
@@ -122,6 +122,9 @@ final class Reglas {
         long falta = duerme[noche(d)] < 0 ? -1 : d * DIA + duerme[noche(d)] * MIN - local;
         return falta > 0 ? falta : INF;
     }
+
+    /** Hora de apagado de esta noche, en minutos del día; -1 si no hay. */
+    int duermeHoy(long pared) { return duerme[noche(div(pared + zona, DIA))]; }
 
     private static int noche(long d) { int s = semana(d); return s == 4 || s == 5 ? 1 : 0; }
 

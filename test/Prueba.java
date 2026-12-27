@@ -1,4 +1,4 @@
-package pe.homelab.pausatv;
+package pe.homelab.tvtimer;
 public class Prueba {
     static int c;
     static void ok(boolean b, String s) { if (!b) throw new AssertionError(s); c++; System.out.println("OK  " + s); }
@@ -126,5 +126,7 @@ public class Prueba {
         ok(r.decidir(lunes(10), "a", false) == Reglas.MANUAL && r.unaMas == 0, "al encender queda bloqueado hasta el PIN");
         r.extra(Reglas.MANUAL, "a", -1, lunes(10)); ok(r.decidir(lunes(10), "a", false) == Reglas.LIBRE, "el PIN lo libera");
         ok(Reglas.inicio(7, -1, 7, 9 * M) == 0 && Reglas.inicio(7, 7, 8, M) == 0 && Reglas.inicio(7, 7, 8, 9 * M) == 2 && Reglas.inicio(7, 8, 8, M) == 1, "detecta si el TV impide el inicio automático");
+        r = nueva(); r.duerme = new int[]{1230, 1320}; ok(r.duermeHoy(lunes(10)) == 1230 && r.duermeHoy(lunes(10) + 4 * 24 * H) == 1320, "hora de dormir de esta noche");
+        Intentos in = new Intentos(); in.mal(0); in.mal(0); ok(in.quedan() == 3, "intentos que quedan antes de la espera");
     }
 }

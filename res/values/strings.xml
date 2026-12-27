@@ -178,6 +178,8 @@
     <string name="inicio_prueba">Then unplug the TV for 10 seconds. This screen will say Yes once it works.</string>
     <string name="inicio_abrir">Open Safety Guard</string>
     <string name="inicio_ajustes">Open TV Timer settings</string>
+    <string name="mas_usadas">Most used today</string>
+    <string name="intentos_quedan">Attempts before a wait: %1$d</string>
     <plurals name="con_limite">
         <item quantity="one">%d with a limit</item>
         <item quantity="other">%d with limits</item>

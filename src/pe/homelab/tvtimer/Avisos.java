@@ -1,4 +1,4 @@
-package pe.homelab.pausatv;
+package pe.homelab.tvtimer;
 
 /** Solo existe para que Android permita consultar qué se reproduce. No lee notificaciones. */
 public class Avisos extends android.service.notification.NotificationListenerService {

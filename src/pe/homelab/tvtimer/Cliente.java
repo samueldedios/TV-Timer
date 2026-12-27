@@ -1,4 +1,4 @@
-package pe.homelab.pausatv;
+package pe.homelab.tvtimer;
 
 import java.io.IOException;
 import java.io.OutputStream;
@@ -58,9 +58,9 @@ final class Cliente {
             c.setDoOutput(true);
             c.setFixedLengthStreamingMode(cuerpo.length);
             c.setRequestProperty("Content-Type", "application/json; charset=utf-8");
-            c.setRequestProperty("X-Pausa-Dispositivo", dispositivo);
-            c.setRequestProperty("X-Pausa-Tiempo", Long.toString(segundos));
-            c.setRequestProperty("X-Pausa-Firma", firmar(clave, dispositivo, segundos, cuerpo));
+            c.setRequestProperty("X-TVTimer-Dispositivo", dispositivo);
+            c.setRequestProperty("X-TVTimer-Tiempo", Long.toString(segundos));
+            c.setRequestProperty("X-TVTimer-Firma", firmar(clave, dispositivo, segundos, cuerpo));
             OutputStream o = c.getOutputStream();
             o.write(cuerpo);
             o.close();

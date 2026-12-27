@@ -8,7 +8,7 @@
 
 You set the rule once and the TV keeps it: it warns before time runs out, shows a "Come back in 2 hours" screen, and unlocks only with your PIN. For Android TV and Google TV. No account and no ads. Data stays on the TV unless you turn on sending to your own server.
 
-> Version 2.14, in testing. The time rules have automated tests, but the app has not yet been validated on a real TV.
+> Version 3.0, in testing. The time rules have automated tests, but the app has not yet been validated on a real TV.
 
 ## Screens for children
 
@@ -24,6 +24,7 @@ You set the rule once and the TV keeps it: it warns before time runs out, shows 
 
 | | |
 |:---:|:---:|
+| ![PIN screen with a daily summary](docs/img/en/pin.png)<br>PIN screen with a daily summary | ![Permissions and PIN](docs/img/en/permisos.png)<br>Permissions and PIN |
 | ![Home](docs/img/en/menu.png)<br>Home | ![Quick setup](docs/img/en/rapida.png)<br>Quick setup |
 | ![YouTube: session and break](docs/img/en/youtube.png)<br>YouTube: session and break | ![Today at a glance](docs/img/en/hoy.png)<br>Today at a glance |
 | ![Per-app limit](docs/img/en/limites.png)<br>Per-app limit | ![Extra time with the PIN](docs/img/en/n-extra.png)<br>Extra time with the PIN |
@@ -53,7 +54,7 @@ You set the rule once and the TV keeps it: it warns before time runs out, shows 
 
 ## Download
 
-| | [Direct](https://github.com/samueldedios/TV-Timer/raw/main/apk/TV-Timer-2.14-directa.apk) | [Full](https://github.com/samueldedios/TV-Timer/raw/main/apk/TV-Timer-2.14.apk) |
+| | [Direct](https://github.com/samueldedios/TV-Timer/raw/main/apk/TV-Timer-3.0-directa.apk) | [Full](https://github.com/samueldedios/TV-Timer/raw/main/apk/TV-Timer-3.0.apk) |
 |---|---|---|
 | Installation | On the TV, no computer | With a computer and `adb` |
 | Limits, bedtime, sessions, PIN and extra time | Yes | Yes |
@@ -61,11 +62,15 @@ You set the rule once and the TV keeps it: it warns before time runs out, shows 
 | Blocks the Home button on the lock screen | No; the screen stays on top | Yes |
 | Permissions | Display over other apps and Usage access | Also Accessibility and notifications |
 
-These are test versions for Android 5.1 or later. Signing certificate, SHA-256: `1eec33f5758c36ed4bfb35b535b00ef318ecbcd7fc2cd9e759c508629240c279`
+These are test versions for Android 5.1 or later. Signing certificate, SHA-256: `a436b11e5e7193a32546c0cb86d17b3d69ab9e44e07290e435a5f79823feb9ef`
+
+### If you had a 2.x version
+
+The app used to be called Pausa TV. Since 3.0 it has a new identifier and signature, so Android treats it as a new app. Write down your limits, uninstall the old one and install this one. You need to create the PIN and grant the permissions again. Do not keep both installed: each would lock the TV.
 
 ## Set up the direct edition
 
-1. On the TV, open `TV-Timer-2.14-directa.apk` with a file manager.
+1. On the TV, open `TV-Timer-3.0-directa.apk` with a file manager.
 2. Open TV Timer, create the PIN and go to **Permissions and PIN**.
 3. Turn on **Display over other apps** and **Usage access**. Also turn on **Keep running in the background** if your TV allows it. On Android 15 or later, if they are blocked, open Settings > Apps > TV Timer and choose **Allow restricted settings**; if the TV does not offer it, use `configurar-tv`. The menu should say "Protection is on".
 4. Test it with **YouTube: session and break > Test a 1-minute lock**.
@@ -128,7 +133,7 @@ The independent review of the app is in [docs/REVISION.md](docs/REVISION.md) (in
 
 ## If you forget the PIN
 
-`adb uninstall pe.homelab.pausatv` (if you turned on device admin, remove it first in the TV's security settings).
+`adb uninstall pe.homelab.tvtimer` (if you turned on device admin, remove it first in the TV's security settings).
 
 ## Build
 

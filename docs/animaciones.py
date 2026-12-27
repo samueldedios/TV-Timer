@@ -51,7 +51,7 @@ def bloqueo(i, esc, globo, men, tiempo="", barra=False, abajo="boton"):
     if abajo == "boton": w = let(17).getlength(S["k_padres"]) + 48; boton(d, 480 - w / 2, y, w, 51, S["k_padres"], 17)
     elif abajo == "pin":
         for n, s in enumerate(("•", "•", "4", "")):
-            x = 336 + n * 72; d.rounded_rectangle([x, y, x + 60, y + 72], 10, fill="#2B5C7A" if n == 2 else "#1B3242", outline=LUZ if n == 2 else "#3A5568", width=2); d.text((x + 30, y + 35), s, font=let(34), fill=TXT, anchor="mm")
+            x = 336 + n * 72; d.rounded_rectangle([x, y, x + 60, y + 72], 10, fill=LUZ if n == 2 else "#1B3242", outline="#FFFFFF" if n == 2 else "#3A5568", width=2); d.text((x + 30, y + 35), s, font=let(34), fill=TIN if n == 2 else TXT, anchor="mm")
         d.text((480, y + 94), S["ayuda_pin"], font=let(17), fill=TXT, anchor="mm")
     else:
         x = 222

@@ -1,4 +1,4 @@
-package pe.homelab.pausatv;
+package pe.homelab.tvtimer;
 
 /** Ignora los cambios manuales de hora hechos para saltarse los límites. */
 final class Reloj {
