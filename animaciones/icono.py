@@ -7,7 +7,7 @@ import base64, math, pathlib, subprocess, sys
 from generar import GATO, OSA, AQUI, el, fl, g, nino, rasgos, rc, sh, st, tr
 RES = AQUI.parent / "res"
 AZUL, AZUL2 = "#2C6CB5", "#3A7EC9"
-VIOLETA, VIOLETA2 = "#6A35C9", "#4A2196"  # contrasta con el naranja, el marrón y el azul
+ROJO, ROJO2 = "#D8232F", "#9E1420"  # con borde blanco, para separarlo del naranja y el marrón
 
 
 def val(p): return p["k"] if not p["a"] else p["k"][0]["s"]
@@ -67,7 +67,7 @@ def candado_reloj(color=None):
     pata = lambda x, q: f'<circle cx="{x}" cy="14" r="11" fill="{q["c2"]}"/><circle cx="{x}" cy="12.5" r="10.5" fill="{q["c"]}"/>'
     marcas = "".join(f'<path d="M0,-17.5v3.5" transform="translate(0,5) rotate({a})" stroke="#9DB4C2" stroke-width="3" stroke-linecap="round"/>' for a in (0, 90, 180, 270))
     return ('<path d="M-16,-22v-5a16,16 0 0 1 32,0v5" fill="none" stroke="#fff" stroke-width="18"/><rect x="-36" y="-26" width="72" height="66" rx="18" fill="#fff" stroke="#fff" stroke-width="8"/>'
-            f'<path d="M-16,-22v-5a16,16 0 0 1 32,0v5" fill="none" stroke="{VIOLETA2}" stroke-width="10"/><rect x="-36" y="-22" width="72" height="62" rx="18" fill="{VIOLETA2}"/><rect x="-36" y="-26" width="72" height="62" rx="18" fill="{VIOLETA}"/>'
+            f'<path d="M-16,-22v-5a16,16 0 0 1 32,0v5" fill="none" stroke="{ROJO2}" stroke-width="10"/><rect x="-36" y="-22" width="72" height="62" rx="18" fill="{ROJO2}"/><rect x="-36" y="-26" width="72" height="62" rx="18" fill="{ROJO}"/>'
             f'<circle cy="5" r="22.5" fill="#fff"/>{marcas}<path d="M0,-7V5L9,11" fill="none" stroke="#17303F" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>') + pata(-40, GATO) + pata(40, OSA)
 
 
