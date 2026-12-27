@@ -10,7 +10,7 @@ public class Prueba {
         m.dia = T / 86400000L;
         while (r != Motor.BLOQUEAR && s < 4000) { s++; r = m.tick(t += 1000, e += 1000, 0, true); if (r >= 5) av++; }
         ok(s == 1800, "bloquea a los 30 min exactos"); ok(av == 2, "avisa a los 5 y 1 min");
-        ok(Motor.texto(m.restante).equals("2 horas"), "mensaje: vuelve en 2 horas");
+        ok(Motor.minutos(m.restante) == 120, "el bloqueo dura 2 horas");
         s = 0; do { s++; r = m.tick(t += 1000, e += 1000, 0, true); } while (r != Motor.LIBERAR && s < 9000);
         ok(s == 7200 && m.usado == 0, "libera a las 2 h con contador en cero");
         s = 0; do { s++; r = m.tick(t += 1000, e += 1000, 0, true); } while (r != Motor.BLOQUEAR && s < 9000);
@@ -31,7 +31,7 @@ public class Prueba {
         Pin p = new Pin(); p.tecla(1); p.tecla(5); p.tecla(2); p.tecla(5); p.tecla(5); p.tecla(1); p.tecla(1);
         ok(p.tecla(5) && p.valor().equals("1902"), "PIN con flechas");
         p.limpiar(); p.numero(4); p.numero(3); p.numero(2); ok(p.numero(1) && p.valor().equals("4321"), "PIN con numeros");
-        ok(Motor.texto(61 * M).equals("1 hora y 1 minuto") && Motor.cuenta(7199000).equals("1:59:59"), "textos");
+        ok(Motor.minutos(60 * M + 1) == 61 && Motor.cuenta(7199000).equals("1:59:59"), "textos");
         reglas();
         System.out.println(c + " pruebas correctas");
     }

@@ -56,13 +56,8 @@ final class Motor {
     void bloquear(long ms) { restante = ms; usado = 0; }
     void liberar() { restante = 0; usado = 0; }
 
-    static String texto(long ms) {
-        long m = (ms + MIN - 1) / MIN, h = m / 60;
-        m %= 60;
-        String hs = h == 1 ? "1 hora" : h + " horas";
-        String ms2 = m == 1 ? "1 minuto" : m + " minutos";
-        return h == 0 ? ms2 : m == 0 ? hs : hs + " y " + ms2;
-    }
+    /** Minutos redondeados hacia arriba, para mostrar. */
+    static long minutos(long ms) { return (ms + MIN - 1) / MIN; }
 
     static String cuenta(long ms) {
         long s = (ms + 999) / 1000;

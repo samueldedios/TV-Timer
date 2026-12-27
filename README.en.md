@@ -8,15 +8,15 @@
 
 You set the rule once and the TV keeps it: it warns before time runs out, shows a "Come back in 2 hours" screen, and unlocks only with your PIN. For Android TV and Google TV. No account and no ads. Data stays on the TV unless you turn on sending to your own server.
 
-> Version 2.1, in testing. The time rules have automated tests, but the app has not yet been validated on a real TV. **The app's interface is in Spanish only.**
+> Version 2.2, in testing. The time rules have automated tests, but the app has not yet been validated on a real TV.
 
 ## Screens
 
 | | |
 |:---:|:---:|
-| ![Lock screen when the session ends](docs/img/bloqueo.png)<br>Lock screen when the session ends | ![Parent PIN](docs/img/pin.png)<br>Parent PIN |
-| ![Extra time with the PIN](docs/img/tiempo-extra.png)<br>Extra time with the PIN | ![Main menu](docs/img/menu.png)<br>Main menu |
-| ![Per-app limit](docs/img/limites.png)<br>Per-app limit | ![Today at a glance](docs/img/hoy.png)<br>Today at a glance |
+| ![Lock screen when the session ends](docs/img/en/bloqueo.png)<br>Lock screen when the session ends | ![Parent PIN](docs/img/en/pin.png)<br>Parent PIN |
+| ![Extra time with the PIN](docs/img/en/tiempo-extra.png)<br>Extra time with the PIN | ![Main menu](docs/img/en/menu.png)<br>Main menu |
+| ![Per-app limit](docs/img/en/limites.png)<br>Per-app limit | ![Today at a glance](docs/img/en/hoy.png)<br>Today at a glance |
 
 <sub>Recreated from the app's code with sample data. These are not captures from a TV; <code>docs/capturas.sh</code> will replace them.</sub>
 
@@ -31,6 +31,7 @@ You set the rule once and the TV keeps it: it warns before time runs out, shows 
 - **Extra time** of 15, 30 or 60 minutes from the lock screen, with the PIN.
 - **Warnings** at 5 minutes and 1 minute.
 - **Shorts and channels:** block Shorts, block channels, or allow only the ones you mark.
+- **English, Spanish and Portuguese:** follows the TV's language, or choose one under **Language**. Other languages fall back to English.
 - **Today at a glance:** time used, time left and pauses for each app.
 - **Optional home lab metrics:** your own API with Prometheus and Home Assistant. See [server](servidor/README.md) (in Spanish).
 - The day resets at 4:00 (configurable). Changing the clock by hand does not reset the limits.
@@ -38,7 +39,7 @@ You set the rule once and the TV keeps it: it warns before time runs out, shows 
 
 ## Download
 
-**[PausaTV-2.1.apk](https://github.com/samueldedios/TV-Timer/raw/main/apk/PausaTV-2.1.apk)** (test version, Android 5.1 or later)
+**[PausaTV-2.2.apk](https://github.com/samueldedios/TV-Timer/raw/main/apk/PausaTV-2.2.apk)** (test version, Android 5.1 or later)
 
 Signing certificate, SHA-256: `1eec33f5758c36ed4bfb35b535b00ef318ecbcd7fc2cd9e759c508629240c279`
 
@@ -54,10 +55,14 @@ configurar-tv.bat TV_IP:5555      (Windows)
 
 With "Wireless debugging", pair first with `adb pair IP:PORT` and use the port shown on the TV.
 
-3. Create the PIN on the TV and test it with **YouTube: sesión y descanso > Probar bloqueo de 1 minuto** (a 1-minute test lock).
+3. Create the PIN on the TV and test it with **YouTube: session and break > Test a 1-minute lock**.
 4. Turn debugging off.
 
-To stop anyone from changing the permissions, set the TV's **Settings** app to zero under **Límites por app** (per-app limits).
+To stop anyone from changing the permissions, set the TV's **Settings** app to zero under **Per-app limits**.
+
+### If you see "App blocked to protect your device"
+
+Google Play Protect [blocks](https://developers.google.com/android/play-protect/warning-dev-guidance) apps opened from a browser, a chat or a file manager when they declare Accessibility or notification access. Pausa TV needs both. Install it with `configurar-tv` (adb), as described above. You do not need to turn Play Protect off.
 
 ## Permissions
 

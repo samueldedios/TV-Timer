@@ -35,9 +35,13 @@ final class Enlace {
     private boolean ocupado;
     private int fallos;
     private long proximo;
-    private String ultimo = "Aún no se ha enviado nada";
+    private final Context cx;
+    /** Resultado del último envío: 0 ninguno, 2xx correcto, otro código o -1 sin conexión, -2 http fuera de la red local. */
+    private int resultado;
+    private String cuando = "";
 
     Enlace(Context c, Control k) {
+        cx = c;
         p = c.getSharedPreferences("enlace", Context.MODE_PRIVATE);
         control = k;
         String v = "?";
@@ -49,7 +53,16 @@ final class Enlace {
     boolean listo() { return p.getBoolean("clavePuesta", false); }
     String url() { return p.getString("url", ""); }
     String dispositivo() { return p.getString("dispositivo", ""); }
-    String estado() { return activo() ? ultimo : "Los datos se quedan en este TV"; }
+    private String t(int id, Object... v) { return Idioma.t(cx, id, v); }
+
+    String estado() {
+        if (!activo()) return t(R.string.est_local);
+        if (resultado == 0) return t(R.string.est_nada);
+        if (resultado >= 200 && resultado < 300) return t(R.string.est_ok, cuando);
+        return t(R.string.est_fallo, cuando, resultado == 401 ? t(R.string.est_401) : resultado == -1 ? t(R.string.est_red)
+                : resultado == -2 ? t(R.string.est_solo_local) : t(R.string.est_codigo, resultado));
+    }
+
     void activar(boolean si) {
         p.edit().putBoolean("activo", si).apply();
         fallos = 0;
@@ -58,11 +71,11 @@ final class Enlace {
     }
 
     String configurar(String url, String nombre, String clave) {
-        String e = Cliente.validar(url);
-        if (e != null) return e;
-        if (!nombre.matches("[a-z0-9_-]{1,32}")) return "El nombre usa minúsculas, números y guiones";
-        if (clave.length() == 0 && !listo()) return "Falta la clave";
-        if (clave.length() > 0 && clave.length() < 32) return "La clave debe tener al menos 32 caracteres";
+        int e = Cliente.validar(url);
+        if (e > 0) return t(new int[]{R.string.url_1, R.string.url_2, R.string.url_3, R.string.url_4}[e - 1]);
+        if (!nombre.matches("[a-z0-9_-]{1,32}")) return t(R.string.cfg_nombre);
+        if (clave.length() == 0 && !listo()) return t(R.string.cfg_falta);
+        if (clave.length() > 0 && clave.length() < 32) return t(R.string.cfg_corta);
         if (clave.length() > 0) guardarClave(clave);
         p.edit().putString("url", url).putString("dispositivo", nombre).putBoolean("clavePuesta", true).apply();
         fallos = 0;
@@ -73,7 +86,7 @@ final class Enlace {
     void borrar() {
         p.edit().clear().apply();
         try { KeyStore k = almacen(); k.deleteEntry(ALIAS); } catch (Exception e) { Log.w("PausaTV", "clave", e); }
-        ultimo = "Aún no se ha enviado nada";
+        resultado = 0;
     }
 
     private static KeyStore almacen() throws Exception {
@@ -148,21 +161,20 @@ final class Enlace {
         } catch (JSONException x) { Log.e("PausaTV", "resumen", x); return; }
         ocupado = true;
         hilo.execute(new Runnable() { @Override public void run() {
-            int c = 0;
-            String error = null;
-            try { c = Cliente.enviar(url, dis, clave(), cuerpo, seg); } catch (Exception x) { error = String.valueOf(x.getMessage()); }
+            int c;
+            try { c = Cliente.enviar(url, dis, clave(), cuerpo, seg); }
+            catch (Exception x) { Log.w("PausaTV", "envío", x); c = Cliente.SOLO_LOCAL.equals(x.getMessage()) ? -2 : -1; }
             final int codigo = c;
-            final String fallo = error;
-            ui.post(new Runnable() { @Override public void run() { terminar(codigo, fallo, ids); } });
+            ui.post(new Runnable() { @Override public void run() { terminar(codigo, ids); } });
         }});
     }
 
-    private void terminar(int codigo, String error, HashSet<String> ids) {
+    private void terminar(int codigo, HashSet<String> ids) {
         ocupado = false;
-        String hora = new java.text.SimpleDateFormat("HH:mm", java.util.Locale.ROOT).format(new java.util.Date());
+        resultado = codigo;
+        cuando = new java.text.SimpleDateFormat("HH:mm", java.util.Locale.ROOT).format(new java.util.Date());
         if (codigo >= 200 && codigo < 300) {
             fallos = 0;
-            ultimo = "Último envío correcto: " + hora;
             try {
                 JSONArray v = new JSONArray(p.getString("eventos", "[]")), n = new JSONArray();
                 for (int i = 0; i < v.length(); i++) if (!ids.contains(v.getJSONObject(i).getString("id"))) n.put(v.get(i));
@@ -172,6 +184,5 @@ final class Enlace {
         }
         // Espera 1, 2, 4... hasta 30 minutos para no insistir contra un servidor apagado.
         proximo = SystemClock.elapsedRealtime() + Math.min(30, 1 << Math.min(5, fallos++)) * 60000L;
-        ultimo = "Falló a las " + hora + ": " + (codigo == 401 ? "clave, nombre u hora incorrectos" : codigo > 0 ? "el servidor respondió " + codigo : error);
     }
 }

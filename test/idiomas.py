@@ -1,0 +1,34 @@
+"""Comprueba que los tres idiomas tengan los mismos textos y parámetros, y que no queden textos fijos en el código."""
+import pathlib, re, sys
+import xml.etree.ElementTree as ET
+R = pathlib.Path(__file__).resolve().parents[1]
+
+# Nombres propios y claves internas
+PROPIOS = {"Pausa TV", "limite", "YouTube"}
+
+
+def leer(d):
+    o = {}
+    for e in ET.parse(R / f"res/{d}/strings.xml").getroot():
+        for i, x in enumerate([e] if e.tag == "string" else e):
+            o[f"{e.get('name')}:{x.get('quantity', i)}"] = x.text or ""
+    return o
+
+
+base, errores = leer("values"), []
+for d in ("values-es", "values-pt"):
+    otro = leer(d)
+    errores += [f"{d}: {k}" for k in base.keys() ^ otro.keys()]
+    for k in base.keys() & otro.keys():
+        if sorted(re.findall(r"%(?:\d\$)?[ds]", base[k])) != sorted(re.findall(r"%(?:\d\$)?[ds]", otro[k])):
+            errores.append(f"{d}: parámetros distintos en {k}")
+codigo = {f: f.read_text() for f in (R / "src").rglob("*.java")}
+usados = set(re.findall(r"R\.(?:string|plurals|array)\.(\w+)", " ".join(codigo.values()))) | {"app", "descripcion"}
+errores += [f"sin usar: {k}" for k in {k.split(":")[0] for k in base} - usados]
+for f, s in codigo.items():
+    if f.name in ("MainActivity.java", "Control.java"):
+        for i, l in enumerate(s.splitlines(), 1):
+            if re.search(r"\b(texto|boton|fila|avisar|setText|campo)\(", l) and "Log." not in l:
+                errores += [f"texto fijo en {f.name}:{i}: {m}" for m in re.findall(r'"([^"]*)"', l) if re.search(r"[A-Za-zÁ-ú]{4,}", re.sub(r"\\u[0-9a-f]{4}", "", m)) and m not in PROPIOS]
+print("\n".join(errores) or f"idiomas: {len(base)} textos en es, en y pt")
+sys.exit(bool(errores))

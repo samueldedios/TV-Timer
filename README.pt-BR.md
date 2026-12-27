@@ -8,15 +8,15 @@
 
 Você define a regra uma vez e a TV cumpre: avisa antes de acabar, mostra uma tela de "Volte em 2 horas" e só desbloqueia com o seu PIN. Para Android TV e Google TV. Sem conta e sem anúncios. Os dados ficam na TV, a menos que você ative o envio para o seu próprio servidor.
 
-> Versão 2.1, em testes. As regras de tempo têm testes automáticos, mas o app ainda não foi validado em uma TV real. **A interface do app está somente em espanhol.**
+> Versão 2.2, em testes. As regras de tempo têm testes automáticos, mas o app ainda não foi validado em uma TV real.
 
 ## Telas
 
 | | |
 |:---:|:---:|
-| ![Bloqueio ao fim da sessão](docs/img/bloqueo.png)<br>Bloqueio ao fim da sessão | ![PIN dos pais](docs/img/pin.png)<br>PIN dos pais |
-| ![Tempo extra com PIN](docs/img/tiempo-extra.png)<br>Tempo extra com PIN | ![Menu principal](docs/img/menu.png)<br>Menu principal |
-| ![Limite por app](docs/img/limites.png)<br>Limite por app | ![Resumo de hoje](docs/img/hoy.png)<br>Resumo de hoje |
+| ![Bloqueio ao fim da sessão](docs/img/pt-BR/bloqueo.png)<br>Bloqueio ao fim da sessão | ![PIN dos pais](docs/img/pt-BR/pin.png)<br>PIN dos pais |
+| ![Tempo extra com PIN](docs/img/pt-BR/tiempo-extra.png)<br>Tempo extra com PIN | ![Menu principal](docs/img/pt-BR/menu.png)<br>Menu principal |
+| ![Limite por app](docs/img/pt-BR/limites.png)<br>Limite por app | ![Resumo de hoje](docs/img/pt-BR/hoy.png)<br>Resumo de hoje |
 
 <sub>Recriações feitas a partir do código do app, com dados de exemplo. Não são capturas de uma TV; serão substituídas com <code>docs/capturas.sh</code>.</sub>
 
@@ -31,6 +31,7 @@ Você define a regra uma vez e a TV cumpre: avisa antes de acabar, mostra uma te
 - **Tempo extra** de 15, 30 ou 60 minutos na tela de bloqueio, com PIN.
 - **Avisos** quando faltam 5 minutos e 1 minuto.
 - **Shorts e canais:** bloquear Shorts, bloquear canais ou permitir só os marcados.
+- **Português, espanhol e inglês:** segue o idioma da TV ou o que você escolher em **Idioma**. Outros idiomas usam o inglês.
 - **Resumo de hoje:** tempo usado, tempo restante e pausas de cada app.
 - **Medição opcional no seu home lab:** API própria com Prometheus e Home Assistant. Veja [servidor](servidor/README.md) (em espanhol).
 - O dia reinicia às 4:00 (configurável). Mudar a hora manualmente não zera os limites.
@@ -38,7 +39,7 @@ Você define a regra uma vez e a TV cumpre: avisa antes de acabar, mostra uma te
 
 ## Baixar
 
-**[PausaTV-2.1.apk](https://github.com/samueldedios/TV-Timer/raw/main/apk/PausaTV-2.1.apk)** (versão de teste, Android 5.1 ou posterior)
+**[PausaTV-2.2.apk](https://github.com/samueldedios/TV-Timer/raw/main/apk/PausaTV-2.2.apk)** (versão de teste, Android 5.1 ou posterior)
 
 Certificado de assinatura, SHA-256: `1eec33f5758c36ed4bfb35b535b00ef318ecbcd7fc2cd9e759c508629240c279`
 
@@ -54,10 +55,14 @@ configurar-tv.bat IP_DA_TV:5555      (Windows)
 
 Com "Depuração por Wi-Fi", pareie primeiro com `adb pair IP:PORTA` e use a porta mostrada na TV.
 
-3. Crie o PIN na TV e teste em **YouTube: sesión y descanso > Probar bloqueo de 1 minuto** (bloqueio de teste de 1 minuto).
+3. Crie o PIN na TV e teste em **YouTube: sessão e pausa > Testar bloqueio de 1 minuto**.
 4. Desative a depuração.
 
-Para que ninguém altere as permissões, coloque o app **Configurações** da TV em zero em **Límites por app** (limites por app).
+Para que ninguém altere as permissões, coloque o app **Configurações** da TV em zero em **Limites por app**.
+
+### Se aparecer o aviso de app bloqueado para proteger o dispositivo
+
+O Google Play Protect [bloqueia](https://developers.google.com/android/play-protect/warning-dev-guidance) apps abertos pelo navegador, por um chat ou por um gerenciador de arquivos quando eles declaram acesso à Acessibilidade ou a notificações. O Pausa TV precisa dos dois. Instale com `configurar-tv` (adb), como indicado acima. Não é preciso desativar o Play Protect.
 
 ## Permissões
 
