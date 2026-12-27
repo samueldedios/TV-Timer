@@ -253,6 +253,7 @@ public class MainActivity extends Activity {
         medidor(t(R.string.usado_hoy), dur(r.usadoTv), lim < 0 ? -1 : tope <= 0 ? 1 : r.usadoTv / (float) tope);
         if (r.ciclo) medidor(t(R.string.sesion_yt), t(R.string.r_quedan, dur(Math.max(0, r.motor.limite - r.motor.usado))), r.motor.usado / (float) r.motor.limite);
 
+        if (ok && control.inicio() == 2) fila(v, t(R.string.inicio_no), new Al() { void pulsar() { inicioSolo(); } }).sub(t(R.string.inicio_no_sub));
         if (!ok) fila(v, t(R.string.completar), new Al() { void pulsar() { permisos(); } }).sub(t(R.string.completar_sub));
         renglon = null;
         ficha(v, R.drawable.i_hoy, t(R.string.f_hoy), dur(r.usadoTv), new Al() { void pulsar() { hoy(); } });
@@ -515,6 +516,8 @@ public class MainActivity extends Activity {
         permiso(v, t(completa ? R.string.p_uso : R.string.p_uso_ob), Permisos.uso(this), Settings.ACTION_USAGE_ACCESS_SETTINGS);
         if (!completa && android.os.Build.VERSION.SDK_INT >= 23)
             permiso(v, t(R.string.p_bateria), Permisos.sinAhorro(this), "android.settings.IGNORE_BATTERY_OPTIMIZATION_SETTINGS");
+        int ini = control.inicio();
+        fila(v, t(R.string.p_inicio), new Al() { void pulsar() { inicioSolo(); } }).encendido(ini == 1, ini == 0 ? t(R.string.sin_comprobar) : siNo(ini == 1));
         if (completa) {
             permiso(v, t(R.string.p_notif), Permisos.avisos(this), "android.settings.ACTION_NOTIFICATION_LISTENER_SETTINGS");
             final boolean admin = Permisos.admin(this);
@@ -533,6 +536,18 @@ public class MainActivity extends Activity {
             @Override public void mover(int p) { control.datos.p.edit().putInt("alEncender", Math.max(0, Math.min(2, control.alEncender() + p))).apply(); }
         });
         fila(v, t(R.string.cambiar_pin), new Al() { void pulsar() { pedirPin(CREAR); } });
+    }
+
+    /** Cómo lograr que el TV deje iniciar la app. Lleva a Safety Guard en los TCL. */
+    private void inicioSolo() {
+        final android.content.Intent tcl = Permisos.guardiaTcl(this);
+        LinearLayout v = base("inicio", t(R.string.p_inicio), t(R.string.inicio_1), new Runnable() { @Override public void run() { permisos(); } });
+        nota(v, t(tcl != null ? R.string.inicio_tcl : R.string.inicio_otro), Ui.TEXTO);
+        nota(v, t(R.string.inicio_prueba), Ui.SUAVE);
+        if (tcl != null) fila(v, t(R.string.inicio_abrir), new Al() { void pulsar() { abrir(tcl); } });
+        fila(v, t(R.string.inicio_ajustes), new Al() { void pulsar() {
+            abrir(new Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS).setData(android.net.Uri.parse("package:" + getPackageName())));
+        }});
     }
 
     private void permiso(LinearLayout v, String s, boolean ok, final String accion) {

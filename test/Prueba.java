@@ -125,5 +125,6 @@ public class Prueba {
         r = nueva(); r.unaMas = 5 * M; r.bloquearAlEncender();
         ok(r.decidir(lunes(10), "a", false) == Reglas.MANUAL && r.unaMas == 0, "al encender queda bloqueado hasta el PIN");
         r.extra(Reglas.MANUAL, "a", -1, lunes(10)); ok(r.decidir(lunes(10), "a", false) == Reglas.LIBRE, "el PIN lo libera");
+        ok(Reglas.inicio(7, -1, 7, 9 * M) == 0 && Reglas.inicio(7, 7, 8, M) == 0 && Reglas.inicio(7, 7, 8, 9 * M) == 2 && Reglas.inicio(7, 8, 8, M) == 1, "detecta si el TV impide el inicio automático");
     }
 }

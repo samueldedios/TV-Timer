@@ -168,6 +168,16 @@
     <string name="k_encender">Enter the PIN to use the TV</string>
     <string name="k_codigo">en</string>
     <string name="k_fecha">EEEE, MMMM d, yyyy</string>
+    <string name="p_inicio">Start when the TV turns on</string>
+    <string name="sin_comprobar">Not checked yet</string>
+    <string name="inicio_no">The TV did not let Pausa TV start</string>
+    <string name="inicio_no_sub">See how to allow it</string>
+    <string name="inicio_1">Some TVs stop apps from starting by themselves.</string>
+    <string name="inicio_tcl">On TCL TVs the Safety Guard app decides:\n\n1. Open Permission Shield.\n2. Open Auto Launch Permission.\n3. Turn off Auto Manager.\n4. Allow Pausa TV.\n\nNames may vary. If they are missing, allow it from a computer with configurar-inicio.</string>
+    <string name="inicio_otro">Look in the TV settings for an auto-start option and allow Pausa TV. Also turn off energy saving for this app.</string>
+    <string name="inicio_prueba">Then unplug the TV for 10 seconds. This screen will say Yes once it works.</string>
+    <string name="inicio_abrir">Open Safety Guard</string>
+    <string name="inicio_ajustes">Open Pausa TV settings</string>
     <plurals name="con_limite">
         <item quantity="one">%d with a limit</item>
         <item quantity="other">%d with limits</item>
