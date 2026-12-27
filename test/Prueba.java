@@ -1,0 +1,106 @@
+package pe.homelab.pausatv;
+public class Prueba {
+    static int c;
+    static void ok(boolean b, String s) { if (!b) throw new AssertionError(s); c++; System.out.println("OK  " + s); }
+    static final long T = 1798000000000L;
+    public static void main(String[] a) {
+        long M = Motor.MIN;
+        Motor m = new Motor(); long t = T, e = 5000; m.reanudar(t, e);
+        int av = 0, r = 0; long s = 0;
+        m.dia = T / 86400000L;
+        while (r != Motor.BLOQUEAR && s < 4000) { s++; r = m.tick(t += 1000, e += 1000, 0, true); if (r >= 5) av++; }
+        ok(s == 1800, "bloquea a los 30 min exactos"); ok(av == 2, "avisa a los 5 y 1 min");
+        ok(Motor.texto(m.restante).equals("2 horas"), "mensaje: vuelve en 2 horas");
+        s = 0; do { s++; r = m.tick(t += 1000, e += 1000, 0, true); } while (r != Motor.LIBERAR && s < 9000);
+        ok(s == 7200 && m.usado == 0, "libera a las 2 h con contador en cero");
+        s = 0; do { s++; r = m.tick(t += 1000, e += 1000, 0, true); } while (r != Motor.BLOQUEAR && s < 9000);
+        ok(s == 1800, "el ciclo se repite");
+        for (int i = 0; i < 600; i++) m.tick(t += 1000, e += 1000, 0, false);
+        ok(m.restante == 110 * M, "el bloqueo corre aunque YouTube no este abierto");
+        Motor b = copia(m); b.reanudar(t + 60 * M, 1000); b.tick(t + 60 * M + 1000, 2000, 0, false);
+        ok(Math.abs(b.restante - 50 * M) <= 1000, "apagado 1 h: descuenta 1 h");
+        b = copia(m); b.reanudar(1000, 1000); b.tick(2000, 2000, 0, false);
+        ok(Math.abs(b.restante - 110 * M) <= 1000, "arranca con reloj en 1970: sigue bloqueado");
+        b.tick(t + 60 * M, 12000, 0, false);
+        ok(Math.abs(b.restante - 50 * M) <= 1000, "al sincronizar la hora descuenta lo apagado");
+        b = copia(m); b.reanudar(t + 500 * M, 1000); r = b.tick(t + 500 * M + 1000, 2000, 0, false);
+        ok(r == Motor.LIBERAR, "apagado mas de 2 h: libera");
+        Motor d = new Motor(); d.reanudar(T, 0); d.tick(T, 1000, 0, true); d.tick(T + 1000, 2000, 0, true);
+        d.tick(T + 1000 + 600000, 602000, 0, true); ok(d.usado <= 7000, "la suspension del TV no cuenta como uso");
+        d.tick(T + 86400000L, 603000, 0, false); ok(d.usado == 0, "dia nuevo: contador en cero");
+        Pin p = new Pin(); p.tecla(1); p.tecla(5); p.tecla(2); p.tecla(5); p.tecla(5); p.tecla(1); p.tecla(1);
+        ok(p.tecla(5) && p.valor().equals("1902"), "PIN con flechas");
+        p.limpiar(); p.numero(4); p.numero(3); p.numero(2); ok(p.numero(1) && p.valor().equals("4321"), "PIN con numeros");
+        ok(Motor.texto(61 * M).equals("1 hora y 1 minuto") && Motor.cuenta(7199000).equals("1:59:59"), "textos");
+        reglas();
+        System.out.println(c + " pruebas correctas");
+    }
+    static Motor copia(Motor m) { Motor b = new Motor(); b.restante = m.restante; b.usado = m.usado; b.reloj = m.reloj; b.dia = m.dia; return b; }
+
+    static final long H = 3600000L, D = 24 * H, Z = -5 * H;
+    /** Lunes 2026-12-28 a la hora local indicada (Lima). */
+    static long lunes(double h) { return 1798416000000L + (long) (h * H) - Z; }
+    static Reglas nueva() { Reglas r = new Reglas(); r.zona = Z; r.ciclo = false; return r; }
+    static long[] correr(Reglas r, long t, long e, int seg, String app, boolean yt) {
+        for (int i = 0; i < seg; i++) r.tick(t += 1000, e += 1000, app, true, yt);
+        return new long[]{t, e};
+    }
+    static void reglas() {
+        long M = Reglas.MIN;
+        Reglas r = nueva();
+        ok(r.hoy(lunes(10)) == 0 && r.hoy(lunes(3)) == 6, "el dia cambia a las 4:00, no a medianoche");
+        r.limites.put("yt", new int[]{15, 15, 15, 15, 15, 60, 0});
+        r.tick(lunes(10), 0, "yt", true, true);
+        long[] x = correr(r, lunes(10), 0, 899, "yt", true);
+        ok(r.decidir(x[0], "yt", true) == Reglas.LIBRE && r.queda(x[0], "yt", true) == 1000, "limite por app: libre hasta 15 min");
+        x = correr(r, x[0], x[1], 1, "yt", true);
+        ok(r.decidir(x[0], "yt", true) == Reglas.APP && r.hasta == lunes(28), "bloquea la app hasta las 4:00 del dia siguiente");
+        ok(r.decidir(x[0], "nf", false) == Reglas.LIBRE, "las demas apps siguen libres");
+        r.decidir(x[0], "yt", true); r.extra(Reglas.APP, "yt", 15 * M, x[0]);
+        ok(r.queda(x[0], "yt", true) == 15 * M, "bono de 15 min");
+        x = correr(r, x[0], x[1], 900, "yt", true);
+        ok(r.decidir(x[0], "yt", true) == Reglas.APP, "el bono se agota");
+        r.tick(lunes(28.1), x[1] + 18 * H, "", false, false);
+        ok(r.decidir(lunes(28.1), "yt", true) == Reglas.LIBRE && r.usado.isEmpty(), "se reinicia a las 4:00");
+        ok(r.limiteApp(lunes(10) + 5 * D, "yt") == 60 && r.decidir(lunes(10) + 6 * D, "yt", true) == Reglas.APP, "horario por dia y limite 0 bloquea");
+
+        r = nueva(); r.tv = new int[]{30, 30, 30, 30, 30, 30, 30}; r.tick(lunes(10), 0, "a", true, false);
+        x = correr(r, lunes(10), 0, 900, "a", false); x = correr(r, x[0], x[1], 900, "b", false);
+        ok(r.decidir(x[0], "c", false) == Reglas.TV, "tiempo total suma todas las apps");
+        r.extra(Reglas.TV, "c", -1, x[0]); ok(r.decidir(x[0], "c", false) == Reglas.LIBRE, "quitar bloqueo por hoy");
+
+        r = nueva(); r.duerme = new int[]{20 * 60 + 30, 22 * 60};
+        ok(r.decidir(lunes(20.4), "a", false) == Reglas.LIBRE && r.queda(lunes(20.4), "a", false) == 6 * M, "antes de dormir avisa");
+        ok(r.decidir(lunes(20.5), "a", false) == Reglas.SUENO && r.hasta == lunes(31), "dormir de 20:30 a 7:00");
+        ok(r.decidir(lunes(30), "a", false) == Reglas.SUENO && r.decidir(lunes(31), "a", false) == Reglas.LIBRE, "abre a las 7:00");
+        long vie = 4 * D;
+        ok(r.decidir(lunes(21) + vie, "a", false) == Reglas.LIBRE && r.decidir(lunes(22) + vie, "a", false) == Reglas.SUENO, "viernes usa horario de fin de semana");
+        r.decidir(lunes(21), "a", false); r.extra(Reglas.SUENO, "a", 30 * M, lunes(21));
+        ok(r.decidir(lunes(21.4), "a", false) == Reglas.LIBRE && r.decidir(lunes(21.5), "a", false) == Reglas.SUENO, "bono de 30 min al dormir");
+
+        r = nueva(); r.unaMas = 5 * M; r.tick(lunes(10), 0, "a", true, false);
+        x = correr(r, lunes(10), 0, 299, "a", false); ok(r.decidir(x[0], "a", false) == Reglas.LIBRE, "un programa mas: libre");
+        x = correr(r, x[0], x[1], 1, "a", false); ok(r.decidir(x[0], "a", false) == Reglas.MANUAL && r.hasta == -1, "al terminar bloquea hasta el PIN");
+        r.extra(Reglas.MANUAL, "a", 60 * M, x[0]); ok(!r.manual && r.unaMas == 60 * M, "bono sobre bloqueo manual");
+
+        r = nueva(); r.ciclo = true; r.tick(lunes(10), 0, "yt", true, true);
+        x = correr(r, lunes(10), 0, 1800, "yt", true);
+        ok(r.decidir(x[0], "nf", false) == Reglas.CICLO && r.motor.restante == 120 * M, "ciclo: 30 min y TV completo 2 h");
+        r.extra(Reglas.CICLO, "yt", 15 * M, x[0]); ok(r.queda(x[0], "yt", true) == 15 * M, "bono en el ciclo");
+        x = correr(r, x[0], x[1], 900, "yt", true); ok(r.decidir(x[0], "yt", true) == Reglas.CICLO, "ciclo vuelve a bloquear");
+
+        r = nueva(); r.manipulado = true; r.limites.put("yt", new int[]{60, 60, 60, 60, 60, 60, 60});
+        ok(r.decidir(lunes(10), "yt", true) == Reglas.MANIPULADO && r.decidir(lunes(10), "nf", false) == Reglas.LIBRE, "permiso quitado: bloquea apps con limite");
+
+        Reloj k = new Reloj(); k.ahora(lunes(10), 0, false);
+        ok(k.ahora(lunes(34), 1000, false) == lunes(10) + 1000, "adelantar la hora a mano no sirve");
+        Reloj k2 = new Reloj(); k2.desfase = k.desfase;
+        ok(Math.abs(k2.ahora(lunes(35), 500, false) - lunes(11)) <= 1000, "tampoco tras reiniciar");
+        ok(k2.ahora(lunes(12), 900, true) == lunes(12), "con hora automatica usa la real");
+
+        java.util.Set<String> l = new java.util.HashSet<String>(); l.add("Canal A");
+        ok(Contenido.canalProhibido("Canal A", 1, l) && !Contenido.canalProhibido("B", 1, l)
+                && !Contenido.canalProhibido("Canal A ", 2, l) && Contenido.canalProhibido("B", 2, l) && !Contenido.canalProhibido(null, 2, l), "canales: bloquear y permitir solo");
+        ok(Contenido.esShort("hola #Shorts", 90000) && Contenido.esShort("x", 45000) && !Contenido.esShort("x", 300000) && !Contenido.esShort("x", 0), "deteccion de Shorts");
+    }
+}
