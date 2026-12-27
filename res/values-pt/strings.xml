@@ -95,7 +95,7 @@
     <string name="p_admin">Dificultar a desinstalação (opcional)</string>
     <string name="reinicio_dia">O dia reinicia às</string>
     <string name="cambiar_pin">Alterar PIN</string>
-    <string name="sin_pantalla">Esta TV não tem essa tela. Use configurar-tv em um computador.</string>
+    <string name="sin_pantalla">Abra em Configurações da TV > Apps > Acesso especial a apps.</string>
     <string name="acc_t">Uso da Acessibilidade</string>
     <string name="acc_1">O Pausa TV usa o serviço de Acessibilidade para:</string>
     <string name="acc_2">• saber qual app está na tela e medir o tempo\n• mostrar a tela de bloqueio\n• ler as teclas do controle remoto só durante um bloqueio, para o PIN</string>
@@ -131,6 +131,8 @@
     <string name="cfg_nombre">O nome usa minúsculas, números e hifens</string>
     <string name="cfg_falta">Falta a chave</string>
     <string name="cfg_corta">A chave deve ter pelo menos 32 caracteres</string>
+    <string name="p_sobre_ob">Sobrepor a outros apps (obrigatório)</string>
+    <string name="p_uso_ob">Acesso ao uso (obrigatório)</string>
     <plurals name="horas">
         <item quantity="one">%d hora</item>
         <item quantity="other">%d horas</item>

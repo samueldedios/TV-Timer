@@ -8,7 +8,7 @@
 
 You set the rule once and the TV keeps it: it warns before time runs out, shows a "Come back in 2 hours" screen, and unlocks only with your PIN. For Android TV and Google TV. No account and no ads. Data stays on the TV unless you turn on sending to your own server.
 
-> Version 2.2, in testing. The time rules have automated tests, but the app has not yet been validated on a real TV.
+> Version 2.3, in testing. The time rules have automated tests, but the app has not yet been validated on a real TV.
 
 ## Screens
 
@@ -39,11 +39,24 @@ You set the rule once and the TV keeps it: it warns before time runs out, shows 
 
 ## Download
 
-**[PausaTV-2.2.apk](https://github.com/samueldedios/TV-Timer/raw/main/apk/PausaTV-2.2.apk)** (test version, Android 5.1 or later)
+| | [Direct](https://github.com/samueldedios/TV-Timer/raw/main/apk/PausaTV-2.3-directa.apk) | [Full](https://github.com/samueldedios/TV-Timer/raw/main/apk/PausaTV-2.3.apk) |
+|---|---|---|
+| Installation | On the TV, no computer | With a computer and `adb` |
+| Limits, bedtime, sessions, PIN and extra time | Yes | Yes |
+| Shorts, channels and pause count | No | Yes |
+| Blocks the Home button on the lock screen | No; the screen stays on top | Yes |
+| Permissions | Display over other apps and Usage access | Also Accessibility and notifications |
 
-Signing certificate, SHA-256: `1eec33f5758c36ed4bfb35b535b00ef318ecbcd7fc2cd9e759c508629240c279`
+These are test versions for Android 5.1 or later. Signing certificate, SHA-256: `1eec33f5758c36ed4bfb35b535b00ef318ecbcd7fc2cd9e759c508629240c279`
 
-## Install
+## Set up the direct edition
+
+1. On the TV, open `PausaTV-2.3-directa.apk` with a file manager.
+2. Open Pausa TV, create the PIN and go to **Permissions and PIN**.
+3. Turn on **Display over other apps** and **Usage access**. The menu should say "Protection is on".
+4. Test it with **YouTube: session and break > Test a 1-minute lock**.
+
+## Install the full edition
 
 1. On the TV, turn on developer options and network debugging.
 2. On a computer with `adb`, download this repository and run this inside its folder:
@@ -62,7 +75,7 @@ To stop anyone from changing the permissions, set the TV's **Settings** app to z
 
 ### If you see "App blocked to protect your device"
 
-Google Play Protect [blocks](https://developers.google.com/android/play-protect/warning-dev-guidance) apps opened from a browser, a chat or a file manager when they declare Accessibility or notification access. Pausa TV needs both. Install it with `configurar-tv` (adb), as described above. You do not need to turn Play Protect off.
+Google Play Protect [blocks](https://developers.google.com/android/play-protect/warning-dev-guidance) apps opened from a browser, a chat or a file manager when they declare Accessibility or notification access. The full edition needs both, so install it with `configurar-tv` (adb), as described above. You do not need to turn Play Protect off.
 
 ## Permissions
 

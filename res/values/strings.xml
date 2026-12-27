@@ -95,7 +95,7 @@
     <string name="p_admin">Make uninstalling harder (optional)</string>
     <string name="reinicio_dia">The day resets at</string>
     <string name="cambiar_pin">Change PIN</string>
-    <string name="sin_pantalla">This TV does not have that screen. Use configurar-tv from a computer.</string>
+    <string name="sin_pantalla">Open it in TV Settings > Apps > Special app access.</string>
     <string name="acc_t">Use of Accessibility</string>
     <string name="acc_1">Pausa TV uses the Accessibility service to:</string>
     <string name="acc_2">• know which app is on screen and measure its time\n• show the lock screen\n• read remote control keys only during a lock, for the PIN</string>
@@ -131,6 +131,8 @@
     <string name="cfg_nombre">The name uses lowercase letters, numbers and hyphens</string>
     <string name="cfg_falta">The key is missing</string>
     <string name="cfg_corta">The key must have at least 32 characters</string>
+    <string name="p_sobre_ob">Display over other apps (required)</string>
+    <string name="p_uso_ob">Usage access (required)</string>
     <plurals name="horas">
         <item quantity="one">%d hour</item>
         <item quantity="other">%d hours</item>

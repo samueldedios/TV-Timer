@@ -12,9 +12,21 @@ javac -nowarn -encoding UTF-8 -d build/t src/pe/homelab/pausatv/{Motor,Pin,Regla
 java -cp build/t pe.homelab.pausatv.Prueba
 python3 test/idiomas.py
 dalvik-exchange --dex --output=build/classes.dex build/cls
-aapt package -f -0 arsc -M AndroidManifest.xml -S res -I "$F" -F build/a.apk
-(cd build && aapt add a.apk classes.dex)
-python3 parche_manifiesto.py build/a.apk build/p.apk
-zipalign -f -p 4 build/p.apk build/b.apk
-apksigner sign --ks clave.jks --ks-pass pass:pausatv --out PausaTV.apk build/b.apk
-apksigner verify -v --min-sdk-version 22 PausaTV.apk
+
+# armar MANIFIESTO RECURSOS SALIDA
+armar() {
+  aapt package -f -0 arsc -M "$1" -S "$2" -I "$F" -F build/a.apk
+  (cd build && aapt add a.apk classes.dex)
+  python3 parche_manifiesto.py build/a.apk build/p.apk
+  zipalign -f -p 4 build/p.apk build/b.apk
+  apksigner sign --ks clave.jks --ks-pass pass:pausatv --out "$3" build/b.apk
+  apksigner verify -v --min-sdk-version 22 "$3"
+}
+armar AndroidManifest.xml res PausaTV.apk
+
+# Edición directa: sin Accesibilidad, notificaciones ni administrador
+mkdir -p build/directa
+sed '/<!--completa-->/,/<!--\/completa-->/d' AndroidManifest.xml > build/directa/AndroidManifest.xml
+cp -r res build/directa/res
+rm build/directa/res/xml/accesibilidad.xml build/directa/res/xml/admin.xml
+armar build/directa/AndroidManifest.xml build/directa/res PausaTV-directa.apk
