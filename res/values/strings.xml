@@ -164,6 +164,11 @@
     <string name="k_falta">Almost done! %1$s</string>
     <string name="k_padres">Grown-ups: OK for the PIN</string>
     <string name="p_bateria">Keep running in the background (recommended)</string>
+    <string name="al_encender">Ask for the PIN when the TV turns on</string>
+    <string name="enc_reinicio">Only after a restart</string>
+    <string name="enc_siempre">Always</string>
+    <string name="k_hola">Hi! Call a grown-up to start</string>
+    <string name="k_encender">Enter the PIN to use the TV</string>
     <plurals name="con_limite">
         <item quantity="one">%d with a limit</item>
         <item quantity="other">%d with limits</item>

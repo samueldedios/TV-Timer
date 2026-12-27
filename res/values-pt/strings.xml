@@ -164,6 +164,11 @@
     <string name="k_falta">Falta pouco! %1$s</string>
     <string name="k_padres">Adultos: OK para o PIN</string>
     <string name="p_bateria">Continuar ativo em segundo plano (recomendado)</string>
+    <string name="al_encender">Pedir PIN ao ligar a TV</string>
+    <string name="enc_reinicio">Só ao reiniciar</string>
+    <string name="enc_siempre">Sempre</string>
+    <string name="k_hola">Oi! Chame um adulto para começar</string>
+    <string name="k_encender">Digite o PIN para usar a TV</string>
     <plurals name="con_limite">
         <item quantity="one">%d com limite</item>
         <item quantity="other">%d com limite</item>

@@ -261,6 +261,7 @@ public class MainActivity extends Activity {
             if (!lista()) return;
             r.unaMas = 0;
             r.manual = true;
+            control.sinEncendido();
             control.guardar();
         }});
         ficha(v, R.drawable.i_youtube, "YouTube", r.ciclo ? r.motor.limite / Motor.MIN + " / " + r.motor.bloqueo / Motor.MIN + " min" : t(R.string.desactivado), new Al() { void pulsar() { ciclo(); } });
@@ -526,6 +527,10 @@ public class MainActivity extends Activity {
         ajuste(v, t(R.string.reinicio_dia), new Ui.Ajuste() {
             @Override public String texto() { return reloj(r.reinicio * 60); }
             @Override public void mover(int p) { r.reinicio = Math.max(0, Math.min(12, r.reinicio + p)); }
+        });
+        ajuste(v, t(R.string.al_encender), new Ui.Ajuste() {
+            @Override public String texto() { return t(new int[]{R.string.nunca, R.string.enc_reinicio, R.string.enc_siempre}[control.alEncender()]); }
+            @Override public void mover(int p) { control.datos.p.edit().putInt("alEncender", Math.max(0, Math.min(2, control.alEncender() + p))).apply(); }
         });
         fila(v, t(R.string.cambiar_pin), new Al() { void pulsar() { pedirPin(CREAR); } });
     }

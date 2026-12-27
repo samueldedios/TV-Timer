@@ -120,5 +120,10 @@ public class Prueba {
         Intentos n = new Intentos(); for (int i = 0; i < 4; i++) n.mal(1000); ok(n.espera(1000) == 0, "4 errores: sin espera");
         n.mal(1000); int uno = n.espera(1000); for (int i = 0; i < 5; i++) n.mal(100000); ok(uno >= 60 && uno < 62 && n.espera(100000) >= 300, "la espera del PIN crece");
         n.bien(); ok(n.espera(100000) == 0, "el PIN correcto borra la espera");
+
+        ok(!Reglas.pedirAlArrancar(2, -1, 7) && Reglas.pedirAlArrancar(1, 7, 8) && !Reglas.pedirAlArrancar(2, 8, 8) && !Reglas.pedirAlArrancar(0, 7, 8), "PIN al arrancar: una vez por arranque y no al instalar");
+        r = nueva(); r.unaMas = 5 * M; r.bloquearAlEncender();
+        ok(r.decidir(lunes(10), "a", false) == Reglas.MANUAL && r.unaMas == 0, "al encender queda bloqueado hasta el PIN");
+        r.extra(Reglas.MANUAL, "a", -1, lunes(10)); ok(r.decidir(lunes(10), "a", false) == Reglas.LIBRE, "el PIN lo libera");
     }
 }

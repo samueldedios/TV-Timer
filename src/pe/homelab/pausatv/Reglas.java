@@ -129,6 +129,15 @@ final class Reglas {
         return d * DIA + despierta[g] * MIN + (despierta[g] <= duerme[g] ? DIA : 0);
     }
 
+    /**
+     * modo: 0 nunca, 1 al reiniciar, 2 también al salir de la espera. visto es el último arranque atendido (-1 si
+     * es la primera vez), para pedir el PIN una sola vez por arranque.
+     */
+    static boolean pedirAlArrancar(int modo, int visto, int actual) { return modo > 0 && visto >= 0 && visto != actual; }
+
+    /** Deja el TV bloqueado hasta que un adulto ingrese el PIN. */
+    void bloquearAlEncender() { unaMas = 0; manual = true; }
+
     /** Tiempo extra autorizado con PIN. ms < 0 quita el bloqueo por completo. */
     void extra(int tipo, String app, long ms, long pared) {
         long fin = hasta;

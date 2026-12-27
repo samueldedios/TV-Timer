@@ -12,6 +12,7 @@ import android.media.MediaMetadata;
 import android.media.session.MediaController;
 import android.media.session.MediaSessionManager;
 import android.media.session.PlaybackState;
+import android.os.Build;
 import android.os.Handler;
 import android.os.Looper;
 import android.os.PowerManager;
@@ -79,6 +80,8 @@ final class Control {
     private long ultimaTecla;
     final Intentos intentos = new Intentos();
     private boolean pinMal, protector;
+    /** El bloqueo manual vigente es el del encendido: muestra el PIN ya abierto. */
+    private boolean encendido;
 
     private final AudioManager.OnAudioFocusChangeListener foco = new AudioManager.OnAudioFocusChangeListener() {
         @Override public void onAudioFocusChange(int c) { }
@@ -100,9 +103,16 @@ final class Control {
         // El protector de pantalla no cambia la app en primer plano; sin esto seguiría contando.
         IntentFilter f = new IntentFilter(Intent.ACTION_DREAMING_STARTED);
         f.addAction(Intent.ACTION_DREAMING_STOPPED);
+        f.addAction(Intent.ACTION_SCREEN_OFF);
         c.registerReceiver(new BroadcastReceiver() {
-            @Override public void onReceive(Context x, Intent i) { protector = Intent.ACTION_DREAMING_STARTED.equals(i.getAction()); }
+            @Override public void onReceive(Context x, Intent i) {
+                protector = Intent.ACTION_DREAMING_STARTED.equals(i.getAction());
+                // Se bloquea al apagar, no al encender, para que la pantalla ya esté puesta cuando el TV despierte.
+                if (Intent.ACTION_SCREEN_OFF.equals(i.getAction()) && alEncender() == 2) bloquearEncendido();
+            }
         }, f);
+        encendido = reglas.manual && datos.p.getBoolean("encendido", false);
+        if (Build.VERSION.SDK_INT >= 24) arranque();
     }
 
     static boolean esYoutube(String p) {
@@ -133,6 +143,28 @@ final class Control {
 
     /** Un adulto entró con PIN: se acepta la hora que muestra el TV. */
     void aceptarHora() { reloj.desfase = 0; fijarZona(); }
+
+    int alEncender() { return datos.p.getInt("alEncender", 2); }
+
+    /** Se llama al crear el proceso y al recibir el aviso de arranque; solo actúa una vez por arranque. */
+    void arranque() {
+        int visto = datos.p.getInt("arranque", -1);
+        int actual = Build.VERSION.SDK_INT >= 24 ? Settings.Global.getInt(cx.getContentResolver(), "boot_count", 0) : visto + 1;
+        if (visto == actual) return;
+        datos.p.edit().putInt("arranque", actual).apply();
+        if (Reglas.pedirAlArrancar(alEncender(), visto, actual)) bloquearEncendido();
+    }
+
+    /** El bloqueo pasa a ser el que un adulto pidió desde el menú. */
+    void sinEncendido() { encendido = false; datos.p.edit().putBoolean("encendido", false).apply(); }
+
+    private void bloquearEncendido() {
+        if (!datos.hayPin() || !Permisos.configurada(cx, datos)) return;
+        reglas.bloquearAlEncender();
+        encendido = true;
+        datos.p.edit().putBoolean("encendido", true).apply();
+        guardar();
+    }
 
     boolean cubierto() { return capa != null; }
     void guardar() { datos.p.edit().putLong("desfase", reloj.desfase).apply(); datos.guardar(reglas); }
@@ -316,7 +348,9 @@ final class Control {
         pf.bottomMargin = dp(18);
         v.addView(fila, pf);
         pin = new PinVista(c);
-        pin.setVisibility(View.GONE);
+        if (!reglas.manual) encendido = false;
+        pin.setVisibility(encendido ? View.VISIBLE : View.GONE);
+        pinMal = false;
         v.addView(pin);
         opciones = new LinearLayout(c);
         opciones.setGravity(Gravity.CENTER);
@@ -390,7 +424,8 @@ final class Control {
     private void actualizar() {
         long t = ahora(), e = SystemClock.elapsedRealtime(), hasta = reglas.hasta;
         String s = "", m;
-        if (tipo == Reglas.MANUAL || hasta < 0) m = t(R.string.pide_adulto);
+        if (tipo == Reglas.MANUAL && encendido) m = t(R.string.k_encender);
+        else if (tipo == Reglas.MANUAL || hasta < 0) m = t(R.string.pide_adulto);
         else if (tipo == Reglas.CICLO) m = t(R.string.vuelve_en, Idioma.duracion(cx, hasta - t));
         else m = reapertura(hasta, tipo == Reglas.SUENO);
         if (tipo == Reglas.MANUAL) s = t(R.string.tv_bloqueado);
@@ -402,7 +437,7 @@ final class Control {
         // Los niños leen el globo; el detalle va debajo.
         String g = s;
         if (tipo == Reglas.SUENO) g = t(R.string.k_dormir);
-        else if (tipo == Reglas.MANUAL) g = t(R.string.k_adulto);
+        else if (tipo == Reglas.MANUAL) g = t(encendido ? R.string.k_hola : R.string.k_adulto);
         else if (tipo == Reglas.TV || tipo == Reglas.APP) g = t(R.string.k_hoy);
         else if (tipo == Reglas.CICLO) g = t(R.string.k_pausa) + "\n" + t(new int[]{R.string.k_pelota, R.string.k_libro, R.string.k_baile}[escena.actual()]);
         globo.setText(g);
@@ -417,7 +452,7 @@ final class Control {
         centro.setTranslationY(dp((int) (min / 5 % 5 - 2) * 3));
 
         boolean p = pin.getVisibility() == View.VISIBLE, o = opciones.getVisibility() == View.VISIBLE;
-        if ((p || o) && e - ultimaTecla > 20000) { pin.setVisibility(View.GONE); opciones.setVisibility(View.GONE); p = o = false; }
+        if ((o || (p && !encendido)) && e - ultimaTecla > 20000) { pin.setVisibility(View.GONE); opciones.setVisibility(View.GONE); p = o = false; }
         if (intentos.espera(e) > 0) ayuda.setText(t(R.string.pin_espera, intentos.espera(e)));
         else if (o) ayuda.setText(t(R.string.elige));
         else if (p) ayuda.setText((pinMal ? t(R.string.pin_mal) + ". " : "") + t(R.string.ayuda_pin));
@@ -462,7 +497,7 @@ final class Control {
         } else if (pin.tecla(k)) {
             pinMal = !probarPin(pin.pin.valor());
             if (!pinMal) {
-                opcion = 0;
+                opcion = encendido ? EXTRA.length - 1 : 0;
                 pin.setVisibility(View.GONE);
                 opciones.setVisibility(View.VISIBLE);
             } else {
@@ -479,6 +514,8 @@ final class Control {
         // Se vuelve a decidir para que "hasta" corresponda al bloqueo visible.
         if (reglas.decidir(t, app, esYoutube(app)) == tipoCapa) reglas.extra(tipoCapa, app, ms, t);
         enlace.evento("extra", MOTIVOS[tipoCapa], (int) (ms < 0 ? -1 : ms / Reglas.MIN));
+        encendido = false;
+        datos.p.edit().putBoolean("encendido", false).apply();
         guardar();
         // Fuera del despacho de la tecla, para no retirar la vista que la procesa.
         h.post(new Runnable() { @Override public void run() { quitarCapa(); } });
