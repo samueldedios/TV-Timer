@@ -1,6 +1,10 @@
 # Pausa TV
 
-Control de tiempo para Android TV y Google TV, con PIN de padres. Sin cuenta, sin anuncios y sin permiso de Internet.
+**Ayuda a madres y padres a controlar el tiempo y las apps del TV box.**
+
+Tú pones la regla una vez y el TV la cumple: avisa antes de terminar, muestra una pantalla de "Vuelve en 2 horas" y solo se desbloquea con tu PIN. Para Android TV y Google TV. Sin cuenta, sin anuncios y sin permiso de Internet.
+
+> Versión 2.0, en pruebas. Las reglas de tiempo tienen pruebas automáticas; aún no se ha validado en un TV real.
 
 ## Funciones
 
