@@ -22,10 +22,16 @@ Tú pones la regla una vez y el TV la cumple: avisa antes de terminar, muestra u
 - El día se reinicia a las 4:00 (configurable). Cambiar la hora a mano no reinicia los límites.
 - Si se desactiva Accesibilidad, las apps con límite quedan bloqueadas el resto del día (requiere los permisos de respaldo).
 
+## Descargar
+
+**[PausaTV-2.1.apk](https://github.com/samueldedios/TV-Timer/raw/main/apk/PausaTV-2.1.apk)** (versión de prueba, Android 5.1 o posterior)
+
+Certificado de firma, SHA-256: `1eec33f5758c36ed4bfb35b535b00ef318ecbcd7fc2cd9e759c508629240c279`
+
 ## Instalar
 
 1. En el TV, activa las opciones de desarrollador y la depuración por red.
-2. En una PC con `adb`, dentro de esta carpeta y con `PausaTV.apk` en ella:
+2. En una PC con `adb`, descarga este repositorio y ejecuta dentro de su carpeta:
 
 ```
 configurar-tv.bat IP_DEL_TV:5555      (Windows)

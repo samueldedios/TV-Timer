@@ -3,8 +3,10 @@
 set -e
 [ -n "$1" ] || { echo "Uso: $0 IP_DEL_TV:PUERTO"; exit 1; }
 P=pe.homelab.pausatv
+cd "$(dirname "$0")"
+APK=PausaTV.apk; [ -f "$APK" ] || APK=apk/PausaTV-2.1.apk
 adb connect "$1"
-adb -s "$1" install -r PausaTV.apk
+adb -s "$1" install -r "$APK"
 adb -s "$1" shell appops set $P ACCESS_RESTRICTED_SETTINGS allow || true
 adb -s "$1" shell appops set $P SYSTEM_ALERT_WINDOW allow
 adb -s "$1" shell appops set $P GET_USAGE_STATS allow
