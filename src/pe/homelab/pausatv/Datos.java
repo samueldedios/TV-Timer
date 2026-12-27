@@ -28,6 +28,8 @@ final class Datos {
         m.restante = p.getLong("restante", 0);
         m.reloj = p.getLong("reloj", 0);
         m.dia = p.getLong("dia", 0);
+        m.total = p.getLong("total", 0);
+        m.ultimoUso = p.getLong("ultimoUso", 0);
         r.usadoTv = p.getLong("usadoTv", 0);
         r.bonoTv = p.getLong("bonoTv", 0);
         r.dia = p.getLong("diaReglas", 0);
@@ -45,7 +47,7 @@ final class Datos {
 
     void guardar(Reglas r) {
         Motor m = r.motor;
-        p.edit().putLong("usado", m.usado).putLong("restante", m.restante).putLong("reloj", m.reloj).putLong("dia", m.dia)
+        p.edit().putLong("usado", m.usado).putLong("restante", m.restante).putLong("reloj", m.reloj).putLong("dia", m.dia).putLong("total", m.total).putLong("ultimoUso", m.ultimoUso)
                 .putLong("usadoTv", r.usadoTv).putLong("bonoTv", r.bonoTv).putLong("diaReglas", r.dia)
                 .putLong("unaMas", r.unaMas).putLong("permisoSueno", r.permisoSueno).putLong("permisoManip", r.permisoManip)
                 .putBoolean("manual", r.manual)

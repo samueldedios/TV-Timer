@@ -1,0 +1,102 @@
+package pe.homelab.pausatv;
+
+import android.graphics.Canvas;
+import android.graphics.Paint;
+import android.graphics.Path;
+import android.graphics.RectF;
+
+/**
+ * Cuentas regresivas animadas. Las escenas son archivos Lottie (ver Lottie.java). Cada cuadro depende solo del tiempo, así que el final
+ * empalma con el inicio. No crea objetos al dibujar. Solo usa Canvas, Paint, Path y RectF.
+ */
+final class Dibujo {
+    /** Duración del bucle, en milisegundos. */
+    static final long BUCLE = 4800;
+
+    private static final int LUZ = 0xFFFFC857, TINTA = 0xFF0F2230, CARRIL = 0xFF2C4A5E, GLOBO = 0xFF1B2E3B, BORDE = 0xFF3A5A70, BLANCO = 0xFFF2F6F7;
+
+    private final Paint p = new Paint(Paint.ANTI_ALIAS_FLAG);
+    private final RectF r = new RectF();
+    private final Path camino = new Path();
+
+    /** Avance de 0 a 1 dentro de un período. */
+    private static float fase(long t, long periodo) { return (t % periodo) / (float) periodo; }
+
+    private void color(int c, float alfa) { p.setColor((c & 0xFFFFFF) | (Math.round(255 * Math.max(0, Math.min(1, alfa))) << 24)); }
+    private void lleno(int c, float alfa) { p.setStyle(Paint.Style.FILL); color(c, alfa); }
+    private void trazo(int c, float grosor) {
+        p.setStyle(Paint.Style.STROKE);
+        p.setStrokeCap(Paint.Cap.ROUND);
+        p.setStrokeWidth(grosor);
+        color(c, 1);
+    }
+
+    /** Barra gruesa que se vacía. Un brillo la recorre en cada bucle. */
+    void barra(Canvas k, float a, float h, float f, long t) {
+        r.set(0, 0, a, h);
+        lleno(CARRIL, 1);
+        k.drawRoundRect(r, h / 2, h / 2, p);
+        if (f <= 0) return;
+        float l = Math.max(h, a * f), v = fase(t, BUCLE);
+        r.set(0, 0, l, h);
+        lleno(LUZ, 1);
+        k.drawRoundRect(r, h / 2, h / 2, p);
+        // Reflejo superior fijo y brillo móvil, siempre dentro del relleno.
+        float m = h * .5f, y = h * .22f, g = h * .2f;
+        if (l < 3 * m) return;
+        lleno(BLANCO, .35f);
+        r.set(m, y, l - m, y + g);
+        k.drawRoundRect(r, g / 2, g / 2, p);
+        float w = Math.min(h * 1.6f, l - 2 * m), x = m + (l - 2 * m - w) * v;
+        lleno(BLANCO, .8f * (float) Math.sin(Math.PI * v));
+        r.set(x, y, x + w, y + g);
+        k.drawRoundRect(r, g / 2, g / 2, p);
+    }
+
+    /** Globo de diálogo con la punta hacia la izquierda, donde están los personajes. */
+    void globo(Canvas k, float a, float h, float dp) {
+        float b = 3 * dp, q = 14 * dp, e = 20 * dp, c = h / 2, i = b / 2;
+        camino.reset();
+        camino.moveTo(q + e, i);
+        camino.lineTo(a - i - e, i);
+        camino.quadTo(a - i, i, a - i, i + e);
+        camino.lineTo(a - i, h - i - e);
+        camino.quadTo(a - i, h - i, a - i - e, h - i);
+        camino.lineTo(q + e, h - i);
+        camino.quadTo(q, h - i, q, h - i - e);
+        camino.lineTo(q, c + 11 * dp);
+        camino.lineTo(b, c);
+        camino.lineTo(q, c - 11 * dp);
+        camino.lineTo(q, i + e);
+        camino.quadTo(q, i, q + e, i);
+        camino.close();
+        lleno(GLOBO, 1);
+        k.drawPath(camino, p);
+        trazo(BORDE, b);
+        k.drawPath(camino, p);
+    }
+
+    /** Círculo del aviso. ms es lo que falta; tope, lo que equivale al círculo completo. */
+    void contador(Canvas k, float lado, long ms, long tope) {
+        float g = lado * .15f, m = g * .8f;
+        r.set(m, m, lado - m, lado - m);
+        trazo(0xFFE0A83A, g);
+        k.drawArc(r, 0, 360, false, p);
+        trazo(TINTA, g);
+        k.drawArc(r, -90, 360 * Math.max(0, Math.min(1, ms / (float) tope)), false, p);
+    }
+
+    /** Segundos finales sobre la carátula de reloj.lottie. El número crece un poco al cambiar. */
+    void segundos(Canvas k, float lado, long ms, long tope, String texto) {
+        float u = lado / 200, c = 100 * u, y = 108 * u, d = (Math.max(0, ms) % 1000) / 1000f;
+        r.set(c - 54 * u, y - 54 * u, c + 54 * u, y + 54 * u);
+        trazo(0xFFFF8A73, 7 * u);
+        k.drawArc(r, -90, 360 * Math.max(0, Math.min(1, ms / (float) tope)), false, p);
+        lleno(TINTA, 1);
+        p.setTextAlign(Paint.Align.CENTER);
+        p.setTextSize((52 + 10 * d * d) * u);
+        k.drawText(texto, c, y + 38 * u, p);
+    }
+
+    void letra(android.graphics.Typeface l) { p.setTypeface(l); }
+}

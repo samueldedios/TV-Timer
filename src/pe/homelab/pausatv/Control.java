@@ -1,9 +1,11 @@
 package pe.homelab.pausatv;
 
+import android.content.BroadcastReceiver;
 import android.content.ComponentName;
 import android.content.Context;
+import android.content.Intent;
+import android.content.IntentFilter;
 import android.content.pm.PackageManager;
-import android.graphics.Color;
 import android.graphics.PixelFormat;
 import android.media.AudioManager;
 import android.media.MediaMetadata;
@@ -65,11 +67,18 @@ final class Control {
 
     private Anfitrion dueno;
     private FrameLayout capa;
-    private TextView titulo, mensaje, cuenta, ayuda, banner;
+    private TextView mensaje, tiempo, ayuda;
+    private Ui.Globo globo;
+    private Ui.Escena escena;
+    private View banner;
+    private Ui.BarraViva barra;
+    private LinearLayout centro;
     private LinearLayout opciones;
     private PinVista pin;
-    private int tipo, tipoCapa, opcion, fallos;
-    private long esperaHasta, ultimaTecla;
+    private int tipo, tipoCapa, opcion;
+    private long ultimaTecla;
+    final Intentos intentos = new Intentos();
+    private boolean pinMal, protector;
 
     private final AudioManager.OnAudioFocusChangeListener foco = new AudioManager.OnAudioFocusChangeListener() {
         @Override public void onAudioFocusChange(int c) { }
@@ -87,10 +96,17 @@ final class Control {
         enlace = new Enlace(c, this);
         long t = ahora();
         reglas.motor.reanudar(t, SystemClock.elapsedRealtime());
+        intentos.fallos = datos.p.getInt("fallosPin", 0);
+        // El protector de pantalla no cambia la app en primer plano; sin esto seguiría contando.
+        IntentFilter f = new IntentFilter(Intent.ACTION_DREAMING_STARTED);
+        f.addAction(Intent.ACTION_DREAMING_STOPPED);
+        c.registerReceiver(new BroadcastReceiver() {
+            @Override public void onReceive(Context x, Intent i) { protector = Intent.ACTION_DREAMING_STARTED.equals(i.getAction()); }
+        }, f);
     }
 
     static boolean esYoutube(String p) {
-        return p.startsWith("com.google.android.youtube") || p.startsWith("com.liskovsoft.") || p.startsWith("org.smarttube");
+        return p.startsWith("com.google.android.youtube") || p.startsWith("com.liskovsoft.") || p.startsWith("org.smarttube") || p.startsWith("app.smarttube");
     }
 
     void cargarContenido() {
@@ -106,7 +122,8 @@ final class Control {
     long ahora() {
         long t = reloj.ahora(System.currentTimeMillis(), SystemClock.elapsedRealtime(), auto("auto_time"));
         String z = datos.p.getString("zona", null);
-        if (z == null || (auto("auto_time_zone") && !z.equals(TimeZone.getDefault().getID()))) fijarZona();
+        // Una zona nueva solo se acepta cuando un adulto entra con PIN: cambiarla adelantaría el día.
+        if (z == null) fijarZona();
         reglas.zona = zona().getOffset(t);
         return t;
     }
@@ -123,7 +140,7 @@ final class Control {
     void paso(Anfitrion a, String actual) {
         n++;
         app = actual;
-        boolean activo = energia.isInteractive() && !app.contains("dream") && !app.contains("screensaver");
+        boolean activo = energia.isInteractive() && !protector && !app.contains("dream") && !app.contains("screensaver");
         boolean yt = esYoutube(app);
         long t = ahora();
         reglas.tick(t, SystemClock.elapsedRealtime(), app, activo, yt);
@@ -145,10 +162,12 @@ final class Control {
 
     private void avisar(Anfitrion a, long t, boolean yt) {
         long q = reglas.queda(t, app, yt);
-        if (!app.equals(appAviso)) { appAviso = app; quedaba = Reglas.INF; }
+        if (!app.equals(appAviso)) { appAviso = app; quedaba = Reglas.INF; quitarBanner(); }
         if (q > 0 && ((quedaba > 5 * Reglas.MIN && q <= 5 * Reglas.MIN) || (quedaba > Reglas.MIN && q <= Reglas.MIN))) {
-            mostrarBanner(a, t(R.string.aviso_queda, Idioma.duracion(cx, q)));
+            mostrarCuenta(a, q, false);
         }
+        // Los últimos 10 segundos se cuentan en grande.
+        if (q > 0 && q <= 10500 && quedaba > 10500) mostrarCuenta(a, q, true);
         quedaba = q;
     }
 
@@ -206,8 +225,30 @@ final class Control {
         t.setText(s);
         t.setTextSize(22);
         t.setTextColor(0xFF0F2230);
-        t.setBackgroundColor(0xFFFFC857);
-        t.setPadding(dp(24), dp(12), dp(24), dp(12));
+        t.setBackground(Ui.caja(a.contexto(), Ui.LUZ, 28));
+        t.setPadding(dp(28), dp(14), dp(28), dp(14));
+        ponerBanner(a, t, 8000);
+    }
+
+    private void mostrarCuenta(Anfitrion a, long q, boolean grande) {
+        quitarBanner();
+        Context c = a.contexto();
+        Ui.Contador x = new Ui.Contador(c, q, grande ? 10000 : q > Reglas.MIN ? 5 * Reglas.MIN : Reglas.MIN, grande);
+        LinearLayout v = new LinearLayout(c);
+        v.setGravity(Gravity.CENTER);
+        v.addView(x, new LinearLayout.LayoutParams(dp(grande ? 160 : 36), dp(grande ? 160 : 36)));
+        if (!grande) {
+            TextView s = Ui.texto(c, t(R.string.k_falta, Idioma.duracion(cx, q)), 24, Ui.TINTA, false);
+            s.setTypeface(Ui.redonda(c));
+            s.setPadding(dp(14), 0, dp(8), dp(4));
+            v.addView(s);
+            v.setBackground(Ui.boton(c, Ui.LUZ, 0xFFD99A2B));
+            v.setPadding(dp(18), dp(12), dp(22), dp(16));
+        }
+        ponerBanner(a, v, grande ? 11000 : 8000);
+    }
+
+    private void ponerBanner(Anfitrion a, View t, long dura) {
         WindowManager.LayoutParams lp = new WindowManager.LayoutParams(-2, -2, a.tipoVentana(),
                 WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE | WindowManager.LayoutParams.FLAG_NOT_TOUCHABLE, PixelFormat.TRANSLUCENT);
         lp.gravity = Gravity.TOP | Gravity.CENTER_HORIZONTAL;
@@ -215,7 +256,7 @@ final class Control {
         try { wm(a).addView(t, lp); } catch (RuntimeException e) { Log.e("PausaTV", "banner", e); return; }
         banner = t;
         duenoBanner = a;
-        h.postDelayed(ocultarBanner, 8000);
+        h.postDelayed(ocultarBanner, dura);
     }
 
     private Anfitrion duenoBanner;
@@ -228,31 +269,68 @@ final class Control {
         banner = null;
     }
 
-    private boolean soloApp() { return tipoCapa == Reglas.APP || tipoCapa == Reglas.MANIPULADO; }
+    private boolean soloApp() { return tipoCapa == Reglas.APP || (tipoCapa == Reglas.MANIPULADO && !reglas.sinUso); }
+
+    /** Comprueba el PIN y lleva la cuenta de errores. */
+    boolean probarPin(String s) {
+        boolean ok = datos.pinCorrecto(s);
+        if (ok) intentos.bien(); else intentos.mal(SystemClock.elapsedRealtime());
+        datos.p.edit().putInt("fallosPin", intentos.fallos).apply();
+        return ok;
+    }
 
     private void mostrarCapa(Anfitrion a) {
         Context c = a.contexto();
         FrameLayout f = new FrameLayout(c) {
             @Override public boolean dispatchKeyEvent(KeyEvent e) { return tecla(e) || super.dispatchKeyEvent(e); }
         };
-        f.setBackgroundColor(0xFF0F2230);
+        f.setBackgroundColor(Ui.FONDO);
         f.setFocusable(true);
         f.setFocusableInTouchMode(true);
-        LinearLayout v = new LinearLayout(c);
+        LinearLayout v = centro = new LinearLayout(c);
         v.setOrientation(LinearLayout.VERTICAL);
         v.setGravity(Gravity.CENTER);
-        titulo = texto(c, v, 24, 0xFFFFC857);
-        mensaje = texto(c, v, 44, Color.WHITE);
-        cuenta = texto(c, v, 30, 0xFFB9CCD8);
+        LinearLayout fila = new LinearLayout(c);
+        fila.setGravity(Gravity.CENTER_VERTICAL);
+        escena = tipo == Reglas.SUENO ? new Ui.Escena(c, R.raw.dormir)
+                : tipo == Reglas.MANUAL || tipo == Reglas.MANIPULADO ? new Ui.Escena(c, R.raw.candado) : new Ui.Escena(c, R.raw.pelota, R.raw.libro, R.raw.baile);
+        fila.addView(escena, new LinearLayout.LayoutParams(dp(440), dp(253)));
+        LinearLayout lado = new LinearLayout(c);
+        lado.setOrientation(LinearLayout.VERTICAL);
+        globo = new Ui.Globo(c);
+        lado.addView(globo, new LinearLayout.LayoutParams(-1, -2));
+        mensaje = texto(c, lado, 24, Ui.LUZ);
+        barra = new Ui.BarraViva(c);
+        LinearLayout.LayoutParams pb = new LinearLayout.LayoutParams(-1, dp(22));
+        pb.leftMargin = dp(14);
+        lado.addView(barra, pb);
+        tiempo = texto(c, lado, 20, Ui.SUAVE);
+        for (TextView x : new TextView[]{mensaje, tiempo}) {
+            x.setTypeface(Ui.redonda(c));
+            x.setGravity(Gravity.START);
+        }
+        LinearLayout.LayoutParams pl = new LinearLayout.LayoutParams(dp(400), -2);
+        pl.leftMargin = dp(12);
+        fila.addView(lado, pl);
+        LinearLayout.LayoutParams pf = new LinearLayout.LayoutParams(-2, -2);
+        pf.bottomMargin = dp(18);
+        v.addView(fila, pf);
         pin = new PinVista(c);
         pin.setVisibility(View.GONE);
         v.addView(pin);
         opciones = new LinearLayout(c);
         opciones.setGravity(Gravity.CENTER);
         opciones.setVisibility(View.GONE);
-        for (long x : EXTRA) texto(c, opciones, 22, Color.WHITE).setText(x < 0 ? t(R.string.quitar_bloqueo) : "+" + x / Reglas.MIN + " min");
+        for (long x : EXTRA) {
+            TextView o = texto(c, opciones, 20, Ui.TEXTO);
+            o.setText(x < 0 ? t(R.string.quitar_bloqueo) : "+" + x / Reglas.MIN + " min");
+            o.setTypeface(Ui.redonda(c));
+            o.setPadding(dp(22), dp(12), dp(22), dp(16));
+            ((LinearLayout.LayoutParams) o.getLayoutParams()).setMargins(dp(6), 0, dp(6), 0);
+        }
         v.addView(opciones);
-        ayuda = texto(c, v, 16, 0xFFB9CCD8);
+        ayuda = texto(c, v, 17, Ui.TEXTO);
+        ayuda.setTypeface(Ui.redonda(c));
         f.addView(v, new FrameLayout.LayoutParams(-1, -1));
         WindowManager.LayoutParams lp = new WindowManager.LayoutParams(-1, -1, a.tipoVentana(),
                 WindowManager.LayoutParams.FLAG_LAYOUT_IN_SCREEN | WindowManager.LayoutParams.FLAG_LAYOUT_NO_LIMITS, PixelFormat.OPAQUE);
@@ -312,7 +390,7 @@ final class Control {
     private void actualizar() {
         long t = ahora(), e = SystemClock.elapsedRealtime(), hasta = reglas.hasta;
         String s = "", m;
-        if (tipo == Reglas.MANUAL) m = t(R.string.pide_adulto);
+        if (tipo == Reglas.MANUAL || hasta < 0) m = t(R.string.pide_adulto);
         else if (tipo == Reglas.CICLO) m = t(R.string.vuelve_en, Idioma.duracion(cx, hasta - t));
         else m = reapertura(hasta, tipo == Reglas.SUENO);
         if (tipo == Reglas.MANUAL) s = t(R.string.tv_bloqueado);
@@ -321,20 +399,37 @@ final class Control {
         else if (tipo == Reglas.TV) s = t(R.string.fin_tv);
         else if (tipo == Reglas.APP) s = t(reglas.limiteApp(t, app) == 0 ? R.string.app_bloqueada : R.string.fin_app, nombre(app));
         else if (tipo == Reglas.MANIPULADO) s = t(R.string.permiso_quitado);
-        titulo.setText(s);
+        // Los niños leen el globo; el detalle va debajo.
+        String g = s;
+        if (tipo == Reglas.SUENO) g = t(R.string.k_dormir);
+        else if (tipo == Reglas.MANUAL) g = t(R.string.k_adulto);
+        else if (tipo == Reglas.TV || tipo == Reglas.APP) g = t(R.string.k_hoy);
+        else if (tipo == Reglas.CICLO) g = t(R.string.k_pausa) + "\n" + t(new int[]{R.string.k_pelota, R.string.k_libro, R.string.k_baile}[escena.actual()]);
+        globo.setText(g);
         mensaje.setText(m);
-        cuenta.setText(hasta < 0 ? "" : Motor.cuenta(hasta - t));
+        // Solo el descanso de YouTube tiene una duración conocida; en los demás se muestra la hora, sin barra.
+        barra.setVisibility(tipo == Reglas.CICLO ? View.VISIBLE : View.GONE);
+        barra.poner((hasta - t) / (float) Math.max(reglas.motor.total > 0 ? reglas.motor.total : reglas.motor.bloqueo, 1));
+        tiempo.setText(tipo == Reglas.CICLO ? Motor.cuenta(hasta - t) : tipo == Reglas.TV || tipo == Reglas.APP ? s : "");
+        // Mueve el contenido unos puntos cada minuto para no marcar la pantalla en bloqueos largos.
+        long min = e / 60000;
+        centro.setTranslationX(dp((int) (min % 5 - 2) * 6));
+        centro.setTranslationY(dp((int) (min / 5 % 5 - 2) * 3));
 
         boolean p = pin.getVisibility() == View.VISIBLE, o = opciones.getVisibility() == View.VISIBLE;
         if ((p || o) && e - ultimaTecla > 20000) { pin.setVisibility(View.GONE); opciones.setVisibility(View.GONE); p = o = false; }
-        if (e < esperaHasta) ayuda.setText(t(R.string.pin_espera, (int) ((esperaHasta - e) / 1000 + 1)));
+        if (intentos.espera(e) > 0) ayuda.setText(t(R.string.pin_espera, intentos.espera(e)));
         else if (o) ayuda.setText(t(R.string.elige));
-        else if (p) ayuda.setText((fallos > 0 ? t(R.string.pin_mal) + ". " : "") + t(R.string.ayuda_pin));
-        else ayuda.setText(t(R.string.padres) + (soloApp() ? "  \u00b7  " + t(R.string.ir_inicio) : ""));
+        else if (p) ayuda.setText((pinMal ? t(R.string.pin_mal) + ". " : "") + t(R.string.ayuda_pin));
+        else ayuda.setText(t(R.string.k_padres) + (soloApp() ? "  \u00b7  " + t(R.string.ir_inicio) : ""));
+        ayuda.setBackground(p || o ? null : Ui.boton(cx, 0xFF22394A, 0xFF0D171E));
+        ayuda.setPadding(dp(24), dp(12), dp(24), dp(p || o ? 12 : 16));
         for (int i = 0; i < EXTRA.length; i++) {
             TextView x = (TextView) opciones.getChildAt(i);
-            x.setBackgroundColor(i == opcion ? 0xFFFFC857 : 0xFF1B3242);
-            x.setTextColor(i == opcion ? 0xFF0F2230 : Color.WHITE);
+            x.setBackground(i == opcion ? Ui.boton(cx, Ui.LUZ, 0xFFD99A2B) : Ui.boton(cx, 0xFF22394A, 0xFF0D171E));
+            x.setTextColor(i == opcion ? Ui.TINTA : Ui.TEXTO);
+            x.setScaleX(i == opcion ? 1.05f : 1);
+            x.setScaleY(i == opcion ? 1.05f : 1);
         }
     }
 
@@ -351,7 +446,9 @@ final class Control {
             h.post(new Runnable() { @Override public void run() { quitarCapa(); a.inicio(); } });
             return true;
         }
-        if (e < esperaHasta) return true;
+        // Mantener pulsado OK o un número no debe completar el PIN.
+        if (ev.getRepeatCount() > 0 && k != KeyEvent.KEYCODE_DPAD_UP && k != KeyEvent.KEYCODE_DPAD_DOWN) return true;
+        if (intentos.espera(e) > 0) return true;
         ultimaTecla = e;
         if (o) {
             if (k == KeyEvent.KEYCODE_DPAD_LEFT) opcion = Math.max(0, opcion - 1);
@@ -359,18 +456,18 @@ final class Control {
             else if (k == KeyEvent.KEYCODE_BACK) opciones.setVisibility(View.GONE);
             else if (PinVista.esOk(k)) { conceder(EXTRA[opcion]); return true; }
         } else if (!p) {
-            if (PinVista.esOk(k)) { pin.limpiar(); pin.setVisibility(View.VISIBLE); }
+            if (PinVista.esOk(k)) { pinMal = false; pin.limpiar(); pin.setVisibility(View.VISIBLE); }
         } else if (k == KeyEvent.KEYCODE_BACK) {
             pin.setVisibility(View.GONE);
         } else if (pin.tecla(k)) {
-            if (datos.pinCorrecto(pin.pin.valor())) {
-                fallos = 0;
+            pinMal = !probarPin(pin.pin.valor());
+            if (!pinMal) {
                 opcion = 0;
                 pin.setVisibility(View.GONE);
                 opciones.setVisibility(View.VISIBLE);
             } else {
                 pin.limpiar();
-                if (++fallos >= 5) { fallos = 0; esperaHasta = e + 60000; pin.setVisibility(View.GONE); }
+                if (intentos.espera(e) > 0) pin.setVisibility(View.GONE);
             }
         }
         actualizar();

@@ -7,6 +7,8 @@ final class Motor {
 
     long limite = 30 * MIN, bloqueo = 120 * MIN;
     long usado, restante, reloj, dia;
+    /** Duración completa del bloqueo en curso y último momento con YouTube en pantalla. */
+    long total, ultimoUso;
 
     private long ultimo = -1, inicio;
     private boolean pendiente;
@@ -43,7 +45,10 @@ final class Motor {
             liberar();
             return LIBERAR;
         }
+        // Quien descansa por su cuenta el tiempo del descanso empieza una sesión nueva.
+        if (usado > 0 && ultimoUso > 0 && pared - ultimoUso >= bloqueo) usado = 0;
         if (!youtube) return NADA;
+        ultimoUso = pared;
         long antes = limite - usado;
         usado += Math.min(delta, 5000);
         long quedan = limite - usado;
@@ -53,7 +58,7 @@ final class Motor {
         return NADA;
     }
 
-    void bloquear(long ms) { restante = ms; usado = 0; }
+    void bloquear(long ms) { restante = total = ms; usado = 0; }
     void liberar() { restante = 0; usado = 0; }
 
     /** Minutos redondeados hacia arriba, para mostrar. */

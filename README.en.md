@@ -8,20 +8,30 @@
 
 You set the rule once and the TV keeps it: it warns before time runs out, shows a "Come back in 2 hours" screen, and unlocks only with your PIN. For Android TV and Google TV. No account and no ads. Data stays on the TV unless you turn on sending to your own server.
 
-> Version 2.3, in testing. The time rules have automated tests, but the app has not yet been validated on a real TV.
+> Version 2.6, in testing. The time rules have automated tests, but the app has not yet been validated on a real TV.
 
-## Screens
+## Screens for children
 
 | | |
 |:---:|:---:|
-| ![Lock screen when the session ends](docs/img/en/bloqueo.png)<br>Lock screen when the session ends | ![Parent PIN](docs/img/en/pin.png)<br>Parent PIN |
-| ![Extra time with the PIN](docs/img/en/tiempo-extra.png)<br>Extra time with the PIN | ![Main menu](docs/img/en/menu.png)<br>Main menu |
-| ![Per-app limit](docs/img/en/limites.png)<br>Per-app limit | ![Today at a glance](docs/img/en/hoy.png)<br>Today at a glance |
+| ![Time for a break: play](docs/img/en/n-pelota.gif)<br>Time for a break: play | ![Read a story](docs/img/en/n-libro.gif)<br>Read a story |
+| ![Dance](docs/img/en/n-baile.gif)<br>Dance | ![Bedtime](docs/img/en/n-dormir.gif)<br>Bedtime |
+| ![Ask a grown-up for help](docs/img/en/n-adulto.png)<br>Ask a grown-up for help | ![Final 10-second countdown](docs/img/en/n-final.gif)<br>Final 10-second countdown |
 
-<sub>Recreated from the app's code with sample data. These are not captures from a TV; <code>docs/capturas.sh</code> will replace them.</sub>
+## Screens for grown-ups
+
+| | |
+|:---:|:---:|
+| ![Home](docs/img/en/menu.png)<br>Home | ![Quick setup](docs/img/en/rapida.png)<br>Quick setup |
+| ![YouTube: session and break](docs/img/en/youtube.png)<br>YouTube: session and break | ![Today at a glance](docs/img/en/hoy.png)<br>Today at a glance |
+| ![Per-app limit](docs/img/en/limites.png)<br>Per-app limit | ![Extra time with the PIN](docs/img/en/n-extra.png)<br>Extra time with the PIN |
+
+<sub>The animations and drawings come from the app's code; the other screens are recreations with sample data. They are not captures from a TV.</sub>
 
 ## Features
 
+- **Screens for children:** a cat and a little bear invite them to play, read, dance or sleep. There are 6 original Lottie animations, in `animaciones/` (JSON) and `res/raw/` (dotLottie).
+- **Quick setup:** three ready profiles: Strict, Balanced and Flexible.
 - **YouTube in sessions:** 30 minutes of viewing, then a 2-hour break with the whole TV locked. You can change both.
 - **Daily limit per app**, in 15-minute steps. Zero blocks the app. Use the same schedule every day, weekdays and weekend, or a different one each day.
 - **Total TV time** per day.
@@ -34,12 +44,13 @@ You set the rule once and the TV keeps it: it warns before time runs out, shows 
 - **English, Spanish and Portuguese:** follows the TV's language, or choose one under **Language**. Other languages fall back to English.
 - **Today at a glance:** time used, time left and pauses for each app.
 - **Optional home lab metrics:** your own API with Prometheus and Home Assistant. See [server](servidor/README.md) (in Spanish).
-- The day resets at 4:00 (configurable). Changing the clock by hand does not reset the limits.
+- The day resets at 4:00 (configurable). Changing the clock or the time zone does not reset the limits. When you travel, enter the PIN once to accept the new time.
+- A voluntary pause as long as the break also renews the YouTube session.
 - If Accessibility is turned off, apps with a limit stay locked for the rest of the day (needs the backup permissions).
 
 ## Download
 
-| | [Direct](https://github.com/samueldedios/TV-Timer/raw/main/apk/PausaTV-2.3-directa.apk) | [Full](https://github.com/samueldedios/TV-Timer/raw/main/apk/PausaTV-2.3.apk) |
+| | [Direct](https://github.com/samueldedios/TV-Timer/raw/main/apk/PausaTV-2.6-directa.apk) | [Full](https://github.com/samueldedios/TV-Timer/raw/main/apk/PausaTV-2.6.apk) |
 |---|---|---|
 | Installation | On the TV, no computer | With a computer and `adb` |
 | Limits, bedtime, sessions, PIN and extra time | Yes | Yes |
@@ -51,10 +62,11 @@ These are test versions for Android 5.1 or later. Signing certificate, SHA-256: 
 
 ## Set up the direct edition
 
-1. On the TV, open `PausaTV-2.3-directa.apk` with a file manager.
+1. On the TV, open `PausaTV-2.6-directa.apk` with a file manager.
 2. Open Pausa TV, create the PIN and go to **Permissions and PIN**.
-3. Turn on **Display over other apps** and **Usage access**. The menu should say "Protection is on".
+3. Turn on **Display over other apps** and **Usage access**. Also turn on **Keep running in the background** if your TV allows it. On Android 15 or later, if they are blocked, open Settings > Apps > Pausa TV and choose **Allow restricted settings**; if the TV does not offer it, use `configurar-tv`. The menu should say "Protection is on".
 4. Test it with **YouTube: session and break > Test a 1-minute lock**.
+5. Set the TV's **Settings** app to zero under **Apps**, so nobody can remove the permissions.
 
 ## Install the full edition
 
@@ -71,7 +83,7 @@ With "Wireless debugging", pair first with `adb pair IP:PORT` and use the port s
 3. Create the PIN on the TV and test it with **YouTube: session and break > Test a 1-minute lock**.
 4. Turn debugging off.
 
-To stop anyone from changing the permissions, set the TV's **Settings** app to zero under **Per-app limits**.
+To stop anyone from changing the permissions, set the TV's **Settings** app to zero under **Apps**.
 
 ### If you see "App blocked to protect your device"
 
@@ -91,8 +103,7 @@ Google Play Protect [blocks](https://developers.google.com/android/play-protect/
 
 Works from Android 5.1 (API 22) and targets Android 16 (API 36). The review is in [docs/ANDROID-16.md](docs/ANDROID-16.md) (in Spanish).
 
-## Known limits
-
+- **The direct edition is easier to bypass:** unless Settings is set to zero, its permissions can be removed or it can be uninstalled. If Usage access is removed, it locks the TV until a grown-up enters the PIN; if Display over other apps is removed, it can only show a notification.
 - **Shorts detection is approximate:** Android does not say whether a video is a Short. The app blocks videos of up to 61 seconds or with `#short` in the title, so some normal short videos are blocked and longer Shorts can get through.
 - Channel rules depend on the YouTube app reporting the channel name.
 - Time counts while the app is open, even when paused. YouTube inside a browser is not detected.
@@ -105,3 +116,7 @@ Works from Android 5.1 (API 22) and targets Android 16 (API 36). The review is i
 ## Build
 
 On Ubuntu, `./compilar.sh` runs the tests and creates `PausaTV.apk`. The first run creates `clave.jks`. Keep it safe: without it you cannot update an installed app. It is not uploaded to the repository.
+
+## Licenses
+
+The Nunito typeface is included under the [SIL Open Font License](licencias/Nunito-OFL.txt).

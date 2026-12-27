@@ -102,5 +102,23 @@ public class Prueba {
         ok(Contenido.canalProhibido("Canal A", 1, l) && !Contenido.canalProhibido("B", 1, l)
                 && !Contenido.canalProhibido("Canal A ", 2, l) && Contenido.canalProhibido("B", 2, l) && !Contenido.canalProhibido(null, 2, l), "canales: bloquear y permitir solo");
         ok(Contenido.esShort("hola #Shorts", 90000) && Contenido.esShort("x", 45000) && !Contenido.esShort("x", 300000) && !Contenido.esShort("x", 0), "deteccion de Shorts");
+
+        // Hallazgos de la revisión independiente
+        r = nueva(); r.tv = new int[]{30, 30, 30, 30, 30, 30, 30}; r.duerme = new int[]{20 * 60 + 30, 22 * 60}; r.usadoTv = 30 * M; r.dia = r.diaDe(lunes(18));
+        ok(r.decidir(lunes(18), "a", false) == Reglas.TV && r.hasta == lunes(31), "promete volver al terminar de dormir, no a las 4:00");
+        r = nueva(); r.limites.put("x", new int[7]);
+        ok(r.decidir(lunes(18), "x", false) == Reglas.APP && r.hasta == -1, "app bloqueada siempre: no promete una hora");
+        r.limites.put("x", new int[]{0, 0, 0, 0, 0, 60, 60});
+        ok(r.decidir(lunes(18), "x", false) == Reglas.APP && r.hasta == lunes(4) + 5 * D, "bloqueada entre semana: vuelve el sabado");
+        Motor q = new Motor(); q.reanudar(lunes(10), 0); q.dia = Reglas.div(lunes(10), D); long t = lunes(10), e = 0;
+        for (int i = 0; i < 1500; i++) q.tick(t += 1000, e += 1000, 0, true);
+        q.tick(t + H, e + H, 0, true); ok(q.usado > 24 * M, "una pausa de 1 h no renueva la sesion");
+        q.tick(t + 4 * H, e + 4 * H, 0, true); ok(q.usado <= 5000, "descansar 2 h por cuenta propia si la renueva");
+        q.bloquear(M); ok(q.total == M, "la barra usa la duracion real del bloqueo");
+        r = nueva(); r.sinUso = true; ok(r.decidir(lunes(10), "", false) == Reglas.MANIPULADO, "sin acceso a uso: bloquea el TV");
+        r.extra(Reglas.MANIPULADO, "", -1, lunes(10)); ok(r.decidir(lunes(11), "", false) == Reglas.LIBRE, "un adulto puede entrar a repararlo");
+        Intentos n = new Intentos(); for (int i = 0; i < 4; i++) n.mal(1000); ok(n.espera(1000) == 0, "4 errores: sin espera");
+        n.mal(1000); int uno = n.espera(1000); for (int i = 0; i < 5; i++) n.mal(100000); ok(uno >= 60 && uno < 62 && n.espera(100000) >= 300, "la espera del PIN crece");
+        n.bien(); ok(n.espera(100000) == 0, "el PIN correcto borra la espera");
     }
 }

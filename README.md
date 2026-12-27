@@ -8,20 +8,30 @@
 
 Tú pones la regla una vez y el TV la cumple: avisa antes de terminar, muestra una pantalla de "Vuelve en 2 horas" y solo se desbloquea con tu PIN. Para Android TV y Google TV. Sin cuenta y sin anuncios. Los datos se quedan en el TV, salvo que actives el envío a tu propio servidor.
 
-> Versión 2.3, en pruebas. Las reglas de tiempo tienen pruebas automáticas; aún no se ha validado en un TV real.
+> Versión 2.6, en pruebas. Las reglas de tiempo tienen pruebas automáticas; aún no se ha validado en un TV real.
 
-## Pantallas
+## Pantallas para niños
 
 | | |
 |:---:|:---:|
-| ![Bloqueo al terminar la sesión](docs/img/es/bloqueo.png)<br>Bloqueo al terminar la sesión | ![PIN de padres](docs/img/es/pin.png)<br>PIN de padres |
-| ![Tiempo extra con PIN](docs/img/es/tiempo-extra.png)<br>Tiempo extra con PIN | ![Menú principal](docs/img/es/menu.png)<br>Menú principal |
-| ![Límite por app](docs/img/es/limites.png)<br>Límite por app | ![Hoy de un vistazo](docs/img/es/hoy.png)<br>Hoy de un vistazo |
+| ![Hora de una pausa: jugar](docs/img/es/n-pelota.gif)<br>Hora de una pausa: jugar | ![Leer un cuento](docs/img/es/n-libro.gif)<br>Leer un cuento |
+| ![Bailar](docs/img/es/n-baile.gif)<br>Bailar | ![Hora de dormir](docs/img/es/n-dormir.gif)<br>Hora de dormir |
+| ![Pedir ayuda a un adulto](docs/img/es/n-adulto.png)<br>Pedir ayuda a un adulto | ![Cuenta final de 10 segundos](docs/img/es/n-final.gif)<br>Cuenta final de 10 segundos |
 
-<sub>Recreaciones hechas a partir del código de la app, con datos de ejemplo. No son capturas de un TV; se reemplazarán con <code>docs/capturas.sh</code>.</sub>
+## Pantallas para adultos
+
+| | |
+|:---:|:---:|
+| ![Inicio](docs/img/es/menu.png)<br>Inicio | ![Configuración rápida](docs/img/es/rapida.png)<br>Configuración rápida |
+| ![YouTube: sesión y descanso](docs/img/es/youtube.png)<br>YouTube: sesión y descanso | ![Hoy de un vistazo](docs/img/es/hoy.png)<br>Hoy de un vistazo |
+| ![Límite por app](docs/img/es/limites.png)<br>Límite por app | ![Tiempo extra con PIN](docs/img/es/n-extra.png)<br>Tiempo extra con PIN |
+
+<sub>Las animaciones y el dibujo salen del código de la app; las demás pantallas son recreaciones con datos de ejemplo. No son capturas de un TV.</sub>
 
 ## Funciones
 
+- **Pantallas para niños:** un gato y una osita invitan a jugar, leer, bailar o dormir. Son 6 animaciones Lottie originales, en `animaciones/` (JSON) y `res/raw/` (dotLottie).
+- **Configuración rápida:** tres perfiles listos: Estricto, Equilibrado y Flexible.
 - **YouTube por sesiones:** 30 minutos de uso y 2 horas de descanso con todo el TV bloqueado. Ambos tiempos se cambian.
 - **Límite diario por app**, de 15 en 15 minutos. En cero queda bloqueada. Horario igual todos los días, semana y fin de semana, o cada día.
 - **Tiempo total de TV** por día.
@@ -34,12 +44,13 @@ Tú pones la regla una vez y el TV la cumple: avisa antes de terminar, muestra u
 - **Español, inglés y portugués:** usa el idioma del TV o el que elijas en **Idioma**. Con otros idiomas aparece en inglés.
 - **Hoy de un vistazo:** tiempo usado, restante y pausas por app.
 - **Medición opcional en tu home lab:** API propia con Prometheus y Home Assistant. Ver [servidor](servidor/README.md).
-- El día se reinicia a las 4:00 (configurable). Cambiar la hora a mano no reinicia los límites.
+- El día se reinicia a las 4:00 (configurable). Cambiar la hora o la zona horaria no reinicia los límites. Si viajas, entra una vez con el PIN para aceptar la hora nueva.
+- Una pausa voluntaria tan larga como el descanso también renueva la sesión de YouTube.
 - Si se desactiva Accesibilidad, las apps con límite quedan bloqueadas el resto del día (requiere los permisos de respaldo).
 
 ## Descargar
 
-| | [Directa](https://github.com/samueldedios/TV-Timer/raw/main/apk/PausaTV-2.3-directa.apk) | [Completa](https://github.com/samueldedios/TV-Timer/raw/main/apk/PausaTV-2.3.apk) |
+| | [Directa](https://github.com/samueldedios/TV-Timer/raw/main/apk/PausaTV-2.6-directa.apk) | [Completa](https://github.com/samueldedios/TV-Timer/raw/main/apk/PausaTV-2.6.apk) |
 |---|---|---|
 | Instalación | En el TV, sin PC | Con una PC y `adb` |
 | Límites, dormir, sesiones, PIN y tiempo extra | Sí | Sí |
@@ -51,10 +62,11 @@ Son versiones de prueba para Android 5.1 o posterior. Certificado de firma, SHA-
 
 ## Instalar la edición directa
 
-1. En el TV, abre `PausaTV-2.3-directa.apk` con un administrador de archivos.
+1. En el TV, abre `PausaTV-2.6-directa.apk` con un administrador de archivos.
 2. Abre Pausa TV, crea el PIN y entra a **Permisos y PIN**.
-3. Activa **Mostrar sobre otras apps** y **Acceso a uso**. El menú debe decir "Protección activa".
+3. Activa **Mostrar sobre otras apps** y **Acceso a uso**. Activa también **Seguir activa en segundo plano** si tu TV lo permite. En Android 15 o posterior, si salen bloqueados, abre Ajustes > Apps > Pausa TV y elige **Permitir ajustes restringidos**; si el TV no ofrece esa opción, usa `configurar-tv`. El menú debe decir "Protección activa".
 4. Prueba con **YouTube: sesión y descanso > Probar bloqueo de 1 minuto**.
+5. Pon **Ajustes** del TV en cero dentro de **Apps**, para que nadie quite los permisos.
 
 ## Instalar la edición completa
 
@@ -71,7 +83,7 @@ Con "Depuración inalámbrica", vincula primero con `adb pair IP:PUERTO` y usa e
 3. Crea el PIN en el TV y prueba con **YouTube: sesión y descanso > Probar bloqueo de 1 minuto**.
 4. Desactiva la depuración.
 
-Para que nadie cambie los permisos, pon **Ajustes** del TV en cero dentro de **Límites por app**.
+Para que nadie cambie los permisos, pon **Ajustes** del TV en cero dentro de **Apps**.
 
 ### Si aparece "Se bloqueó la app para proteger tu dispositivo"
 
@@ -91,8 +103,7 @@ Google Play Protect [bloquea](https://developers.google.com/android/play-protect
 
 Funciona desde Android 5.1 (API 22) y apunta a Android 16 (API 36). La revisión está en [docs/ANDROID-16.md](docs/ANDROID-16.md).
 
-## Límites conocidos
-
+- **La edición directa es más fácil de saltar:** sin «Ajustes» en cero, se le pueden quitar los permisos o desinstalarla. Si se quita «Acceso a uso», bloquea el TV hasta que entre un adulto; si se quita «Mostrar sobre otras apps», solo puede avisar con una notificación.
 - **Shorts es aproximado:** Android no informa si un video es Short. Se bloquean los de hasta 61 segundos o con `#short` en el título, así que también caen videos cortos normales y pueden pasar Shorts más largos.
 - Los canales dependen de que la app de YouTube publique el nombre del canal.
 - Cuenta el tiempo con la app abierta, aunque esté en pausa. No detecta YouTube dentro de un navegador.
@@ -105,3 +116,7 @@ Funciona desde Android 5.1 (API 22) y apunta a Android 16 (API 36). La revisión
 ## Compilar
 
 `./compilar.sh` en Ubuntu ejecuta las pruebas y genera `PausaTV.apk`. La primera vez crea `clave.jks`. Guárdala: sin ella no se puede actualizar una app instalada. No se sube al repositorio.
+
+## Licencias
+
+La letra Nunito se incluye con la [SIL Open Font License](licencias/Nunito-OFL.txt).
