@@ -4,7 +4,7 @@ set -e
 [ -n "$1" ] || { echo "Uso: $0 IP_DEL_TV:PUERTO"; exit 1; }
 P=pe.homelab.pausatv
 cd "$(dirname "$0")"
-APK=PausaTV.apk; [ -f "$APK" ] || APK=apk/PausaTV-2.6.apk
+APK=PausaTV.apk; [ -f "$APK" ] || APK=apk/PausaTV-2.7.apk
 adb connect "$1"
 adb -s "$1" install -r "$APK"
 adb -s "$1" shell appops set $P ACCESS_RESTRICTED_SETTINGS allow || true

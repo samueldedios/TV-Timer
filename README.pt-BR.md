@@ -8,7 +8,7 @@
 
 Você define a regra uma vez e a TV cumpre: avisa antes de acabar, mostra uma tela de "Volte em 2 horas" e só desbloqueia com o seu PIN. Para Android TV e Google TV. Sem conta e sem anúncios. Os dados ficam na TV, a menos que você ative o envio para o seu próprio servidor.
 
-> Versão 2.6, em testes. As regras de tempo têm testes automáticos, mas o app ainda não foi validado em uma TV real.
+> Versão 2.7, em testes. As regras de tempo têm testes automáticos, mas o app ainda não foi validado em uma TV real.
 
 ## Telas para crianças
 
@@ -32,6 +32,7 @@ Você define a regra uma vez e a TV cumpre: avisa antes de acabar, mostra uma te
 
 - **Telas para crianças:** um gato e uma ursinha convidam a brincar, ler, dançar ou dormir. São 6 animações Lottie originais, em `animaciones/` (JSON) e `res/raw/` (dotLottie).
 - **Configuração rápida:** três perfis prontos: Rígido, Equilibrado e Flexível.
+- **PIN ao ligar:** a TV começa bloqueada até um adulto digitar o PIN. Dá para pedir sempre, só ao reiniciar ou nunca. Depois de reiniciar, a tela aparece quando o Android termina de carregar os apps, não antes.
 - **YouTube em sessões:** 30 minutos de uso e 2 horas de pausa com a TV inteira bloqueada. Os dois tempos podem ser alterados.
 - **Limite diário por app**, de 15 em 15 minutos. Em zero, o app fica bloqueado. O horário pode ser igual todos os dias, dividido entre semana e fim de semana, ou diferente a cada dia.
 - **Tempo total de TV** por dia.
@@ -50,7 +51,7 @@ Você define a regra uma vez e a TV cumpre: avisa antes de acabar, mostra uma te
 
 ## Baixar
 
-| | [Direta](https://github.com/samueldedios/TV-Timer/raw/main/apk/PausaTV-2.6-directa.apk) | [Completa](https://github.com/samueldedios/TV-Timer/raw/main/apk/PausaTV-2.6.apk) |
+| | [Direta](https://github.com/samueldedios/TV-Timer/raw/main/apk/PausaTV-2.7-directa.apk) | [Completa](https://github.com/samueldedios/TV-Timer/raw/main/apk/PausaTV-2.7.apk) |
 |---|---|---|
 | Instalação | Na TV, sem computador | Com computador e `adb` |
 | Limites, hora de dormir, sessões, PIN e tempo extra | Sim | Sim |
@@ -62,7 +63,7 @@ São versões de teste para Android 5.1 ou posterior. Certificado de assinatura,
 
 ## Instalar a edição direta
 
-1. Na TV, abra `PausaTV-2.6-directa.apk` com um gerenciador de arquivos.
+1. Na TV, abra `PausaTV-2.7-directa.apk` com um gerenciador de arquivos.
 2. Abra o Pausa TV, crie o PIN e entre em **Permissões e PIN**.
 3. Ative **Sobrepor a outros apps** e **Acesso ao uso**. Ative também **Continuar ativo em segundo plano** se a TV permitir. No Android 15 ou posterior, se aparecerem bloqueados, abra Configurações > Apps > Pausa TV e escolha **Permitir configurações restritas**; se a TV não oferecer essa opção, use `configurar-tv`. O menu deve mostrar "Proteção ativa".
 4. Teste em **YouTube: sessão e pausa > Testar bloqueio de 1 minuto**.

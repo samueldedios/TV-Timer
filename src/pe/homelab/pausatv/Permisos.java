@@ -25,6 +25,9 @@ final class Permisos {
         return completa(c) ? BloqueoService.instancia != null : Vigia.vivo && superponer(c) && uso(c);
     }
 
+    /** La protección ya funcionó alguna vez: los permisos están dados aunque el servicio aún esté arrancando. */
+    static boolean configurada(Context c, Datos d) { return d.p.getBoolean(completa(c) ? "tuvoAcceso" : "tuvoDirecta", false); }
+
     static boolean superponer(Context c) { return Build.VERSION.SDK_INT < 23 || Settings.canDrawOverlays(c); }
 
     /** Exento del ahorro de energía: permite que el sistema reinicie el servicio si cierra la app. */

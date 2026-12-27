@@ -8,7 +8,7 @@
 
 You set the rule once and the TV keeps it: it warns before time runs out, shows a "Come back in 2 hours" screen, and unlocks only with your PIN. For Android TV and Google TV. No account and no ads. Data stays on the TV unless you turn on sending to your own server.
 
-> Version 2.6, in testing. The time rules have automated tests, but the app has not yet been validated on a real TV.
+> Version 2.7, in testing. The time rules have automated tests, but the app has not yet been validated on a real TV.
 
 ## Screens for children
 
@@ -32,6 +32,7 @@ You set the rule once and the TV keeps it: it warns before time runs out, shows 
 
 - **Screens for children:** a cat and a little bear invite them to play, read, dance or sleep. There are 6 original Lottie animations, in `animaciones/` (JSON) and `res/raw/` (dotLottie).
 - **Quick setup:** three ready profiles: Strict, Balanced and Flexible.
+- **PIN at power-on:** the TV starts locked until a grown-up enters the PIN. Ask always, only after a restart, or never. After a restart, the screen appears once Android finishes loading apps, not before.
 - **YouTube in sessions:** 30 minutes of viewing, then a 2-hour break with the whole TV locked. You can change both.
 - **Daily limit per app**, in 15-minute steps. Zero blocks the app. Use the same schedule every day, weekdays and weekend, or a different one each day.
 - **Total TV time** per day.
@@ -50,7 +51,7 @@ You set the rule once and the TV keeps it: it warns before time runs out, shows 
 
 ## Download
 
-| | [Direct](https://github.com/samueldedios/TV-Timer/raw/main/apk/PausaTV-2.6-directa.apk) | [Full](https://github.com/samueldedios/TV-Timer/raw/main/apk/PausaTV-2.6.apk) |
+| | [Direct](https://github.com/samueldedios/TV-Timer/raw/main/apk/PausaTV-2.7-directa.apk) | [Full](https://github.com/samueldedios/TV-Timer/raw/main/apk/PausaTV-2.7.apk) |
 |---|---|---|
 | Installation | On the TV, no computer | With a computer and `adb` |
 | Limits, bedtime, sessions, PIN and extra time | Yes | Yes |
@@ -62,7 +63,7 @@ These are test versions for Android 5.1 or later. Signing certificate, SHA-256: 
 
 ## Set up the direct edition
 
-1. On the TV, open `PausaTV-2.6-directa.apk` with a file manager.
+1. On the TV, open `PausaTV-2.7-directa.apk` with a file manager.
 2. Open Pausa TV, create the PIN and go to **Permissions and PIN**.
 3. Turn on **Display over other apps** and **Usage access**. Also turn on **Keep running in the background** if your TV allows it. On Android 15 or later, if they are blocked, open Settings > Apps > Pausa TV and choose **Allow restricted settings**; if the TV does not offer it, use `configurar-tv`. The menu should say "Protection is on".
 4. Test it with **YouTube: session and break > Test a 1-minute lock**.
