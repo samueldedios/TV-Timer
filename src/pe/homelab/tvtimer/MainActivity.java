@@ -1,4 +1,4 @@
-package pe.homelab.pausatv;
+package pe.homelab.tvtimer;
 
 import android.app.Activity;
 import android.app.admin.DevicePolicyManager;
@@ -78,9 +78,91 @@ public class MainActivity extends Activity {
         modo = m;
         LinearLayout v = base("pin", t(m == ENTRAR ? R.string.pin_ingresa : m == CREAR ? R.string.pin_crea : R.string.pin_repite), t(R.string.d_pin), null);
         v.setGravity(Gravity.CENTER);
+        LinearLayout cuando = new LinearLayout(this);
+        cuando.setGravity(Gravity.CENTER_VERTICAL);
+        final TextView hora = Ui.texto(this, "", 40, Ui.TEXTO, false), fecha = Ui.texto(this, "", 19, Ui.SUAVE, false);
+        for (TextView x : new TextView[]{hora, fecha}) { x.setTypeface(Ui.redonda(this)); x.setPadding(dp(8), 0, dp(8), 0); cuando.addView(x); }
+        v.addView(cuando, new LinearLayout.LayoutParams(-2, -2));
+        v.addView(new Ui.Escena(this, R.raw.candado), new LinearLayout.LayoutParams(dp(270), dp(155)));
         pin = new PinVista(this);
-        v.addView(pin);
-        nota(v, t(R.string.ayuda_pin), Ui.SUAVE).setGravity(Gravity.CENTER);
+        LinearLayout.LayoutParams p = new LinearLayout.LayoutParams(-2, -2);
+        p.topMargin = dp(12);
+        v.addView(pin, p);
+        final TextView ayuda = nota(v, t(R.string.ayuda_pin), Ui.SUAVE);
+        ayuda.setGravity(Gravity.CENTER);
+        if (m == ENTRAR) { datosLado(); masUsadas(v); }
+        // La hora y la espera por intentos fallidos avanzan solas mientras se vea esta pantalla.
+        final TextView esta = titulo;
+        final PinVista mia = pin;
+        new Runnable() {
+            private boolean esperaba;
+            @Override public void run() {
+                if (titulo != esta || isFinishing()) return;
+                long a = control.ahora();
+                hora.setText(control.horaTexto(a));
+                fecha.setText(control.fechaTexto(a));
+                if (modo == ENTRAR) {
+                    int falta = control.intentos.espera(SystemClock.elapsedRealtime());
+                    if (falta > 0) esta.setText(t(R.string.pin_espera, falta));
+                    else if (esperaba) esta.setText(t(R.string.pin_ingresa));
+                    esperaba = falta > 0;
+                    ayuda.setText(t(R.string.ayuda_pin) + (control.intentos.fallos > 0 && falta == 0 ? "\n" + t(R.string.intentos_quedan, control.intentos.quedan()) : ""));
+                }
+                mia.postDelayed(this, 1000);
+            }
+        }.run();
+    }
+
+    /** Resumen del día en el panel izquierdo: estado, TV, YouTube y hora de dormir. */
+    private void datosLado() {
+        boolean ok = Permisos.activa(this);
+        TextView e = Ui.texto(this, t(ok ? R.string.activa : R.string.inactiva), 15, Ui.TINTA, true);
+        e.setBackground(Ui.caja(this, ok ? Ui.BIEN : Ui.ALERTA, 14));
+        e.setPadding(dp(14), dp(5), dp(14), dp(5));
+        LinearLayout.LayoutParams p = new LinearLayout.LayoutParams(-2, -2);
+        p.topMargin = dp(16);
+        lado.addView(e, p);
+        long a = control.ahora();
+        int lim = r.tv[r.hoy(a)], noche = r.duermeHoy(a);
+        long tope = lim * Motor.MIN + r.bonoTv;
+        medidor(t(R.string.usado_hoy) + (lim < 0 ? "" : " \u00b7 " + t(R.string.r_quedan, dur(Math.max(0, tope - r.usadoTv)))), dur(r.usadoTv), lim < 0 ? -1 : tope <= 0 ? 1 : r.usadoTv / (float) tope);
+        if (r.ciclo && r.motor.restante > 0) medidor(t(R.string.descanso), t(R.string.r_quedan, dur(r.motor.restante)), 1);
+        else if (r.ciclo) medidor(t(R.string.sesion_yt), t(R.string.r_quedan, dur(Math.max(0, r.motor.limite - r.motor.usado))), r.motor.usado / (float) r.motor.limite);
+        if (noche >= 0) medidor(t(R.string.hora_dormir), reloj(noche), -1);
+    }
+
+    /** Hasta tres apps con más uso hoy, debajo del PIN. */
+    private void masUsadas(LinearLayout v) {
+        java.util.ArrayList<String> l = new java.util.ArrayList<String>();
+        for (String s : r.usado.keySet()) if (Reglas.de(r.usado, s) >= Motor.MIN && !s.equals(getPackageName())) l.add(s);
+        if (l.isEmpty()) return;
+        java.util.Collections.sort(l, new java.util.Comparator<String>() {
+            @Override public int compare(String a, String b) { long x = Reglas.de(r.usado, a), y = Reglas.de(r.usado, b); return x < y ? 1 : x > y ? -1 : 0; }
+        });
+        TextView h = Ui.texto(this, t(R.string.mas_usadas), 14, Ui.SUAVE, false);
+        h.setPadding(0, dp(6), 0, dp(6));
+        h.setGravity(Gravity.CENTER);
+        v.addView(h);
+        LinearLayout f = new LinearLayout(this);
+        f.setGravity(Gravity.CENTER);
+        for (String s : l.subList(0, Math.min(3, l.size()))) {
+            LinearLayout c = new LinearLayout(this);
+            c.setOrientation(LinearLayout.VERTICAL);
+            c.setBackground(Ui.caja(this, Ui.TARJETA, 12));
+            c.setPadding(dp(14), dp(8), dp(14), dp(8));
+            TextView n = Ui.texto(this, control.nombre(s), 15, Ui.TEXTO, true);
+            n.setSingleLine(true);
+            n.setEllipsize(android.text.TextUtils.TruncateAt.END);
+            c.addView(n);
+            TextView d = Ui.texto(this, dur(Reglas.de(r.usado, s)), 14, Ui.LUZ, false);
+            d.setSingleLine(true);
+            d.setEllipsize(android.text.TextUtils.TruncateAt.END);
+            c.addView(d);
+            LinearLayout.LayoutParams q = new LinearLayout.LayoutParams(dp(168), -2);
+            q.setMargins(dp(5), 0, dp(5), 0);
+            f.addView(c, q);
+        }
+        v.addView(f);
     }
 
     @Override public boolean dispatchKeyEvent(KeyEvent e) {
@@ -241,18 +323,8 @@ public class MainActivity extends Activity {
     private void menu() {
         LinearLayout v = base("menu", "TV Timer", t(R.string.d_menu), null);
         boolean ok = Permisos.activa(this);
-        TextView e = Ui.texto(this, t(ok ? R.string.activa : R.string.inactiva), 15, Ui.TINTA, true);
-        e.setBackground(Ui.caja(this, ok ? Ui.BIEN : Ui.ALERTA, 14));
-        e.setPadding(dp(14), dp(5), dp(14), dp(5));
-        LinearLayout.LayoutParams p = new LinearLayout.LayoutParams(-2, -2);
-        p.topMargin = dp(16);
-        lado.addView(e, p);
-        long a = control.ahora();
-        int lim = r.tv[r.hoy(a)];
-        long tope = lim * Motor.MIN + r.bonoTv;
-        medidor(t(R.string.usado_hoy), dur(r.usadoTv), lim < 0 ? -1 : tope <= 0 ? 1 : r.usadoTv / (float) tope);
-        if (r.ciclo) medidor(t(R.string.sesion_yt), t(R.string.r_quedan, dur(Math.max(0, r.motor.limite - r.motor.usado))), r.motor.usado / (float) r.motor.limite);
-
+        datosLado();
+        int lim = r.tv[r.hoy(control.ahora())];
         if (ok && control.inicio() == 2) fila(v, t(R.string.inicio_no), new Al() { void pulsar() { inicioSolo(); } }).sub(t(R.string.inicio_no_sub));
         if (!ok) fila(v, t(R.string.completar), new Al() { void pulsar() { permisos(); } }).sub(t(R.string.completar_sub));
         renglon = null;

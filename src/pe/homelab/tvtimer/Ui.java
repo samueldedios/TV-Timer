@@ -1,4 +1,4 @@
-package pe.homelab.pausatv;
+package pe.homelab.tvtimer;
 
 import android.content.Context;
 import android.graphics.Canvas;
@@ -90,7 +90,7 @@ final class Ui {
     static Lottie lottie(Context c, int recurso) {
         java.io.InputStream i = c.getResources().openRawResource(recurso);
         try { return Lottie.abrir(i); }
-        catch (Exception e) { android.util.Log.e("PausaTV", "animación", e); return null; }
+        catch (Exception e) { android.util.Log.e("TVTimer", "animación", e); return null; }
         finally { try { i.close(); } catch (java.io.IOException e) { /* ya se leyó */ } }
     }
 

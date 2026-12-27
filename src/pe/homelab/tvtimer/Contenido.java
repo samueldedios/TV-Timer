@@ -1,4 +1,4 @@
-package pe.homelab.pausatv;
+package pe.homelab.tvtimer;
 
 import java.util.Locale;
 import java.util.Set;

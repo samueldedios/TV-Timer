@@ -1,4 +1,4 @@
-package pe.homelab.pausatv;
+package pe.homelab.tvtimer;
 
 import android.app.Notification;
 import android.app.Service;
@@ -32,13 +32,13 @@ public class Vigia extends Service implements Anfitrion {
             // startForegroundService existe desde Android 8; el proyecto compila con la API 23.
             if (Build.VERSION.SDK_INT >= 26) Context.class.getMethod("startForegroundService", Intent.class).invoke(c, i);
             else c.startService(i);
-        } catch (Exception e) { Log.e("PausaTV", "vigia", e); }
+        } catch (Exception e) { Log.e("TVTimer", "vigia", e); }
     }
 
     private final Runnable ciclo = new Runnable() {
         @Override public void run() {
             h.postDelayed(this, 1000);
-            try { paso(); } catch (RuntimeException e) { Log.e("PausaTV", "vigia", e); }
+            try { paso(); } catch (RuntimeException e) { Log.e("TVTimer", "vigia", e); }
         }
     };
 
@@ -100,7 +100,7 @@ public class Vigia extends Service implements Anfitrion {
         } catch (RuntimeException e) {
             // Desde Android 12 el sistema puede negarlo si reinicia el servicio en segundo plano.
             // En la edición completa, Accesibilidad sigue activa. En la directa se reintenta con la alarma.
-            Log.w("PausaTV", "respaldo no permitido ahora", e);
+            Log.w("TVTimer", "respaldo no permitido ahora", e);
             stopSelf();
             return;
         }
@@ -129,7 +129,7 @@ public class Vigia extends Service implements Anfitrion {
             Object nm = getSystemService(NOTIFICATION_SERVICE);
             nm.getClass().getMethod("createNotificationChannel", c).invoke(nm, canal);
             b.getClass().getMethod("setChannelId", String.class).invoke(b, "control");
-        } catch (Exception e) { Log.e("PausaTV", "canal", e); }
+        } catch (Exception e) { Log.e("TVTimer", "canal", e); }
         return b.build();
     }
 

@@ -1,4 +1,4 @@
-package pe.homelab.pausatv;
+package pe.homelab.tvtimer;
 
 /** Ingreso de PIN de 4 dígitos con las flechas o con los números del control. */
 final class Pin {

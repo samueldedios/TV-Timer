@@ -1,4 +1,4 @@
-package pe.homelab.pausatv;
+package pe.homelab.tvtimer;
 
 /** Servicio que presta su ventana a Control. */
 interface Anfitrion {

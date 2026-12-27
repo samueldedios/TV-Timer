@@ -1,4 +1,4 @@
-package pe.homelab.pausatv;
+package pe.homelab.tvtimer;
 
 import android.accessibilityservice.AccessibilityService;
 import android.content.Context;
@@ -27,7 +27,7 @@ public class BloqueoService extends AccessibilityService implements Anfitrion {
             try {
                 if (n++ % 3 == 0 && !control.cubierto() && SystemClock.elapsedRealtime() > gracia) mirarVentana();
                 control.paso(BloqueoService.this, app);
-            } catch (RuntimeException e) { Log.e("PausaTV", "ciclo", e); }
+            } catch (RuntimeException e) { Log.e("TVTimer", "ciclo", e); }
         }
     };
 

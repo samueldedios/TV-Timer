@@ -178,6 +178,8 @@
     <string name="inicio_prueba">Depois tire a TV da tomada por 10 segundos. Esta tela dirá Sim quando funcionar.</string>
     <string name="inicio_abrir">Abrir Safety Guard</string>
     <string name="inicio_ajustes">Abrir configurações do TV Timer</string>
+    <string name="mas_usadas">Mais usados hoje</string>
+    <string name="intentos_quedan">Tentativas antes de uma espera: %1$d</string>
     <plurals name="con_limite">
         <item quantity="one">%d com limite</item>
         <item quantity="other">%d com limite</item>

@@ -1,4 +1,4 @@
-package pe.homelab.pausatv;
+package pe.homelab.tvtimer;
 
 import android.content.BroadcastReceiver;
 import android.content.ComponentName;
@@ -302,7 +302,7 @@ final class Control {
                 WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE | WindowManager.LayoutParams.FLAG_NOT_TOUCHABLE, PixelFormat.TRANSLUCENT);
         lp.gravity = Gravity.TOP | Gravity.CENTER_HORIZONTAL;
         lp.y = dp(32);
-        try { wm(a).addView(t, lp); } catch (RuntimeException e) { Log.e("PausaTV", "banner", e); return; }
+        try { wm(a).addView(t, lp); } catch (RuntimeException e) { Log.e("TVTimer", "banner", e); return; }
         banner = t;
         duenoBanner = a;
         h.postDelayed(ocultarBanner, dura);
@@ -314,7 +314,7 @@ final class Control {
     private void quitarBanner() {
         h.removeCallbacks(ocultarBanner);
         if (banner == null) return;
-        try { wm(duenoBanner).removeViewImmediate(banner); } catch (RuntimeException e) { Log.e("PausaTV", "banner", e); }
+        try { wm(duenoBanner).removeViewImmediate(banner); } catch (RuntimeException e) { Log.e("TVTimer", "banner", e); }
         banner = null;
     }
 
@@ -424,7 +424,7 @@ final class Control {
 
     private void quitarCapa() {
         if (capa == null) return;
-        try { wm(dueno).removeViewImmediate(capa); } catch (RuntimeException e) { Log.e("PausaTV", "quitar", e); }
+        try { wm(dueno).removeViewImmediate(capa); } catch (RuntimeException e) { Log.e("TVTimer", "quitar", e); }
         capa = null;
         dueno = null;
         audio.abandonAudioFocus(foco);
@@ -460,6 +460,20 @@ final class Control {
         return f[(desde + i) % f.length];
     }
 
+    String horaTexto(long t) {
+        SimpleDateFormat f = new SimpleDateFormat("HH:mm", Locale.ROOT);
+        f.setTimeZone(zona());
+        return f.format(new Date(t));
+    }
+
+    String fechaTexto(long t) {
+        Locale l = new Locale(t(R.string.k_codigo));
+        SimpleDateFormat f = new SimpleDateFormat(t(R.string.k_fecha), l);
+        f.setTimeZone(zona());
+        String s = f.format(new Date(t));
+        return s.substring(0, 1).toUpperCase(l) + s.substring(1);
+    }
+
     private void actualizar() {
         long t = ahora(), e = SystemClock.elapsedRealtime(), hasta = reglas.hasta;
         String s = "", m;
@@ -480,13 +494,8 @@ final class Control {
         else if (tipo == Reglas.TV || tipo == Reglas.APP) g = t(R.string.k_hoy) + "\n" + frase(escena.actual());
         else if (tipo == Reglas.CICLO) g = t(R.string.k_pausa) + "\n" + frase(escena.actual());
         globo.setText(g);
-        Locale l = new Locale(t(R.string.k_codigo));
-        SimpleDateFormat f = new SimpleDateFormat("HH:mm", Locale.ROOT), d = new SimpleDateFormat(t(R.string.k_fecha), l);
-        f.setTimeZone(zona());
-        d.setTimeZone(zona());
-        hora.setText(f.format(new Date(t)));
-        String dia = d.format(new Date(t));
-        fecha.setText(dia.substring(0, 1).toUpperCase(l) + dia.substring(1));
+        hora.setText(horaTexto(t));
+        fecha.setText(fechaTexto(t));
         mensaje.setText(m);
         // Solo el descanso de YouTube tiene una duración conocida; en los demás se muestra la hora, sin barra.
         barra.setVisibility(tipo == Reglas.CICLO ? View.VISIBLE : View.GONE);

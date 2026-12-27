@@ -1,4 +1,4 @@
-package pe.homelab.pausatv;
+package pe.homelab.tvtimer;
 import java.awt.*; import java.awt.image.BufferedImage; import java.io.*; import java.util.function.Consumer; import javax.imageio.ImageIO;
 /** Reproduce los .lottie con Lottie.java, comprueba que los bucles empalmen y, si se pide, guarda los cuadros. Uso: Previa res/raw [salida fuente.ttf] */
 public class Previa {

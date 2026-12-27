@@ -1,4 +1,4 @@
-package pe.homelab.pausatv;
+package pe.homelab.tvtimer;
 /** Usa el mismo Cliente.java de la app: url dispositivo clave cuerpo [desfase]. Imprime el código HTTP. */
 public class Envio {
     public static void main(String[] a) throws Exception {

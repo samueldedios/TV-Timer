@@ -62,12 +62,12 @@ def firma_valida(dispositivo: str, tiempo: str, firma: str, cuerpo: bytes) -> bo
 @app.post("/v1/ingesta", tags=["TV"], openapi_extra={"requestBody": {"required": True, "content": {
     "application/json": {"schema": {"$ref": "#/components/schemas/Resumen"}}}}})
 async def ingesta(p: Request,
-                  x_pausa_dispositivo: Annotated[str, Header(max_length=32)],
-                  x_pausa_tiempo: Annotated[str, Header(pattern=r"^[0-9]{1,12}$")],
-                  x_pausa_firma: Annotated[str, Header(pattern=r"^[0-9a-f]{64}$")]):
+                  x_tvtimer_dispositivo: Annotated[str, Header(max_length=32)],
+                  x_tvtimer_tiempo: Annotated[str, Header(pattern=r"^[0-9]{1,12}$")],
+                  x_tvtimer_firma: Annotated[str, Header(pattern=r"^[0-9a-f]{64}$")]):
     """Recibe un resumen firmado. Repetir el mismo envío no duplica datos."""
     cuerpo = await cuerpo_limitado(p)
-    if not firma_valida(x_pausa_dispositivo, x_pausa_tiempo, x_pausa_firma, cuerpo):
+    if not firma_valida(x_tvtimer_dispositivo, x_tvtimer_tiempo, x_tvtimer_firma, cuerpo):
         raise HTTPException(401, "Firma no válida")
     try:
         r = Resumen.model_validate_json(cuerpo)
@@ -76,7 +76,7 @@ async def ingesta(p: Request,
 
     def escribir():
         with bd.abrir(CFG.bd) as c:
-            return bd.guardar(c, x_pausa_dispositivo, r, CFG.retencion)
+            return bd.guardar(c, x_tvtimer_dispositivo, r, CFG.retencion)
     return {"nuevo": await run_in_threadpool(escribir)}
 
 
@@ -115,7 +115,7 @@ def metricas():
     reg = CollectorRegistry()
 
     def g(nombre, ayuda, *etiquetas):
-        return Gauge(f"pausatv_{nombre}", ayuda, ["dispositivo", *etiquetas], registry=reg)
+        return Gauge(f"tvtimer_{nombre}", ayuda, ["dispositivo", *etiquetas], registry=reg)
     tv, tvl = g("tv_usado_segundos", "Uso del TV hoy"), g("tv_limite_segundos", "Límite del TV hoy")
     bl, ul = g("bloqueado", "1 si hay un bloqueo", "motivo"), g("ultimo_reporte_segundos", "Hora Unix del último reporte")
     ci = g("descanso_restante_segundos", "Descanso de YouTube pendiente")

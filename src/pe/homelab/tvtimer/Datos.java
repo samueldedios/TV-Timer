@@ -1,4 +1,4 @@
-package pe.homelab.pausatv;
+package pe.homelab.tvtimer;
 
 import android.content.Context;
 import android.content.SharedPreferences;
@@ -17,7 +17,7 @@ import org.json.JSONObject;
 final class Datos {
     final SharedPreferences p;
 
-    Datos(Context c) { p = c.getSharedPreferences("pausa", Context.MODE_PRIVATE); }
+    Datos(Context c) { p = c.getSharedPreferences("tvtimer", Context.MODE_PRIVATE); }
 
     boolean hayPin() { return p.contains("pin"); }
 
@@ -42,7 +42,7 @@ final class Datos {
             for (Iterator<String> i = u.keys(); i.hasNext();) { String k = i.next(); r.usado.put(k, u.getLong(k)); }
             for (Iterator<String> i = b.keys(); i.hasNext();) { String k = i.next(); r.bono.put(k, b.getLong(k)); }
             for (Iterator<String> i = z.keys(); i.hasNext();) { String k = i.next(); r.pausas.put(k, z.getInt(k)); }
-        } catch (JSONException e) { Log.e("PausaTV", "estado", e); }
+        } catch (JSONException e) { Log.e("TVTimer", "estado", e); }
     }
 
     void guardar(Reglas r) {
@@ -68,7 +68,7 @@ final class Datos {
         try {
             JSONObject l = json("limites");
             for (Iterator<String> i = l.keys(); i.hasNext();) { String k = i.next(); r.limites.put(k, semana(l.getString(k))); }
-        } catch (JSONException e) { Log.e("PausaTV", "limites", e); }
+        } catch (JSONException e) { Log.e("TVTimer", "limites", e); }
     }
 
     void guardarConfig(Reglas r) {
