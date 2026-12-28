@@ -841,11 +841,19 @@ final class PantallaBloqueo {
                     t(pin.esReto() ? R.string.k_padres_op : R.string.k_padres)
                             + (soloApp() ? "  \u00b7  " + t(R.string.ir_inicio) : ""));
         }
-        ayuda.setBackground(p || o ? null : Ui.boton(control.contextoTele, Ui.BOTON, Ui.BOTON2));
+        // Nada abierto y el foco no está en el engranaje: OK pedirá el PIN.
+        boolean espera = control.intentos.espera(e) > 0,
+                elegido = !p && !o && !espera && !enEngranaje;
+        ayuda.setBackground(
+                p || o
+                        ? null
+                        : elegido
+                                ? Ui.boton(control.contextoTele, Ui.ROJO, Ui.ROJO2)
+                                : Ui.boton(control.contextoTele, Ui.BOTON, Ui.BOTON2));
+        ayuda.setTextColor(elegido ? 0xFFFFFFFF : Ui.TEXTO);
         ayuda.setPadding(
                 control.dp(24), control.dp(12), control.dp(24), control.dp(p || o ? 12 : 16));
-        engranaje.setVisibility(
-                p || o || control.intentos.espera(e) > 0 ? View.GONE : View.VISIBLE);
+        engranaje.setVisibility(p || o || espera ? View.GONE : View.VISIBLE);
         engranaje.setBackground(
                 enEngranaje
                         ? Ui.boton(control.contextoTele, Ui.LUZ, 0xFFD99A2B)

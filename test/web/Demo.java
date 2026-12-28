@@ -36,7 +36,7 @@ final class Demo implements Web.Fuente, Ordenes.Aparato {
     final Map<String, String> guardado = new HashMap<String, String>();
     boolean capturas = true, shorts, enUso = true, completa = true, sinPermisos;
     String vivo = "no";
-    boolean negro;
+    boolean negro, adb;
     int cuadros;
     String app = YT, ultima = "";
     final long inicio;
@@ -87,7 +87,7 @@ final class Demo implements Web.Fuente, Ordenes.Aparato {
                                 a,
                                 con ? titulos[n] : null,
                                 con ? canales[n % 3] : null);
-                        if (con && (x - t) % (5 * Reglas.MIN) == 60000)
+                        if (con && (x - t) % Reglas.MIN == 0)
                             historial.foto(ultima = String.valueOf(x / 1000));
                         if (d == hoy) {
                             reglas.usado.put(a, Reglas.de(reglas.usado, a) + 30000);
@@ -106,7 +106,7 @@ final class Demo implements Web.Fuente, Ordenes.Aparato {
         historial.foto(ultima = String.valueOf(inicio / 1000));
         reglas.dia = hoy;
         reglas.tv = new int[] {120, 120, 120, 120, 120, 180, 180};
-        reglas.duerme = new int[] {20 * 60 + 30, 22 * 60};
+        reglas.duerme = new int[] {20 * 60 + 30, 21 * 60 + 30, 22 * 60, 20 * 60 + 30};
         reglas.limites.put(YT, new int[] {60, 60, 60, 60, 60, 90, 90});
         reglas.limites.put("com.android.tv.settings", new int[7]);
         reglas.motor.usado = 12 * Reglas.MIN;
@@ -140,6 +140,7 @@ final class Demo implements Web.Fuente, Ordenes.Aparato {
             if (l.equals("directa")) d.completa = d.capturas = false;
             if (l.equals("apagado")) d.enUso = false;
             if (l.equals("aceptar")) d.vivo = "si";
+            if (l.equals("adb")) d.adb = true;
             if (l.equals("negro")) d.negro = true;
             if (l.equals("ciclo")) d.reglas.motor.bloquear(83 * Reglas.MIN);
             if (l.equals("libre")) d.reglas.motor.liberar();
@@ -172,11 +173,17 @@ final class Demo implements Web.Fuente, Ordenes.Aparato {
                         return dibujo(p);
                     }
 
+                    public Web.Respuesta reiniciar() {
+                        return adb
+                                ? Web.Respuesta.json(200, "{}")
+                                : Web.Respuesta.error(409, "sin_adb");
+                    }
+
                     public Web.Respuesta pantalla() {
                         if (!vivo.equals("si")) return Web.Respuesta.error(409, "vivo_" + vivo);
                         if (negro) return Web.Respuesta.error(409, "vivo_negro");
                         try {
-                            return new Web.Respuesta(200, "image/jpeg", escena(++cuadros / 3));
+                            return Mandos.imagen(escena(++cuadros / 3));
                         } catch (IOException e) {
                             return Web.Respuesta.error(503, "vivo_espera");
                         }
@@ -242,7 +249,7 @@ final class Demo implements Web.Fuente, Ordenes.Aparato {
     }
 
     public String version() {
-        return "3.26";
+        return "3.27";
     }
 
     public String[] contenido() {

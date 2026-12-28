@@ -164,8 +164,8 @@ def pantallas(carpeta):
     }
     return {**G,
         "permisos-tcl": paneles(S["permisos_pin"], S["d_permisos"], fila(S["au_titulo"], off, S["au_listo_tcl"], on=False) + fila(S["as_titulo"], "", S["as_menu_sub"], True) + fila(S["p_sobre_ob"], on, on=True) + fila(S["p_uso_ob"], on, on=True) + fila(S["reinicio_dia"], "04:00") + fila(S["cambiar_pin"])),
-        "acerca": paneles(S["ac_titulo"], S["lema"] + "\n\n" + x("ac_version", "3.26"), f'<style>@font-face{{font-family:N;src:url(data:font/ttf;base64,{NUNITO})}}</style><div style="display:flex;align-items:center;background:#1A3141;border-radius:14px;padding:14px 20px;margin-bottom:14px"><div style="font-size:40px;color:#E5484D;padding:0 18px 4px 0">♥</div><div style="font:21px/1.4 N">{S["ac_nota"]}</div></div>'
-                          + fila(S["ac_novedades"], "3.26", f=True) + fila(S["ac_dev"], S["ac_autor"]) + fila(S["ac_tec"]) + fila(S["ac_lic"], "GPL-3.0"), f'<img style="width:112px;margin-top:24px" src="data:image/png;base64,{LOGO}">'),
+        "acerca": paneles(S["ac_titulo"], S["lema"] + "\n\n" + x("ac_version", "3.27"), f'<style>@font-face{{font-family:N;src:url(data:font/ttf;base64,{NUNITO})}}</style><div style="display:flex;align-items:center;background:#1A3141;border-radius:14px;padding:14px 20px;margin-bottom:14px"><div style="font-size:40px;color:#E5484D;padding:0 18px 4px 0">♥</div><div style="font:21px/1.4 N">{S["ac_nota"]}</div></div>'
+                          + fila(S["ac_novedades"], "3.27", f=True) + fila(S["ac_dev"], S["ac_autor"]) + fila(S["ac_tec"]) + fila(S["ac_lic"], "GPL-3.0"), f'<img style="width:112px;margin-top:24px" src="data:image/png;base64,{LOGO}">'),
         "web": paneles(S["w_titulo"], S["w_nota"], '<div style="align-self:stretch;height:484px;overflow:hidden">' + fila(S["w_activar"], on, S["w_activar_sub"], True, on=True) + fila(S["w_codigo"], "", S["w_codigo_sub"]) + fila(S["w_cerrar"], "2", S["w_cerrar_sub"]) + fila(S["v_titulo"], on, S["v_sub"], on=True) + fila(S["w_capturas"], on, S["w_capturas_sub"], on=True) + "</div>",
                       f'<div style="margin-top:10px">{QR_WEB}</div><div style="font-size:17px;margin-top:8px">192.168.1.50:8787</div><div style="font-size:17px;color:#FFC857">{x("w_el_codigo", "K7M2PXQ4")}</div>'),
         "registro": paneles(S["rg_titulo"], S["rg_d"], '<div style="align-self:stretch;height:484px;overflow:hidden">' + fila(S["rg_tv"], "", S["rg_tv_sub"], True) + fila(S["rg_borrar"])
@@ -182,13 +182,13 @@ def pantallas(carpeta):
         "pin": paneles(S["pin_ingresa"], S["d_pin"], entrada, lado, False),
         "menu": paneles("TV Timer", S["d_menu"], '<div class="c">' + ficha("hoy", S["f_hoy"], dur(65)) + ficha("unamas", S["una_mas_t"]) + ficha("bloquear", S["f_bloquear"])
                 + ficha("youtube", "YouTube", "30 / 120 min", True) + ficha("apps", S["f_apps"], pl("con_limite", 3)) + ficha("tv", S["f_tv"], dur(120))
-                + ficha("dormir", S["f_dormir"], "20:30 / 22:00") + ficha("rapida", S["rapida"]) + ficha("permisos", S["f_permisos"], S["listo"])
+                + ficha("dormir", S["f_dormir"], x("h_hoy", "20:30")) + ficha("rapida", S["rapida"]) + ficha("permisos", S["f_permisos"], S["listo"])
                 + ficha("idioma", S["idioma"], S["f_auto"]) + ficha("tema", S["tema"], S["tema_hora"]) + ficha("web", S["w_titulo"], on) + "</div>", lado + '<div style="position:absolute;left:48px;width:254px;bottom:20px;display:flex;gap:8px">' + "".join(f'<div style="flex:1;height:52px;border-radius:12px;background:#1A3141;font-size:18px;font-weight:500;display:flex;align-items:center;padding-left:12px">{S[k]}</div>' for k in ("gu_boton", "ac_titulo")) + "</div>", False),
         "rapida": paneles(S["rapida"], S["d_rapida"], perfil(1, 20, 180, "20:00", "21:00") + perfil(2, 30, 120, "20:30", "22:00", True) + perfil(3, 60, 60, "22:00", "23:00") + fila(S["perfil_no"])),
         "youtube": paneles(S["yt_sesion"], S["ciclo_nota"] + "\n\n" + S["d_ajuste"], fila(S["yt_sesion"], on, on=True) + fila(S["sesion"], dur(30), f=True, ajuste=True) + fila(S["descanso"], dur(120)) + fila(S["probar"]) + fila(S["sesion_cero"])),
         "limites": paneles("YouTube", S["nota_app"] + "\n\n" + S["d_ajuste"], fila(S["lun_vie"], dur(60), f=True, ajuste=True) + fila(S["sab_dom"], dur(90)) + fila(S["horario"], S["horario_2"])),
-        "dormir": paneles(S["hora_dormir"], S["d_dormir"] + "\n\n" + S["d_ajuste"], f'<div class="s" style="margin-top:0">{S["noches_semana"]}</div>' + fila(S["se_apaga"], "20:30", f=True, ajuste=True) + fila(S["abre"], "07:00")
-                          + f'<div class="s">{S["noches_finde"]}</div>' + fila(S["se_apaga"], "22:00") + fila(S["abre"], "08:00")),
+        "dormir": paneles(S["hora_dormir"], S["d_dormir"] + "\n\n" + S["d_ajuste"], f'<div class="s" style="margin-top:0">{S["noche_lun_jue"]}</div>' + fila(S["se_apaga"], "20:30", f=True, ajuste=True) + fila(S["abre"], "07:00")
+                          + f'<div class="s">{S["noche_vie"]}</div>' + fila(S["se_apaga"], "22:00") + fila(S["abre"], "08:00")),
         "hoy": paneles(S["hoy"], S["d_hoy"] + "\n" + x("reinicia", "04:00"), uso("TV", 65, 55, f=True) + uso("Netflix", 45, 15, 1) + uso("YouTube", 20, 40, 2)),
         "permisos": paneles(S["permisos_pin"], S["d_permisos"], fila(S["au_titulo"], on, S["au_libre"], True, on=True) + fila(S["as_titulo"], "", S["as_menu_sub"]) + fila(S["p_sobre_ob"], on, on=True) + fila(S["p_uso_ob"], on, on=True) + fila(S["reinicio_dia"], "04:00") + fila(S["cambiar_pin"]))}
 

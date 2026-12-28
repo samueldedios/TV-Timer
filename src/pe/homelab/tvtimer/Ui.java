@@ -39,7 +39,9 @@ import java.util.concurrent.Executors;
 /** Colores y piezas comunes. Pensado para verse a 3 metros y usarse con las flechas del control. */
 final class Ui {
     /** Rellenos y su texto: iguales en los dos temas. */
-    static final int LUZ = 0xFFFFC857,
+    static final int ROJO = 0xFFC62F33,
+            ROJO2 = 0xFF8A1C20,
+            LUZ = 0xFFFFC857,
             TINTA = 0xFF0F2230,
             BIEN = 0xFF9BE3B0,
             FALLA = 0xFFFF9B85,

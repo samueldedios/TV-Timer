@@ -93,7 +93,7 @@ def bloqueo(i, esc, globo, falta, men, tiempo="", barra=False, abajo="boton", ti
             d.text((x + w / 2, y + 17), a, font=let(15), fill=ACE if h else SUA, anchor="mm"); d.text((x + w / 2, y + 41), b, font=let(18), fill=TXT, anchor="mm"); x += w + 8
         y += 72
     if abajo == "boton":
-        w = let(17).getlength(S["k_padres"]) + 48; x = 480 - (w + 66) / 2; boton(d, x, y, w, 51, S["k_padres"], 17); boton(d, x + w + 10, y, 56, 51, "", 17)
+        w = let(17).getlength(S["k_padres"]) + 48; x = 480 - (w + 66) / 2; boton(d, x, y, w, 51, S["k_padres"], 17, "#C62F33", "#8A1C20", "#FFFFFF"); boton(d, x + w + 10, y, 56, 51, "", 17)
         import re
         g = Image.new("L", (240, 240)); q = ImageDraw.Draw(g); z = lambda a, b: (a * 10, b * 10)
         ruta = ET.parse(RAIZ / "res/drawable/i_ajustes.xml").getroot().find("path").get("{http://schemas.android.com/apk/res/android}pathData")

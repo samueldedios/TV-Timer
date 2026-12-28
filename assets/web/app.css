@@ -136,6 +136,7 @@ td + td, th + th { text-align: right; }
 .ratos .b { color: var(--suave); }
 .fotos { display: flex; gap: 8px; overflow-x: auto; margin-top: 10px; scroll-snap-type: x proximity; }
 .fotos button { flex: none; width: 150px; aspect-ratio: 16 / 9; border-radius: 10px; overflow: hidden; background: var(--hueco); scroll-snap-align: start; position: relative; }
+.fotos time { position: absolute; right: 6px; bottom: 6px; background: rgba(15, 34, 48, .85); color: #F2F6F7; border-radius: 6px; padding: 0 6px; font-size: 12px; font-weight: 700; }
 .fotos img { width: 100%; height: 100%; object-fit: cover; display: block; }
 dialog { border: 0; border-radius: 18px; background: var(--panel); color: var(--tinta); padding: 14px; width: min(94vw, 760px); }
 dialog::backdrop { background: rgba(5, 11, 16, .75); }

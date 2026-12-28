@@ -16,6 +16,9 @@ final class Mandos {
 
         /** La pantalla de ahora. */
         Web.Respuesta pantalla() throws InterruptedException;
+
+        /** Reinicia el TV. Espera la conexión, así que nunca desde el hilo principal. */
+        Web.Respuesta reiniciar();
     }
 
     private Mandos() {}
@@ -31,6 +34,7 @@ final class Mandos {
             Imagenes i)
             throws JSONException, IOException, InterruptedException {
         if (escribe) {
+            if (ruta.equals("reiniciar")) return i.reiniciar();
             if (!ruta.equals("orden")) return null;
             try {
                 o.aplicar(cuerpo);
@@ -58,19 +62,24 @@ final class Mandos {
         if (ruta.equals("captura")) {
             String id = Web.Peticion.parametro(consulta, "id");
             // Solo cifras: así nadie puede pedir otro archivo de la app.
-            return id.matches("\\d{1,12}") ? imagen(i.captura(id), "image/jpeg") : null;
+            return id.matches("\\d{1,12}") ? guardable(imagen(i.captura(id))) : null;
         }
         if (ruta.equals("icono")) {
             String p = Web.Peticion.parametro(consulta, "app");
-            return p.matches("[A-Za-z0-9_.]{1,150}") ? imagen(i.icono(p), "image/png") : null;
+            return p.matches("[A-Za-z0-9_.]{1,150}") ? guardable(imagen(i.icono(p))) : null;
         }
         return null;
     }
 
-    private static Web.Respuesta imagen(byte[] b, String tipo) {
-        if (b == null) return null;
-        Web.Respuesta r = new Web.Respuesta(200, tipo, b);
-        r.guardable = true;
+    /** El tipo se lee de los primeros bytes, no del nombre del archivo. */
+    static Web.Respuesta imagen(byte[] b) {
+        if (b == null || b.length < 12) return null;
+        String tipo = b[0] == 'R' && b[8] == 'W' ? "webp" : b[0] == (byte) 0x89 ? "png" : "jpeg";
+        return new Web.Respuesta(200, "image/" + tipo, b);
+    }
+
+    private static Web.Respuesta guardable(Web.Respuesta r) {
+        if (r != null) r.guardable = true;
         return r;
     }
 }

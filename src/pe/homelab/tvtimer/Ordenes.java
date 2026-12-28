@@ -225,14 +225,14 @@ final class Ordenes {
     private void ajustar(JSONObject o) throws JSONException, Mal {
         // Primero se revisa todo; después se cambia.
         int[] tvN = o.has("tv") ? dias(o.getJSONArray("tv"), 7, -1, MAX_LIMITE) : null,
-                duerme = o.has("duerme") ? dias(o.getJSONArray("duerme"), 2, -1, 1439) : null,
+                duerme = o.has("duerme") ? dias(o.getJSONArray("duerme"), 4, -1, 1439) : null,
                 despierta =
-                        o.has("despierta") ? dias(o.getJSONArray("despierta"), 2, 0, 1439) : null;
+                        o.has("despierta") ? dias(o.getJSONArray("despierta"), 4, 0, 1439) : null;
         int sesion = o.has("sesion") ? entero(o, "sesion", 1, 480) : 0,
                 descanso = o.has("descanso") ? entero(o, "descanso", 1, 1440) : 0;
         int[] d = duerme == null ? reglas.duerme : duerme,
                 p = despierta == null ? reglas.despierta : despierta;
-        for (int i = 0; i < 2; i++) if (d[i] >= 0 && d[i] == p[i]) throw new Mal("horas");
+        for (int i = 0; i < 4; i++) if (d[i] >= 0 && d[i] == p[i]) throw new Mal("horas");
         String app = o.optString("app", "");
         int[] limite = null;
         if (app.length() > 0) {

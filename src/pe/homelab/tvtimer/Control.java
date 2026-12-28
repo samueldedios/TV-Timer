@@ -520,7 +520,7 @@ final class Control {
                 avisoCapturas = true;
                 avisos.mostrarBanner(a, t(R.string.w_aviso));
             }
-            capturas.mirar(app + " " + titulo, caratula);
+            capturas.mirar(caratula);
         }
         long e = SystemClock.elapsedRealtime();
         if (mirando() && (avisoVivo == 0 || e - avisoVivo > 30 * Reglas.MIN)) {

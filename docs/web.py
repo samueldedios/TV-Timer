@@ -33,6 +33,7 @@ for idioma, sufijo in (("es-PE", "es"), ("en-US", "en"), ("pt-BR", "pt-BR")):
         c = n.new_context(viewport={"width": 390, "height": 820}, device_scale_factor=1.25, locale=idioma, color_scheme="light")
         g = c.new_page()
         g.goto(url + "#" + codigo)
+        g.wait_for_selector("form")
         for i in g.locator("input[type=password]").all(): i.fill("clave-de-ejemplo")
         g.locator("button[type=submit]").click(); g.wait_for_selector(".tele"); g.wait_for_timeout(500)
         g.locator(".vidrio .boton").click(); g.wait_for_selector(".directo"); g.wait_for_timeout(4500)

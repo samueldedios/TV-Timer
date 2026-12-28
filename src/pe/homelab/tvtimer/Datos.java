@@ -93,8 +93,8 @@ final class Datos {
         r.motor.limite = prefs.getInt("limite", 30) * Motor.MIN;
         r.motor.bloqueo = prefs.getInt("bloqueo", 120) * Motor.MIN;
         r.reinicio = prefs.getInt("reinicio", 4);
-        r.duerme = semana(prefs.getString("duerme", "-1,-1"));
-        r.despierta = semana(prefs.getString("despierta", "420,480"));
+        r.duerme = Reglas.noches(semana(prefs.getString("duerme", "-1,-1")));
+        r.despierta = Reglas.noches(semana(prefs.getString("despierta", "420,480")));
         r.tv = semana(prefs.getString("tv", "-1,-1,-1,-1,-1,-1,-1"));
         r.limites.clear();
         r.juntas = prefs.getBoolean("juntas", true);

@@ -18,6 +18,10 @@ final class PruebaWeb {
         System.out.println("OK  " + s);
     }
 
+    static String tipo(String s) {
+        return Mandos.imagen(s.getBytes(java.nio.charset.StandardCharsets.ISO_8859_1)).tipo;
+    }
+
     static String error(Demo d, String o) {
         try {
             d.ordenes.aplicar(o);
@@ -31,6 +35,12 @@ final class PruebaWeb {
         File c = Files.createTempDirectory("tv").toFile();
         historial(new File(c, "h"));
         ordenes(new File(c, "o"));
+        ok(
+                tipo("RIFF....WEBPVP8 ").equals("image/webp")
+                        && tipo("\u0089PNG........").equals("image/png")
+                        && tipo("\u00ff\u00d8\u00ff.........").equals("image/jpeg")
+                        && Mandos.imagen(new byte[3]) == null,
+                "imagenes: cada formato con su tipo");
         ok(
                 Web.deCasa(InetAddress.getByName("192.168.1.5"))
                         && Web.deCasa(InetAddress.getByName("10.0.0.9"))
@@ -111,7 +121,8 @@ final class PruebaWeb {
                 new String[] {
                     "{\"que\":\"ajustes\",\"sesion\":45,\"tv\":[1,2,3]}",
                     "{\"que\":\"ajustes\",\"sesion\":45,\"tv\":[60,60,60,60,60,60,1441]}",
-                    "{\"que\":\"ajustes\",\"sesion\":45,\"duerme\":[420,1200],\"despierta\":[420,480]}",
+                    "{\"que\":\"ajustes\",\"sesion\":45,\"duerme\":[1200,420,1200,1200],\"despierta\":[420,420,480,420]}",
+                    "{\"que\":\"ajustes\",\"sesion\":45,\"duerme\":[1200,1300]}",
                     "{\"que\":\"ajustes\",\"sesion\":45,\"app\":\"../x\",\"limite\":null}",
                     "{\"que\":\"ajustes\",\"sesion\":\"45\"}",
                     "{\"que\":\"ajustes\",\"sesion\":45.5}",
