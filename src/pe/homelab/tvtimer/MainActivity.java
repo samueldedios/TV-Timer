@@ -86,6 +86,8 @@ public class MainActivity extends Activity {
         } else if (vuelve && pedido > 0) activarInicio(); else if (vuelve) permisos(); else pedirPin(control.datos.hayPin() ? ENTRAR : CREAR);
     }
 
+    @Override protected void onStop() { dejarDeCompartir(); super.onStop(); }
+
     @Override public void onBackPressed() {
         if (modo == DENTRO && volver != null) volver.run(); else super.onBackPressed();
     }
@@ -237,6 +239,7 @@ public class MainActivity extends Activity {
         Ui.tema(control.claro());
         volver = atras;
         clave = id;
+        if (!id.equals("registro")) dejarDeCompartir();
         cuenta = 0;
         LinearLayout raiz = new LinearLayout(this);
         raiz.setBackgroundColor(Ui.FONDO);
@@ -793,9 +796,58 @@ public class MainActivity extends Activity {
         q.bottomMargin = dp(14);
         v.addView(n, q);
         fila(v, t(R.string.ac_novedades), new Al() { void pulsar() { novedades(); } }).valor(control.version());
+        fila(v, t(R.string.rg_titulo), new Al() { void pulsar() { registro(); } });
         fila(v, t(R.string.ac_dev), new Al() { void pulsar() { hoja("desarrollador", R.string.ac_dev, R.string.ac_dev_d); } }).valor(t(R.string.ac_autor));
         fila(v, t(R.string.ac_tec), new Al() { void pulsar() { hoja("tecnologias", R.string.ac_tec, R.string.ac_tec_d); } });
         fila(v, t(R.string.ac_lic), new Al() { void pulsar() { hoja("licencia", R.string.ac_lic, R.string.ac_lic_d); } }).valor("GPL-3.0");
+    }
+
+    private Compartir compartir;
+
+    private void dejarDeCompartir() { if (compartir != null) compartir.cerrar(); compartir = null; }
+
+    /** Lo último que anotó la app, y una dirección para leerlo en el celular mientras se vea esta pantalla. */
+    private void registro() {
+        if (compartir == null) try { compartir = new Compartir(); } catch (java.io.IOException e) { Registro.error("compartir", e); }
+        String ip = Compartir.ip();
+        LinearLayout v = base("registro", t(R.string.rg_titulo), t(R.string.rg_d), alAcerca);
+        if (compartir != null && ip != null) {
+            medidor(t(R.string.rg_celular), ip + ":" + compartir.puerto() + "/" + compartir.codigo, -1);
+            TextView n = Ui.texto(this, t(R.string.rg_misma), 14, Ui.SUAVE, false);
+            n.setPadding(0, dp(6), 0, 0);
+            lado.addView(n);
+        }
+        fila(v, t(R.string.rg_tv), new Al() { void pulsar() { traerRegistro(); } }).sub(t(R.string.rg_tv_sub));
+        fila(v, t(R.string.rg_borrar), new Al() { void pulsar() { Registro.borrar(); registro(); } });
+        java.util.List<String> l = Registro.leer(120);
+        if (l.isEmpty()) nota(v, t(R.string.rg_vacio), Ui.SUAVE);
+        for (String s : l) {
+            TextView x = Ui.texto(this, s, 13, Registro.esProblema(s) ? Ui.ALERTA : Ui.TEXTO, false);
+            x.setTypeface(android.graphics.Typeface.MONOSPACE);
+            x.setPadding(dp(4), dp(3), dp(4), dp(3));
+            v.addView(x);
+        }
+    }
+
+    /** Copia lo que Android anotó sobre esta app. Necesita la depuración activada. */
+    private void traerRegistro() {
+        if (dando) return;
+        if (!depura(Settings.Global.ADB_ENABLED)) { avisar(t(R.string.as_sin_dep)); return; }
+        dando = true;
+        avisar(t(R.string.adb_espera));
+        new Thread() { @Override public void run() {
+            Adb a = null;
+            int n = 0;
+            try {
+                a = control.adb();
+                a.conectar(5555, 60000);
+                String s = a.orden("logcat -b main,system,events,crash -v time -d | grep -iE 'pe.homelab.tvtimer' | grep -vE 'adbd|appops|grep' | tail -n 60");
+                for (String x : s.split("\n")) if (x.trim().length() > 0) { Registro.nota("TV: " + x.trim().substring(0, Math.min(230, x.trim().length()))); n++; }
+            } catch (Exception e) { Registro.error("no se pudo leer el registro del TV", e);
+            } finally { if (a != null) a.cerrar(); }
+            final int total = n;
+            runOnUiThread(new Runnable() { @Override public void run() { dando = false; avisar(t(R.string.rg_lineas, String.valueOf(total))); if (clave.equals("registro")) registro(); } });
+        }}.start();
     }
 
     private void hoja(String id, int nombre, int texto) {

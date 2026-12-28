@@ -2,13 +2,21 @@
 
 Todas son del 27 de diciembre de 2026 y son versiones de prueba. La **directa** se instala desde el TV; la **completa**, con `adb`.
 
+## 3.17
+
+- **Registro de errores**, en Acerca de: arranques, bloqueos, avisos que lo tapan, conexión de parlantes, fallos de la app y el motivo de cada cierre según Android. Se escribe al momento, así que queda aunque el TV cierre la app.
+- Se puede leer en el celular, en la misma red, mientras se ve esa pantalla. La dirección lleva un código y es de solo lectura.
+- **Agregar lo que anotó el TV** copia, por adb, las líneas del sistema sobre TV Timer.
+
+APK: [completa](apk/TV-Timer-3.17.apk), [directa](apk/TV-Timer-3.17-directa.apk)
+
 ## 3.16
 
 - Corrige que el bloqueo desaparecía al conectar un parlante Bluetooth. Los avisos de Bluetooth de Android ocultan las ventanas que se muestran sobre otras apps; ahora, si eso pasa, el bloqueo se traslada en unos segundos a una pantalla propia, que no se puede ocultar así.
 - Si el TV cierra la app, lo comprueba cada minuto en vez de cada 15.
 - El diagnóstico muestra si algo tapó el bloqueo y por qué Android cerró la app.
 
-APK: [completa](apk/TV-Timer-3.16.apk), [directa](apk/TV-Timer-3.16-directa.apk)
+APK: [completa](apk/anteriores/TV-Timer-3.16.apk), [directa](apk/anteriores/TV-Timer-3.16-directa.apk)
 
 ## 3.15
 

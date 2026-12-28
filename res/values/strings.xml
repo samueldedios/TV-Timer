@@ -207,6 +207,15 @@
     <string name="ac_dev_d">Samuel Dedios\nSystems and computer engineer\nLima, Peru\n\nCode, help and suggestions:\ngithub.com/samueldedios/TV-Timer</string>
     <string name="ac_tec_d">App: Java and Android SDK, from Android 5.0 to 16. No external libraries.\n\nAnimations: Lottie, with original artwork and our own player.\n\nTypeface: Nunito, under the SIL Open Font License.\n\nPermissions without a PC: our own adb client, only to this TV.\n\nOptional server: Python, FastAPI, SQLite, Prometheus and Docker.</string>
     <string name="ac_lic_d">Copyright © 2026 Samuel Dedios\n\nTV Timer is free software: you can use, study, share and modify it under the GNU General Public License (GPL), version 3 or later. If you distribute a modified version, you must use the same license and provide its source code.\n\nIt comes with no warranty.\n\nFull text: gnu.org/licenses/gpl-3.0\nCode: github.com/samueldedios/TV-Timer</string>
+    <string name="rg_titulo">Error log</string>
+    <string name="rg_d">What the app did, newest first. Problems are in red. It does not store the PIN or which videos are watched. Entries are in Spanish.</string>
+    <string name="rg_celular">To read it on your phone</string>
+    <string name="rg_misma">Type it in the browser, on the same Wi-Fi. It works while you are on this screen.</string>
+    <string name="rg_tv">Add what the TV recorded</string>
+    <string name="rg_tv_sub">Shows who closed the app. Needs USB debugging.</string>
+    <string name="rg_borrar">Clear the log</string>
+    <string name="rg_vacio">Nothing recorded yet.</string>
+    <string name="rg_lineas">Lines added: %1$s</string>
     <string name="as_titulo">Grant permissions with one button</string>
     <string name="as_menu_sub">No PC. Grants the permissions and checks each one.</string>
     <string name="as_d">TV Timer grants itself the permissions through adb on this same TV, then reads each one again.</string>
@@ -337,6 +346,7 @@
         <item>Helmet and knee pads on, let\'s skate!</item>
     </string-array>
     <string-array name="ac_cambios">
+        <item>3.17|Error log inside the app, which can also be read on a phone.</item>
         <item>3.16|The lock comes back by itself if a system prompt, such as Bluetooth, hides it.</item>
         <item>3.15|About screen, with what’s new and the free GPL license.</item>
         <item>3.14|Logo, name and tagline on the lock screen.</item>

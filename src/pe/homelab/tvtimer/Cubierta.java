@@ -6,7 +6,6 @@ import android.app.Activity;
 import android.content.Context;
 import android.content.Intent;
 import android.os.Bundle;
-import android.util.Log;
 
 /**
  * Segundo sostén del bloqueo. Algunas pantallas del sistema, como los avisos de Bluetooth, ocultan las ventanas que se
@@ -23,7 +22,7 @@ public class Cubierta extends Activity implements Anfitrion {
         try {
             a.contexto().startActivity(new Intent(a.contexto(), Cubierta.class)
                     .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_NO_ANIMATION | Intent.FLAG_ACTIVITY_REORDER_TO_FRONT));
-        } catch (RuntimeException e) { Log.w("TVTimer", "cubierta", e); }
+        } catch (RuntimeException e) { Registro.error("no se pudo abrir la pantalla propia", e); }
     }
 
     static void cerrar() {
@@ -42,9 +41,10 @@ public class Cubierta extends Activity implements Anfitrion {
         creada = this;
     }
 
-    @Override protected void onResume() { super.onResume(); if (creada == this) actual = this; }
+    @Override protected void onResume() { super.onResume(); Registro.nota("pantalla propia al frente"); if (creada == this) actual = this; }
 
     @Override protected void onStop() {
+        Registro.nota("pantalla propia tapada o cerrada");
         // La ventana del bloqueo no puede sobrevivir a esta pantalla; el servicio la vuelve a poner en un segundo.
         if (actual == this) actual = null;
         Control.de(this).soltar(this);

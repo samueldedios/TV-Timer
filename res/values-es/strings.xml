@@ -207,6 +207,15 @@
     <string name="ac_dev_d">Samuel Dedios\nIngeniero de sistemas e informática\nLima, Perú\n\nCódigo, ayuda y sugerencias:\ngithub.com/samueldedios/TV-Timer</string>
     <string name="ac_tec_d">App: Java y Android SDK, de Android 5.0 a 16. Sin bibliotecas externas.\n\nAnimaciones: Lottie, con dibujos y reproductor propios.\n\nLetra: Nunito, con licencia SIL Open Font.\n\nPermisos sin PC: cliente adb propio, solo hacia este TV.\n\nServidor opcional: Python, FastAPI, SQLite, Prometheus y Docker.</string>
     <string name="ac_lic_d">Copyright © 2026 Samuel Dedios\n\nTV Timer es software libre: puedes usarlo, estudiarlo, compartirlo y modificarlo según la Licencia Pública General de GNU (GPL), versión 3 o posterior. Si distribuyes una versión modificada, debes hacerlo con la misma licencia y entregar su código.\n\nSe ofrece sin ninguna garantía.\n\nTexto completo: gnu.org/licenses/gpl-3.0\nCódigo: github.com/samueldedios/TV-Timer</string>
+    <string name="rg_titulo">Registro de errores</string>
+    <string name="rg_d">Lo que hizo la app, de lo más nuevo a lo más viejo. Los problemas salen en rojo. No guarda el PIN ni qué videos se ven.</string>
+    <string name="rg_celular">Para leerlo en el celular</string>
+    <string name="rg_misma">Escríbelo en el navegador, en la misma red wifi. Funciona mientras veas esta pantalla.</string>
+    <string name="rg_tv">Agregar lo que anotó el TV</string>
+    <string name="rg_tv_sub">Dice quién cerró la app. Necesita la Depuración USB.</string>
+    <string name="rg_borrar">Borrar el registro</string>
+    <string name="rg_vacio">Aún no hay nada anotado.</string>
+    <string name="rg_lineas">Líneas agregadas: %1$s</string>
     <string name="as_titulo">Dar permisos con un botón</string>
     <string name="as_menu_sub">Sin PC. Da los permisos y comprueba cada uno.</string>
     <string name="as_d">TV Timer se da los permisos por adb en este mismo TV y vuelve a leer cada uno.</string>
@@ -337,6 +346,7 @@
         <item>Con casco y rodilleras, ¡a patinar!</item>
     </string-array>
     <string-array name="ac_cambios">
+        <item>3.17|Registro de errores dentro de la app, que también se lee en el celular.</item>
         <item>3.16|El bloqueo vuelve solo si un aviso del TV, como el de Bluetooth, lo oculta.</item>
         <item>3.15|Pantalla Acerca de, con las novedades y la licencia libre GPL.</item>
         <item>3.14|Logo, nombre y lema en la pantalla de bloqueo.</item>

@@ -110,8 +110,10 @@ final class Control {
 
     private Control(Context c) {
         cx = c;
+        iniciarRegistro();
         tele = Ui.tele(c);
         datos = new Datos(c);
+        registrarCierres();
         audio = (AudioManager) c.getSystemService(Context.AUDIO_SERVICE);
         energia = (PowerManager) c.getSystemService(Context.POWER_SERVICE);
         medios = (MediaSessionManager) c.getSystemService(Context.MEDIA_SESSION_SERVICE);
@@ -132,6 +134,7 @@ final class Control {
             @Override public void onReceive(Context x, Intent i) {
                 protector = Intent.ACTION_DREAMING_STARTED.equals(i.getAction());
                 // Se bloquea al apagar, no al encender, para que la pantalla ya esté puesta cuando el TV despierte.
+                Registro.nota("aviso " + String.valueOf(i.getAction()).replace("android.intent.action.", ""));
                 boolean apaga = Intent.ACTION_SCREEN_OFF.equals(i.getAction()), prende = Intent.ACTION_SCREEN_ON.equals(i.getAction());
                 // Si la app empezó con la pantalla apagada, no vio el apagado y se bloquea al encender.
                 if (alEncender() == 2 && (apaga || (prende && !vioApagado))) bloquearEncendido();
@@ -144,6 +147,46 @@ final class Control {
         long latido = datos.p.getLong("latido", -1), e = SystemClock.elapsedRealtime();
         if (Build.VERSION.SDK_INT >= 24) arranque();
         if (Reglas.trasCorte(alEncender(), latido, e)) bloquearEncendido();
+    }
+
+    private void iniciarRegistro() {
+        Registro.abrir(cx.getFilesDir());
+        Registro.encendido = numero();
+        Registro.base = System.nanoTime() / 1000000000L - SystemClock.elapsedRealtime() / 1000;
+        Registro.nota("inicia la app " + version() + ", Android " + Build.VERSION.RELEASE + ", " + Build.MANUFACTURER + " " + Build.MODEL);
+        final Thread.UncaughtExceptionHandler antes = Thread.getDefaultUncaughtExceptionHandler();
+        Thread.setDefaultUncaughtExceptionHandler(new Thread.UncaughtExceptionHandler() {
+            @Override public void uncaughtException(Thread t, Throwable e) {
+                Registro.error("la app falló en " + t.getName(), e);
+                if (antes != null) antes.uncaughtException(t, e);
+            }
+        });
+        if (Build.VERSION.SDK_INT >= 23) Sonido.vigilar(cx, h);
+    }
+
+    /** Anota por qué Android cerró la app desde la última vez. Existe desde Android 11; el proyecto compila con la API 23. */
+    private void registrarCierres() {
+        long visto = datos.p.getLong("cierreVisto", 0), nuevo = visto, e = SystemClock.elapsedRealtime(), latido = datos.p.getLong("latido", -1);
+        if (datos.p.getInt("latidoN", -1) == numero() && latido >= 0 && e - latido > 15000) Registro.problema("la app estuvo cerrada unos " + (e - latido) / 1000 + " s con el TV encendido");
+        if (Build.VERSION.SDK_INT < 30) return;
+        try {
+            Object m = cx.getSystemService(Context.ACTIVITY_SERVICE);
+            List<?> l = (List<?>) m.getClass().getMethod("getHistoricalProcessExitReasons", String.class, int.class, int.class).invoke(m, cx.getPackageName(), 0, 8);
+            for (int i = l.size() - 1; i >= 0; i--) {
+                Object x = l.get(i);
+                long t = (Long) x.getClass().getMethod("getTimestamp").invoke(x);
+                if (t <= visto) continue;
+                nuevo = Math.max(nuevo, t);
+                Registro.problema("cierre a las " + new SimpleDateFormat("dd/MM HH:mm:ss", Locale.ROOT).format(new Date(t)) + ": " + Registro.motivo((Integer) x.getClass().getMethod("getReason").invoke(x))
+                        + " (" + x.getClass().getMethod("getDescription").invoke(x) + ", importancia " + x.getClass().getMethod("getImportance").invoke(x) + ")");
+            }
+            datos.p.edit().putLong("cierreVisto", nuevo).apply();
+        } catch (Exception x) { Registro.error("no se pudo leer por qué se cerró", x); }
+    }
+
+    private String estadoCapa() {
+        return "foco=" + si(capa.hasWindowFocus()) + " puesta=" + si(capa.isAttachedToWindow()) + " visible=" + si(capa.getWindowVisibility() == View.VISIBLE) + " en=" + dueno.getClass().getSimpleName()
+                + " app=" + app + " fase=" + fase + " pantalla=" + si(energia.isInteractive()) + " protector=" + si(protector) + " sobre=" + si(Permisos.superponer(cx));
     }
 
     /** La app se inició por el repaso o por la red, no por el aviso de encendido del TV. */
@@ -194,6 +237,7 @@ final class Control {
         if (Build.VERSION.SDK_INT < 24) return;
         if (datos.p.getInt("hitoN", -1) != numero()) datos.p.edit().putInt("hitoN", numero()).putString("hitos", "").apply();
         String h = datos.p.getString("hitos", "");
+        if (!h.contains(n)) Registro.nota("arranque: aviso " + n);
         if (!h.contains(n)) datos.p.edit().putString("hitos", h + " " + n + "=" + SystemClock.elapsedRealtime() / 1000 + "s").apply();
     }
 
@@ -207,7 +251,7 @@ final class Control {
                 + "\nPIN=" + si(datos.hayPin()) + " sobre=" + si(Permisos.superponer(cx)) + " uso=" + si(Permisos.uso(cx)) + " fondo=" + si(Permisos.sinAhorro(cx)) + " listo=" + si(Permisos.configurada(cx, datos))
                 + " guard=" + si(Permisos.guardiaTcl(cx) != null) + " pedir=" + alEncender()
                 + "\nencendido " + (Build.VERSION.SDK_INT < 24 ? 0 : numero()) + ":" + datos.p.getString("hitos", "") + " | ahora=" + SystemClock.elapsedRealtime() / 1000 + "s"
-                + "\ntapado=" + datos.p.getInt("tapado", 0) + " " + datos.p.getString("tapadoPor", "") + cierres();
+                + "\ntapado=" + datos.p.getInt("tapado", 0) + " " + datos.p.getString("tapadoPor", "");
     }
 
     private static String si(boolean x) { return x ? "1" : "0"; }
@@ -264,11 +308,11 @@ final class Control {
     }
 
     boolean cubierto() { return capa != null; }
-    void guardar() { datos.p.edit().putLong("desfase", reloj.desfase).putLong("latido", SystemClock.elapsedRealtime()).apply(); datos.guardar(reglas); }
+    void guardar() { datos.p.edit().putLong("desfase", reloj.desfase).putLong("latido", SystemClock.elapsedRealtime()).putInt("latidoN", numero()).apply(); datos.guardar(reglas); }
 
     void paso(Anfitrion a, String actual) {
         n++;
-        if (!actual.equals(app)) reconocer(actual);
+        if (!actual.equals(app)) { reconocer(actual); if (capa != null) Registro.nota("cambia la app en pantalla durante el bloqueo: " + actual); }
         app = actual;
         boolean activo = energia.isInteractive() && !protector && !app.contains("dream") && !app.contains("screensaver");
         boolean yt = esYoutube(app);
@@ -288,6 +332,9 @@ final class Control {
             actualizar();
             descansar(a);
             if (todo) vigilar(a);
+            // Los primeros 10 minutos se anota seguido; después, de vez en cuando.
+            long lleva = SystemClock.elapsedRealtime() - puesta;
+            if (capa != null && n % (lleva < 600000 ? 15 : 600) == 0) Registro.nota("sigue el bloqueo: " + estadoCapa());
             if (audio.isMusicActive()) pausar();
         } else {
             quieto = 0;
@@ -301,33 +348,18 @@ final class Control {
         if (n % 60 == 0) enlace.enviar(app, tipo);
     }
 
-    private long sinFoco, intento;
+    private long sinFoco, intento, puesta;
 
     /** Si otra ventana tapa u oculta el bloqueo, lo pasa a una pantalla propia y la trae al frente. */
     private void vigilar(Anfitrion a) {
         long e = SystemClock.elapsedRealtime();
-        if (capa == null || capa.hasWindowFocus() || !energia.isInteractive() || protector) { sinFoco = 0; return; }
-        if (sinFoco == 0) sinFoco = e;
+        if (capa == null || capa.hasWindowFocus() || !energia.isInteractive() || protector) { if (sinFoco > 0) Registro.nota("el bloqueo recuperó la pantalla tras " + (e - sinFoco) / 1000 + " s"); sinFoco = 0; return; }
+        if (sinFoco == 0) { sinFoco = e; Registro.problema("el bloqueo perdió la pantalla: " + estadoCapa()); }
         if (!Equipo.recuperar(e - sinFoco, e - intento)) return;
         intento = e;
+        Registro.problema("se intenta recuperar el bloqueo con una pantalla propia");
         datos.p.edit().putInt("tapado", datos.p.getInt("tapado", 0) + 1).putString("tapadoPor", app + " " + horaTexto(ahora())).apply();
         Cubierta.abrir(a);
-    }
-
-    /** Por qué Android cerró la app las últimas veces. Existe desde Android 11; el proyecto compila con la API 23. */
-    private String cierres() {
-        if (Build.VERSION.SDK_INT < 30) return "";
-        StringBuilder r = new StringBuilder();
-        try {
-            Object m = cx.getSystemService(Context.ACTIVITY_SERVICE);
-            List<?> l = (List<?>) m.getClass().getMethod("getHistoricalProcessExitReasons", String.class, int.class, int.class).invoke(m, cx.getPackageName(), 0, 3);
-            for (Object x : l) {
-                String d = String.valueOf(x.getClass().getMethod("getDescription").invoke(x));
-                r.append("\ncierre ").append(horaTexto((Long) x.getClass().getMethod("getTimestamp").invoke(x))).append(" motivo=").append(x.getClass().getMethod("getReason").invoke(x))
-                        .append(' ').append(d.substring(0, Math.min(60, d.length())));
-            }
-        } catch (Exception e) { Log.w("TVTimer", "cierres", e); }
-        return r.toString();
     }
 
     private void avisar(Anfitrion a, long t, boolean yt) {
@@ -491,6 +523,7 @@ final class Control {
     /** Comprueba el PIN o la operación y lleva la cuenta de errores. */
     boolean probar(PinVista v) {
         boolean ok = v.esReto() ? v.retoCorrecto() : datos.pinCorrecto(v.pin.valor());
+        Registro.nota(ok ? "PIN u operación correctos" : "PIN u operación incorrectos");
         if (ok) intentos.bien(); else intentos.mal(SystemClock.elapsedRealtime());
         int falta = intentos.espera(SystemClock.elapsedRealtime());
         // Se escribe al momento: desenchufar el TV no debe borrar la espera.
@@ -655,6 +688,8 @@ final class Control {
         lp.setTitle("TV Timer");
         wm(a).addView(f, lp);
         capa = f;
+        puesta = SystemClock.elapsedRealtime();
+        Registro.nota("aparece el bloqueo: " + MOTIVOS[tipo] + ", en " + a.getClass().getSimpleName() + (encendido ? ", por encendido" : ""));
         if (tipo != datos.p.getInt("bloqueoTipo", -1) || !datos.p.contains("bloqueoDesde")) datos.p.edit().putInt("bloqueoTipo", tipo).putLong("bloqueoDesde", ahora()).apply();
         // Si el bloqueo es el mismo y solo se redibuja, sigue contando desde la última tecla.
         if (quieto == 0 || tipo != tipoCapa) quieto = SystemClock.elapsedRealtime();
@@ -809,7 +844,8 @@ final class Control {
 
     private void quitarCapa() {
         if (capa == null) return;
-        try { wm(dueno).removeViewImmediate(capa); } catch (RuntimeException e) { Log.e("TVTimer", "quitar", e); }
+        Registro.nota("se retira el bloqueo: " + MOTIVOS[tipoCapa] + ", ahora toca " + MOTIVOS[tipo]);
+        try { wm(dueno).removeViewImmediate(capa); } catch (RuntimeException e) { Registro.error("quitar", e); }
         capa = null;
         dueno = null;
         intro = null;
