@@ -126,19 +126,16 @@ def pantallas(carpeta):
         "permisos": paneles(S["permisos_pin"], S["d_permisos"], fila(S["au_titulo"], on, S["au_libre"], True, on=True) + fila(S["as_titulo"], "", S["as_menu_sub"]) + fila(S["p_sobre_ob"], on, on=True) + fila(S["p_uso_ob"], on, on=True) + fila(S["reinicio_dia"], "04:00") + fila(S["cambiar_pin"]))}
 
 
-LEMAS = {"es": ("Tiempo de TV con reglas claras", "Control de apps del TV box, para madres y padres"),
-         "en": ("TV time with clear rules", "App control for your TV box, made for parents"),
-         "pt-BR": ("Tempo de TV com regras claras", "Controle de apps da TV box, para mães e pais")}
+LEMAS = {i: ET.parse(SALIDA.parents[1] / f"res/{c}/strings.xml").getroot().find("string[@name='lema']").text for i, c in (("es", "values-es"), ("en", "values"), ("pt-BR", "values-pt"))}
 
 
 PAREJA = base64.b64encode((SALIDA / "pareja.png").read_bytes()).decode()  # la crea animaciones/icono.py
 
 
-def banner(lema, sub):
+def banner(lema):
     return f"""<div style="height:100%;display:flex;align-items:center;padding:0 72px;font-family:Rubik,Roboto,sans-serif">
 <div style="flex:1"><div style="font-size:104px;font-weight:700;line-height:1.05">TV Timer</div>
-<div class="a" style="font-size:40px;font-weight:600;margin-top:18px">{lema}</div>
-<div class="g" style="font-size:27px;margin-top:10px">{sub}</div>
+<div class="a" style="font-size:40px;font-weight:600;line-height:1.2;margin-top:18px;padding-right:40px">{lema}</div>
 <div style="font-size:21px;margin-top:26px">Android TV&nbsp;&nbsp;|&nbsp;&nbsp;Google TV</div></div>
 <div style="width:470px;height:420px;margin-right:-72px;background:radial-gradient(circle at 50% 56%,#3A7EC9 190px,#2C6CB5 191px);display:flex;align-items:flex-end;justify-content:center"><img style="height:400px" src="data:image/png;base64,{PAREJA}"></div></div>"""
 
@@ -154,7 +151,7 @@ def aclarar(h):
 
 with sync_playwright() as p:
     n = p.chromium.launch()
-    for nombre, html, w, h, e in [(f"{i}/{k}", v, 960, 540, 1.5) for i, c in (("es", "values-es"), ("en", "values"), ("pt-BR", "values-pt")) for k, v in pantallas(c).items()] + [(f"{i}/{k}-claro", v, 960, 540, 1.5) for i, c in (("es", "values-es"), ("en", "values"), ("pt-BR", "values-pt")) for k, v in pantallas(c).items() if k in ("menu", "apps", "tema")] + [(f"banner-{k}", banner(*v), 1280, 420, 1.5) for k, v in LEMAS.items()]:
+    for nombre, html, w, h, e in [(f"{i}/{k}", v, 960, 540, 1.5) for i, c in (("es", "values-es"), ("en", "values"), ("pt-BR", "values-pt")) for k, v in pantallas(c).items()] + [(f"{i}/{k}-claro", v, 960, 540, 1.5) for i, c in (("es", "values-es"), ("en", "values"), ("pt-BR", "values-pt")) for k, v in pantallas(c).items() if k in ("menu", "apps", "tema")] + [(f"banner-{k}", banner(v), 1280, 420, 1.5) for k, v in LEMAS.items()]:
         if len(sys.argv) > 1 and not nombre.startswith(sys.argv[1]): continue
         g = n.new_page(viewport={"width": w, "height": h}, device_scale_factor=e)
         g.set_content('<meta charset="utf-8">' + (aclarar if nombre.endswith("-claro") else str)(BASE % (w, h) + html))

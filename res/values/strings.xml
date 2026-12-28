@@ -1,6 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="app">TV Timer</string>
+    <string name="lema">App to manage children’s screen time</string>
     <string name="descripcion">Detects which app is on screen to measure its time, and shows the lock screen when the limit is reached. Data stays on the TV unless you turn on sending to your own server.</string>
     <string name="dur_y">%1$s and %2$s</string>
     <string name="fin_youtube">YouTube time is up</string>
