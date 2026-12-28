@@ -711,6 +711,17 @@ public class Prueba {
                         Reglas.noches(new int[] {1230, 1320}), new int[] {1230, 1320, 1320, 1230}),
                 "dormir: los dos horarios de antes se conservan");
         ok(
+                Equipo.callar(0, true, false, false) == Equipo.PAUSAR
+                        && Equipo.callar(2000, true, false, false) == Equipo.TAPAR
+                        && Equipo.callar(2000, true, true, false) == Equipo.PAUSAR + Equipo.TAPAR
+                        && Equipo.callar(2000, true, false, true) == Equipo.NADA,
+                "sonido: un video se detiene aunque el TV no diga que suena");
+        ok(
+                Equipo.callar(9000, false, false, false) == Equipo.NADA
+                        && Equipo.callar(9000, false, true, true)
+                                == Equipo.PAUSAR + Equipo.SILENCIAR,
+                "sonido: si nada lo para, se silencia el TV");
+        ok(
                 Equipo.esClaro(0, 360, 360, 1080)
                         && !Equipo.esClaro(0, 359, 360, 1080)
                         && !Equipo.esClaro(0, 1080, 360, 1080)

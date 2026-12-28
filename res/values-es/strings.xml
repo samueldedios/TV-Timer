@@ -398,6 +398,7 @@
         <item>Con casco y rodilleras, ¡a patinar!</item>
     </string-array>
     <string-array name="ac_cambios">
+        <item>3.28|Corregido: YouTube podía seguir sonando detrás del bloqueo.</item>
         <item>3.27|Una captura por minuto en el historial. Botón del PIN en rojo. Reiniciar el TV desde la web. Hora de dormir por día.</item>
         <item>3.26|La pantalla del TV en vivo en el control web, también en la edición directa.</item>
         <item>3.25|Control web desde el celular: bloquear, dar tiempo, estadísticas e historial de un mes.</item>

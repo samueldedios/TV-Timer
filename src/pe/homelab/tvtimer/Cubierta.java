@@ -6,12 +6,14 @@ import android.app.Activity;
 import android.content.Context;
 import android.content.Intent;
 import android.os.Bundle;
+import android.os.SystemClock;
 import android.view.WindowManager;
 
 /**
  * Segundo sostén del bloqueo. Algunas pantallas del sistema, como los avisos de Bluetooth, ocultan
  * las ventanas que se muestran sobre otras apps. Una pantalla propia no se puede ocultar así: el
- * bloqueo pasa a ella hasta que termina.
+ * bloqueo pasa a ella hasta que termina. También detiene el video que quedó detrás: Android para a
+ * una app cuando otra pantalla la cubre, cosa que no hace con una ventana superpuesta.
  */
 public class Cubierta extends Activity implements Anfitrion {
     /** La que se ve ahora; null si no hay. */
@@ -19,8 +21,15 @@ public class Cubierta extends Activity implements Anfitrion {
 
     private static Cubierta creada;
     private static Anfitrion servicio;
+    private static long pedida;
+
+    /** Hay una puesta o a punto de aparecer. */
+    static boolean puesta() {
+        return creada != null || (pedida > 0 && SystemClock.elapsedRealtime() - pedida < 3000);
+    }
 
     static void abrir(Anfitrion a) {
+        pedida = SystemClock.elapsedRealtime();
         servicio = a;
         try {
             a.contexto()
@@ -36,6 +45,7 @@ public class Cubierta extends Activity implements Anfitrion {
     }
 
     static void cerrar() {
+        pedida = 0;
         if (creada == null) return;
         creada.finish();
         creada.overridePendingTransition(0, 0);

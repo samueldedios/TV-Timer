@@ -398,6 +398,7 @@
         <item>Capacete e joelheiras: vamos patinar!</item>
     </string-array>
     <string-array name="ac_cambios">
+        <item>3.28|Corrigido: o YouTube podia continuar tocando atrás do bloqueio.</item>
         <item>3.27|Uma captura por minuto no histórico. Botão do PIN em vermelho. Reiniciar a TV pela web. Hora de dormir por dia.</item>
         <item>3.26|A tela da TV ao vivo no controle web, também na edição direta.</item>
         <item>3.25|Controle web pelo celular: bloquear, dar tempo, estatísticas e histórico de um mês.</item>

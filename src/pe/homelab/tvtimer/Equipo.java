@@ -158,4 +158,23 @@ final class Equipo {
         }
         return r.length() == 0 ? "-" : r.toString();
     }
+
+    static final int NADA = 0, PAUSAR = 1, TAPAR = 2, SILENCIAR = 4;
+
+    /**
+     * Cómo callar lo que quedó detrás del bloqueo, de lo más suave a lo más firme. Algunas apps
+     * ignoran la orden de pausa, y algunos TV no informan que un video suena: por eso a la app
+     * abierta se la tapa siempre con una pantalla propia, lo que en Android la detiene.
+     *
+     * @param lleva milisegundos desde que empezó el bloqueo o se encendió la pantalla
+     * @param abierta hay una app, no la pantalla de inicio del TV
+     * @param tapada ya hay una pantalla propia delante
+     * @return suma de PAUSAR, TAPAR y SILENCIAR
+     */
+    static int callar(long lleva, boolean abierta, boolean suena, boolean tapada) {
+        int r = suena || (abierta && lleva < 1500) ? PAUSAR : NADA;
+        if (!tapada && lleva >= 1500 && (abierta || suena)) r += TAPAR;
+        if (suena && lleva >= 6000) r += SILENCIAR;
+        return r;
+    }
 }

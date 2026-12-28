@@ -92,6 +92,7 @@ Cada una costó un fallo real en un TV:
 
 - **Tras cada `startForegroundService` hay que llamar `startForeground`,** aunque el servicio ya esté en marcha. Si no, Android cierra la app a los 30 segundos. Lo hace `Vigia.alFrente()` y lo vigila `test/idiomas.py`.
 - **Los avisos del sistema, como el de Bluetooth, ocultan las ventanas superpuestas.** Por eso existen `Cubierta` y `PantallaBloqueo.vigilar()`.
+- **Una ventana superpuesta no detiene la app de abajo,** y algunas ignoran la orden de pausa: seguían sonando. `Control.callar()` les pone delante `Cubierta`, que sí las detiene, y si hace falta silencia el TV.
 - **El TV se bloquea al apagarse, no al encenderse,** para que la pantalla ya esté puesta al despertar.
 - **En los TCL, «Protector de Seguridad» puede impedir el inicio automático.** Ver `Permisos.guardiaTcl()` y `Ayudante`.
 - **`enableOnBackInvokedCallback="false"`:** con API 36, sin eso, el botón Atrás no llega a la pantalla de bloqueo.

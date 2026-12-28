@@ -120,6 +120,11 @@ final class Control {
      */
     private boolean pendiente;
 
+    /** App que quedó detrás de la pantalla propia. */
+    private String tapada = "";
+
+    private String inicioTv;
+    private long calladoDesde, tapadoEn;
     private boolean vioAjustes;
     private long ajustesDesde;
 
@@ -171,7 +176,11 @@ final class Control {
                             historial.cortar();
                             historial.guardar();
                         }
-                        if (prende) avisoCapturas = false;
+                        if (prende) {
+                            avisoCapturas = false;
+                            // La app que quedó detrás puede retomar el video al encender.
+                            calladoDesde = tapadoEn = 0;
+                        }
                         if (prende && bloqueo.intro != null) bloqueo.intro.invalidate();
                         if (prende || Intent.ACTION_DREAMING_STOPPED.equals(i.getAction())) {
                             bloqueo.despertar();
@@ -371,6 +380,13 @@ final class Control {
 
     void paso(Anfitrion a, String actual) {
         pasos++;
+        // Con la pantalla propia delante, lo que cuenta es la app que quedó detrás.
+        if (actual.equals(contexto.getPackageName())
+                && Cubierta.puesta()
+                && !MainActivity.visible
+                && tapada.length() > 0) {
+            actual = tapada;
+        }
         if (!actual.equals(app)) {
             reconocer(actual);
             if (bloqueo.capa != null) {
@@ -401,12 +417,12 @@ final class Control {
             if (pasos % 10 == 0) guardar();
             return;
         }
-        // El bloqueo de una sola app no la usa: taparía también el resto del TV.
+        // El bloqueo de una sola app deja usar el resto del TV: con Inicio se sale de él.
         boolean todo =
                 tipo != Reglas.LIBRE
                         && tipo != Reglas.APP
                         && !(tipo == Reglas.MANIPULADO && !reglas.sinUso);
-        if (!todo) {
+        if (tipo == Reglas.LIBRE) {
             Cubierta.cerrar();
         } else if (Cubierta.actual != null) {
             faltaIntro = false;
@@ -500,11 +516,12 @@ final class Control {
         if (bloqueo.capa != null && pasos % (lleva < 600000 ? 15 : 600) == 0) {
             Registro.nota("sigue el bloqueo: " + bloqueo.estadoCapa());
         }
-        if (audio.isMusicActive()) pausar();
+        callar(a);
     }
 
     private void pasoLibre(Anfitrion a, long t, boolean yt, boolean activo) {
         bloqueo.quieto = 0;
+        devolverSonido();
         if (datos.prefs.contains("bloqueoDesde")) datos.prefs.edit().remove("bloqueoDesde").apply();
         if (bloqueo.capa != null) {
             bloqueo.quitarCapa();
@@ -674,6 +691,76 @@ final class Control {
         contenidoHasta = t + 4000;
         a.atras();
         avisos.mostrarBanner(a, t(corto ? R.string.aviso_shorts : R.string.aviso_canal));
+    }
+
+    /** Pone la pantalla propia delante de la app que se ve. */
+    void tapar(Anfitrion a) {
+        if (!app.equals(contexto.getPackageName())) tapada = app;
+        Cubierta.abrir(a);
+    }
+
+    /** Nada debe sonar detrás del bloqueo. */
+    private void callar(Anfitrion a) {
+        long e = SystemClock.elapsedRealtime();
+        if (calladoDesde == 0) calladoDesde = e;
+        if (!energia.isInteractive() || protector) return;
+        boolean suena = audio.isMusicActive();
+        int que = Equipo.callar(e - calladoDesde, hayAlgoDetras(), suena, Cubierta.actual != null);
+        if ((que & Equipo.PAUSAR) != 0) pausar();
+        // No se cambia de pantalla mientras alguien escribe el PIN o se ve la entrada.
+        boolean ocupado =
+                bloqueo.intro != null
+                        || bloqueo.pin.pin.pos > 0
+                        || bloqueo.opciones.getVisibility() == View.VISIBLE;
+        if ((que & Equipo.TAPAR) != 0 && !ocupado && e - tapadoEn > 10000) {
+            tapadoEn = e;
+            Registro.nota("se detiene lo que quedó detrás: " + app + ", suena=" + (suena ? 1 : 0));
+            tapar(a);
+        }
+        if ((que & Equipo.SILENCIAR) != 0) silenciar();
+    }
+
+    /** Hay una app abierta, no la pantalla de inicio del TV. */
+    private boolean hayAlgoDetras() {
+        if (inicioTv == null) {
+            ResolveInfo i =
+                    contexto.getPackageManager()
+                            .resolveActivity(
+                                    new Intent(Intent.ACTION_MAIN)
+                                            .addCategory(Intent.CATEGORY_HOME),
+                                    PackageManager.MATCH_DEFAULT_ONLY);
+            inicioTv = i == null ? "" : i.activityInfo.packageName;
+        }
+        return app.length() > 0 && !app.equals(inicioTv) && !app.equals(contexto.getPackageName());
+    }
+
+    /** Último recurso: el TV sin sonido hasta que termine el bloqueo. */
+    private void silenciar() {
+        if (Build.VERSION.SDK_INT < 23 || audio.isStreamMute(AudioManager.STREAM_MUSIC)) return;
+        Registro.nota("sigue el sonido detrás del bloqueo: se silencia el TV");
+        // Se anota antes: si la app se cierra, al volver devuelve el sonido.
+        datos.prefs.edit().putBoolean("silenciado", true).commit();
+        try {
+            audio.adjustStreamVolume(AudioManager.STREAM_MUSIC, AudioManager.ADJUST_MUTE, 0);
+        } catch (SecurityException x) {
+            Registro.error("no se pudo silenciar", x);
+        }
+    }
+
+    private void devolverSonido() {
+        if (calladoDesde > 0) {
+            calladoDesde = 0;
+            tapadoEn = 0;
+            tapada = "";
+            audio.abandonAudioFocus(bloqueo.foco);
+        }
+        if (Build.VERSION.SDK_INT < 23 || !datos.prefs.getBoolean("silenciado", false)) return;
+        datos.prefs.edit().putBoolean("silenciado", false).apply();
+        try {
+            audio.adjustStreamVolume(AudioManager.STREAM_MUSIC, AudioManager.ADJUST_UNMUTE, 0);
+        } catch (SecurityException x) {
+            Registro.error("no se pudo devolver el sonido", x);
+        }
     }
 
     void pausar() {
