@@ -29,12 +29,14 @@ public class BloqueoService extends AccessibilityService implements Anfitrion {
             try {
                 if (n++ % 3 == 0 && !control.cubierto() && SystemClock.elapsedRealtime() > gracia) mirarVentana();
                 control.paso(BloqueoService.this, app);
-            } catch (RuntimeException e) { Log.e("TVTimer", "ciclo", e); }
+            } catch (RuntimeException e) { if (n % 60 == 1) Registro.error("ciclo", e); }
         }
     };
 
     @Override protected void onServiceConnected() {
         instancia = this;
+        Registro.abrir(getFilesDir());
+        Registro.nota("Accesibilidad conectada");
         control = Control.de(this);
         control.datos.p.edit().putBoolean("tuvoAcceso", true).apply();
         h.removeCallbacks(ciclo);

@@ -132,6 +132,18 @@ public class Prueba {
             ok(Equipo.breve(150).equals("2 h 30 min") && Equipo.breve(120).equals("2 h") && Equipo.breve(45).equals("45 min"), "duración breve");
         }
         ok(!Equipo.recuperar(1999, 9999) && Equipo.recuperar(2000, 4000) && !Equipo.recuperar(9000, 3999), "recupera el bloqueo tapado, sin insistir de más");
+        try {
+            java.io.File dir = java.nio.file.Files.createTempDirectory("reg").toFile(); Registro.abrir(dir); Registro.encendido = 7;
+            Registro.nota("uno"); Registro.problema("dos\nlíneas"); Registro.error("tres", new RuntimeException("x", new java.io.IOException("raíz")));
+            java.util.List<String> lin = Registro.leer(10);
+            ok(lin.size() == 3 && lin.get(2).endsWith("uno") && !Registro.esProblema(lin.get(2)) && Registro.esProblema(lin.get(1)) && lin.get(1).contains("dos líneas") && lin.get(0).contains("raíz") && lin.get(0).contains("Prueba.java"), "registro: orden, problemas y errores");
+            Compartir comp = new Compartir(); String url = "http://127.0.0.1:" + comp.puerto() + "/";
+            try (java.util.Scanner sc = new java.util.Scanner(new java.net.URL(url + comp.codigo).openStream(), "UTF-8")) { ok(sc.useDelimiter("\\A").next().contains("dos líneas"), "el registro se lee por la red con el código"); }
+            for (int i = 0; i < 10; i++) { java.net.HttpURLConnection hc = (java.net.HttpURLConnection) new java.net.URL(url + "123").openConnection(); ok(hc.getResponseCode() == 404, "código equivocado"); }
+            Thread.sleep(200); boolean cerrado = false; try { new java.net.URL(url + comp.codigo).openStream(); } catch (java.io.IOException err) { cerrado = true; } ok(cerrado, "se cierra tras 10 códigos equivocados");
+            for (int i = 0; i < 6000; i++) Registro.nota("relleno para comprobar que el archivo no crece sin límite"); long tam = 0; for (java.io.File fi : dir.listFiles()) tam += fi.length(); ok(tam < 2.1 * Registro.TOPE, "el registro no crece sin límite");
+            Registro.borrar(); ok(Registro.leer(5).isEmpty(), "borrar el registro");
+        } catch (Exception err) { throw new AssertionError(err); }
         ok(Equipo.reposo(119999, 2) == 0 && Equipo.reposo(120000, 2) == 1 && Equipo.reposo(419999, 2) == 1 && Equipo.reposo(420000, 2) == 2 && Equipo.reposo(9999999, 0) == 0, "reposo de la pantalla: normal, tenue, negra, nunca");
         java.util.HashSet<Integer> zonas = new java.util.HashSet<Integer>(); boolean dentro = true; for (int i = 0; i < 60; i++) { float lx = Equipo.lugar(i, false), ly = Equipo.lugar(i, true); dentro &= lx >= 0 && lx < 1 && ly >= 0 && ly < 1; zonas.add((int) (lx * 4) * 4 + (int) (ly * 4)); } ok(dentro && zonas.size() == 16, "en una hora, la hora tenue pasa por toda la pantalla");
         for (final int tv : new int[]{0, 1, 2}) try {

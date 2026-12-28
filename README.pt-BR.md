@@ -8,7 +8,7 @@
 
 Você define a regra uma vez e a TV cumpre: avisa antes de acabar, mostra uma tela de "Volte em 2 horas" e só desbloqueia com o seu PIN. Para Android TV e Google TV. Sem conta e sem anúncios. Os dados ficam na TV, a menos que você ative o envio para o seu próprio servidor.
 
-> Versão 3.16, em testes. Em uma TCL com Google TV, a instalação, o bloqueio e a tela escurecida já foram vistos funcionando. O início automático também já funcionou nessa TV; falta confirmar que se mantém. Outros modelos não foram testados. As regras de tempo têm testes automáticos. O que cada versão trouxe: [CHANGELOG.md](CHANGELOG.md) (em espanhol).
+> Versão 3.17, em testes. Em uma TCL com Google TV, a instalação, o bloqueio e a tela escurecida já foram vistos funcionando. O início automático também já funcionou nessa TV; falta confirmar que se mantém. Outros modelos não foram testados. As regras de tempo têm testes automáticos. O que cada versão trouxe: [CHANGELOG.md](CHANGELOG.md) (em espanhol).
 
 ## Telas para crianças
 
@@ -45,6 +45,7 @@ Você define a regra uma vez e a TV cumpre: avisa antes de acabar, mostra uma te
 - **Informações no bloqueio:** contagem até desbloquear, a hora de voltar, o motivo e o horário permitido da semana, com o dia de hoje destacado. Sem horários definidos, mostra o que foi visto hoje.
 - **Cuida da tela:** após 2 minutos sem tocar no controle, o bloqueio fica preto com a hora fraca, que muda de lugar a cada minuto. Depois de mais 5 minutos fica preto total, e a edição completa põe a TV em espera (Android 9 ou posterior). Qualquer botão acende a tela. O tempo é ajustado em **Aparência**.
 - **Cronômetro na tela:** enquanto o YouTube está aberto, o tempo restante aparece no canto superior direito. Fica amarelo aos 5 minutos e vermelho no último. Também pode aparecer em todos os apps ou ser desativado.
+- **Registro de erros:** em **Sobre > Registro de erros** aparece o que o app fez, quando um alto-falante se conectou, se algo cobriu o bloqueio e por que a TV fechou o app. Também pode ser lido no celular, na mesma rede, no endereço mostrado nessa tela. Não guarda o PIN nem quais vídeos são vistos. Anota qual app estava aberto durante um bloqueio. Os textos estão em espanhol.
 - **PIN ou conta de matemática:** escolha em **Permissões e PIN > Acesso de adultos**. PIN para tudo, conta para desbloquear e PIN para as configurações, ou só conta. Há dois níveis: uma multiplicação, como no YouTube Kids, ou uma equação para maiores de 12 anos. Cada erro muda a conta. Com PIN ou conta, no terceiro erro é preciso esperar 5 minutos, mesmo desligando a TV.
 - **PIN ao ligar:** a TV começa bloqueada até um adulto digitar o PIN. Dá para pedir sempre, só ao reiniciar ou nunca. Depois de reiniciar, a tela aparece quando o Android termina de carregar os apps, não antes.
 - **SmartTube e TizenTube incluídos:** o limite do YouTube também vale para eles e o tempo é somado. YouTube Kids e Music ficam à parte no limite diário.
@@ -66,7 +67,7 @@ Você define a regra uma vez e a TV cumpre: avisa antes de acabar, mostra uma te
 
 ## Baixar
 
-| | [Direta](https://github.com/samueldedios/TV-Timer/raw/main/apk/TV-Timer-3.16-directa.apk) | [Completa](https://github.com/samueldedios/TV-Timer/raw/main/apk/TV-Timer-3.16.apk) |
+| | [Direta](https://github.com/samueldedios/TV-Timer/raw/main/apk/TV-Timer-3.17-directa.apk) | [Completa](https://github.com/samueldedios/TV-Timer/raw/main/apk/TV-Timer-3.17.apk) |
 |---|---|---|
 | Instalação | Na TV, sem computador | Com computador e `adb` |
 | Limites, hora de dormir, sessões, PIN e tempo extra | Sim | Sim |
@@ -85,7 +86,7 @@ O app se chamava Pausa TV. Desde a 3.0 ele tem outro identificador e outra assin
 
 ## Instalar a edição direta
 
-1. Na TV, abra `TV-Timer-3.16-directa.apk` com um gerenciador de arquivos.
+1. Na TV, abra `TV-Timer-3.17-directa.apk` com um gerenciador de arquivos.
 2. Abra o TV Timer, crie o PIN e entre em **Permissões e PIN**.
 3. Ative **Sobrepor a outros apps** e **Acesso ao uso**. Ative também **Continuar ativo em segundo plano** se a TV permitir. No Android 15 ou posterior, se aparecerem bloqueados, abra Configurações > Apps > TV Timer e escolha **Permitir configurações restritas**; se a TV não oferecer essa opção, use `configurar-tv`. O menu deve mostrar "Proteção ativa".
    Ou deixe o app fazer: **Dar permissões com um botão** dá as três e verifica.

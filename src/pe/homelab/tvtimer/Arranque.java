@@ -13,6 +13,10 @@ public class Arranque extends BroadcastReceiver {
         if (enciende && !Permisos.autoInicio(c)) return;
         if (Intent.ACTION_BOOT_COMPLETED.equals(i.getAction()) || String.valueOf(i.getAction()).endsWith("QUICKBOOT_POWERON")) { Control.de(c).hito("normal"); Control.de(c).avisoArranque(); }
         // La alarma de cada minuto no hace nada si el servicio sigue vivo.
-        if (i.getAction() != null || !Vigia.vivo) Vigia.iniciar(c);
+        if (i.getAction() != null || !Vigia.vivo) {
+            Control.de(c);
+            if (i.getAction() == null) Registro.problema("la alarma encontró el servicio detenido y lo inicia");
+            Vigia.iniciar(c);
+        }
     }
 }

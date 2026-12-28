@@ -38,18 +38,22 @@ public class Vigia extends Service implements Anfitrion {
             if (Build.VERSION.SDK_INT >= 26) Context.class.getMethod("startForegroundService", Intent.class).invoke(c, i);
             else c.startService(i);
         } catch (Exception e) {
-            Log.e("TVTimer", "vigia", e);
+            Registro.error("no se pudo iniciar el servicio", e);
             // Con "Mostrar sobre otras apps", Android sí permite abrir una pantalla propia en segundo plano.
             if (conPantalla && Permisos.superponer(c)) try {
                 c.startActivity(new Intent(c, Iniciar.class).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_NO_ANIMATION));
-            } catch (RuntimeException x) { Log.e("TVTimer", "iniciar", x); }
+            } catch (RuntimeException x) { Registro.error("tampoco desde una pantalla", x); }
         }
     }
 
+    private String fallo = "";
     private final Runnable ciclo = new Runnable() {
         @Override public void run() {
             h.postDelayed(this, 1000);
-            try { paso(); } catch (RuntimeException e) { Log.e("TVTimer", "vigia", e); }
+            try { paso(); fallo = ""; } catch (RuntimeException e) {
+                // El mismo error cada segundo se anota una vez.
+                if (!fallo.equals(String.valueOf(e))) { fallo = String.valueOf(e); Registro.error("ciclo", e); }
+            }
         }
     };
 
@@ -102,6 +106,7 @@ public class Vigia extends Service implements Anfitrion {
     @Override public void onCreate() {
         super.onCreate();
         control = Control.de(this);
+        Registro.nota("servicio creado");
         Repaso.programar(this);
         // Cada minuto comprueba que el servicio siga vivo, por si el sistema lo cerró en medio de un bloqueo.
         ((android.app.AlarmManager) getSystemService(ALARM_SERVICE)).setInexactRepeating(android.app.AlarmManager.ELAPSED_REALTIME,
@@ -112,7 +117,7 @@ public class Vigia extends Service implements Anfitrion {
         } catch (RuntimeException e) {
             // Desde Android 12 el sistema puede negarlo si reinicia el servicio en segundo plano.
             // En la edición completa, Accesibilidad sigue activa. En la directa se reintenta con la alarma.
-            Log.w("TVTimer", "respaldo no permitido ahora", e);
+            Registro.error("Android no permitió el servicio", e);
             stopSelf();
             return;
         }
@@ -126,7 +131,10 @@ public class Vigia extends Service implements Anfitrion {
         if (iniciado) ((android.app.NotificationManager) getSystemService(NOTIFICATION_SERVICE)).notify(1, aviso());
         return START_STICKY;
     }
+    @Override public void onTaskRemoved(Intent i) { Registro.problema("se quitó la app de las recientes"); }
+    @Override public void onTrimMemory(int n) { if (n >= 10) Registro.nota("el TV pide liberar memoria, nivel " + n); }
     @Override public void onDestroy() {
+        Registro.problema("servicio detenido");
         h.removeCallbacks(ciclo);
         if (iniciado) { vivo = false; control.guardar(); }
         control.soltar(this); super.onDestroy(); }
