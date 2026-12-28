@@ -8,7 +8,7 @@
 
 Tú pones la regla una vez y el TV la cumple: avisa antes de terminar, muestra una pantalla de "Vuelve en 2 horas" y solo se desbloquea con tu PIN. Para Android TV y Google TV. Sin cuenta y sin anuncios. Los datos se quedan en el TV, salvo que actives el envío a tu propio servidor.
 
-> Versión 3.2, en pruebas. Las reglas de tiempo tienen pruebas automáticas; aún no se ha validado en un TV real.
+> Versión 3.3, en pruebas. Las reglas de tiempo tienen pruebas automáticas; aún no se ha validado en un TV real.
 
 ## Pantallas para niños
 
@@ -27,7 +27,7 @@ Tú pones la regla una vez y el TV la cumple: avisa antes de terminar, muestra u
 | ![Entrada con PIN y resumen del día](docs/img/es/pin.png)<br>Entrada con PIN y resumen del día | ![Permisos y PIN](docs/img/es/permisos.png)<br>Permisos y PIN |
 | ![Inicio](docs/img/es/menu.png)<br>Inicio | ![Configuración rápida](docs/img/es/rapida.png)<br>Configuración rápida |
 | ![YouTube: sesión y descanso](docs/img/es/youtube.png)<br>YouTube: sesión y descanso | ![Hoy de un vistazo](docs/img/es/hoy.png)<br>Hoy de un vistazo |
-| ![Límite por app](docs/img/es/limites.png)<br>Límite por app | ![Tiempo extra con PIN](docs/img/es/n-extra.png)<br>Tiempo extra con PIN |
+| ![Límites por app, con sus íconos](docs/img/es/apps.png)<br>Límites por app, con sus íconos | ![Tiempo extra con PIN](docs/img/es/n-extra.png)<br>Tiempo extra con PIN |
 
 <sub>Las animaciones y el dibujo salen del código de la app; las demás pantallas son recreaciones con datos de ejemplo. No son capturas de un TV.</sub>
 
@@ -54,7 +54,7 @@ Tú pones la regla una vez y el TV la cumple: avisa antes de terminar, muestra u
 
 ## Descargar
 
-| | [Directa](https://github.com/samueldedios/TV-Timer/raw/main/apk/TV-Timer-3.2-directa.apk) | [Completa](https://github.com/samueldedios/TV-Timer/raw/main/apk/TV-Timer-3.2.apk) |
+| | [Directa](https://github.com/samueldedios/TV-Timer/raw/main/apk/TV-Timer-3.3-directa.apk) | [Completa](https://github.com/samueldedios/TV-Timer/raw/main/apk/TV-Timer-3.3.apk) |
 |---|---|---|
 | Instalación | En el TV, sin PC | Con una PC y `adb` |
 | Límites, dormir, sesiones, PIN y tiempo extra | Sí | Sí |
@@ -72,7 +72,7 @@ La app se llamaba Pausa TV. Desde la 3.0 tiene otro identificador y otra firma, 
 
 ## Instalar la edición directa
 
-1. En el TV, abre `TV-Timer-3.2-directa.apk` con un administrador de archivos.
+1. En el TV, abre `TV-Timer-3.3-directa.apk` con un administrador de archivos.
 2. Abre TV Timer, crea el PIN y entra a **Permisos y PIN**.
 3. Activa **Mostrar sobre otras apps** y **Acceso a uso**. Activa también **Seguir activa en segundo plano** si tu TV lo permite. En Android 15 o posterior, si salen bloqueados, abre Ajustes > Apps > TV Timer y elige **Permitir ajustes restringidos**; si el TV no ofrece esa opción, usa `configurar-tv`. El menú debe decir "Protección activa".
 4. Prueba con **YouTube: sesión y descanso > Probar bloqueo de 1 minuto**.
@@ -80,11 +80,11 @@ La app se llamaba Pausa TV. Desde la 3.0 tiene otro identificador y otra firma, 
 
 ### Que se inicie en segundos al encender un TCL
 
-Los TCL traen **Safety Guard**, que puede impedir que otras apps se inicien solas. Haz los pasos en orden y prueba después de cada uno:
+Los TCL traen **Protector de Seguridad** (Safety Guard), que puede impedir que otras apps se inicien solas. Haz los pasos en orden y prueba después de cada uno:
 
 1. **Quick start.** En el TV, activa **Ajustes > Sistema > Energía > Quick start** (inicio rápido). El TV queda en espera al apagarlo y TV Timer se bloquea en ese momento, así que la pantalla ya está puesta al encenderlo. Gasta algo más de energía en espera.
-2. **Safety Guard.** Abre **Permisos y PIN > Iniciar al encender el TV > Abrir Safety Guard**. Entra a **Permission Shield > Auto Launch Permission**, apaga **Auto Manager** y permite TV Timer. Hace falta para cuando se corta la luz y para que el TV no cierre la app.
-3. **Si esa opción no aparece**, ejecuta `configurar-inicio` desde una PC con `adb`. Según otros usuarios, en unos TCL el permiso se conserva y en otros se pierde al reiniciar.
+2. **Protector de Seguridad.** Abre **Permisos y PIN > Iniciar al encender el TV > Abrir Protector de Seguridad**. Entra a los permisos, busca el inicio automático (Auto Launch), apaga la gestión automática y permite TV Timer. Hace falta para cuando se corta la luz y para que el TV no cierre la app.
+3. **Si esa opción no aparece, dalo sin PC.** En el TV activa **Opciones de desarrollador > Depuración USB**, vuelve a esa misma pantalla de TV Timer, pulsa **Dar el permiso ahora, sin PC** y elige **Permitir siempre**. Después desactiva la depuración. La app solo se conecta a este mismo TV. También puedes ejecutar `configurar-inicio` desde una PC. Según otros usuarios, en unos TCL el permiso se conserva y en otros se pierde al reiniciar.
 4. **Servidor en casa.** Si el permiso se pierde, un contenedor puede abrir TV Timer cuando el TV se enciende, sin `adb`. Está en [servidor/README.md](servidor/README.md#abrir-tv-timer-al-encender-el-tv).
 
 Como respaldo, la app también programa un repaso cada 15 minutos. **Permisos y PIN** muestra si el último reinicio funcionó.

@@ -21,7 +21,7 @@ public class Temprano extends BroadcastReceiver {
             @Override public void run() {
                 long pasado = SystemClock.elapsedRealtime() - inicio;
                 boolean listo = abierto(c);
-                if (listo) { Control.de(c.getApplicationContext()).avisoArranque(); Vigia.iniciar(c.getApplicationContext()); }
+                if (listo) { Control k = Control.de(c.getApplicationContext()); k.hito("temprano"); k.avisoArranque(); Vigia.iniciar(c.getApplicationContext()); }
                 if (!cerrado && (listo || pasado > 8000)) { cerrado = true; r.finish(); }
                 if (!listo && pasado < 60000) h.postDelayed(this, 200);
             }

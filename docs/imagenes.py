@@ -75,7 +75,20 @@ def pantallas(carpeta):
                f'<div style="font-family:N;display:flex;align-items:center"><span style="font-size:40px;padding:0 8px">18:48</span><span class="g" style="font-size:19px;padding:0 8px">{fecha}</span></div>'
                f'<img style="width:270px;height:155px" src="data:image/png;base64,{CANDADO}"><div style="display:flex;margin-top:12px">{celda("•")}{celda("•")}{celda("4", True)}{celda("")}</div>'
                f'<div class="g" style="font-size:16px;padding:6px 0 10px">{S["ayuda_pin"]}</div><div class="g" style="font-size:14px;padding:6px">{S["mas_usadas"]}</div><div style="display:flex">{app("YouTube", 40)}{app("Netflix", 18)}{app("Disney+", 7)}</div></div>')
+    # Los íconos son inventados: en el TV salen los de cada app instalada.
+    ico = lambda l, c, n=46: f'<div style="width:{n}px;height:{n}px;border-radius:{n * .24}px;background:{c};color:#fff;font:700 {n * .5}px Rubik,Roboto;display:flex;align-items:center;justify-content:center;flex:none">{l}</div>'
+    def tarj(l, c, n, s, b=None, foco=False, no=False):
+        k = "#48606E" if foco else "#FF9B85" if no else "#FFC857" if b is not None else "#B9CCD8"
+        return (f'<div class="{"foco" if foco else ""}" style="height:138px;border-radius:14px;background:#1A3141;padding:12px 10px 8px;display:flex;flex-direction:column;align-items:center;min-width:0">{ico(l, c)}'
+                f'<div style="font-size:14px;font-weight:500;height:40px;display:flex;align-items:flex-start;text-align:center;line-height:17px;padding-top:2px">{n}</div><div style="font-size:13px;color:{k};white-space:nowrap">{s}</div>'
+                + (f'<div class="b" style="height:6px;width:100%;margin:5px 0 0"><i style="width:{b * 100}%;height:6px{";background:#FF9B85" if no else ""}"></i></div>' if b is not None else "") + "</div>")
+    rej = lambda *x: f'<div style="display:grid;grid-template-columns:repeat(4,1fr);gap:10px">{"".join(x)}</div>'
+    tit = lambda s, m=12: f'<div class="s" style="margin-top:{m}px">{s}</div>'
+    cuad = ('<div style="align-self:stretch;height:484px">' + tit(S["s_con"], 0) + rej(tarj("Y", "#E5484D", "YouTube", x("r_quedan", dur(20)), .67, True), tarj("P", "#3E63DD", "Películas", dur(90), 0), tarj("J", "#30A46C", "Juegos", S["bloqueada"], 1, no=True), tarj("A", "#8E8C99", "Ajustes", S["bloqueada"], 1, no=True))
+            + tit(S["mas_usadas"]) + rej(tarj("D", "#6E56CF", "Dibujos", dur(18)), tarj("M", "#F76808", "Música", dur(7))) + tit(S["s_todas"]) + rej(tarj("N", "#0091FF", "Navegador", S["sin_limite"]), tarj("E", "#12A594", "Explorador", S["sin_limite"]), tarj("T", "#AB4ABA", "Tienda", S["sin_limite"]), tarj("G", "#978365", "Guía", S["sin_limite"])) + "</div>")
+    med = lambda a, b: f'<div class="m">{a}</div><div class="n">{b}</div>'
     return {
+        "apps": paneles(S["limites_app"], S["d_apps"], cuad, med(S["s_con"], 4) + med(S["usado_hoy"], dur(65))),
         "pin": paneles(S["pin_ingresa"], S["d_pin"], entrada, lado, False),
         "menu": paneles("TV Timer", S["d_menu"], '<div class="c">' + ficha("hoy", S["f_hoy"], dur(65)) + ficha("unamas", S["una_mas_t"]) + ficha("bloquear", S["f_bloquear"])
                 + ficha("youtube", "YouTube", "30 / 120 min", True) + ficha("apps", S["f_apps"], pl("con_limite", 3)) + ficha("tv", S["f_tv"], dur(120))
