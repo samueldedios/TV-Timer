@@ -8,7 +8,7 @@
 
 Você define a regra uma vez e a TV cumpre: avisa antes de acabar, mostra uma tela de "Volte em 2 horas" e só desbloqueia com o seu PIN. Para Android TV e Google TV. Sem conta e sem anúncios. Os dados ficam na TV, a menos que você ative o envio para o seu próprio servidor.
 
-> Versão 3.8, em testes. As regras de tempo têm testes automáticos, mas o app ainda não foi validado em uma TV real.
+> Versão 3.9, em testes. As regras de tempo têm testes automáticos, mas o app ainda não foi validado em uma TV real.
 
 ## Telas para crianças
 
@@ -62,7 +62,7 @@ Você define a regra uma vez e a TV cumpre: avisa antes de acabar, mostra uma te
 
 ## Baixar
 
-| | [Direta](https://github.com/samueldedios/TV-Timer/raw/main/apk/TV-Timer-3.8-directa.apk) | [Completa](https://github.com/samueldedios/TV-Timer/raw/main/apk/TV-Timer-3.8.apk) |
+| | [Direta](https://github.com/samueldedios/TV-Timer/raw/main/apk/TV-Timer-3.9-directa.apk) | [Completa](https://github.com/samueldedios/TV-Timer/raw/main/apk/TV-Timer-3.9.apk) |
 |---|---|---|
 | Instalação | Na TV, sem computador | Com computador e `adb` |
 | Limites, hora de dormir, sessões, PIN e tempo extra | Sim | Sim |
@@ -80,7 +80,7 @@ O app se chamava Pausa TV. Desde a 3.0 ele tem outro identificador e outra assin
 
 ## Instalar a edição direta
 
-1. Na TV, abra `TV-Timer-3.8-directa.apk` com um gerenciador de arquivos.
+1. Na TV, abra `TV-Timer-3.9-directa.apk` com um gerenciador de arquivos.
 2. Abra o TV Timer, crie o PIN e entre em **Permissões e PIN**.
 3. Ative **Sobrepor a outros apps** e **Acesso ao uso**. Ative também **Continuar ativo em segundo plano** se a TV permitir. No Android 15 ou posterior, se aparecerem bloqueados, abra Configurações > Apps > TV Timer e escolha **Permitir configurações restritas**; se a TV não oferecer essa opção, use `configurar-tv`. O menu deve mostrar "Proteção ativa".
 4. Teste em **YouTube: sessão e pausa > Testar bloqueio de 1 minuto**.

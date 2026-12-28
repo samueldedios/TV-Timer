@@ -117,6 +117,8 @@ public class Prueba {
         q.bloquear(M); ok(q.total == M, "la barra usa la duracion real del bloqueo");
         r = nueva(); r.sinUso = true; ok(r.decidir(lunes(10), "", false) == Reglas.MANIPULADO, "sin acceso a uso: bloquea el TV");
         r.extra(Reglas.MANIPULADO, "", -1, lunes(10)); ok(r.decidir(lunes(11), "", false) == Reglas.LIBRE, "un adulto puede entrar a repararlo");
+        ok(Equipo.iniciaSola("Uid mode: X: allow\nAUTO_START: allow; time=+1s") && Equipo.iniciaSola("APP_AUTO_START: allow") && !Equipo.iniciaSola("AUTO_START: ignore\nASSOC_START: allow"), "permiso de inicio del TCL");
+        ok(Equipo.permisosInicio("CAMERA: allow\nAUTO_START: ignore; rejectTime=+2m\nASSOC_START: allow").equals("AUTO_START ignore, ASSOC_START allow") && Equipo.permisosInicio("").equals("-"), "resumen de permisos de inicio");
         Intentos n = new Intentos(); n.mal(1000); n.mal(1000); ok(n.espera(1000) == 0 && n.quedan() == 1, "2 errores: sin espera");
         n.mal(1000); ok(n.espera(1000) == 300 && n.espera(1000 + 299000) == 1 && n.espera(1000 + 300000) == 0, "al tercer error, 5 minutos"); for (int i = 0; i < 3; i++) n.mal(400000); ok(n.espera(400000) == 300, "otros 3 errores, otros 5 minutos");
         Intentos n2 = new Intentos(); n2.retomar(1000000, 880000, 50); ok(n2.espera(50) == 120, "la espera sigue tras reiniciar el TV"); n2 = new Intentos(); n2.retomar(1000000, 5, 0); ok(n2.espera(0) == 300, "con la hora atrasada no pasa de 5 minutos"); n2 = new Intentos(); n2.retomar(1000, 2000, 0); ok(n2.espera(0) == 0, "una espera vencida no vuelve");

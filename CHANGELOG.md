@@ -2,12 +2,20 @@
 
 Todas son del 27 de diciembre de 2026 y son versiones de prueba. La **directa** se instala desde el TV; la **completa**, con `adb`.
 
+## 3.9
+
+- "Dar el permiso ahora, sin PC" guarda los permisos en disco al momento, para que no se pierdan al desenchufar el TV, y agrega ASSOC_START, que piden algunos TCL.
+- Muestra cómo estaba el permiso antes y después, y avisa si el TV lo quitó al reiniciar.
+- `configurar-inicio` hace lo mismo desde una PC.
+
+APK: [completa](apk/TV-Timer-3.9.apk), [directa](apk/TV-Timer-3.9-directa.apk)
+
 ## 3.8
 
 - Tres errores de PIN o de operación bloquean los intentos por 5 minutos, con cuenta regresiva.
 - Corrige que apagar el TV o cerrar la app borraba la espera.
 
-APK: [completa](apk/TV-Timer-3.8.apk), [directa](apk/TV-Timer-3.8-directa.apk)
+APK: [completa](apk/anteriores/TV-Timer-3.8.apk), [directa](apk/anteriores/TV-Timer-3.8-directa.apk)
 
 ## 3.7
 
