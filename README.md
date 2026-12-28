@@ -8,7 +8,7 @@
 
 Tú pones la regla una vez y el TV la cumple: avisa antes de terminar, muestra una pantalla de "Vuelve en 2 horas" y solo se desbloquea con tu PIN. Para Android TV y Google TV. Sin cuenta y sin anuncios. Los datos se quedan en el TV, salvo que actives el envío a tu propio servidor.
 
-> Versión 3.35, en pruebas. En un TCL con Google TV se ha visto funcionar la instalación, el bloqueo y la pantalla atenuada. El inicio automático también funciona en ese TV y el bloqueo se mantiene; falta probar un corte de luz. No se han probado otros modelos. Las reglas de tiempo tienen pruebas automáticas. Qué trajo cada versión: [CHANGELOG.md](CHANGELOG.md).
+> Versión 3.36, en pruebas. En un TCL con Google TV se ha visto funcionar la instalación, el bloqueo y la pantalla atenuada. El inicio automático también funciona en ese TV y el bloqueo se mantiene; falta probar un corte de luz. No se han probado otros modelos. Las reglas de tiempo tienen pruebas automáticas. Qué trajo cada versión: [CHANGELOG.md](CHANGELOG.md).
 
 ## Pantallas para niños
 
@@ -61,6 +61,14 @@ Se maneja desde el celular o la PC, sin tocar el TV y sin instalar nada: la pág
 2. Escanea el código QR con el celular, en la misma red, y elige tu usuario y crea una contraseña de 8 caracteres o más. El usuario queda fijo al entrar; se cambia en **Reglas** o en el TV.
 3. Ponle nombre al TV en **Control web > Nombre del TV**, por ejemplo «TV Sala». Desde entonces lo abres con `http://tv-sala.local:8787`, aunque cambie la IP. Guarda esa dirección en favoritos: la sesión dura 30 días y se renueva con el uso.
 
+**Informe en PDF.** En **Estadísticas**, elige el periodo y pulsa **Informe en PDF**. Son hasta 9 láminas para ver o comentar en familia: lo principal, tiempo por día, apps, horas, días de la semana, bloqueos y tres preguntas para conversar. Se arma en tu navegador; ningún dato sale de tu red.
+
+![Informe en PDF: portada, lo principal y tiempo por día](docs/img/es/informe.png)
+
+**Copia del historial.** El detalle se guarda 31 días y el resumen de cada día, 3 años. En **Historial > Copia del historial**, **Exportar** descarga un archivo e **Importar** lo suma al TV: sirve si reinstalas la app o cambias de TV. Los días repetidos no se duplican. No incluye las capturas.
+
+**Apagar el TV.** Lo deja en espera, como el botón del control. En la edición directa necesita la Depuración USB activada, igual que reiniciar. Para prenderlo se usa el control.
+
 **Si olvidas la contraseña**, en el TV entra a **Control web > Olvidé la contraseña** y pulsa OK dos veces. Se borran el usuario, la contraseña y las sesiones, y aparece un código para crear otros. Las reglas y el historial no cambian.
 
 **Si el nombre no abre**, usa la IP que muestra el TV. Pasa en celulares con un Android antiguo, o si el celular y el TV están en redes separadas. También puedes crear el nombre en tu router; en MikroTik: `/ip dns static add name=tv-sala.lan address=192.168.1.50`, con la IP del TV reservada. La app acepta los finales `.local`, `.lan` y `.home.arpa`.
@@ -109,7 +117,7 @@ Se maneja desde el celular o la PC, sin tocar el TV y sin instalar nada: la pág
 
 ## Descargar
 
-| | [Directa](https://github.com/samueldedios/TV-Timer/raw/main/apk/TV-Timer-3.35-directa.apk) | [Completa](https://github.com/samueldedios/TV-Timer/raw/main/apk/TV-Timer-3.35.apk) |
+| | [Directa](https://github.com/samueldedios/TV-Timer/raw/main/apk/TV-Timer-3.36-directa.apk) | [Completa](https://github.com/samueldedios/TV-Timer/raw/main/apk/TV-Timer-3.36.apk) |
 |---|---|---|
 | Instalación | En el TV, sin PC | Con una PC y `adb` |
 | Límites, dormir, sesiones, PIN y tiempo extra | Sí | Sí |
@@ -128,7 +136,7 @@ La app se llamaba Pausa TV. Desde la 3.0 tiene otro identificador y otra firma, 
 
 ## Instalar la edición directa
 
-1. En el TV, abre `TV-Timer-3.35-directa.apk` con un administrador de archivos.
+1. En el TV, abre `TV-Timer-3.36-directa.apk` con un administrador de archivos.
 2. Abre TV Timer, crea el PIN y entra a **Permisos y PIN**.
 3. Activa **Mostrar sobre otras apps** y **Acceso a uso**. Activa también **Seguir activa en segundo plano** si tu TV lo permite. En Android 15 o posterior, si salen bloqueados, abre Ajustes > Apps > TV Timer y elige **Permitir ajustes restringidos**; si el TV no ofrece esa opción, usa `configurar-tv`. El menú debe decir "Protección activa".
    O deja que la app lo haga: **Dar permisos con un botón** da los tres y los comprueba.

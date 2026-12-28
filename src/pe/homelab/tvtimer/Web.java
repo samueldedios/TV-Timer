@@ -28,8 +28,11 @@ import java.util.regex.Pattern;
 final class Web {
     static final int PUERTO = 8787, MAX_CABECERA = 8192, MAX_CUERPO = 16384;
 
+    /** Un historial importado; solo con sesión. Tres años caben en menos de 2 MB. */
+    static final int MAX_ARCHIVO = 6 << 20;
+
     /** Tiempo total para recibir una petición; corta a quien la manda gota a gota. */
-    static final long PLAZO = 8000;
+    static final long PLAZO = 8000, PLAZO_ARCHIVO = 60000;
 
     interface Fuente {
         /** Un archivo de la página, o null si no existe. */
@@ -60,6 +63,9 @@ final class Web {
         final byte[] datos;
         String cookie;
 
+        /** Con este nombre, el navegador lo descarga en lugar de mostrarlo. */
+        String archivo;
+
         /** Las imágenes no cambian: el navegador puede guardarlas. */
         boolean guardable;
 
@@ -86,7 +92,9 @@ final class Web {
         PAGINA.put("app.css", "text/css; charset=utf-8");
         PAGINA.put("cifrado.js", "text/javascript; charset=utf-8");
         PAGINA.put("textos.js", "text/javascript; charset=utf-8");
+        PAGINA.put("informe.js", "text/javascript; charset=utf-8");
         PAGINA.put("app.js", "text/javascript; charset=utf-8");
+        PAGINA.put("portada.png", "image/png");
         PAGINA.put("nunito.ttf", "font/ttf");
         PAGINA.put("icono.png", "image/png");
     }
@@ -163,6 +171,8 @@ final class Web {
             c.setSoTimeout(3000);
             Peticion q = Peticion.leer(c.getInputStream(), c.getInetAddress().getHostAddress());
             Respuesta r;
+            // El cuerpo grande de un archivo solo se lee si quien lo manda ya entró.
+            if (q != null && !q.leerCuerpo(c.getInputStream(), traeArchivo(q))) q = null;
             try {
                 r = q == null ? Respuesta.error(400, "peticion") : responder(q);
             } catch (Exception e) {
@@ -179,6 +189,12 @@ final class Web {
                 /* ya estaba */
             }
         }
+    }
+
+    private boolean traeArchivo(Peticion q) {
+        return q.ruta.equals("/api/importar")
+                && "1".equals(q.cabecera("x-tvtimer"))
+                && acceso.valida(q.cookie(COOKIE), fuente.reloj());
     }
 
     private Respuesta responder(Peticion q) throws Exception {
@@ -318,6 +334,10 @@ final class Web {
         c.append("Cache-Control: ")
                 .append(r.guardable ? "private, max-age=86400" : "no-store")
                 .append("\r\n");
+        if (r.archivo != null) {
+            c.append("Content-Disposition: attachment; filename=\"").append(r.archivo);
+            c.append("\"\r\n");
+        }
         if (r.cookie != null) c.append("Set-Cookie: ").append(r.cookie).append("\r\n");
         c.append("Connection: close\r\n\r\n");
         o.write(c.toString().getBytes(StandardCharsets.UTF_8));
@@ -358,15 +378,22 @@ final class Web {
                             l[n].substring(d + 1).trim());
                 }
             }
-            String largo = q.cabecera("content-length");
-            if (largo == null) return q;
-            if (!largo.matches("\\d{1,6}") || Integer.parseInt(largo) > MAX_CUERPO) return null;
+            return q;
+        }
+
+        /** Falso si es demasiado grande, tarda demasiado o llega cortado. */
+        boolean leerCuerpo(InputStream i, boolean archivo) throws IOException {
+            String largo = cabecera("content-length");
+            if (largo == null) return true;
+            int max = archivo ? MAX_ARCHIVO : MAX_CUERPO;
+            if (!largo.matches("\\d{1,8}") || Integer.parseInt(largo) > max) return false;
+            long fin = System.nanoTime() + (archivo ? PLAZO_ARCHIVO : PLAZO) * 1000000;
             byte[] c = new byte[Integer.parseInt(largo)];
             for (int n = 0, k; n < c.length; n += k) {
-                if (System.nanoTime() > fin || (k = i.read(c, n, c.length - n)) < 0) return null;
+                if (System.nanoTime() > fin || (k = i.read(c, n, c.length - n)) < 0) return false;
             }
-            q.cuerpo = new String(c, StandardCharsets.UTF_8);
-            return q;
+            cuerpo = new String(c, StandardCharsets.UTF_8);
+            return true;
         }
 
         String cabecera(String n) {

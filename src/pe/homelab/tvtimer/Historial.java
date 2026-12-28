@@ -10,6 +10,8 @@ import java.io.IOException;
 import java.io.InputStreamReader;
 import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
+import java.util.Collections;
+import java.util.Comparator;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -100,10 +102,13 @@ final class Historial {
     }
 
     synchronized void guardar() {
-        if (dia == Long.MIN_VALUE) return;
-        File f = archivo(dia), n = new File(carpeta, "nuevo.tmp");
+        if (dia != Long.MIN_VALUE) escribir(dia, hoy);
+    }
+
+    private void escribir(long d, List<Tramo> l) {
+        File f = archivo(d), n = new File(carpeta, "nuevo.tmp");
         StringBuilder b = new StringBuilder();
-        for (Tramo x : hoy) {
+        for (Tramo x : l) {
             b.append(x.desde).append('\t').append(x.hasta).append('\t').append(x.tipo);
             b.append('\t').append(x.app).append('\t').append(x.titulo).append('\t');
             b.append(x.canal).append('\t');
@@ -138,6 +143,37 @@ final class Historial {
             c.fotos.addAll(x.fotos);
             n.add(c);
         }
+        return n;
+    }
+
+    /**
+     * Agrega a un día los ratos que no se cruzan con los que ya hay. Repetirlo no cambia nada, así
+     * que un archivo se puede importar dos veces. Devuelve cuántos agregó.
+     */
+    synchronized int unir(long d, List<Tramo> nuevos) {
+        List<Tramo> l = d == dia ? hoy : leer(d), ya = new ArrayList<Tramo>(l);
+        int n = 0;
+        for (Tramo x : nuevos) {
+            boolean libre = l.size() < TOPE_TRAMOS && x.dura() >= MINIMO;
+            for (int i = 0; libre && i < ya.size(); i++) {
+                libre = x.hasta <= ya.get(i).desde || x.desde >= ya.get(i).hasta;
+            }
+            if (!libre) continue;
+            x.titulo = limpio(x.titulo);
+            x.canal = limpio(x.canal);
+            l.add(x);
+            n++;
+        }
+        if (n == 0) return 0;
+        Collections.sort(
+                l,
+                new Comparator<Tramo>() {
+                    @Override
+                    public int compare(Tramo a, Tramo b) {
+                        return a.desde < b.desde ? -1 : a.desde > b.desde ? 1 : 0;
+                    }
+                });
+        escribir(d, l);
         return n;
     }
 

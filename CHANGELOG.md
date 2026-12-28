@@ -2,12 +2,21 @@
 
 Son del 27 y 28 de diciembre de 2026 y son versiones de prueba. La **directa** se instala desde el TV; la **completa**, con `adb`.
 
+## 3.36
+
+- **Informe en PDF para los padres:** en la web, **Estadísticas > Informe en PDF**. Láminas con lo principal, el tiempo por día, las apps, las horas, la semana, los bloqueos y preguntas para conversar. Se arma en el navegador, sin enviar datos a ningún lado.
+- **Copia del historial:** exportar e importar desde **Historial**. Los días que ya están no se duplican.
+- **Histórico de 3 años:** el resumen de cada día se conserva cuando el detalle vence a los 31 días. Las estadísticas muestran también 90 días y 1 año.
+- **Apagar el TV** desde la web, también en la edición directa: queda en espera. Usa la depuración del propio TV. Antes solo la completa podía apagar la pantalla.
+
+APK: [completa](apk/TV-Timer-3.36.apk), [directa](apk/TV-Timer-3.36-directa.apk)
+
 ## 3.35
 
 - **Olvidé la contraseña:** en el TV, dentro de **Control web** y detrás del PIN, un botón borra el usuario y la contraseña de la web y muestra el código para crear otros. Pide OK dos veces.
 - Cierra todas las sesiones y quita la espera de 5 minutos por errores. Las reglas, el historial y el nombre del TV se conservan.
 
-APK: [completa](apk/TV-Timer-3.35.apk), [directa](apk/TV-Timer-3.35-directa.apk)
+APK: [completa](apk/anteriores/TV-Timer-3.35.apk), [directa](apk/anteriores/TV-Timer-3.35-directa.apk)
 
 ## 3.34
 

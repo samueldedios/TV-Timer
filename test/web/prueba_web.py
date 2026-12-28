@@ -105,7 +105,7 @@ st = json.loads(pide("/api/estadisticas?dias=31", galleta=s1)[2])
 ok(len(st["dias"]) == 31 and sum(st["horas"]) == sum(sum(d["apps"].values()) for d in st["dias"]), "las horas suman lo mismo que los dias")
 ok(json.loads(pide(f"/api/historial?dia={e['dia']}", galleta=s1)[2])["tramos"], "historial de hoy")
 ok(pide(f"/api/captura?id={e['foto']}", galleta=s1)[2][:2] == b"\xff\xd8" and pide("/api/icono?app=demo.cuentos", galleta=s1)[2][:4] == b"\x89PNG", "imagenes")
-ok(all(pide("/api/" + x, galleta=s1)[0] in (400, 404) for x in ["captura?id=../../x", "captura?id=", "icono?app=../x", "historial?dia=x", "historial", "estadisticas?dias=99", "estadisticas?dias=-1", "nada"]), "parametros raros")
+ok(all(pide("/api/" + x, galleta=s1)[0] in (400, 404) for x in ["captura?id=../../x", "captura?id=", "icono?app=../x", "historial?dia=x", "historial", "estadisticas?dias=1000", "estadisticas?dias=-1", "nada"]), "parametros raros")
 ok(all(pide("/api/orden", x, s1)[0] == 400 for x in ["{" * 5000, "[" * 9000, "{", "nada"]), "JSON roto o muy anidado")
 # Contador del día en cero, sin perder estadísticas
 a, sa = json.loads(pide("/api/estado", galleta=s1)[2]), pide("/api/estadisticas?dias=31", galleta=s1)[2]
@@ -136,6 +136,35 @@ z = json.loads(pide("/api/pase", {}, s1)[2])
 c, cab, _ = pide("/api/usar-pase", z)
 ok(c == 200 and pide("/api/estado", galleta=galleta(cab))[0] == 200 and pide("/api/usar-pase", z)[0] == 403, "pase: abre sesion una sola vez")
 ok(pide("/api/usar-pase", {"pase": "0" * 64})[0] == 403, "pase: uno inventado no sirve")
+# Copia del historial
+c, cab, b = pide("/api/exportar", galleta=s1)
+copia = json.loads(b)
+ok(c == 200 and 'filename="historial-' in cab and copia["formato"] == "tvtimer-historial" and len(copia["dias"]) == 28, "exportar: todos los dias con uso, como descarga")
+ok(pide("/api/exportar")[0] == 401 and pide("/api/importar", copia)[0] in (0, 400, 401), "copia: exige sesion")
+imp = lambda x: (lambda r: (r[0], json.loads(r[2])))(pide("/api/importar", x, s1))
+antes = pide("/api/estadisticas?dias=31", galleta=s1)[2]
+ok(imp(copia) == (200, {"nuevos": 0, "completados": 0, "iguales": 28}) and pide("/api/estadisticas?dias=31", galleta=s1)[2] == antes, "importar lo mismo no cambia nada")
+pide("/api/orden", {"que": "borrarHistorial"}, s1)
+ok(not json.loads(pide("/api/exportar", galleta=s1)[2])["dias"], "borrar deja la copia vacia")
+r = imp(copia)
+igual = lambda a, b: all(json.loads(a)[k] == json.loads(b)[k] for k in ("dias", "horas", "nombres", "canales"))
+ok(r[1]["nuevos"] == 28 and igual(pide("/api/estadisticas?dias=31", galleta=s1)[2], antes), "importar en un TV vacio lo recupera entero")
+hoy = copia["dias"][-1]["dia"]
+viejo = {**copia, "nombres": {"app.vieja": 'Mi "app" <b>'}, "dias": [{"dia": hoy - k, "apps": {"app.vieja": 3600000}, "horas": [0] * 20 + [3600000] + [0] * 3, "bloqueos": 1} for k in range(40, 400)]}
+r, st = imp(viejo), json.loads(pide("/api/estadisticas?dias=365", galleta=s1)[2])
+ok(r[1]["nuevos"] == 360 and st["nombres"]["app.vieja"] == "Mi app b" and sum("app.vieja" in d["apps"] for d in st["dias"]) == 325, "importar dias de hace un anio, con el nombre de una app que ya no esta")
+menos = {**viejo, "dias": [{**viejo["dias"][0], "apps": {"app.vieja": 60000}}, {**viejo["dias"][1], "apps": {"app.vieja": 7200000}}]}
+ok(imp(menos)[1] == {"nuevos": 0, "completados": 1, "iguales": 1}, "importar: de un dia repetido queda el que tiene mas tiempo")
+foto_ = pide("/api/exportar", galleta=s1)[2]
+def mal(f):
+    x = json.loads(json.dumps(copia)); f(x); return imp(x)[0]
+malos = [lambda x: x.update(formato="otro"), lambda x: x.update(version=9), lambda x: x["dias"][0].update(dia="1"), lambda x: x["dias"][0].update(horas=[1]), lambda x: x["dias"][3]["apps"].update({"../x": 1}),
+         lambda x: x["dias"][3]["apps"].update({"a": -5}), lambda x: x["dias"][3]["apps"].update({"a": 9e9}), lambda x: x["dias"][27]["tramos"][0].__setitem__(0, 5), lambda x: x["dias"][27]["tramos"][0].__setitem__(2, "z"), lambda x: x.pop("nombres")]
+ok(all(mal(f) == 400 for f in malos) and all(imp(x)[0] == 400 for x in ["{", "[]", "[" * 90000, '{"formato":' * 9000]) and pide("/api/exportar", galleta=s1)[2] == foto_, "importar un archivo malo no cambia nada")
+ok(pide("/api/estadisticas?dias=31&antes=31", galleta=s1)[0] == 200 and pide("/api/estadisticas?dias=31&antes=-1", galleta=s1)[0] == 400, "estadisticas del periodo anterior")
+# Apagar
+ok(pide("/api/apagar", {})[0] == 401 and pide("/api/apagar", {}, s1)[0] == 200 and est()["enUso"] is False, "apagar: deja el TV en espera")
+manda("encendido")
 # Reinicio
 ok(pide("/api/reiniciar", {})[0] == 401 and pide("/api/reiniciar", {}, s1, marca=False)[0] == 403 and pide("/api/reiniciar", galleta=s1)[0] == 404, "reiniciar: exige sesion, cabecera y POST")
 ok(json.loads(pide("/api/reiniciar", {}, s1)[2])["error"] == "sin_adb", "reiniciar: avisa si la depuracion esta apagada")

@@ -10,6 +10,7 @@ import android.os.SystemClock;
 import android.provider.Settings;
 
 import java.io.ByteArrayOutputStream;
+import java.io.File;
 import java.io.IOException;
 import java.io.InputStream;
 import java.net.InetAddress;
@@ -35,7 +36,11 @@ final class Mando implements Web.Fuente, Ordenes.Aparato, Mandos.Imagenes {
 
     Mando(final Control control) {
         this.control = control;
-        ordenes = new Ordenes(control.reglas, this);
+        ordenes =
+                new Ordenes(
+                        control.reglas,
+                        this,
+                        new Historico(new File(control.contexto.getFilesDir(), "historico.tsv")));
         acceso =
                 new Acceso(
                         new Acceso.Almacen() {
@@ -50,6 +55,16 @@ final class Mando implements Web.Fuente, Ordenes.Aparato, Mandos.Imagenes {
                                 e.putString(k, v).apply();
                             }
                         });
+    }
+
+    /** Una vez al día y al empezar, en otro hilo: guarda el resumen de los días terminados. */
+    void archivar(final long hoy, final long zona) {
+        new Thread("historico") {
+            @Override
+            public void run() {
+                ordenes.archivar(control.historial, hoy, zona);
+            }
+        }.start();
     }
 
     boolean activo() {
@@ -211,7 +226,9 @@ final class Mando implements Web.Fuente, Ordenes.Aparato, Mandos.Imagenes {
                 };
         // Leer un mes de historial o una imagen no debe detener la pantalla.
         boolean aparte = !escribe && !ruta.equals("estado") && !ruta.equals("ajustes");
-        if (aparte || ruta.equals("reiniciar")) return c.call();
+        boolean espera =
+                ruta.equals("reiniciar") || ruta.equals("apagar") || ruta.equals("importar");
+        if (aparte || espera) return c.call();
         FutureTask<Web.Respuesta> f = new FutureTask<Web.Respuesta>(c);
         control.principal.post(f);
         try {
@@ -257,25 +274,75 @@ final class Mando implements Web.Fuente, Ordenes.Aparato, Mandos.Imagenes {
      */
     @Override
     public Web.Respuesta reiniciar() {
-        if (Settings.Global.getInt(
-                        control.contexto.getContentResolver(), Settings.Global.ADB_ENABLED, 0)
-                != 1) {
-            return Web.Respuesta.error(409, "sin_adb");
-        }
+        if (!depura()) return Web.Respuesta.error(409, "sin_adb");
         if (!reiniciando.compareAndSet(false, true)) return Web.Respuesta.json(200, "{}");
-        Adb a = null;
+        Adb a;
         try {
-            a = control.adb();
-            a.conectar(5555, 15000);
+            a = conectar();
         } catch (Exception e) {
-            if (a != null) a.cerrar();
             reiniciando.set(false);
-            Registro.error("control web: no se pudo reiniciar", e);
-            return Web.Respuesta.error(409, e instanceof Adb.SinPermiso ? "adb_negado" : "adb");
+            return sinConexion(e);
         }
         Registro.nota("control web: se reinicia el TV");
         reiniciarPronto(a);
         return Web.Respuesta.json(200, "{}");
+    }
+
+    private boolean depura() {
+        return Settings.Global.getInt(
+                        control.contexto.getContentResolver(), Settings.Global.ADB_ENABLED, 0)
+                == 1;
+    }
+
+    private Adb conectar() throws Exception {
+        Adb a = control.adb();
+        try {
+            a.conectar(5555, 15000);
+            return a;
+        } catch (Exception e) {
+            a.cerrar();
+            throw e;
+        }
+    }
+
+    private static Web.Respuesta sinConexion(Exception e) {
+        Registro.error("control web: no se pudo conectar con la depuración", e);
+        return Web.Respuesta.error(409, e instanceof Adb.SinPermiso ? "adb_negado" : "adb");
+    }
+
+    /**
+     * La completa puede apagar la pantalla sola, desde Android 9. La directa manda la tecla de
+     * espera por la depuración del propio TV; si este TV no la atiende, la de encendido.
+     */
+    @Override
+    public Web.Respuesta apagar() {
+        if (!control.energia.isInteractive()) return Web.Respuesta.json(200, "{}");
+        BloqueoService b = BloqueoService.instancia;
+        Registro.nota("control web: apagar el TV");
+        if (b != null && b.apagar() && seApago()) return Web.Respuesta.json(200, "{}");
+        if (!depura()) return Web.Respuesta.error(409, "sin_adb");
+        Adb a = null;
+        try {
+            a = conectar();
+            a.orden("input keyevent 223");
+            if (seApago()) return Web.Respuesta.json(200, "{}");
+            // Esta tecla también enciende: solo se manda si la pantalla sigue prendida.
+            a.orden("input keyevent 26");
+            return seApago()
+                    ? Web.Respuesta.json(200, "{}")
+                    : Web.Respuesta.error(409, "sin_apagar");
+        } catch (Exception e) {
+            // Al apagarse, el TV puede cortar la conexión antes de responder.
+            return control.energia.isInteractive() ? sinConexion(e) : Web.Respuesta.json(200, "{}");
+        } finally {
+            if (a != null) a.cerrar();
+        }
+    }
+
+    /** Espera hasta tres segundos a que la pantalla se apague. */
+    private boolean seApago() {
+        for (int i = 0; i < 15 && control.energia.isInteractive(); i++) SystemClock.sleep(200);
+        return !control.energia.isInteractive();
     }
 
     /** Un momento después, para que la página alcance a recibir la respuesta. */
@@ -465,11 +532,6 @@ final class Mando implements Web.Fuente, Ordenes.Aparato, Mandos.Imagenes {
     }
 
     @Override
-    public boolean apagar() {
-        return BloqueoService.instancia != null && BloqueoService.instancia.apagar();
-    }
-
-    @Override
     public void ponerEnCero() {
         control.ponerEnCero();
     }
@@ -494,6 +556,7 @@ final class Mando implements Web.Fuente, Ordenes.Aparato, Mandos.Imagenes {
     public void borrarHistorial() {
         Registro.nota("control web: se borra el historial");
         control.historial.borrar();
+        ordenes.historico.borrar();
         control.capturas.borrar();
     }
 }

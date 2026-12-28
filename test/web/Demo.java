@@ -31,7 +31,7 @@ final class Demo implements Web.Fuente, Ordenes.Aparato {
     static final long ZONA = -5 * Reglas.HORA;
     final Reglas reglas = new Reglas();
     final Historial historial;
-    final Ordenes ordenes = new Ordenes(reglas, this);
+    final Ordenes ordenes;
     final Map<String, String> nombres = new LinkedHashMap<String, String>();
     final Map<String, String> guardado = new HashMap<String, String>();
     boolean capturas = true, shorts, enUso = true, completa = true, sinPermisos;
@@ -46,6 +46,7 @@ final class Demo implements Web.Fuente, Ordenes.Aparato {
         inicio = ahora;
         reglas.zona = ZONA;
         historial = new Historial(carpeta);
+        ordenes = new Ordenes(reglas, this, new Historico(new File(carpeta + "-largo.tsv")));
         nombres.put(YT, "YouTube");
         nombres.put("demo.cuentos", "Cuentos en casa");
         nombres.put("demo.dibujos", "Dibujos TV");
@@ -67,11 +68,13 @@ final class Demo implements Web.Fuente, Ordenes.Aparato {
         for (long d = hoy - 27; d <= hoy; d++) {
             long base = d * Reglas.DIA - ZONA;
             boolean finde = Reglas.semana(d) > 4;
+            long libre = 0;
             for (int k = 0; k < (finde ? 6 : 4); k++) {
                 long t =
                         base
                                 + (finde ? 9 + 2 * k : 15 + k + k / 2) * Reglas.HORA
                                 + z.nextInt(20) * Reglas.MIN;
+                t = Math.max(t, libre);
                 String a = z.nextInt(5) < 2 ? YT : apps[1 + z.nextInt(5)];
                 int videos = a.equals(YT) ? 3 : 1;
                 for (int i = 0; i < videos; i++) {
@@ -101,6 +104,7 @@ final class Demo implements Web.Fuente, Ordenes.Aparato {
                     for (long x = t; x < t + 10 * Reglas.MIN; x += 30000)
                         historial.anotar(d, x, Historial.BLOQUEO, "ciclo", null, null);
                 }
+                libre = t + 11 * Reglas.MIN;
             }
         }
         historial.anotar(hoy, inicio, Historial.USO, YT, titulos[3], canales[0]);
@@ -144,6 +148,7 @@ final class Demo implements Web.Fuente, Ordenes.Aparato {
                 System.out.println(x.nuevoCodigo(d.reloj()));
             }
             if (l.equals("directa")) d.completa = d.capturas = false;
+            if (l.equals("encendido")) d.enUso = true;
             if (l.equals("apagado")) d.enUso = false;
             if (l.equals("aceptar")) d.vivo = "si";
             if (l.equals("adb")) d.adb = true;
@@ -183,6 +188,12 @@ final class Demo implements Web.Fuente, Ordenes.Aparato {
                         return adb
                                 ? Web.Respuesta.json(200, "{}")
                                 : Web.Respuesta.error(409, "sin_adb");
+                    }
+
+                    public Web.Respuesta apagar() {
+                        if (!completa && !adb) return Web.Respuesta.error(409, "sin_adb");
+                        enUso = false;
+                        return Web.Respuesta.json(200, "{}");
                     }
 
                     public Web.Respuesta pantalla() {
@@ -263,7 +274,7 @@ final class Demo implements Web.Fuente, Ordenes.Aparato {
     }
 
     public String version() {
-        return "3.35";
+        return "3.36";
     }
 
     public String[] contenido() {
@@ -293,10 +304,6 @@ final class Demo implements Web.Fuente, Ordenes.Aparato {
     }
 
     public boolean capturar() {
-        return true;
-    }
-
-    public boolean apagar() {
         return true;
     }
 
@@ -338,6 +345,7 @@ final class Demo implements Web.Fuente, Ordenes.Aparato {
 
     public void borrarHistorial() {
         historial.borrar();
+        ordenes.historico.borrar();
     }
 
     /** Paisaje inventado, en lugar de un video real. */

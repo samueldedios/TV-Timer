@@ -81,7 +81,7 @@ async function pedir(ruta, cuerpo) {
   let r;
   try {
     r = await fetch('/api/' + ruta, cuerpo === undefined ? {} : {
-      method: 'POST', headers: {'Content-Type': 'application/json', 'X-TVTimer': '1'}, body: JSON.stringify(cuerpo),
+      method: 'POST', headers: {'Content-Type': 'application/json', 'X-TVTimer': '1'}, body: typeof cuerpo === 'string' ? cuerpo : JSON.stringify(cuerpo),
     });
   } catch (e) { throw new Falla('red'); }
   const j = await r.json().catch(() => ({}));
@@ -277,7 +277,7 @@ function pintarAhora(v) {
   }
   if (!s.suspendida) mando.append(el('button.boton', {onclick: () => confirmar(t('suspender', dur(s.suspension * MIN)), t('suspender_d'), () => ordenar({que: 'suspender', activo: true}, t('h_suspendida')))}, t('suspender', dur(s.suspension * MIN))));
   mando.append(el('div.fila', {}, s.enUso && s.capturas && libre && el('button.boton', {onclick: orden({que: 'capturar'}, 'h_captura')}, t('capturar')),
-    s.enUso && s.completa && el('button.boton', {onclick: orden({que: 'apagar'}, 'h_apagado')}, t('apagar')),
+    s.enUso && el('button.boton', {onclick: () => confirmar(t('apagar'), t('apagar_d'), apagar)}, t('apagar')),
     el('button.boton', {onclick: () => confirmar(t('reiniciar'), t('reiniciar_d'), reiniciar)}, t('reiniciar'))));
 
   const apps = s.apps.sort((a, b) => b.ms - a.ms), mayor = Math.max(1, ...apps.map(x => x.ms));
@@ -347,24 +347,94 @@ async function verEstadisticas(v) {
   const dias = e.dias.map(d => ({...d, ms: Object.values(d.apps).reduce((a, b) => a + b, 0)}));
   // El promedio cuenta desde el primer día con datos: antes no había historial.
   const desde = dias.findIndex(d => d.ms > 0), con = desde < 0 ? [] : dias.slice(desde), total = con.reduce((a, d) => a + d.ms, 0);
-  const cambiar = n => el('button', {'aria-pressed': String(rango === n), onclick: () => { rango = n; verEstadisticas(v).catch(fallo); }}, t(n === 7 ? 'semana' : 'mes'));
-  const cabeza = el('div.elige', {role: 'group', 'aria-label': t('estadisticas')}, cambiar(7), cambiar(31));
+  const cambiar = n => el('button', {'aria-pressed': String(rango === n), onclick: () => { rango = n; verEstadisticas(v).catch(fallo); }}, t({7: 'semana', 31: 'mes', 90: 'trimestre', 365: 'anio'}[n]));
+  const cabeza = el('div.fila', {}, el('div.elige', {role: 'group', 'aria-label': t('estadisticas')}, [7, 31, 90, 365].map(cambiar)), el('button.boton', {onclick: ev => descargarInforme(ev.currentTarget)}, t('informe')));
   if (!con.length) { v.replaceChildren(cabeza, el('p.nota', {style: null}, t('sin_datos'))); v.lastChild.style.marginTop = '16px'; return; }
   const mas = con.reduce((a, b) => b.ms > a.ms ? b : a), porApp = {};
   for (const d of dias) for (const [k, x] of Object.entries(d.apps)) porApp[k] = (porApp[k] || 0) + x;
   const apps = Object.entries(porApp).sort((a, b) => b[1] - a[1]), corta = d => fecha(d, {day: 'numeric', month: 'short'});
-  const letras = t('dias').split(' '), lista = el('ul.apps');
+  const lista = el('ul.apps');
   const pintar = n => lista.replaceChildren(...apps.slice(0, n).map(([k, ms]) => filaApp({app: k, nombre: e.nombres[k] || k, ms, limite: -1}, ms / apps[0][1])));
   pintar(8);
   v.replaceChildren(cabeza,
-    el('dl.cifras', {}, [['promedio', dur(total / con.length)], ['total', dur(total)], ['mas_dia', fecha(mas.dia, {weekday: 'short', day: 'numeric'})]].map(([k, x]) => el('div', {}, el('dt', {}, t(k)), el('dd', {}, x)))),
-    el('section', {}, el('h2', {}, t('por_dia')),
-      barras(dias.map((d, i) => ({ms: d.ms, eje: rango === 7 ? letras[d.semana] : (dias.length - 1 - i) % 7 === 0 ? corta(d.dia) : '', pista: fecha(d.dia, {weekday: 'short', day: 'numeric', month: 'short'}) + ': ' + dur(d.ms), abrir: () => { diaVisto = d.dia; ir('historial'); }})), estado.limiteTv > 0 ? estado.limiteTv * MIN : 0),
-      tabla([t('dia'), t('tiempo'), t('bloqueos')], [...con].reverse().map(d => [el('button.enlace', {onclick: () => { diaVisto = d.dia; ir('historial'); }}, fecha(d.dia, {weekday: 'short', day: 'numeric', month: 'short'})), dur(d.ms), d.bloqueos]))),
+    el('dl.cifras', {}, [['promedio', dur(total / con.length)], ['total', dur(total)], ['mas_dia', fecha(mas.dia, rango > 31 ? {day: 'numeric', month: 'short'} : {weekday: 'short', day: 'numeric'})]].map(([k, x]) => el('div', {}, el('dt', {}, t(k)), el('dd', {}, x)))),
+    el('section', {}, el('h2', {}, t(rango > 90 ? 'por_mes' : rango > 31 ? 'por_semana' : 'por_dia')),
+      barras(agrupar(rango > 31 ? con : dias, rango).map(b => ({...b, abrir: b.dia === undefined ? null : () => { diaVisto = b.dia; ir('historial'); }})), estado.limiteTv > 0 ? estado.limiteTv * MIN : 0),
+      tabla([t('dia'), t('tiempo'), t('bloqueos')], [...con].reverse().map(d => [estado.dia - d.dia > 30 ? fecha(d.dia, {day: 'numeric', month: 'short', year: 'numeric'}) : el('button.enlace', {onclick: () => { diaVisto = d.dia; ir('historial'); }}, fecha(d.dia, {weekday: 'short', day: 'numeric', month: 'short'})), dur(d.ms), d.bloqueos]))),
     el('section', {}, el('h2', {}, t('por_app')), lista, apps.length > 8 && el('button.enlace', {onclick: ev => { pintar(apps.length); ev.currentTarget.remove(); }}, t('ver_mas'))),
     el('section', {}, el('h2', {}, t('por_hora')),
       barras(e.horas.map((ms, h) => ({ms, eje: h % 6 === 0 ? hm(h * 60) : '', pista: hm(h * 60) + '–' + hm((h + 1) % 24 * 60) + ': ' + dur(ms)})), 0),
       tabla([t('hora'), t('tiempo')], e.horas.map((ms, h) => [hm(h * 60), dur(ms)]).filter((_, h) => e.horas[h] >= MIN / 2))));
+}
+
+/**
+ * Barras de un periodo: por día hasta 31, por semana hasta 90 y por mes en un año. Las agrupadas
+ * dan el promedio diario, para que una semana a medias no parezca menor.
+ */
+function agrupar(dias, cuantos) {
+  const letras = t('dias').split(' '), corta = d => fecha(d, {day: 'numeric', month: 'short'});
+  if (cuantos <= 31) {
+    return dias.map((d, i) => ({ms: d.ms, dia: d.dia, eje: cuantos === 7 ? letras[d.semana] : (dias.length - 1 - i) % 7 === 0 ? corta(d.dia) : '', pista: fecha(d.dia, {weekday: 'short', day: 'numeric', month: 'short'}) + ': ' + dur(d.ms)}));
+  }
+  const g = new Map(), mes = cuantos > 90;
+  for (const d of dias) {
+    const k = mes ? new Date(d.dia * DIA).toISOString().slice(0, 7) : d.dia - d.semana;
+    if (!g.has(k)) g.set(k, []);
+    g.get(k).push(d);
+  }
+  return [...g.values()].map((l, i) => {
+    const ms = l.reduce((a, d) => a + d.ms, 0) / l.length, largo = mes ? fecha(l[0].dia, {month: 'long', year: 'numeric'}) : corta(l[0].dia) + ' – ' + corta(l[l.length - 1].dia);
+    return {ms, eje: mes ? fecha(l[0].dia, {month: 'short'}) : (g.size - 1 - i) % 2 === 0 ? corta(l[0].dia) : '', pista: largo + ': ' + dur(ms)};
+  });
+}
+
+/** Entrega un archivo creado en esta página. */
+function descargar(datos, nombre) {
+  const url = URL.createObjectURL(datos), a = el('a', {href: url, download: nombre});
+  document.body.append(a);
+  a.click();
+  a.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 60000);
+}
+
+async function descargarInforme(boton) {
+  boton.disabled = true;
+  avisar(t('informe_va'));
+  try {
+    const r = await crearInforme(rango);
+    if (r) descargar(r.pdf, r.nombre);
+    avisar(t(r ? 'informe_listo' : 'informe_sin'));
+  } catch (e) {
+    if (!(e instanceof Falla)) throw e;
+    if (e.clave !== 'sesion') avisar(mensaje(e));
+  } finally { boton.disabled = false; }
+}
+
+// ---- Copia del historial ----
+
+function copia() {
+  const archivo = el('input', {type: 'file', accept: '.json,application/json', hidden: true, onchange: () => {
+    const f = archivo.files[0];
+    archivo.value = '';
+    if (f) importar(f);
+  }});
+  return el('section', {}, el('h2', {}, t('copia')), el('p.chico', {}, t('copia_d')),
+    el('div.fila', {}, el('a.boton', {href: '/api/exportar', download: ''}, t('exportar')), el('button.boton', {onclick: () => archivo.click()}, t('importar')), archivo));
+}
+
+async function importar(f) {
+  const texto = f.size > 6 << 20 ? '' : await f.text();
+  let o;
+  try { o = JSON.parse(texto); } catch (e) { o = null; }
+  if (!o || o.formato !== 'tvtimer-historial' || !Array.isArray(o.dias) || !o.dias.length) { avisar(t('e_archivo')); return; }
+  const n = o.dias.map(d => d.dia), dice = d => fecha(d, {day: 'numeric', month: 'long', year: 'numeric'});
+  const otro = String(o.tv) !== aparato.nombre ? ' ' + t('importar_otro', String(o.tv).slice(0, 40), aparato.nombre) : '';
+  confirmar(t('importar'), t('importar_d', n.length, dice(Math.min(...n)), dice(Math.max(...n))) + otro, async () => {
+    const r = await pedir('importar', texto);
+    avisar(t('importado', r.nuevos, r.completados, r.iguales));
+    PESTANAS[pestana](document.getElementById('vista')).catch(fallo);
+    return true;
+  });
 }
 
 const tabla = (cab, filas) => el('details', {}, el('summary', {}, t('tabla')), el('div.rueda', {}, el('table', {}, el('thead', {}, el('tr', {}, cab.map(x => el('th', {scope: 'col'}, x)))), el('tbody', {}, filas.map(f => el('tr', {}, f.map(x => el('td.num', {}, x instanceof Node ? x : String(x)))))))));
@@ -384,7 +454,7 @@ function barras(datos, limite) {
     n.addEventListener('pointerenter', ver); n.addEventListener('focus', ver); n.addEventListener('pointerleave', no); n.addEventListener('blur', no);
     if (d.abrir) { n.addEventListener('dblclick', d.abrir); n.addEventListener('keydown', ev => { if (ev.key === 'Enter') d.abrir(); }); }
     s.append(n);
-    if (d.eje) s.append(dibujo('text', {x: c, y: H - 6, 'text-anchor': i === datos.length - 1 && datos.length > 7 ? 'end' : 'middle'}, d.eje));
+    if (d.eje) s.append(dibujo('text', {x: c, y: H - 6, 'text-anchor': i === datos.length - 1 && datos.length > 14 ? 'end' : 'middle'}, d.eje));
   });
   if (limite) s.append(dibujo('line', {class: 'limite', x1: X, x2: W, y1: y(limite), y2: y(limite)}));
   caja.append(s, pista);
@@ -408,7 +478,7 @@ async function verHistorial(v) {
     if (estado.vivo === 'no' && !await ordenar({que: 'vivo', activo: true}, t('v_cargando'), b)) return;
     if (await ordenar({que: 'ajustes', capturas: true}, t('capturas_si'), b)) { await refrescar(); abrir(d); }
   }}, t('activar_capturas')));
-  if (!r.tramos.length) { v.replaceChildren(cab, el('p', {}, t('vacio')), nota || ''); return; }
+  if (!r.tramos.length) { v.replaceChildren(cab, el('p', {}, t('vacio')), nota || '', copia()); return; }
 
   // El día empieza a las 4:00 (o la hora elegida en el TV), no a medianoche.
   const ini = d * DIA + estado.inicioDia * MIN - estado.zona;
@@ -420,7 +490,7 @@ async function verHistorial(v) {
     tira.append(i);
   }
   const horas = el('div.horas', {'aria-hidden': 'true'}, [0, 6, 12, 18, 24].map(h => el('span', {}, hm(mod(estado.inicioDia + h * 60, 1440)))));
-  v.replaceChildren(cab, el('p', {}, t('total_dia', dur(total))), tira, horas, nota || '', el('ol.ratos', {}, juntar(r.tramos).reverse().map(x => rato(x, r.nombres))));
+  v.replaceChildren(cab, el('p', {}, t('total_dia', dur(total))), tira, horas, nota || '', el('ol.ratos', {}, juntar(r.tramos).reverse().map(x => rato(x, r.nombres))), copia());
   v.children[1].style.marginBottom = '8px';
 }
 
@@ -572,6 +642,13 @@ async function pasar() {
     const r = await pedir('pase', {});
     location.href = direccion() + '/#pase-' + r.pase;
   } catch (e) { avisar(mensaje(e)); }
+}
+
+async function apagar() {
+  await pedir('apagar', {});
+  avisar(t('h_apagado'));
+  refrescar();
+  return true;
 }
 
 async function reiniciar() {
