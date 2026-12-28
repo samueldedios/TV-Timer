@@ -507,13 +507,32 @@ final class Control {
         LinearLayout v = centro = new LinearLayout(c);
         v.setOrientation(LinearLayout.VERTICAL);
         v.setGravity(Gravity.CENTER);
+        // Encabezado: a la izquierda, la marca; a la derecha, la hora. Mismo ancho que el contenido.
         LinearLayout cuando = new LinearLayout(c);
         barraHora = cuando;
         cuando.setGravity(Gravity.CENTER_VERTICAL);
+        android.widget.ImageView logo = new android.widget.ImageView(c);
+        logo.setImageResource(R.mipmap.icono);
+        cuando.addView(logo, new LinearLayout.LayoutParams(dp(48), dp(48)));
+        TextView marca = texto(c, cuando, 23, Ui.TEXTO);
+        marca.setText(t(R.string.app));
+        marca.setPadding(dp(12), 0, dp(12), 0);
+        View raya = new View(c);
+        raya.setBackgroundColor(Ui.CARRIL);
+        cuando.addView(raya, new LinearLayout.LayoutParams(dp(2), dp(34)));
+        TextView lema = texto(c, cuando, 14, Ui.SUAVE);
+        lema.setText(t(R.string.lema));
+        lema.setGravity(Gravity.START);
+        lema.setPadding(dp(12), 0, 0, 0);
+        lema.setMaxLines(2);
+        lema.getLayoutParams().width = dp(200);
+        cuando.addView(new View(c), new LinearLayout.LayoutParams(0, 1, 1));
+        fecha = texto(c, cuando, 17, Ui.SUAVE);
         hora = texto(c, cuando, 44, Ui.TEXTO);
-        fecha = texto(c, cuando, 21, Ui.SUAVE);
-        for (TextView x : new TextView[]{hora, fecha}) { x.setTypeface(Ui.redonda(c)); x.setPadding(dp(8), 0, dp(8), 0); }
-        v.addView(cuando, new LinearLayout.LayoutParams(-2, -2));
+        for (TextView x : new TextView[]{marca, lema, hora, fecha}) x.setTypeface(Ui.redonda(c));
+        fecha.setPadding(0, dp(3), dp(12), 0);
+        hora.setPadding(0, 0, 0, 0);
+        v.addView(cuando, new LinearLayout.LayoutParams(dp(852), dp(60)));
         LinearLayout fila = new LinearLayout(c);
         fila.setGravity(Gravity.CENTER_VERTICAL);
         if (tipo == Reglas.SUENO || tipo == Reglas.MANIPULADO) escena = new Ui.Escena(c, tipo == Reglas.SUENO ? R.raw.dormir : R.raw.candado);

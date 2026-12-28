@@ -2,13 +2,20 @@
 
 Todas son del 27 de diciembre de 2026 y son versiones de prueba. La **directa** se instala desde el TV; la **completa**, con `adb`.
 
+## 3.14
+
+- La pantalla de bloqueo muestra el logo, el nombre y el lema a la izquierda, y la fecha y la hora a la derecha.
+- Lema nuevo en la app, los banners y los README: «App para controlar el uso de pantallas de los niños».
+
+APK: [completa](apk/TV-Timer-3.14.apk), [directa](apk/TV-Timer-3.14-directa.apk)
+
 ## 3.13
 
 - **Inicio automático**, en Permisos y PIN, para los equipos que no lo restringen: abre los permisos de Android que falten, uno por uno, sin adb ni PC. El mismo botón lo apaga.
 - La app reconoce si el equipo es un TCL y dice cuál de los dos botones corresponde.
 - Tras encender el equipo, al abrir TV Timer se muestra si el inicio funcionó.
 
-APK: [completa](apk/TV-Timer-3.13.apk), [directa](apk/TV-Timer-3.13-directa.apk)
+APK: [completa](apk/anteriores/TV-Timer-3.13.apk), [directa](apk/anteriores/TV-Timer-3.13-directa.apk)
 
 ## 3.12
 

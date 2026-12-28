@@ -1,6 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="app">TV Timer</string>
+    <string name="lema">App para controlar o uso de telas das crianças</string>
     <string name="descripcion">Detecta qual app está na tela para medir o tempo e mostra a tela de bloqueio ao atingir o limite. Os dados ficam na TV, a menos que você ative o envio para o seu próprio servidor.</string>
     <string name="dur_y">%1$s e %2$s</string>
     <string name="fin_youtube">Acabou o tempo de YouTube</string>

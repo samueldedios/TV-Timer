@@ -10,7 +10,8 @@ CLARO = pathlib.Path(sys.argv[2]) if len(sys.argv) > 2 else None  # cuadros con 
 
 def tema(claro):
     """Mismos colores que Ui.tema."""
-    global TAR, HORA, FON, TXT, SUA, ACE, BOT, BOT2, CAS, CAS2, C
+    global CAR, TAR, HORA, FON, TXT, SUA, ACE, BOT, BOT2, CAS, CAS2, C
+    CAR = "#C9D8E4" if claro else "#2C4A5D"
     TAR = "#FFFFFF" if claro else "#1A3141"
     HORA = "10:29" if claro else "18:29"
     FON, TXT, SUA, ACE, BOT, BOT2, CAS, CAS2 = ("#EEF5FB", "#14222C", "#465B69", "#1F5FA8", "#FFFFFF", "#B7CADA", "#FFFFFF", "#9DB4C6") if claro else ("#14222C", "#F2F6F7", "#B9CCD8", LUZ, "#22394A", "#0D171E", "#1B3242", "#3A5568")
@@ -62,9 +63,13 @@ def bloqueo(i, esc, globo, falta, men, tiempo="", barra=False, abajo="boton", ti
     alto = max(253, lado)
     y = (540 - 60 - alto - 10 - (27 if titulo else 0) - (72 if cartas else 0) - {"boton": 51, "pin": 119, "op": 165, "extra": 103}[abajo]) // 2
     assert y >= 14, y
-    ah, af = let(44).getlength(HORA) + 16, let(21).getlength(S["_fecha"]) + 16
-    x = 480 - (ah + af) / 2
-    d.text((x + 8, y + 30), HORA, font=let(44), fill=TXT, anchor="lm"); d.text((x + ah + 8, y + 33), S["_fecha"], font=let(21), fill=SUA, anchor="lm")
+    lg = Image.open(RAIZ / "res/mipmap-xxxhdpi/icono.png").convert("RGBA").resize((48, 48), Image.LANCZOS); im.alpha_composite(lg, (54, y + 6))
+    d.text((114, y + 30), "TV Timer", font=let(23), fill=TXT, anchor="lm"); x = 126 + int(let(23).getlength("TV Timer"))
+    d.rectangle([x, y + 13, x + 1, y + 47], fill=CAR)
+    le = partir(S["lema"], 14, 188); assert len(le) <= 2, le
+    for n, l in enumerate(le): d.text((x + 14, y + 30 + (n - (len(le) - 1) / 2) * 19), l, font=let(14), fill=SUA, anchor="lm")
+    ah = let(44).getlength(HORA); d.text((906, y + 30), HORA, font=let(44), fill=TXT, anchor="rm"); d.text((894 - ah, y + 33), S["_fecha"], font=let(17), fill=SUA, anchor="rm")
+    assert 894 - ah - let(17).getlength(S["_fecha"]) > x + 205, "encabezado"
     y += 60
     im.alpha_composite(ima(f"{esc}_{i:03}.png").resize((440, 253), Image.LANCZOS), (54, y + (alto - 253) // 2))
     c = y + (alto - lado) // 2
