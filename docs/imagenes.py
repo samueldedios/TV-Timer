@@ -89,6 +89,7 @@ def pantallas(carpeta):
     med = lambda a, b: f'<div class="m">{a}</div><div class="n">{b}</div>'
     return {
         "apps": paneles(S["limites_app"], S["d_apps"], cuad, med(S["s_con"], 4) + med(S["usado_hoy"], dur(65))),
+        "acceso": paneles(S["acceso"], S["d_acceso"], fila(S["acc_pin"], "", S["acc_pin_d"]) + fila(S["acc_mixto"], "✓", S["acc_mixto_d"], True) + fila(S["acc_op"], "", S["acc_op_d"]) + f'<div class="s">{S["dificultad"]}</div>' + fila(S["dif_1"], "✓", "7x − 12 = 4x + 72") + fila(S["dif_0"], "", "7 × 8 = ?") + f'<div class="g" style="font-size:16px;padding:6px 4px">{S["nota_op"]}</div>'),
         "pin": paneles(S["pin_ingresa"], S["d_pin"], entrada, lado, False),
         "menu": paneles("TV Timer", S["d_menu"], '<div class="c">' + ficha("hoy", S["f_hoy"], dur(65)) + ficha("unamas", S["una_mas_t"]) + ficha("bloquear", S["f_bloquear"])
                 + ficha("youtube", "YouTube", "30 / 120 min", True) + ficha("apps", S["f_apps"], pl("con_limite", 3)) + ficha("tv", S["f_tv"], dur(120))

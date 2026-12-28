@@ -77,6 +77,7 @@ final class Control {
     private static final int[] JUEGOS = {R.raw.pelota, R.raw.pintar, R.raw.bicicleta, R.raw.patines, R.raw.libro, R.raw.baile, R.raw.pelota, R.raw.pintar, R.raw.bicicleta, R.raw.patines};
     private int desde;
     private TextView hora, fecha;
+    private View barraHora;
     private View banner;
     private Ui.BarraViva barra;
     private LinearLayout centro;
@@ -383,12 +384,23 @@ final class Control {
 
     private boolean soloApp() { return tipoCapa == Reglas.APP || (tipoCapa == Reglas.MANIPULADO && !reglas.sinUso); }
 
-    /** Comprueba el PIN y lleva la cuenta de errores. */
-    boolean probarPin(String s) {
-        boolean ok = datos.pinCorrecto(s);
+    /** Comprueba el PIN o la operación y lleva la cuenta de errores. */
+    boolean probar(PinVista v) {
+        intentos.cada = v.esReto() ? 3 : 5;
+        boolean ok = v.esReto() ? v.retoCorrecto() : datos.pinCorrecto(v.pin.valor());
         if (ok) intentos.bien(); else intentos.mal(SystemClock.elapsedRealtime());
         datos.p.edit().putInt("fallosPin", intentos.fallos).apply();
         return ok;
+    }
+
+    /** Cómo se identifica el adulto. 0: PIN; 1: operación para desbloquear y PIN para los ajustes; 2: operación en todo. */
+    int acceso() { return datos.p.getInt("acceso", 0); }
+    int nivelReto() { return datos.p.getInt("nivelReto", Reto.SECUNDARIA); }
+
+    /** Nivel de la operación para este lugar, o -1 si se pide el PIN. Quitar un permiso siempre exige el PIN. */
+    int reto(boolean ajustes) {
+        if (!ajustes && tipo == Reglas.MANIPULADO) return -1;
+        return acceso() >= (ajustes ? 2 : 1) ? nivelReto() : -1;
     }
 
     private void mostrarCapa(Anfitrion a) {
@@ -414,6 +426,7 @@ final class Control {
         v.setOrientation(LinearLayout.VERTICAL);
         v.setGravity(Gravity.CENTER);
         LinearLayout cuando = new LinearLayout(c);
+        barraHora = cuando;
         cuando.setGravity(Gravity.CENTER_VERTICAL);
         hora = texto(c, cuando, 44, Ui.TEXTO);
         fecha = texto(c, cuando, 21, Ui.SUAVE);
@@ -454,7 +467,7 @@ final class Control {
         LinearLayout.LayoutParams pf = new LinearLayout.LayoutParams(-2, -2);
         pf.bottomMargin = dp(18);
         v.addView(fila, pf);
-        pin = new PinVista(c, new PinVista.Teclado() { @Override public void tecla(int k) { pulsar(k); } });
+        pin = new PinVista(c, reto(false), new PinVista.Teclado() { @Override public void tecla(int k) { pulsar(k); } });
         if (!reglas.manual) encendido = false;
         pin.setVisibility(encendido ? View.VISIBLE : View.GONE);
         pinMal = false;
@@ -566,7 +579,7 @@ final class Control {
     private void actualizar() {
         long t = ahora(), e = SystemClock.elapsedRealtime(), hasta = reglas.hasta;
         String s = "", m;
-        if (tipo == Reglas.MANUAL && encendido) m = t(R.string.k_encender);
+        if (tipo == Reglas.MANUAL && encendido) m = t(pin.esReto() ? R.string.k_encender_op : R.string.k_encender);
         else if (tipo == Reglas.MANUAL || hasta < 0) m = t(R.string.pide_adulto);
         else if (tipo == Reglas.CICLO) m = t(R.string.vuelve_en, Idioma.duracion(cx, hasta - t));
         else m = reapertura(hasta, tipo == Reglas.SUENO);
@@ -596,11 +609,12 @@ final class Control {
         centro.setTranslationY(dp((int) (min / 5 % 5 - 2) * 3));
 
         boolean p = pin.getVisibility() == View.VISIBLE, o = opciones.getVisibility() == View.VISIBLE;
-        if ((o || (p && !encendido)) && e - ultimaTecla > 20000) { pin.setVisibility(View.GONE); opciones.setVisibility(View.GONE); p = o = false; }
-        if (intentos.espera(e) > 0) ayuda.setText(t(R.string.pin_espera, intentos.espera(e)));
+        if ((o || (p && !encendido)) && e - ultimaTecla > (p && pin.esReto() ? 90000 : 20000)) { pin.setVisibility(View.GONE); opciones.setVisibility(View.GONE); p = o = false; }
+        barraHora.setVisibility(p && pin.esReto() && pin.conNumeros() ? View.GONE : View.VISIBLE);
+        if (intentos.espera(e) > 0) ayuda.setText(t(pin.esReto() ? R.string.op_espera : R.string.pin_espera, intentos.espera(e)));
         else if (o) ayuda.setText(t(R.string.elige));
-        else if (p) ayuda.setText((pinMal ? t(R.string.pin_mal) + ". " : "") + t(R.string.ayuda_pin));
-        else ayuda.setText(t(R.string.k_padres) + (soloApp() ? "  \u00b7  " + t(R.string.ir_inicio) : ""));
+        else if (p) ayuda.setText((pinMal ? t(pin.esReto() ? R.string.op_mal : R.string.pin_mal) + ". " : "") + t(pin.esReto() ? R.string.ayuda_op : R.string.ayuda_pin));
+        else ayuda.setText(t(pin.esReto() ? R.string.k_padres_op : R.string.k_padres) + (soloApp() ? "  \u00b7  " + t(R.string.ir_inicio) : ""));
         ayuda.setBackground(p || o ? null : Ui.boton(tele, 0xFF22394A, 0xFF0D171E));
         ayuda.setPadding(dp(24), dp(12), dp(24), dp(p || o ? 12 : 16));
         for (int i = 0; i < EXTRA.length; i++) {
@@ -644,7 +658,7 @@ final class Control {
         } else if (k == KeyEvent.KEYCODE_BACK) {
             pin.setVisibility(View.GONE);
         } else if (pin.tecla(k)) {
-            pinMal = !probarPin(pin.pin.valor());
+            pinMal = !probar(pin);
             if (!pinMal) {
                 opcion = encendido ? EXTRA.length - 1 : 0;
                 pin.setVisibility(View.GONE);

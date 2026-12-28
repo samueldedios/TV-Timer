@@ -89,7 +89,9 @@ public class MainActivity extends Activity {
 
     private void pedirPin(int m) {
         modo = m;
-        LinearLayout v = base("pin", t(m == ENTRAR ? R.string.pin_ingresa : m == CREAR ? R.string.pin_crea : R.string.pin_repite), t(R.string.d_pin), null);
+        final int op = m == ENTRAR ? control.reto(true) : -1;
+        final int ingresa = op < 0 ? R.string.pin_ingresa : R.string.op_ingresa;
+        LinearLayout v = base("pin", t(m == ENTRAR ? ingresa : m == CREAR ? R.string.pin_crea : R.string.pin_repite), t(op < 0 ? R.string.d_pin : R.string.d_op), null);
         v.setGravity(Gravity.CENTER);
         LinearLayout cuando = new LinearLayout(this);
         cuando.setGravity(Gravity.CENTER_VERTICAL);
@@ -97,13 +99,13 @@ public class MainActivity extends Activity {
         for (TextView x : new TextView[]{hora, fecha}) { x.setTypeface(Ui.redonda(this)); x.setPadding(dp(8), 0, dp(8), 0); cuando.addView(x); }
         v.addView(cuando, new LinearLayout.LayoutParams(-2, -2));
         v.addView(new Ui.Escena(this, R.raw.candado), new LinearLayout.LayoutParams(dp(270), dp(155)));
-        pin = new PinVista(this, new PinVista.Teclado() {
+        pin = new PinVista(this, op, new PinVista.Teclado() {
             @Override public void tecla(int k) { dispatchKeyEvent(new KeyEvent(KeyEvent.ACTION_DOWN, k)); }
         });
         LinearLayout.LayoutParams p = new LinearLayout.LayoutParams(-2, -2);
         p.topMargin = dp(12);
         v.addView(pin, p);
-        final TextView ayuda = nota(v, t(R.string.ayuda_pin), Ui.SUAVE);
+        final TextView ayuda = nota(v, t(op < 0 ? R.string.ayuda_pin : R.string.ayuda_op), Ui.SUAVE);
         ayuda.setGravity(Gravity.CENTER);
         if (m == ENTRAR) { datosLado(); masUsadas(v); }
         // La hora y la espera por intentos fallidos avanzan solas mientras se vea esta pantalla.
@@ -118,10 +120,10 @@ public class MainActivity extends Activity {
                 fecha.setText(control.fechaTexto(a));
                 if (modo == ENTRAR) {
                     int falta = control.intentos.espera(SystemClock.elapsedRealtime());
-                    if (falta > 0) esta.setText(t(R.string.pin_espera, falta));
-                    else if (esperaba) esta.setText(t(R.string.pin_ingresa));
+                    if (falta > 0) esta.setText(t(op < 0 ? R.string.pin_espera : R.string.op_espera, falta));
+                    else if (esperaba) esta.setText(t(ingresa));
                     esperaba = falta > 0;
-                    ayuda.setText(t(R.string.ayuda_pin) + (control.intentos.fallos > 0 && falta == 0 ? "\n" + t(R.string.intentos_quedan, control.intentos.quedan()) : ""));
+                    ayuda.setText(t(op < 0 ? R.string.ayuda_pin : R.string.ayuda_op) + (control.intentos.fallos > 0 && falta == 0 ? "\n" + t(R.string.intentos_quedan, control.intentos.quedan()) : ""));
                 }
                 mia.postDelayed(this, 1000);
             }
@@ -195,7 +197,7 @@ public class MainActivity extends Activity {
             boolean flecha = k >= KeyEvent.KEYCODE_DPAD_UP && k <= KeyEvent.KEYCODE_DPAD_RIGHT;
             int falta = modo == ENTRAR ? control.intentos.espera(SystemClock.elapsedRealtime()) : 0;
             if (e.getRepeatCount() > 0 && !flecha) return true;
-            if (falta > 0) titulo.setText(t(R.string.pin_espera, falta));
+            if (falta > 0) titulo.setText(t(pin.esReto() ? R.string.op_espera : R.string.pin_espera, falta));
             else if (pin.tecla(k)) completo(pin.pin.valor());
         }
         return true;
@@ -213,10 +215,10 @@ public class MainActivity extends Activity {
             else { pedirPin(CREAR); titulo.setText(t(R.string.pin_distintos)); }
             return;
         }
-        if (control.probarPin(s)) { entrar(); return; }
+        if (control.probar(pin)) { entrar(); return; }
         pin.limpiar();
         int falta = control.intentos.espera(SystemClock.elapsedRealtime());
-        titulo.setText(falta > 0 ? t(R.string.pin_espera, falta) : t(R.string.pin_mal));
+        titulo.setText(falta > 0 ? t(pin.esReto() ? R.string.op_espera : R.string.pin_espera, falta) : t(pin.esReto() ? R.string.op_mal : R.string.pin_mal));
     }
 
     private void entrar() { control.aceptarHora(); modo = DENTRO; if (getIntent().hasExtra("servidor")) servidor(); else menu(); }
@@ -693,6 +695,8 @@ public class MainActivity extends Activity {
             @Override public String texto() { return t(new int[]{R.string.nunca, R.string.enc_reinicio, R.string.enc_siempre}[control.alEncender()]); }
             @Override public void mover(int p) { control.datos.p.edit().putInt("alEncender", Math.max(0, Math.min(2, control.alEncender() + p))).apply(); }
         });
+        fila(v, t(R.string.acceso), new Al() { void pulsar() { acceso(); } })
+                .valor(t(new int[]{R.string.acc_pin, R.string.acc_mixto, R.string.acc_op}[control.acceso()]));
         final Ui.Fila[] in = new Ui.Fila[1];
         in[0] = fila(v, t(R.string.intro), new Al() { void pulsar() {
             boolean si = !control.datos.p.getBoolean("intro", true);
@@ -745,6 +749,25 @@ public class MainActivity extends Activity {
             final String fin = s;
             runOnUiThread(new Runnable() { @Override public void run() { dando = false; res.setText(fin); } });
         }}.start();
+    }
+
+    /** PIN u operación, y dificultad de la operación con un ejemplo. */
+    private void acceso() {
+        LinearLayout v = base("acceso", t(R.string.acceso), t(R.string.d_acceso), new Runnable() { @Override public void run() { permisos(); } });
+        final int[] n = {R.string.acc_pin, R.string.acc_mixto, R.string.acc_op}, d = {R.string.acc_pin_d, R.string.acc_mixto_d, R.string.acc_op_d};
+        for (int i = 0; i < 3; i++) {
+            final int k = i;
+            fila(v, t(n[i]), new Al() { void pulsar() { control.datos.p.edit().putInt("acceso", k).apply(); acceso(); } }).sub(t(d[i])).valor(control.acceso() == i ? "\u2713" : "");
+        }
+        if (control.acceso() == 0) return;
+        seccion(v, t(R.string.dificultad));
+        java.util.Random z = new java.util.Random();
+        for (int i = 1; i >= 0; i--) {
+            final int k = i;
+            fila(v, t(i == 1 ? R.string.dif_1 : R.string.dif_0), new Al() { void pulsar() { control.datos.p.edit().putInt("nivelReto", k).apply(); acceso(); } })
+                    .sub(Reto.nuevo(z, i).texto).valor(control.nivelReto() == i ? "\u2713" : "");
+        }
+        nota(v, t(R.string.nota_op), Ui.SUAVE);
     }
 
     private void permiso(LinearLayout v, String s, boolean ok, final String accion) {

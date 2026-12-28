@@ -33,7 +33,7 @@ def bloqueo(i, esc, globo, men, tiempo="", barra=False, abajo="boton"):
     hg = 147 if tiempo else 109
     lado = hg + 53 + (22 if barra else 0) + 47
     alto = max(253, lado)
-    y = (540 - 60 - alto - 18 - {"boton": 51, "pin": 119, "extra": 103}[abajo]) // 2
+    y = (540 - 60 - alto - 18 - {"boton": 51, "pin": 119, "op": 165, "extra": 103}[abajo]) // 2
     ah, af = let(44).getlength("18:29") + 16, let(21).getlength(S["_fecha"]) + 16
     x = 480 - (ah + af) / 2
     d.text((x + 8, y + 30), "18:29", font=let(44), fill=TXT, anchor="lm"); d.text((x + ah + 8, y + 33), S["_fecha"], font=let(21), fill=SUA, anchor="lm")
@@ -49,6 +49,11 @@ def bloqueo(i, esc, globo, men, tiempo="", barra=False, abajo="boton"):
     d.text((520, c + hg + (98 if barra else 76)), tiempo, font=let(20), fill=SUA, anchor="lm")
     y += alto + 18
     if abajo == "boton": w = let(17).getlength(S["k_padres"]) + 48; boton(d, 480 - w / 2, y, w, 51, S["k_padres"], 17)
+    elif abajo == "op":
+        d.text((480, y + 18), "7x − 12 = 4x + 72", font=let(32), fill=LUZ, anchor="mm"); y += 46
+        for n, s in enumerate(("2", "8")):
+            x = 408 + n * 72; d.rounded_rectangle([x, y, x + 60, y + 72], 10, fill=LUZ if n == 1 else "#1B3242", outline="#FFFFFF" if n == 1 else "#3A5568", width=2); d.text((x + 30, y + 35), s, font=let(34), fill=TIN if n == 1 else TXT, anchor="mm")
+        d.text((480, y + 94), S["ayuda_op"], font=let(17), fill=TXT, anchor="mm")
     elif abajo == "pin":
         for n, s in enumerate(("•", "•", "4", "")):
             x = 336 + n * 72; d.rounded_rectangle([x, y, x + 60, y + 72], 10, fill=LUZ if n == 2 else "#1B3242", outline="#FFFFFF" if n == 2 else "#3A5568", width=2); d.text((x + 30, y + 35), s, font=let(34), fill=TIN if n == 2 else TXT, anchor="mm")
@@ -93,7 +98,7 @@ if __name__ == "__main__":
         E = {"n-pelota": lambda i: bloqueo(i, "pelota", pausa(0), V, "1:23:52", True), "n-libro": lambda i: bloqueo(i, "libro", pausa(4), V, "1:23:33", True),
              "n-baile": lambda i: bloqueo(i, "baile", pausa(5), V, "1:23:14", True), "n-dormir": lambda i: bloqueo(i, "dormir", S["k_dormir"], tex("abre_manana", "07:00")),
              "n-pintar": lambda i: bloqueo(i, "pintar", A[1], S["pide_adulto"]), "n-bicicleta": lambda i: bloqueo(i, "bicicleta", A[8], S["pide_adulto"]), "n-patines": lambda i: bloqueo(i, "patines", A[3], S["pide_adulto"]),
-             "n-adulto": lambda i: bloqueo(i, "candado", S["k_adulto"], S["pide_adulto"]), "n-intro": None, "n-falta": lambda i: aviso(i, False), "n-final": lambda i: aviso(i, True),
+             "n-adulto": lambda i: bloqueo(i, "candado", S["k_adulto"], S["pide_adulto"]), "n-intro": None, "n-operacion": lambda i: bloqueo(i, "candado", S["k_hola"], S["k_encender_op"], "", False, "op"), "n-falta": lambda i: aviso(i, False), "n-final": lambda i: aviso(i, True),
              "n-extra": lambda i: bloqueo(i, "pelota", pausa(0), V, "1:23:42", True, "extra")}
         for q in A: bloqueo(0, "pelota", S["k_pausa"] + "\n" + q, V, "1", True); bloqueo(0, "pelota", q, V)  # comprueba que toda frase quepa
         for n, f in E.items():
@@ -106,7 +111,7 @@ if __name__ == "__main__":
                     for k, i in enumerate(range(0, 144, 2)): cuadro(i).convert("RGB").save(f"{t}/{k:03}.png")
                     subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-framerate", "15", "-i", f"{t}/%03d.png", "-vf", "scale=640:-1:flags=lanczos,split[a][b];[a]palettegen=max_colors=128[p];[b][p]paletteuse=dither=none", str(SAL / "n-intro.gif")], check=True)
                 continue
-            if n in ("n-adulto", "n-falta", "n-extra"): f(9).convert("RGB").save(SAL / f"{n}.png"); continue
+            if n in ("n-adulto", "n-falta", "n-extra", "n-operacion"): f(9).convert("RGB").save(SAL / f"{n}.png"); continue
             with tempfile.TemporaryDirectory() as t:
                 for k, i in enumerate(range(0, 144, 2)): f(i).convert("RGB").save(f"{t}/{k:03}.png")
                 subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-framerate", "15", "-i", f"{t}/%03d.png", "-vf", "scale=640:-1:flags=lanczos,split[a][b];[a]palettegen=max_colors=96[p];[b][p]paletteuse=dither=none", str(SAL / f"{n}.gif")], check=True)

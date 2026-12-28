@@ -13,16 +13,30 @@ import android.widget.TextView;
 final class PinVista extends LinearLayout {
     interface Teclado { void tecla(int codigo); }
 
-    final Pin pin = new Pin();
-    private final TextView[] c = new TextView[4];
+    final Pin pin;
+    /** Operación que se muestra en lugar de pedir el PIN; null si se pide el PIN. */
+    private Reto reto;
+    private final int nivel;
+    private final TextView[] c;
+    private final TextView enunciado;
+    private static final java.util.Random AZAR = new java.security.SecureRandom();
     private final LinearLayout numeros;
 
-    PinVista(Context x, final Teclado t) {
+    /** nivel: -1 pide el PIN; si no, una operación de Reto. */
+    PinVista(Context x, int nivel, final Teclado t) {
         super(x);
+        this.nivel = nivel;
+        pin = new Pin(nivel < 0 ? 4 : 2);
+        c = new TextView[pin.d.length];
+        enunciado = Ui.texto(x, "", 32, Ui.LUZ, false);
+        enunciado.setTypeface(Ui.redonda(x));
+        enunciado.setGravity(Gravity.CENTER);
+        enunciado.setPadding(0, 0, 0, Ui.dp(x, 8));
+        if (nivel >= 0) addView(enunciado, new LayoutParams(-2, -2));
         setOrientation(VERTICAL);
         setGravity(Gravity.CENTER);
         LinearLayout casillas = new LinearLayout(x);
-        for (int i = 0; i < 4; i++) {
+        for (int i = 0; i < c.length; i++) {
             c[i] = new TextView(x);
             c[i].setTextSize(34);
             c[i].setTextColor(Color.WHITE);
@@ -46,13 +60,23 @@ final class PinVista extends LinearLayout {
             numeros.addView(b, lp);
         }
         addView(numeros, new LayoutParams(-2, -2));
-        pintar();
+        limpiar();
     }
 
     /** Hay un mouse, un control con puntero o una pantalla táctil. */
+    boolean conNumeros() { return numeros.getVisibility() == VISIBLE; }
+
     void puntero() { if (numeros.getVisibility() != VISIBLE) numeros.setVisibility(VISIBLE); }
 
-    void limpiar() { pin.limpiar(); pintar(); }
+    /** Vacía las casillas y, si hay operación, propone otra: así no se puede acertar probando. */
+    void limpiar() {
+        pin.limpiar();
+        if (nivel >= 0) { reto = Reto.nuevo(AZAR, nivel); enunciado.setText(reto.texto); }
+        pintar();
+    }
+
+    boolean esReto() { return nivel >= 0; }
+    boolean retoCorrecto() { return reto != null && reto.correcto(pin.valor()); }
 
     /** Devuelve true cuando el PIN está completo. */
     boolean tecla(int k) {
@@ -75,9 +99,9 @@ final class PinVista extends LinearLayout {
     }
 
     private void pintar() {
-        for (int i = 0; i < 4; i++) {
+        for (int i = 0; i < c.length; i++) {
             boolean activo = i == pin.pos;
-            c[i].setText(activo ? "" + pin.d[i] : i < pin.pos ? "\u2022" : "");
+            c[i].setText(activo ? "" + pin.d[i] : i < pin.pos ? nivel < 0 ? "\u2022" : "" + pin.d[i] : "");
             GradientDrawable g = new GradientDrawable();
             // La casilla activa es clara con número oscuro: se lee aunque el TV tenga el brillo muy alto.
             g.setColor(activo ? Ui.LUZ : 0xFF1B3242);
