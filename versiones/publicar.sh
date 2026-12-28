@@ -32,4 +32,5 @@ publicar 3.2 ef79c0f4abdbbbf4313ace23e71ee2d6d60b3da3 false apk/anteriores/TV-Ti
 publicar 3.3 7f4614e1154573feca0891c457a0eaa4ce7af07b false apk/anteriores/TV-Timer-3.3-directa.apk apk/anteriores/TV-Timer-3.3-directa.apk.sha256 apk/anteriores/TV-Timer-3.3.apk apk/anteriores/TV-Timer-3.3.apk.sha256
 publicar 3.4 095c00586279515e0c4f07def7d45e9c75540809 false apk/anteriores/TV-Timer-3.4-directa.apk apk/anteriores/TV-Timer-3.4-directa.apk.sha256 apk/anteriores/TV-Timer-3.4.apk apk/anteriores/TV-Timer-3.4.apk.sha256
 publicar 3.5 f94e0ac94b858b5bdd15496c82fcc37e2d133266 false apk/anteriores/TV-Timer-3.5-directa.apk apk/anteriores/TV-Timer-3.5-directa.apk.sha256 apk/anteriores/TV-Timer-3.5.apk apk/anteriores/TV-Timer-3.5.apk.sha256
-publicar 3.6 8afcff24222c1ff61baade0b0a3db79675096dec true apk/TV-Timer-3.6-directa.apk apk/TV-Timer-3.6-directa.apk.sha256 apk/TV-Timer-3.6.apk apk/TV-Timer-3.6.apk.sha256
+publicar 3.6 8afcff24222c1ff61baade0b0a3db79675096dec false apk/anteriores/TV-Timer-3.6-directa.apk apk/anteriores/TV-Timer-3.6-directa.apk.sha256 apk/anteriores/TV-Timer-3.6.apk apk/anteriores/TV-Timer-3.6.apk.sha256
+publicar 3.7 69ba9ee2a0b4cdf8c5000e21050a3a89fca530f4 true apk/TV-Timer-3.7-directa.apk apk/TV-Timer-3.7-directa.apk.sha256 apk/TV-Timer-3.7.apk apk/TV-Timer-3.7.apk.sha256
