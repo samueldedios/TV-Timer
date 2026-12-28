@@ -64,6 +64,8 @@ You set the rule once and the TV keeps it: it warns before time runs out, shows 
 
 These are test versions for Android 5.1 or later. Signing certificate, SHA-256: `a436b11e5e7193a32546c0cb86d17b3d69ab9e44e07290e435a5f79823feb9ef`
 
+See what changed in each version in [CHANGELOG.md](CHANGELOG.md) (in Spanish).
+
 ### If you had a 2.x version
 
 The app used to be called Pausa TV. Since 3.0 it has a new identifier and signature, so Android treats it as a new app. Write down your limits, uninstall the old one and install this one. You need to create the PIN and grant the permissions again. Do not keep both installed: each would lock the TV.

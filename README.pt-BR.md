@@ -64,6 +64,8 @@ Você define a regra uma vez e a TV cumpre: avisa antes de acabar, mostra uma te
 
 São versões de teste para Android 5.1 ou posterior. Certificado de assinatura, SHA-256: `a436b11e5e7193a32546c0cb86d17b3d69ab9e44e07290e435a5f79823feb9ef`
 
+As mudanças de cada versão estão em [CHANGELOG.md](CHANGELOG.md) (em espanhol).
+
 ### Se você tinha uma versão 2.x
 
 O app se chamava Pausa TV. Desde a 3.0 ele tem outro identificador e outra assinatura, então o Android o trata como um app novo. Anote seus limites, desinstale o anterior e instale este. É preciso criar o PIN e dar as permissões de novo. Não deixe os dois instalados: ambos bloqueariam a TV.
