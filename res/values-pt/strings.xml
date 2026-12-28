@@ -228,7 +228,7 @@
     <string name="gu_r4">Resumo</string>
     <string name="gu_d0">Vamos ajudar você a cuidar do tempo de tela em casa. São quatro passos curtos.</string>
     <string name="gu_d1">O anel é o tempo de YouTube. Escolha o ritmo que combina com a sua família.</string>
-    <string name="gu_d2">Assim contamos o tempo e avisamos na tela. Não guardamos quais vídeos são vistos.</string>
+    <string name="gu_d2">São marcadas assim que você as dá. Prontas: %1$d de 4.</string>
     <string name="gu_d3">Para cima e para baixo mudam o tempo. OK passa ao próximo.</string>
     <string name="gu_d4">Quase lá! Se vir um cartão com !, abra e resolvemos juntos.</string>
     <string name="gu_despues">%1$s de pausa</string>
@@ -398,6 +398,7 @@
         <item>Capacete e joelheiras: vamos patinar!</item>
     </string-array>
     <string-array name="ac_cambios">
+        <item>3.32|As permissões mostram na hora se estão prontas ou faltam.</item>
         <item>3.31|O tempo conta só o uso de apps, não a TV ligada.</item>
         <item>3.30|Botão para zerar o contador do dia, sem perder estatísticas.</item>
         <item>3.29|Visão ao vivo sem o aviso do Android.</item>
@@ -453,4 +454,7 @@
     <string name="cero_seguro">Tem certeza? Pressione OK de novo.</string>
     <string name="cero_listo">Contador zerado</string>
     <string name="cero_visto">Total visto hoje: %1$s.</string>
+    <string name="gu_listo">✓ Pronto</string>
+    <string name="gu_falta">Falta</string>
+    <string name="gu_ver">A verificar</string>
 </resources>

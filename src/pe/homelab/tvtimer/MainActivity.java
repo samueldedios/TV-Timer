@@ -146,17 +146,11 @@ public class MainActivity extends Activity {
         boolean vuelve =
                 modo == DENTRO && fuera > 0 && SystemClock.elapsedRealtime() - fuera < 180000;
         fuera = 0;
-        if (modo == DENTRO && clave.equals("asistente") && (vuelve || pantallaPermisos.dando)) {
-            pantallaPermisos.asistente();
-            if (pantallaPermisos.seguir && pantallaPermisos.depura(Settings.Global.ADB_ENABLED)) {
-                pantallaPermisos.trabajar(true);
-            }
-        } else if (vuelve && pantallaPermisos.pedido > 0) {
-            pantallaPermisos.activarInicio();
-        } else if (vuelve && clave.equals("web")) {
-            pantallaWeb.web();
-        } else if (vuelve) {
-            trasPermiso();
+        tapada = false;
+        getWindow().getDecorView().removeCallbacks(mirarPermisos);
+        getWindow().getDecorView().post(mirarPermisos);
+        if (vuelve || (modo == DENTRO && clave.equals("asistente") && pantallaPermisos.dando)) {
+            alVolver();
         } else if (control.datos.hayPin()) {
             pedirPin(ENTRAR);
         } else {
@@ -164,9 +158,71 @@ public class MainActivity extends Activity {
         }
     }
 
+    /** Se cerró la pantalla de Android que abrió la app: se muestra cómo quedó. */
+    private void alVolver() {
+        if (clave.equals("asistente")) {
+            pantallaPermisos.asistente();
+            if (pantallaPermisos.seguir && pantallaPermisos.depura(Settings.Global.ADB_ENABLED)) {
+                pantallaPermisos.trabajar(true);
+            }
+        } else if (pantallaPermisos.pedido > 0) {
+            pantallaPermisos.activarInicio();
+        } else if (clave.equals("web")) {
+            pantallaWeb.web();
+        } else {
+            trasPermiso();
+        }
+    }
+
+    /**
+     * Un permiso puede darse por adb, desde la PC o en un panel que no tapa esta pantalla. Se mira
+     * cada segundo para que las marcas digan siempre lo que hay.
+     */
+    private final Runnable mirarPermisos =
+            new Runnable() {
+                @Override
+                public void run() {
+                    if (!visible) return;
+                    String n = pantallaPermisos.firma();
+                    if (!n.equals(firmaPermisos)) {
+                        Registro.nota("permisos: " + n);
+                        boolean primera = firmaPermisos.length() == 0;
+                        firmaPermisos = n;
+                        if (primera) {
+                            // Lo que se ve acaba de dibujarse con estos datos.
+                        } else if (modo == DENTRO && clave.equals("guia2")) {
+                            pantallaGuia.guia(2);
+                        } else if (modo == DENTRO && clave.equals("guia4")) {
+                            pantallaGuia.guia(4);
+                        } else if (modo == DENTRO) {
+                            pantallaPermisos.refrescar();
+                        }
+                    }
+                    getWindow().getDecorView().postDelayed(this, 1000);
+                }
+            };
+
+    private String firmaPermisos = "";
+
+    /** Los ajustes que abrió la app quedaron delante, sin que esta pantalla se detenga. */
+    private boolean tapada;
+
+    @Override
+    protected void onPause() {
+        super.onPause();
+        tapada = fuera > 0;
+    }
+
     @Override
     protected void onResume() {
         super.onResume();
+        // En Google TV los ajustes se abren como un panel al costado: esta pantalla no llega a
+        // detenerse y onStart no se repite.
+        if (tapada && modo == DENTRO) {
+            fuera = 0;
+            alVolver();
+        }
+        tapada = false;
         if (modo == DENTRO && clave.equals("web")) pantallaWeb.alVolver();
     }
 
