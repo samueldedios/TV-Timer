@@ -20,8 +20,8 @@ TV Timer está hecha para que un niño con el control remoto no se salte la regl
 | La contraseña se crea con un código del TV, detrás del PIN, de un solo uso y 10 minutos | Solo un adulto con acceso al TV puede ponerla o cambiarla |
 | Se exige la dirección IP, el mismo origen y una cabecera propia | Una página web ajena no puede dar órdenes al TV a través de tu navegador |
 | Las capturas y la vista en vivo vienen apagadas y el TV avisa a quien lo ve | Nadie debería ser visto o grabado sin saberlo |
-| **Reiniciar el TV** desde la web exige la depuración activada | Android no permite que una app lo haga sola. Dejarla activada tiene un costo: otro equipo de tu red puede pedir conexión, aunque el TV pregunta antes de aceptar. Si no usas ese botón, apágala |
-| La vista en vivo no se guarda, y en la edición directa exige aceptar el aviso de Android | «No volver a preguntar» da ese permiso por `adb` hasta desinstalar la app o ejecutar `adb shell appops set pe.homelab.tvtimer PROJECT_MEDIA default` |
+| **Reiniciar el TV** desde la web exige la depuración activada; la vista en vivo puede usarla | Android no permite que una app lo haga sola. Dejarla activada tiene un costo: otro equipo de tu red puede pedir conexión, aunque el TV pregunta antes de aceptar. Si no usas ese botón, apágala |
+| La vista en vivo no se guarda y necesita un permiso que se da en el TV | Por la depuración local, aceptada una vez, o con el aviso de Android. **Dar permisos con un botón** guarda también el permiso de Android (`PROJECT_MEDIA`), así que sigue funcionando si luego apagas la depuración. Se retira con `adb shell appops set pe.homelab.tvtimer PROJECT_MEDIA default` |
 | La página del registro usa un código al azar, solo atiende la red local y se cierra sola | Evita que quede abierta |
 | Los envíos al servidor van firmados con HMAC-SHA256 | La clave nunca viaja. Sin HTTPS, el contenido sí se puede leer en la red |
 | La edición directa no declara Accesibilidad, notificaciones ni administrador | Menos permisos. Las pruebas automáticas lo comprueban en cada cambio |

@@ -240,6 +240,10 @@ final class Demo implements Web.Fuente, Ordenes.Aparato {
         vivo = !x ? "no" : completa ? "si" : "permiso";
     }
 
+    public void pedirAviso() {
+        vivo = "si";
+    }
+
     public boolean puedeCapturas() {
         return completa || vivo.equals("si");
     }
@@ -249,7 +253,7 @@ final class Demo implements Web.Fuente, Ordenes.Aparato {
     }
 
     public String version() {
-        return "3.28";
+        return "3.29";
     }
 
     public String[] contenido() {

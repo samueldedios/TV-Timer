@@ -144,11 +144,21 @@ final class PantallaWeb extends Pantalla {
                             void pulsar() {
                                 x.guardarVivo(!si);
                                 web();
-                                if (x.vivo().equals("permiso")) permitir();
                             }
                         })
                 .sub(t(R.string.v_sub))
                 .encendido(si, siNo(si));
+        if (e.equals("permiso") || e.equals("adb")) {
+            fila(
+                            v,
+                            t(R.string.v_siempre),
+                            new AlPulsar() {
+                                void pulsar() {
+                                    act.pantallaPermisos.asistente();
+                                }
+                            })
+                    .sub(t(R.string.v_siempre_sub));
+        }
         if (e.equals("permiso")) {
             fila(
                             v,
@@ -159,17 +169,6 @@ final class PantallaWeb extends Pantalla {
                                 }
                             })
                     .sub(t(R.string.v_permitir_sub));
-        }
-        if (si && control.capturas.necesitaEspejo() && !Espejo.siempre(act)) {
-            fila(
-                            v,
-                            t(R.string.v_siempre),
-                            new AlPulsar() {
-                                void pulsar() {
-                                    act.pantallaPermisos.asistente();
-                                }
-                            })
-                    .sub(t(R.string.v_siempre_sub));
         }
     }
 }

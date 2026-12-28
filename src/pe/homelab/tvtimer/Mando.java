@@ -138,7 +138,7 @@ final class Mando implements Web.Fuente, Ordenes.Aparato, Mandos.Imagenes {
     @Override
     public String vivo() {
         if (!control.datos.prefs.getBoolean("vivo", false)) return "no";
-        if (!control.capturas.necesitaEspejo() || Espejo.vivo()) return "si";
+        if (control.capturas.puede()) return "si";
         return PedirPantalla.sinAviso && !Espejo.siempre(control.contexto) ? "adb" : "permiso";
     }
 
@@ -239,7 +239,12 @@ final class Mando implements Web.Fuente, Ordenes.Aparato, Mandos.Imagenes {
     @Override
     public void ponerVivo(boolean x) {
         guardarVivo(x);
-        if (x && control.capturas.necesitaEspejo() && !Espejo.vivo()) pedirPantalla();
+    }
+
+    /** Solo si alguien lo elige: el aviso de Android se repite en cada encendido. */
+    @Override
+    public void pedirAviso() {
+        if (!control.capturas.puede()) pedirPantalla();
     }
 
     void guardarVivo(boolean x) {
@@ -250,7 +255,7 @@ final class Mando implements Web.Fuente, Ordenes.Aparato, Mandos.Imagenes {
 
     @Override
     public boolean puedeCapturas() {
-        return completa() || Espejo.vivo();
+        return completa() || control.capturas.puede();
     }
 
     @Override

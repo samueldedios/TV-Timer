@@ -49,7 +49,7 @@ final class Adb implements Ayudante.Consola {
             WRTE = 0x45545257,
             CLSE = 0x45534c43,
             STLS = 0x534c5453;
-    private static final int LARGO = 256, MAX = 4096;
+    private static final int LARGO = 256, MAX = 256 * 1024;
     private static final byte[] SHA1 = {
         0x30, 0x21, 0x30, 0x09, 0x06, 0x05, 0x2b, 0x0e, 0x03, 0x02, 0x1a, 0x05, 0x00, 0x04, 0x14
     };
@@ -67,7 +67,15 @@ final class Adb implements Ayudante.Consola {
         this.exponente = d;
     }
 
-    /** Espera hasta esperaMs a que un adulto acepte el aviso en el TV. */
+    /** Recibe los trozos de una respuesta según llegan. */
+    interface Destino {
+        void recibir(byte[] b);
+    }
+
+    /**
+     * Espera hasta esperaMs a que un adulto acepte el aviso en el TV. Con 0 no muestra el aviso:
+     * falla si el permiso no estaba dado.
+     */
     void conectar(int puerto, int esperaMs) throws IOException {
         try {
             socket.connect(new InetSocketAddress("127.0.0.1", puerto), 2000);
@@ -98,7 +106,7 @@ final class Adb implements Ayudante.Consola {
             if (!firmado) {
                 firmado = true;
                 enviar(AUTH, 2, 0, firma(datos));
-            } else if (!pedido) {
+            } else if (!pedido && esperaMs > 0) {
                 pedido = true;
                 socket.setSoTimeout(esperaMs);
                 enviar(AUTH, 3, 0, publica());
@@ -110,9 +118,22 @@ final class Adb implements Ayudante.Consola {
 
     @Override
     public String orden(String c) throws IOException {
+        final ByteArrayOutputStream r = new ByteArrayOutputStream();
+        flujo(
+                "shell:" + c,
+                new Destino() {
+                    @Override
+                    public void recibir(byte[] b) {
+                        if (r.size() < 65536) r.write(b, 0, b.length);
+                    }
+                });
+        return r.toString("UTF-8").trim();
+    }
+
+    /** Abre un servicio de adb y entrega su salida hasta que termina. */
+    void flujo(String servicio, Destino destino) throws IOException {
         int mio = ++canal, suyo = 0;
-        ByteArrayOutputStream r = new ByteArrayOutputStream();
-        enviar(OPEN, mio, 0, ("shell:" + c + "\0").getBytes(StandardCharsets.UTF_8));
+        enviar(OPEN, mio, 0, (servicio + "\0").getBytes(StandardCharsets.UTF_8));
         while (true) {
             leer();
             if (arg1 != mio) continue;
@@ -120,11 +141,11 @@ final class Adb implements Ayudante.Consola {
                 suyo = arg0;
             } else if (cmd == WRTE) {
                 suyo = arg0;
-                if (r.size() < 65536) r.write(datos);
+                destino.recibir(datos);
                 enviar(OKAY, mio, suyo, new byte[0]);
             } else if (cmd == CLSE) {
                 enviar(CLSE, mio, suyo, new byte[0]);
-                return r.toString("UTF-8").trim();
+                return;
             }
         }
     }
