@@ -8,7 +8,7 @@
 
 Você define a regra uma vez e a TV cumpre: avisa antes de acabar, mostra uma tela de "Volte em 2 horas" e só desbloqueia com o seu PIN. Para Android TV e Google TV. Sem conta e sem anúncios. Os dados ficam na TV, a menos que você ative o envio para o seu próprio servidor.
 
-> Versão 3.0, em testes. As regras de tempo têm testes automáticos, mas o app ainda não foi validado em uma TV real.
+> Versão 3.1, em testes. As regras de tempo têm testes automáticos, mas o app ainda não foi validado em uma TV real.
 
 ## Telas para crianças
 
@@ -54,7 +54,7 @@ Você define a regra uma vez e a TV cumpre: avisa antes de acabar, mostra uma te
 
 ## Baixar
 
-| | [Direta](https://github.com/samueldedios/TV-Timer/raw/main/apk/TV-Timer-3.0-directa.apk) | [Completa](https://github.com/samueldedios/TV-Timer/raw/main/apk/TV-Timer-3.0.apk) |
+| | [Direta](https://github.com/samueldedios/TV-Timer/raw/main/apk/TV-Timer-3.1-directa.apk) | [Completa](https://github.com/samueldedios/TV-Timer/raw/main/apk/TV-Timer-3.1.apk) |
 |---|---|---|
 | Instalação | Na TV, sem computador | Com computador e `adb` |
 | Limites, hora de dormir, sessões, PIN e tempo extra | Sim | Sim |
@@ -72,21 +72,22 @@ O app se chamava Pausa TV. Desde a 3.0 ele tem outro identificador e outra assin
 
 ## Instalar a edição direta
 
-1. Na TV, abra `TV-Timer-3.0-directa.apk` com um gerenciador de arquivos.
+1. Na TV, abra `TV-Timer-3.1-directa.apk` com um gerenciador de arquivos.
 2. Abra o TV Timer, crie o PIN e entre em **Permissões e PIN**.
 3. Ative **Sobrepor a outros apps** e **Acesso ao uso**. Ative também **Continuar ativo em segundo plano** se a TV permitir. No Android 15 ou posterior, se aparecerem bloqueados, abra Configurações > Apps > TV Timer e escolha **Permitir configurações restritas**; se a TV não oferecer essa opção, use `configurar-tv`. O menu deve mostrar "Proteção ativa".
 4. Teste em **YouTube: sessão e pausa > Testar bloqueio de 1 minuto**.
 5. Coloque o app **Configurações** da TV em zero em **Apps**, para que ninguém retire as permissões.
 
-### Se não iniciar ao ligar uma TCL
+### Iniciar em segundos ao ligar uma TCL
 
-As TVs TCL trazem o **Safety Guard**, que pode impedir que outros apps iniciem sozinhos. O TV Timer detecta isso depois de reiniciar e avisa no menu.
+As TVs TCL trazem o **Safety Guard**, que pode impedir que outros apps iniciem sozinhos. Siga os passos em ordem e teste depois de cada um:
 
-1. Abra **Permissões e PIN > Iniciar ao ligar a TV > Abrir Safety Guard**.
-2. Entre em **Permission Shield > Auto Launch Permission**, desligue **Auto Manager** e permita o TV Timer.
-3. Tire a TV da tomada por 10 segundos para conferir.
+1. **Quick start.** Na TV, ative **Configurações > Sistema > Energia > Quick start** (início rápido). A TV fica em espera ao desligar e o TV Timer bloqueia nesse momento, então a tela já está lá ao ligar. Gasta um pouco mais de energia em espera.
+2. **Safety Guard.** Abra **Permissões e PIN > Iniciar ao ligar a TV > Abrir Safety Guard**. Entre em **Permission Shield > Auto Launch Permission**, desligue **Auto Manager** e permita o TV Timer. É necessário após uma queda de energia e para a TV não fechar o app.
+3. **Se essa opção não aparecer**, execute `configurar-inicio` em um computador com `adb`. Segundo outros usuários, em algumas TCL a permissão se mantém e em outras se perde ao reiniciar.
+4. **Servidor em casa.** Se a permissão se perder, um contêiner pode abrir o TV Timer quando a TV liga, sem `adb`. Veja [servidor/README.md](servidor/README.md#abrir-tv-timer-al-encender-el-tv) (em espanhol).
 
-Alguns modelos novos não mostram essa opção. Nesse caso, execute `configurar-inicio` em um computador com `adb`. Segundo outros usuários, em algumas TCL a permissão se mantém e em outras se perde ao reiniciar.
+Como reserva, o app também programa uma verificação a cada 15 minutos. **Permissões e PIN** mostra se o último reinício funcionou.
 
 ## Instalar a edição completa
 

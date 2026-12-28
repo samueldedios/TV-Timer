@@ -12,3 +12,5 @@ echo Una de las dos ordenes puede dar error: el nombre cambia segun el modelo.
 echo Resultado (debe decir allow):
 adb -s %1 shell appops get %P% | findstr AUTO_START
 echo Ahora desenchufa el TV 10 segundos y comprueba si aparece TV Timer.
+echo Despues de reiniciar, esto muestra si el TV bloqueo el inicio:
+echo   adb -s %1 shell "logcat -d | grep TclAppBoot | grep tvtimer"

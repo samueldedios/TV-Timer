@@ -128,5 +128,6 @@ public class Prueba {
         ok(Reglas.inicio(7, -1, 7, 9 * M) == 0 && Reglas.inicio(7, 7, 8, M) == 0 && Reglas.inicio(7, 7, 8, 9 * M) == 2 && Reglas.inicio(7, 8, 8, M) == 1, "detecta si el TV impide el inicio automático");
         r = nueva(); r.duerme = new int[]{1230, 1320}; ok(r.duermeHoy(lunes(10)) == 1230 && r.duermeHoy(lunes(10) + 4 * 24 * H) == 1320, "hora de dormir de esta noche");
         Intentos in = new Intentos(); in.mal(0); in.mal(0); ok(in.quedan() == 3, "intentos que quedan antes de la espera");
+        ok(Reglas.trasCorte(2, 0, 3 * M) && !Reglas.trasCorte(2, 0, M) && !Reglas.trasCorte(1, 0, 9 * M) && !Reglas.trasCorte(2, -1, 9 * M) && !Reglas.trasCorte(2, 9 * M, M), "pide el PIN si la app estuvo cerrada");
     }
 }

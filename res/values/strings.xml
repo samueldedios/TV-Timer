@@ -180,6 +180,8 @@
     <string name="inicio_ajustes">Open TV Timer settings</string>
     <string name="mas_usadas">Most used today</string>
     <string name="intentos_quedan">Attempts before a wait: %1$d</string>
+    <string name="inicio_otra">Another way</string>
+    <string name="inicio_alt">For an instant lock, turn on Settings > System > Power and energy > Quick start on the TV.\n\nIf none of this is enough, a home server can open TV Timer when the TV turns on: see the README.</string>
     <plurals name="con_limite">
         <item quantity="one">%d with a limit</item>
         <item quantity="other">%d with limits</item>

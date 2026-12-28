@@ -12,3 +12,18 @@ rest:
       - name: "TV sala bloqueo"
         unique_id: tvtimer_sala_bloqueo
         value_template: "{{ (value_json | selectattr('dispositivo','eq','sala') | first).bloqueo }}"
+
+# Opcional: abre TV Timer al encender el TV. Necesita la integración "Android TV Remote" emparejada con el TV.
+# Cambia remote.tv_sala por el nombre de tu entidad.
+automation:
+  - alias: Abrir TV Timer al encender el TV
+    triggers:
+      - trigger: state
+        entity_id: remote.tv_sala
+        from: ["off", "unavailable"]
+        to: "on"
+    actions:
+      - delay: 5
+      - action: remote.turn_on
+        target: { entity_id: remote.tv_sala }
+        data: { activity: "tvtimer://iniciar" }

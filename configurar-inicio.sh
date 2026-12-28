@@ -8,6 +8,17 @@ adb -s "$1" shell monkey -p $P -c android.intent.category.LEANBACK_LAUNCHER 1 >/
 sleep 3
 for O in AUTO_START APP_AUTO_START; do adb -s "$1" shell appops set $P $O allow >/dev/null 2>&1; done
 adb -s "$1" shell dumpsys deviceidle whitelist +$P >/dev/null 2>&1
+# Edición completa: tras dar el permiso hay que volver a conectar Accesibilidad. Conserva los demás servicios.
+A=$(adb -s "$1" shell settings get secure enabled_accessibility_services | tr -d '\r')
+case "$A" in *$P/*)
+  adb -s "$1" shell settings put secure enabled_accessibility_services null
+  sleep 1
+  adb -s "$1" shell settings put secure enabled_accessibility_services "$A"
+  adb -s "$1" shell settings put secure accessibility_enabled 1;;
+esac
+echo "TV: $(adb -s "$1" shell getprop ro.product.model | tr -d '\r'), Android $(adb -s "$1" shell getprop ro.build.version.release | tr -d '\r')"
 echo "Resultado (debe decir allow):"
 adb -s "$1" shell appops get $P | grep AUTO_START || echo "Este TV no tiene ese permiso."
 echo "Ahora desenchufa el TV 10 segundos y comprueba si aparece TV Timer."
+echo "Despues de reiniciar, esto muestra si el TV bloqueo el inicio:"
+echo "  adb -s $1 shell \"logcat -d | grep TclAppBoot | grep tvtimer\""
