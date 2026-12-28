@@ -30,6 +30,13 @@ Lee [docs/ARQUITECTURA.md](docs/ARQUITECTURA.md). Lo esencial:
 - **API nuevas, por reflexión.** Se compila contra la API 23 y funciona desde la 21. Lo posterior va detrás de `Build.VERSION.SDK_INT`.
 - **Todo se hace en el hilo principal,** salvo la red, `adb` y el servidor del registro.
 
+## Documentación
+
+- La portada va en `README.md`, `README.en.md` y `README.pt-BR.md`, corta. El detalle va en `docs/guias/<idioma>/`. Un cambio se escribe en los tres idiomas.
+- Al publicar una versión se cambian la etiqueta y los botones de descarga; `test/idiomas.py` avisa si se olvida.
+- Los botones e iconos salen de `docs/botones.py`; las pantallas, de `docs/imagenes.py`. No se editan a mano.
+- Se espera un trato respetuoso: [CODE_OF_CONDUCT.md](CODE_OF_CONDUCT.md).
+
 ## Estilo
 
 - El código se escribe en español, como el resto.

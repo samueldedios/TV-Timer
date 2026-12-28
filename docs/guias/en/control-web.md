@@ -1,0 +1,38 @@
+# Web control
+
+[← Back to the main page](../../../README.en.md)
+
+Manage it from a phone or PC without touching the TV or installing anything: the app itself serves the page.
+
+![Web control on a phone: now, locked, history and rules](../../../docs/img/en/web-celular.png)
+
+| | |
+|:---:|:---:|
+| ![Turn it on on the TV and scan the code](../../../docs/img/en/web.png)<br>Turn it on on the TV and scan the code | ![A month of statistics on a PC](../../../docs/img/en/web-pc.png)<br>A month of statistics on a PC |
+
+1. On the TV, open **Web control** and turn it on. It is off by default.
+2. Scan the QR code with your phone, on the same network, and choose your username and create a password of 8 characters or more. The username stays filled in when you sign in; change it in **Rules** or on the TV.
+3. Name the TV in **Web control > TV name**, for example “TV Bedroom”. From then on you open it at `http://tv-bedroom.local:8787`, even if its IP changes. Bookmark that address: the session lasts 30 days and renews as you use it.
+
+**PDF report.** In **Statistics**, choose the period and press **PDF report**. It has up to 9 slides to look at or discuss as a family: the main points, time per day, apps, hours, days of the week, locks and three questions to talk about. It is built in your browser; no data leaves your network.
+
+![PDF report: cover, main points and time per day](../../../docs/img/en/informe.png)
+
+**History backup.** Details are kept for 31 days, and a summary of each day for 3 years. In **History > History backup**, **Export** downloads a file and **Import** adds it to the TV: useful if you reinstall the app or change TVs. Repeated days are not duplicated. Captures are not included.
+
+**Turn off the TV.** It goes to standby, as with the power button on the remote. The direct edition needs USB debugging on, as for restarting. Use the remote to turn it on.
+
+**If you forget the password**, on the TV go to **Web control > I forgot the password** and press OK twice. The username, password and sessions are deleted, and a code appears to create new ones. Rules and history do not change.
+
+**If the name does not open**, use the IP shown on the TV. It happens on phones with an old Android, or when the phone and the TV are on separate networks. You can also create the name on your router; on MikroTik: `/ip dns static add name=tv-bedroom.lan address=192.168.1.50`, with the TV's IP reserved. The app accepts names ending in `.local`, `.lan` and `.home.arpa`.
+
+- **Now:** the TV screen **live**, what is being watched and how much time is left. Lock, unlock, give 15, 30 or 60 minutes, or set "one more show". **Reset the counter to zero** gives the full day's time back without deleting statistics; it is also on the TV, in **Today**. Also **restart the TV**: it uses the TV's own debugging, so USB debugging must stay on, with the permission accepted in **Grant permissions with one button**.
+- **Statistics:** time per day, per app and per hour, over 7, 31 or 90 days, or 1 year.
+- **History:** each day on a timeline, with what was watched, when, and the locks. Kept on the TV for 31 days, starting when you install 3.25.
+- **Rules:** TV time, YouTube sessions, bedtime, limit per app and Shorts.
+
+**Live.** Press **View live**: the image changes every second and a half, without sound, and is not saved. The TV tells whoever is watching. In the direct edition, permission is given only once with **Permissions and PIN > Grant permissions with one button**, without Android's recording notice: the image comes through the TV's own debugging, which must stay on. You can also use the Android notice, but it repeats each time the TV turns on. The full edition, with Android 11 or later, does not need it. Some apps, such as movie services, do not allow copying their video and appear black.
+
+**Titles and captures.** Optional and off by default. They save the title, the channel and a WebP thumbnail **every minute**, only while an app is playing something. They take about 1 MB per hour of video and 150 MB at most: after that, the oldest are deleted. If the TV has less than 200 MB free, none are saved. When the TV turns on, a notice tells whoever is watching. Titles need the **full edition**; captures also work in the direct one with live view on. If the TV returns a black video, the artwork published by the app is used. To move from the direct to the full edition without losing your settings, run `configurar-tv` on top.
+
+**Away from home** it does not answer, and opening the port on your router is not a good idea. Use a VPN to your network, such as WireGuard. If the TV is disconnected from the network, the page does not answer either. More in [SECURITY.md](../../../SECURITY.md).

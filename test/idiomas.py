@@ -59,6 +59,10 @@ errores += [f"web sin usar: {k}" for k in web["es"] if not re.match(r"[eb]_", k)
 errores += [f"web sin texto: {k}" for k in re.findall(r"\bt\('(\w+)'", app_js) if k not in web["es"] and not k.endswith("_")]
 ver = re.search(r'versionName="([^"]+)"', (R / "AndroidManifest.xml").read_text())[1]
 errores += [f"{d}: las novedades no empiezan por {ver}" for d in ("values", "values-es", "values-pt") if not leer(d)["ac_cambios:0"].startswith(ver + "|")]
+for f in ("README.md", "README.en.md", "README.pt-BR.md"):
+    t_ = (R / f).read_text()
+    if not all(x in t_ for x in (f"-{ver}-1F5FA8", f"/TV-Timer-{ver}-directa.apk", f"/TV-Timer-{ver}.apk")):
+        errores.append(f"{f}: la etiqueta o los botones no son de la {ver}")
 vig = (R / "src/pe/homelab/tvtimer/Vigia.java").read_text()
 if "alFrente()" not in vig[vig.index("int onStartCommand"):][:200]: errores.append("Vigia.onStartCommand debe llamar a startForeground: sin eso Android cierra la app a los 30 s")
 print("\n".join(errores) or f"idiomas: {len(base)} textos en es, en y pt")

@@ -1,0 +1,14 @@
+name: Propuesta / Feature request
+description: Una idea para mejorar TV Timer. In Spanish, English or Portuguese.
+labels: [enhancement]
+body:
+  - type: textarea
+    id: problema
+    attributes:
+      label: Qué necesitas resolver / What you need to solve
+    validations:
+      required: true
+  - type: textarea
+    id: idea
+    attributes:
+      label: Qué propones / What you suggest

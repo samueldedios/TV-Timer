@@ -1,0 +1,45 @@
+name: Algo no funciona / Something is not working
+description: Un fallo en el TV o en el control web. In Spanish, English or Portuguese.
+labels: [bug]
+body:
+  - type: textarea
+    id: que
+    attributes:
+      label: Qué pasó y qué esperabas / What happened and what you expected
+    validations:
+      required: true
+  - type: textarea
+    id: pasos
+    attributes:
+      label: Cómo repetirlo / How to reproduce it
+      placeholder: "1. "
+  - type: input
+    id: equipo
+    attributes:
+      label: Equipo y versión de Android / Device and Android version
+      placeholder: TCL Smart TV Pro, Android 14
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: Versión de TV Timer / TV Timer version
+      description: Está en Acerca de. / See the About screen.
+    validations:
+      required: true
+  - type: dropdown
+    id: edicion
+    attributes:
+      label: Edición / Edition
+      options: [Directa / Direct, Completa / Full, No lo sé / Not sure]
+    validations:
+      required: true
+  - type: textarea
+    id: registro
+    attributes:
+      label: Registro / Log
+      description: >-
+        En el TV, Acerca de > Registro de errores; se manda al celular con el código QR. No contiene
+        el PIN ni qué videos se ven, pero sí el nombre de las apps que se abrieron durante un
+        bloqueo. Revísalo antes de pegarlo: este reporte es público.
+      render: text

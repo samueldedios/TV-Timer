@@ -1,0 +1,8 @@
+blank_issues_enabled: true
+contact_links:
+  - name: Problema de seguridad / Security problem
+    url: https://github.com/samueldedios/TV-Timer/blob/main/SECURITY.md
+    about: No lo publiques en un reporte. Aquí dice cómo avisar en privado. / Please do not report it in public.
+  - name: Guía de instalación / Installation guide
+    url: https://github.com/samueldedios/TV-Timer/blob/main/docs/guias/es/instalar.md
+    about: Permisos, inicio automático y avisos de Play Protect.

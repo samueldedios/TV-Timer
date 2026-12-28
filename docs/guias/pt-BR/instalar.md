@@ -1,0 +1,56 @@
+# Instalar o TV Timer
+
+[← Voltar à página inicial](../../../README.pt-BR.md)
+
+## Instalar a edição direta
+
+1. Na TV, abra o APK da **edição direta** com um gerenciador de arquivos.
+2. Abra o TV Timer, crie o PIN e entre em **Permissões e PIN**.
+3. Ative **Sobrepor a outros apps** e **Acesso ao uso**. Ative também **Continuar ativo em segundo plano** se a TV permitir. No Android 15 ou posterior, se aparecerem bloqueados, abra Configurações > Apps > TV Timer e escolha **Permitir configurações restritas**; se a TV não oferecer essa opção, use `configurar-tv`. O menu deve mostrar "Proteção ativa".
+   Ou deixe o app fazer: **Dar permissões com um botão** dá as três e verifica.
+4. Teste em **YouTube: sessão e pausa > Testar bloqueio de 1 minuto**.
+5. Coloque o app **Configurações** da TV em zero em **Apps**, para que ninguém retire as permissões.
+
+### Início automático em outros aparelhos
+
+Nas Android TV e TV box que não restringem o início, ative **Permissões e PIN > Início automático**. O app abre, uma por uma, as permissões que faltam, sem adb nem PC. Depois desligue e ligue o aparelho: ao abrir o TV Timer, você verá se funcionou. O mesmo botão desliga.
+
+### Iniciar em segundos ao ligar uma TCL
+
+As TVs TCL trazem o **Safety Guard**, que pode impedir que outros apps iniciem sozinhos. Siga os passos em ordem e teste depois de cada um:
+
+1. **Quick start.** Na TV, ative **Configurações > Sistema > Energia > Quick start** (início rápido). A TV fica em espera ao desligar e o TV Timer bloqueia nesse momento, então a tela já está lá ao ligar. Gasta um pouco mais de energia em espera.
+2. **Safety Guard.** Abra **Permissões e PIN > Iniciar ao ligar a TV > Abrir Safety Guard**. Entre em **Permission Shield > Auto Launch Permission**, desligue **Auto Manager** e permita o TV Timer. É necessário após uma queda de energia e para a TV não fechar o app.
+3. **Se essa opção não aparecer, use o botão.** Em **Permissões e PIN > Dar permissões com um botão**, pressione **Dar e verificar permissões**. Se faltar a Depuração USB, ele leva você até ela e continua ao voltar; quando a TV perguntar, escolha **Permitir sempre**. O app dá as permissões por adb nesta mesma TV, lê cada uma de novo e marca ✓ ou ✗. Depois pressione **Reiniciar a TV e testar o início**: ao abrir o TV Timer de novo, você verá se ele iniciou sozinho. Por último, **Terminar e desligar a depuração**. Você também pode executar `configurar-inicio` em um computador. Segundo outros usuários, em algumas TCL a permissão se mantém e em outras se perde ao reiniciar ou faltar luz.
+4. **Servidor em casa.** Se a permissão se perder, um contêiner pode abrir o TV Timer quando a TV liga, sem `adb`. Veja [servidor/README.md](../../../servidor/README.md#abrir-tv-timer-al-encender-el-tv) (em espanhol).
+
+Como reserva, o app também programa uma verificação a cada 15 minutos. **Permissões e PIN** mostra se o último reinício funcionou.
+
+## Instalar a edição completa
+
+1. Na TV, ative as opções do desenvolvedor e a depuração pela rede.
+2. Em um computador com `adb`, baixe este repositório e execute dentro da pasta:
+
+```
+configurar-tv.bat IP_DA_TV:5555      (Windows)
+./configurar-tv.sh IP_DA_TV:5555     (Linux ou macOS)
+```
+
+Com "Depuração por Wi-Fi", pareie primeiro com `adb pair IP:PORTA` e use a porta mostrada na TV.
+
+3. Crie o PIN na TV e teste em **YouTube: sessão e pausa > Testar bloqueio de 1 minuto**.
+4. Desative a depuração.
+
+Para que ninguém altere as permissões, coloque o app **Configurações** da TV em zero em **Apps**.
+
+### Se aparecer o aviso de app bloqueado para proteger o dispositivo
+
+O Google Play Protect [bloqueia](https://developers.google.com/android/play-protect/warning-dev-guidance) apps abertos pelo navegador, por um chat ou por um gerenciador de arquivos quando eles declaram acesso à Acessibilidade ou a notificações. A edição completa precisa dos dois: instale com `configurar-tv` (adb), como indicado acima. Não é preciso desativar o Play Protect.
+
+## Se você tinha uma versão 2.x
+
+O app se chamava Pausa TV. Desde a 3.0 ele tem outro identificador e outra assinatura, então o Android o trata como um app novo. Anote seus limites, desinstale o anterior e instale este. É preciso criar o PIN e dar as permissões de novo. Não deixe os dois instalados: ambos bloqueariam a TV.
+
+## Se esquecer o PIN
+
+`adb uninstall pe.homelab.tvtimer` (se você ativou o administrador, remova-o antes nas configurações de segurança da TV).

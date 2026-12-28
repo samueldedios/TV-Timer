@@ -1,0 +1,44 @@
+# Features and known limits
+
+[← Back to the main page](../../../README.en.md)
+
+## Features
+
+- **No sound behind the lock:** when the TV locks, the video app is paused and stopped. If something keeps playing, the TV is muted and the sound returns on unlock.
+- **Screens for children:** a cat and a little bear invite them to play, paint, ride bikes, skate, read, dance or sleep, with 10 rotating phrases. The time and date are shown too. There are 10 original Lottie animations, in `animaciones/` (JSON) and `res/raw/` (dotLottie).
+- **Quick setup:** three ready profiles: Strict, Balanced and Flexible.
+- **Light and dark themes:** they switch by time of day, light from 6:00 to 18:00. You can change the hours or keep one in **Appearance**. The bedtime screen is always dark.
+- **Lock screen details:** a countdown to unlock, the time to come back, the reason and the allowed hours for the week, with today highlighted. With no schedule set, it shows what was watched today.
+- **Protects the screen:** after 2 minutes without touching the remote, the lock screen turns black with a faint clock that moves every minute. After 5 more minutes it is fully black, and the full edition puts the TV in standby (Android 9 or later). Any button brings the screen back. Change the time in **Appearance**.
+- **On-screen timer:** while YouTube is on, the time left shows at the top right. It turns yellow at 5 minutes and red in the last one. It can also show in every app, or be turned off.
+- **Error log:** **About > Error log** shows what the app did, when a speaker connected, whether something covered the lock and why the TV closed the app. The QR code on that screen opens it on a phone on the same network, to copy it, download it or send it by WhatsApp or email. It does not store the PIN or which videos are watched. It records which app was open during a lock. Entries are in Spanish.
+- **Gear on the lock screen:** right and OK open the settings, always with the PIN. The lock steps aside while they are on screen and comes back on exit, or if nobody touches anything.
+- **PIN or math problem:** choose it in **Permissions and PIN > Grown-up access**. PIN for everything, math to unlock and PIN for the settings, or math only. There are two levels: a multiplication, like YouTube Kids, or an equation for people over 12. Each mistake changes the problem. With either one, three mistakes mean a 5-minute wait, even if the TV is turned off.
+- **PIN at power-on:** the TV starts locked until a grown-up enters the PIN. Ask always, only after a restart, or never. After a restart, the screen appears once Android finishes loading apps, not before. If a break, bedtime or the daily limit is under way, turning the TV off and on does not replace it: its countdown goes on.
+- **SmartTube and TizenTube included:** the YouTube limit also applies to them and they share the same time. YouTube Kids and Music are separate in the daily limit.
+- **YouTube in sessions:** 30 minutes of viewing, then a 2-hour break with the whole TV locked. You can change both.
+- **Daily limit per app**, in 15-minute steps. Zero blocks the app. Use the same schedule every day, weekdays and weekend, or a different one each day.
+- **Total TV time** per day. It adds up app use: the TV sitting on its home screen does not count.
+- **Bedtime**, with separate times for Monday to Thursday, Friday, Saturday and Sunday nights.
+- **One more show:** a countdown of 5 minutes to 2 hours, then the TV locks.
+- **Lock the TV now**, until the PIN is entered.
+- **Suspend protection:** a button on the lock screen, with PIN, leaves the TV with no limits or locks for 3 hours. Change the time in **Permissions and PIN** or on the web, from 15 minutes to 12 hours. Viewing shows in the statistics but does not use up the daily time. It warns 5 minutes before returning, and you can resume it early. If the TV is turned off and on meanwhile, it stays suspended and does not ask for the PIN.
+- **Extra time** of 15, 30 or 60 minutes from the lock screen, with the PIN.
+- **Warnings** at 5 minutes and 1 minute.
+- **Shorts and channels:** block Shorts, block channels, or allow only the ones you mark.
+- **English, Spanish and Portuguese:** follows the TV's language, or choose one under **Language**. Other languages fall back to English.
+- **Today at a glance:** time used, time left and pauses for each app.
+- **Optional home lab metrics:** your own API with Prometheus and Home Assistant. See [server](../../../servidor/README.md) (in Spanish).
+- The day resets at 4:00 (configurable). Changing the clock or the time zone does not reset the limits. When you travel, enter the PIN once to accept the new time.
+- A voluntary pause as long as the break also renews the YouTube session.
+- If Accessibility is turned off, apps with a limit stay locked for the rest of the day (needs the backup permissions).
+
+## Known limits
+
+The independent review of the app is in [docs/REVISION.md](../../../docs/REVISION.md) (in Spanish).
+
+- **The direct edition is easier to bypass:** unless Settings is set to zero, its permissions can be removed or it can be uninstalled. If Usage access is removed, it locks the TV until a grown-up enters the PIN; if Display over other apps is removed, it can only show a notification.
+- **Shorts detection is approximate:** Android does not say whether a video is a Short. The app blocks videos of up to 61 seconds or with `#short` in the title, so some normal short videos are blocked and longer Shorts can get through.
+- Channel rules depend on the YouTube app reporting the channel name.
+- Time counts while the app is open, even when paused. YouTube inside a browser is not detected.
+- A factory reset removes the app.

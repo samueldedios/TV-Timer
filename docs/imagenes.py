@@ -221,7 +221,7 @@ def aclarar(h):
 
 with sync_playwright() as p:
     n = p.chromium.launch()
-    for nombre, html, w, h, e in [(f"{i}/{k}", v, 960, 540, 1.5) for i, c in (("es", "values-es"), ("en", "values"), ("pt-BR", "values-pt")) for k, v in pantallas(c).items()] + [(f"{i}/{k}-claro", v, 960, 540, 1.5) for i, c in (("es", "values-es"), ("en", "values"), ("pt-BR", "values-pt")) for k, v in pantallas(c).items() if k in ("menu", "apps", "tema")] + [(f"banner-{k}", banner(v), 1280, 420, 1.5) for k, v in LEMAS.items()]:
+    for nombre, html, w, h, e in [(f"{i}/{k}", v, 960, 540, 1.5) for i, c in (("es", "values-es"), ("en", "values"), ("pt-BR", "values-pt")) for k, v in pantallas(c).items()] + [(f"{i}/{k}-claro", v, 960, 540, 1.5) for i, c in (("es", "values-es"), ("en", "values"), ("pt-BR", "values-pt")) for k, v in pantallas(c).items() if k in ("menu", "apps", "tema")] + [(f"banner-{k}", banner(v), 1280, 420, 1.5) for k, v in LEMAS.items()] + [("social", banner(LEMAS["es"]).replace("420px", "640px").replace("400px", "590px").replace("190px", "280px").replace("191px", "281px"), 1280, 640, 1)]:
         if len(sys.argv) > 1 and not nombre.startswith(sys.argv[1]): continue
         g = n.new_page(viewport={"width": w, "height": h}, device_scale_factor=e)
         g.set_content('<meta charset="utf-8">' + (aclarar if nombre.endswith("-claro") else str)(BASE % (w, h) + html))

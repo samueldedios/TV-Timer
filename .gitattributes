@@ -5,3 +5,5 @@
 *.lottie binary
 *.ttf binary
 apk/** linguist-vendored
+docs/** linguist-documentation
+*.svg text eol=lf
