@@ -398,6 +398,7 @@
         <item>Con casco y rodilleras, ¡a patinar!</item>
     </string-array>
     <string-array name="ac_cambios">
+        <item>3.38|El identificador cambió. Configura esta y desinstala la anterior.</item>
         <item>3.37|Vincular el TV con el panel TV Timer Server.</item>
         <item>3.36|Copia del historial e informe en PDF en la web. Apagar el TV desde la web.</item>
         <item>3.35|Reiniciar desde el TV el usuario y la contraseña de la web.</item>
@@ -518,4 +519,6 @@
     <string name="pn_e_max">La cuenta ya tiene el máximo de TV.</string>
     <string name="pn_e_quitado">Este TV se desvinculó desde el panel.</string>
     <string name="pn_sin_cifrar">Conexión sin cifrar: úsala solo dentro de tu casa.</string>
+    <string name="anterior">Quitar la versión anterior</string>
+    <string name="anterior_sub">Hay dos TV Timer instalados. Desinstala el otro para que no bloqueen a la vez.</string>
 </resources>

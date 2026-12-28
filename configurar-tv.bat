@@ -2,10 +2,10 @@
 rem Uso: configurar-tv.bat IP_DEL_TV:PUERTO   (requiere adb)
 rem Reemplaza otros servicios de accesibilidad que esten activos.
 if "%1"=="" (echo Uso: configurar-tv.bat IP_DEL_TV:PUERTO & exit /b 1)
-set P=pe.homelab.tvtimer
+set P=io.github.samueldedios.tvtimer
 cd /d "%~dp0"
 set APK=TV-Timer.apk
-if not exist %APK% set APK=apk\TV-Timer-3.37.apk
+if not exist %APK% set APK=apk\TV-Timer-3.38.apk
 adb connect %1
 adb -s %1 install -r %APK% || exit /b 1
 adb -s %1 shell appops set %P% ACCESS_RESTRICTED_SETTINGS allow

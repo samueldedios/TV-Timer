@@ -1,4 +1,4 @@
-package pe.homelab.tvtimer;
+package io.github.samueldedios.tvtimer;
 
 /**
  * Usa el mismo Cliente.java de la app: url dispositivo clave cuerpo [desfase]. Imprime el código

@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
-package pe.homelab.tvtimer;
+package io.github.samueldedios.tvtimer;
 
 import android.content.Context;
 

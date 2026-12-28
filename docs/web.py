@@ -20,7 +20,7 @@ def juntar(rutas, destino, margen=36):
 
 for idioma, sufijo in (("es-PE", "es"), ("en-US", "en"), ("pt-BR", "pt-BR")):
     dir_ = pathlib.Path(tempfile.mkdtemp())
-    demo = subprocess.Popen(["java", "-Djava.awt.headless=true", "-cp", CP, "pe.homelab.tvtimer.Demo", str(dir_ / "h"), "0", "lleno", "fijo"],
+    demo = subprocess.Popen(["java", "-Djava.awt.headless=true", "-cp", CP, "io.github.samueldedios.tvtimer.Demo", str(dir_ / "h"), "0", "lleno", "fijo"],
                             stdin=subprocess.PIPE, stdout=subprocess.PIPE, stderr=subprocess.DEVNULL, text=True, cwd=RAIZ)
     puerto, codigo = demo.stdout.readline().split()
     url = f"http://127.0.0.1:{puerto}/"

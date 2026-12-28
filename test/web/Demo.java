@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // Copyright (C) 2026 Samuel Dedios
-package pe.homelab.tvtimer;
+package io.github.samueldedios.tvtimer;
 
 import java.awt.Color;
 import java.awt.Font;
@@ -274,7 +274,7 @@ final class Demo implements Web.Fuente, Ordenes.Aparato {
     }
 
     public String version() {
-        return "3.37";
+        return "3.38";
     }
 
     public String[] contenido() {

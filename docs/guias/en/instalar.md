@@ -26,6 +26,16 @@ TCL TVs include **Safety Guard**, which can stop other apps from starting by the
 
 As a fallback, the app also schedules a check every 15 minutes. **Permissions and PIN** shows whether the last restart worked.
 
+## Moving from 3.37 or earlier
+
+From 3.38 on, the app has a different ID and installs as a new app. Do this once:
+
+1. In the old app, open the TV web page and go to **History > History backup > Export**. Write down your limits and schedules too.
+2. If it was linked to the panel, unlink it in **Web control > Link to the panel**.
+3. Install the new version, create the PIN, grant the permissions and set the limits again.
+4. In the web page of the new app, use **Import** with the file from step 1.
+5. In the menu of the new app press **Remove the previous version** and uninstall it. If it is not allowed, first turn off its device administrator in **Permissions and PIN**.
+
 ## Install the full edition
 
 1. On the TV, turn on developer options and network debugging.
@@ -53,4 +63,4 @@ The app used to be called Pausa TV. Since 3.0 it has a new identifier and signat
 
 ## If you forget the PIN
 
-`adb uninstall pe.homelab.tvtimer` (if you turned on device admin, remove it first in the TV's security settings).
+`adb uninstall io.github.samueldedios.tvtimer` (if you turned on device admin, remove it first in the TV's security settings).

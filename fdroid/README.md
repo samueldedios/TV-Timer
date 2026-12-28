@@ -4,7 +4,7 @@ Todo está listo para enviarlo. **No antes del 27 de junio de 2027:** F-Droid pi
 
 | Qué | Dónde |
 |---|---|
-| Receta de compilación | [`pe.homelab.tvtimer.yml`](pe.homelab.tvtimer.yml) |
+| Receta de compilación | [`io.github.samueldedios.tvtimer.yml`](io.github.samueldedios.tvtimer.yml) |
 | Ficha en español, inglés y portugués | [`../fastlane/metadata/android`](../fastlane/metadata/android) |
 | Prueba en el entorno de F-Droid | [`probar.sh`](probar.sh), en cada cambio |
 
@@ -12,7 +12,7 @@ Se envía la **edición directa**: se instala desde el TV y no pide Accesibilida
 
 ## Antes de enviar
 
-- [ ] **Identificador.** `pe.homelab.tvtimer` corresponde al dominio `homelab.pe`. F-Droid aconseja usar uno propio. Si no es tuyo, cámbialo antes de enviar, por ejemplo a `io.github.samueldedios.tvtimer`. Después no se puede, y quien ya tenga la app deberá instalarla de nuevo.
+- [x] **Identificador.** `io.github.samueldedios.tvtimer`, que corresponde a esta cuenta de GitHub.
 - [ ] **Capturas.** Las de la ficha son recreaciones. Cámbialas por capturas de un TV real, con los mismos nombres.
 - [ ] **Probar en un TV** el APK que produce esta receta: usa el compilador `d8` de Google, y los APK de GitHub usan `dx`.
 - [ ] **Etiqueta** `vX.Y` en el commit de la versión que se envía.
@@ -21,7 +21,7 @@ Se envía la **edición directa**: se instala desde el TV y no pide Accesibilida
 ## Enviar
 
 1. Crea una cuenta en [GitLab](https://gitlab.com) y haz un *fork* de [fdroiddata](https://gitlab.com/fdroid/fdroiddata).
-2. En una rama llamada `pe.homelab.tvtimer`, copia la receta a `metadata/pe.homelab.tvtimer.yml`. Mensaje: `New App: pe.homelab.tvtimer`.
+2. En una rama llamada `io.github.samueldedios.tvtimer`, copia la receta a `metadata/io.github.samueldedios.tvtimer.yml`. Mensaje: `New App: io.github.samueldedios.tvtimer`.
 3. Abre el *merge request*, completa la lista que aparece y espera a que las pruebas pasen.
 4. Responde las preguntas de los revisores.
 

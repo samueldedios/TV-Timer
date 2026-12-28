@@ -9,4 +9,4 @@
     android:canRetrieveWindowContent="true"
     android:canTakeScreenshot="true"
     android:notificationTimeout="100"
-    android:settingsActivity="pe.homelab.tvtimer.MainActivity" />
+    android:settingsActivity="io.github.samueldedios.tvtimer.MainActivity" />

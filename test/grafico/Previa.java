@@ -1,4 +1,4 @@
-package pe.homelab.tvtimer;
+package io.github.samueldedios.tvtimer;
 
 import java.awt.*;
 import java.awt.image.BufferedImage;

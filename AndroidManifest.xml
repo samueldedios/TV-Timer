@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <manifest xmlns:android="http://schemas.android.com/apk/res/android"
-    package="pe.homelab.tvtimer" android:versionCode="54" android:versionName="3.37">
+    package="io.github.samueldedios.tvtimer" android:versionCode="55" android:versionName="3.38">
     <uses-sdk android:minSdkVersion="21" android:targetSdkVersion="36" />
     <uses-permission android:name="android.permission.INTERNET" />
     <uses-permission android:name="android.permission.CHANGE_WIFI_MULTICAST_STATE" />
@@ -29,6 +29,8 @@
             <action android:name="android.intent.action.MAIN" />
             <category android:name="android.intent.category.LAUNCHER" />
         </intent>
+        <!-- El identificador hasta la 3.37, para avisar si siguen instaladas las dos -->
+        <package android:name="pe.homelab.tvtimer" />
         <package android:name="com.android.tv.settings" />
         <package android:name="com.android.settings" />
         <package android:name="com.tcl.guard" />

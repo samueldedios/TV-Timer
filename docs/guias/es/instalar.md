@@ -26,6 +26,16 @@ Los TCL traen **Protector de Seguridad** (Safety Guard), que puede impedir que o
 
 Como respaldo, la app también programa un repaso cada 15 minutos. **Permisos y PIN** muestra si el último reinicio funcionó.
 
+## Pasar de la 3.37 o una anterior
+
+Desde la 3.38 la app tiene otro identificador y se instala como una app nueva. Haz esto una sola vez:
+
+1. En la app anterior, abre la web del TV y entra a **Historial > Copia del historial > Exportar**. Anota también tus límites y horarios.
+2. Si estaba vinculada con el panel, desvincúlala en **Control web > Vincular con el panel**.
+3. Instala la versión nueva, crea el PIN, da los permisos y vuelve a poner los límites.
+4. En la web de la app nueva, usa **Importar** con el archivo del paso 1.
+5. En el menú de la app nueva pulsa **Quitar la versión anterior** y desinstálala. Si no te deja, apaga primero en ella el administrador del dispositivo, en **Permisos y PIN**.
+
 ## Instalar la edición completa
 
 1. En el TV, activa las opciones de desarrollador y la depuración por red.
@@ -53,4 +63,4 @@ La app se llamaba Pausa TV. Desde la 3.0 tiene otro identificador y otra firma, 
 
 ## Si olvidas el PIN
 
-`adb uninstall pe.homelab.tvtimer` (si activaste el administrador, quítalo primero en los ajustes de seguridad del TV).
+`adb uninstall io.github.samueldedios.tvtimer` (si activaste el administrador, quítalo primero en los ajustes de seguridad del TV).

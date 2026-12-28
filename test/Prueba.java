@@ -1,4 +1,4 @@
-package pe.homelab.tvtimer;
+package io.github.samueldedios.tvtimer;
 
 public class Prueba {
     static int c;

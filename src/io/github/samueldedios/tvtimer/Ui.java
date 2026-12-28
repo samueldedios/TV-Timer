@@ -1,0 +1,777 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
+// Copyright (C) 2026 Samuel Dedios
+package io.github.samueldedios.tvtimer;
+
+import android.content.Context;
+import android.content.res.Configuration;
+import android.graphics.Bitmap;
+import android.graphics.Canvas;
+import android.graphics.Paint;
+import android.graphics.Rect;
+import android.graphics.RectF;
+import android.graphics.Typeface;
+import android.graphics.drawable.Drawable;
+import android.graphics.drawable.GradientDrawable;
+import android.graphics.drawable.LayerDrawable;
+import android.graphics.drawable.StateListDrawable;
+import android.os.Handler;
+import android.os.Looper;
+import android.os.PowerManager;
+import android.os.SystemClock;
+import android.provider.Settings;
+import android.text.TextUtils;
+import android.util.DisplayMetrics;
+import android.util.Log;
+import android.util.SparseArray;
+import android.view.Gravity;
+import android.view.KeyEvent;
+import android.view.View;
+import android.view.WindowManager;
+import android.widget.ImageView;
+import android.widget.LinearLayout;
+import android.widget.TextView;
+
+import java.io.InputStream;
+import java.util.concurrent.ConcurrentHashMap;
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Executors;
+
+/** Colores y piezas comunes. Pensado para verse a 3 metros y usarse con las flechas del control. */
+final class Ui {
+    /** Rellenos y su texto: iguales en los dos temas. */
+    static final int ROJO = 0xFFC62F33,
+            ROJO2 = 0xFF8A1C20,
+            LUZ = 0xFFFFC857,
+            TINTA = 0xFF0F2230,
+            BIEN = 0xFF9BE3B0,
+            FALLA = 0xFFFF9B85,
+            CLARO = 0xFFF2F6F7;
+
+    /**
+     * Cambian con el tema. ACENTO es para textos e íconos; SOBRE, para lo que va encima del foco.
+     */
+    static int FONDO,
+            PANEL,
+            TARJETA,
+            CARRIL,
+            FOCO,
+            TEXTO,
+            SUAVE,
+            ACENTO,
+            ALERTA,
+            SOBRE,
+            SOBRE2,
+            BOTON,
+            BOTON2,
+            CASILLA,
+            CASILLA2;
+
+    static boolean claro;
+
+    static {
+        tema(false);
+    }
+
+    /** Se llama antes de armar cada pantalla. */
+    static void tema(boolean c) {
+        claro = c;
+        FONDO = c ? 0xFFEEF5FB : 0xFF14222C;
+        PANEL = c ? 0xFFDCE9F4 : 0xFF0F2230;
+        TARJETA = c ? 0xFFFFFFFF : 0xFF1A3141;
+        CARRIL = c ? 0xFFC9D8E4 : 0xFF2C4A5D;
+        FOCO = c ? 0xFF1F5FA8 : 0xFFF2F6F7;
+        TEXTO = c ? 0xFF14222C : 0xFFF2F6F7;
+        SUAVE = c ? 0xFF465B69 : 0xFFB9CCD8;
+        ACENTO = c ? 0xFF1F5FA8 : LUZ;
+        ALERTA = c ? 0xFFB3261E : 0xFFFF9B85;
+        SOBRE = c ? 0xFFFFFFFF : TINTA;
+        SOBRE2 = c ? 0xFFD6E6F7 : 0xFF48606E;
+        BOTON = c ? 0xFFFFFFFF : 0xFF22394A;
+        BOTON2 = c ? 0xFFB7CADA : 0xFF0D171E;
+        CASILLA = c ? 0xFFFFFFFF : 0xFF1B3242;
+        CASILLA2 = c ? 0xFF9DB4C6 : 0xFF3A5568;
+        Dibujo.claro = c;
+    }
+
+    static int dp(Context c, float x) {
+        return Math.round(x * c.getResources().getDisplayMetrics().density);
+    }
+
+    /**
+     * Configuración con la que esta pantalla mide 960 x 540 dp, sea cual sea la densidad que
+     * declare el equipo.
+     */
+    static Configuration medida(Context c) {
+        DisplayMetrics m = new DisplayMetrics();
+        ((WindowManager) c.getSystemService(Context.WINDOW_SERVICE))
+                .getDefaultDisplay()
+                .getRealMetrics(m);
+        Configuration f = new Configuration();
+        f.densityDpi = Equipo.densidad(m.widthPixels, m.heightPixels);
+        // Se respeta la letra grande del sistema hasta donde cabe.
+        f.fontScale = Math.max(.9f, Math.min(1.15f, c.getResources().getConfiguration().fontScale));
+        return f;
+    }
+
+    static Context tele(Context c) {
+        return c.createConfigurationContext(medida(c));
+    }
+
+    static GradientDrawable caja(Context c, int color, float radio) {
+        GradientDrawable g = new GradientDrawable();
+        g.setColor(color);
+        g.setCornerRadius(dp(c, radio));
+        return g;
+    }
+
+    static StateListDrawable campo(Context c) {
+        GradientDrawable f = caja(c, TARJETA, 10);
+        f.setStroke(dp(c, 3), LUZ);
+        StateListDrawable s = new StateListDrawable();
+        s.addState(new int[] {android.R.attr.state_focused}, f);
+        s.addState(new int[] {}, caja(c, TARJETA, 10));
+        return s;
+    }
+
+    static TextView texto(Context c, String s, float sp, int color, boolean fuerte) {
+        TextView t = new TextView(c);
+        t.setText(s);
+        t.setTextSize(sp);
+        t.setTextColor(color);
+        if (fuerte) t.setTypeface(Typeface.create("sans-serif-medium", Typeface.NORMAL));
+        return t;
+    }
+
+    /** Barra de avance. */
+    static final class Barra extends View {
+        private final Paint p = new Paint(Paint.ANTI_ALIAS_FLAG);
+        private final RectF r = new RectF();
+        private final float f;
+
+        Barra(Context c, float fraccion) {
+            super(c);
+            f = Math.max(0, Math.min(1, fraccion));
+        }
+
+        @Override
+        protected void onDraw(Canvas k) {
+            float a = getWidth(), h = getHeight();
+            r.set(0, 0, a, h);
+            p.setColor(CARRIL);
+            k.drawRoundRect(r, h / 2, h / 2, p);
+            if (f <= 0) return;
+            r.set(0, 0, Math.max(h, a * f), h);
+            p.setColor(f >= 1 ? ALERTA : LUZ);
+            k.drawRoundRect(r, h / 2, h / 2, p);
+        }
+    }
+
+    /** Vista animada. Se detiene si no se ve o si el TV tiene desactivadas las animaciones. */
+    abstract static class Animada extends View {
+        final Dibujo dibujo = new Dibujo();
+        final float dp = getResources().getDisplayMetrics().density;
+        final boolean animar;
+        final long inicio = SystemClock.uptimeMillis();
+        private long previo;
+        private float ritmo = 33;
+        private boolean lento;
+
+        Animada(Context c) {
+            super(c);
+            animar =
+                    Settings.Global.getFloat(
+                                    c.getContentResolver(),
+                                    Settings.Global.ANIMATOR_DURATION_SCALE,
+                                    1)
+                            > 0;
+            dibujo.letra(redonda(c));
+        }
+
+        abstract void cuadro(Canvas k, long t);
+
+        @Override
+        protected void onDraw(Canvas k) {
+            long t = SystemClock.uptimeMillis() - inicio;
+            cuadro(k, animar ? t : 400);
+            // 30 cuadros por segundo; 15 después de 2 minutos, para no calentar el TV en bloqueos
+            // largos.
+            // Si el equipo no llega a 18 por segundo, baja a 10 y deja libre el procesador.
+            if (previo > 0 && t - previo < 1000) ritmo += (t - previo - ritmo) * .05f;
+            previo = t;
+            if (t < 120000 && ritmo > 55) lento = true;
+            if (animar && isShown()) postInvalidateDelayed(lento ? 100 : t < 120000 ? 33 : 66);
+        }
+
+        @Override
+        protected void onWindowVisibilityChanged(int v) {
+            super.onWindowVisibilityChanged(v);
+            if (v == VISIBLE) invalidate();
+        }
+    }
+
+    static Lottie lottie(Context c, int recurso) {
+        try (InputStream i = c.getResources().openRawResource(recurso)) {
+            return Lottie.abrir(i);
+        } catch (Exception e) {
+            Log.e("TVTimer", "animación", e);
+            return null;
+        }
+    }
+
+    /**
+     * Animaciones Lottie. Con varias, cambia cada tres bucles, justo cuando una termina. Cada una
+     * se lee al usarla.
+     */
+    static final class Escena extends Animada {
+        private static final long TURNO = 3 * Dibujo.BUCLE;
+        private final int[] recursos;
+        private final SparseArray<Lottie> leidas = new SparseArray<Lottie>();
+        private int vista;
+
+        Escena(Context c, int... recursos) {
+            super(c);
+            this.recursos = recursos;
+        }
+
+        /** Cuál toca ahora, para que el globo diga lo mismo. */
+        int actual() {
+            int i = (int) ((SystemClock.uptimeMillis() - inicio) / TURNO % recursos.length);
+            if (i != vista) {
+                vista = i;
+                invalidate();
+            }
+            return i;
+        }
+
+        @Override
+        void cuadro(Canvas k, long t) {
+            int r = recursos[animar ? (int) (t / TURNO % recursos.length) : vista];
+            if (leidas.indexOfKey(r) < 0) leidas.put(r, lottie(getContext(), r));
+            Lottie x = leidas.get(r);
+            // Sin animaciones se muestra un cuadro con el dibujo ya completo.
+            Lottie.claro = claro;
+            if (x != null) x.dibujar(k, getWidth() / x.ancho, animar ? t : 3600);
+            Lottie.claro = false;
+        }
+    }
+
+    /**
+     * Entrada animada al encender. Cubre la pantalla de bloqueo, que ya está puesta debajo, y se va
+     * sola.
+     */
+    static final class Intro extends View {
+        private static final long DURA = 3500, SALIDA = 350;
+        private final Lottie l;
+        private final PowerManager energia;
+        private final Runnable fin;
+        private long inicio;
+        private boolean lista;
+
+        Intro(Context c, PowerManager energia, Runnable fin) {
+            super(c);
+            this.energia = energia;
+            this.fin = fin;
+            l = lottie(c, R.raw.intro);
+        }
+
+        /** Con las animaciones del TV desactivadas no se muestra. */
+        static boolean permitida(Context c) {
+            return Settings.Global.getFloat(
+                            c.getContentResolver(), Settings.Global.ANIMATOR_DURATION_SCALE, 1)
+                    > 0;
+        }
+
+        void terminar() {
+            if (!lista) {
+                lista = true;
+                post(fin);
+            }
+        }
+
+        @Override
+        protected void onDraw(Canvas k) {
+            if (lista) return;
+            // Con el TV apagado espera: empieza cuando la pantalla se enciende.
+            if (!energia.isInteractive()) {
+                k.drawColor(FONDO);
+                inicio = 0;
+                postInvalidateDelayed(500);
+                return;
+            }
+            long a = SystemClock.uptimeMillis();
+            if (inicio == 0) inicio = a + 300;
+            long t = Math.max(0, a - inicio);
+            if (l == null || t >= DURA) {
+                terminar();
+                return;
+            }
+            setAlpha(t < DURA - SALIDA ? 1 : (DURA - t) / (float) SALIDA);
+            k.drawColor(FONDO);
+            float e = Math.max(getWidth() / l.ancho, getHeight() / l.alto);
+            k.save();
+            k.translate((getWidth() - l.ancho * e) / 2, (getHeight() - l.alto * e) / 2);
+            l.dibujar(k, e, t);
+            k.restore();
+            postInvalidateDelayed(16);
+        }
+    }
+
+    /** Letra redondeada de las pantallas para niños (Nunito, licencia OFL). */
+    private static Typeface nunito;
+
+    static Typeface redonda(Context c) {
+        if (nunito == null) {
+            try {
+                nunito = Typeface.createFromAsset(c.getAssets(), "nunito.ttf");
+            } catch (RuntimeException e) {
+                nunito = Typeface.DEFAULT_BOLD;
+            }
+        }
+        return nunito;
+    }
+
+    static final class BarraViva extends Animada {
+        private float f = 1;
+
+        BarraViva(Context c) {
+            super(c);
+        }
+
+        void poner(float fraccion) {
+            f = Math.max(0, Math.min(1, fraccion));
+            invalidate();
+        }
+
+        @Override
+        void cuadro(Canvas k, long t) {
+            dibujo.barra(k, getWidth(), getHeight(), f, t);
+        }
+    }
+
+    static final class Globo extends TextView {
+        private final Dibujo dibujo = new Dibujo();
+
+        Globo(Context c) {
+            super(c);
+            setTypeface(redonda(c));
+            setTextSize(28);
+            setTextColor(TEXTO);
+            setGravity(Gravity.CENTER_VERTICAL);
+            setMinHeight(dp(c, 104));
+            setPadding(dp(c, 36), dp(c, 16), dp(c, 22), dp(c, 16));
+        }
+
+        @Override
+        protected void onDraw(Canvas k) {
+            dibujo.globo(k, getWidth(), getHeight(), getResources().getDisplayMetrics().density);
+            super.onDraw(k);
+        }
+    }
+
+    /**
+     * Código QR sobre blanco, con su margen, para que el celular lo lea también en el tema oscuro.
+     */
+    static final class CodigoQr extends View {
+        private final boolean[][] m;
+        private final Paint p = new Paint();
+
+        CodigoQr(Context c, String s) {
+            super(c);
+            m = Qr.crear(s);
+            setBackgroundColor(0xFFFFFFFF);
+            p.setColor(0xFF000000);
+        }
+
+        @Override
+        protected void onDraw(Canvas k) {
+            // Puntos de tamaño entero, para que los bordes salgan nítidos.
+            int u = Math.max(1, getWidth() / (m.length + 8)),
+                    x0 = (getWidth() - u * m.length) / 2,
+                    y0 = (getHeight() - u * m.length) / 2;
+            for (int y = 0; y < m.length; y++) {
+                for (int x = 0; x < m.length; x++) {
+                    if (m[y][x]) {
+                        k.drawRect(x0 + x * u, y0 + y * u, x0 + (x + 1) * u, y0 + (y + 1) * u, p);
+                    }
+                }
+            }
+        }
+    }
+
+    /** Botón plano con borde inferior grueso. */
+    static Drawable boton(Context c, int color, int borde) {
+        LayerDrawable l =
+                new LayerDrawable(new Drawable[] {caja(c, borde, 16), caja(c, color, 16)});
+        l.setLayerInset(1, 0, 0, 0, dp(c, 4));
+        return l;
+    }
+
+    /**
+     * Cuenta regresiva sobre el video. Se redibuja una vez por segundo, para no quitarle fluidez.
+     */
+    static final class Cronometro extends LinearLayout {
+        private final TextView texto;
+        private final View aro;
+        private final Paint p = new Paint(Paint.ANTI_ALIAS_FLAG);
+        private final RectF r = new RectF();
+        private float parte = 1;
+        private int nivel = -1, color = CLARO;
+
+        Cronometro(Context c) {
+            super(c);
+            setGravity(Gravity.CENTER_VERTICAL);
+            setPadding(dp(c, 10), dp(c, 6), dp(c, 14), dp(c, 6));
+            aro =
+                    new View(c) {
+                        @Override
+                        protected void onDraw(Canvas k) {
+                            float a = getWidth(), g = a * .16f;
+                            p.setStyle(Paint.Style.STROKE);
+                            p.setStrokeWidth(g);
+                            p.setStrokeCap(Paint.Cap.ROUND);
+                            r.set(g / 2, g / 2, a - g / 2, a - g / 2);
+                            p.setColor(color & 0x00FFFFFF | 0x40000000);
+                            k.drawArc(r, 0, 360, false, p);
+                            p.setColor(color);
+                            k.drawArc(r, -90, 360 * parte, false, p);
+                        }
+                    };
+            LayoutParams l = new LayoutParams(dp(c, 22), dp(c, 22));
+            l.rightMargin = dp(c, 9);
+            addView(aro, l);
+            texto = new TextView(c);
+            texto.setTypeface(redonda(c));
+            texto.setTextSize(21);
+            texto.setFontFeatureSettings("tnum");
+            texto.setGravity(Gravity.CENTER);
+            texto.setMinWidth((int) texto.getPaint().measureText("00:00") + dp(c, 2));
+            addView(texto);
+        }
+
+        void poner(long ms, long tope) {
+            texto.setText(Equipo.corto(ms));
+            parte = Math.max(0, Math.min(1, ms / (float) Math.max(tope, 1)));
+            int n = Equipo.urgencia(ms);
+            if (n != nivel) {
+                nivel = n;
+                color = n == 0 ? CLARO : n == 1 ? TINTA : 0xFFFFFFFF;
+                texto.setTextColor(color);
+                setBackground(
+                        caja(
+                                getContext(),
+                                n == 0 ? 0xB314222C : n == 1 ? 0xE6FFC857 : 0xF0D8232F,
+                                22));
+            }
+            aro.invalidate();
+        }
+    }
+
+    /** Tiempo que falta para el próximo bloqueo. */
+    static final class Contador extends Animada {
+        private final long fin, tope;
+        private final boolean grande;
+        private final Lottie reloj;
+        private long segundo = -1;
+        private String s = "";
+
+        Contador(Context c, long falta, long tope, boolean grande) {
+            super(c);
+            fin = SystemClock.uptimeMillis() + falta;
+            this.tope = tope;
+            this.grande = grande;
+            reloj = grande ? lottie(c, R.raw.reloj) : null;
+        }
+
+        @Override
+        void cuadro(Canvas k, long t) {
+            long ms = Math.max(0, fin - SystemClock.uptimeMillis()), x = (ms + 999) / 1000;
+            if (x != segundo) {
+                segundo = x;
+                s = Long.toString(x);
+            }
+            if (!grande) {
+                dibujo.contador(k, getWidth(), ms, tope);
+                return;
+            }
+            if (reloj != null) reloj.dibujar(k, getWidth() / reloj.ancho, t);
+            dibujo.segundos(k, getWidth(), ms, tope, s);
+        }
+    }
+
+    interface Ajuste {
+        String texto();
+
+        void mover(int paso);
+    }
+
+    /** Renglón de una lista. Enfocado, invierte sus colores y crece un poco. */
+    static final class Fila extends LinearLayout {
+        private final TextView titulo, valor;
+        private final LinearLayout textos;
+        private TextView sub;
+        private Ajuste ajuste;
+        private Boolean encendido;
+
+        Fila(Context c, String t) {
+            super(c);
+            setGravity(Gravity.CENTER_VERTICAL);
+            setFocusable(true);
+            setClickable(true);
+            setMinimumHeight(dp(c, 52));
+            setPadding(dp(c, 20), dp(c, 8), dp(c, 20), dp(c, 8));
+            textos = new LinearLayout(c);
+            textos.setOrientation(VERTICAL);
+            addView(textos, new LayoutParams(0, -2, 1));
+            titulo = texto(c, t, 18, TEXTO, true);
+            textos.addView(titulo);
+            valor = texto(c, "", 17, ACENTO, false);
+            valor.setGravity(Gravity.END);
+            LayoutParams p = new LayoutParams(-2, -2);
+            p.leftMargin = dp(c, 16);
+            addView(valor, p);
+            pintar(false);
+        }
+
+        Fila sub(String s) {
+            if (sub == null) {
+                sub = texto(getContext(), s, 14, SUAVE, false);
+                textos.addView(sub);
+            }
+            sub.setText(s);
+            pintar(isFocused());
+            return this;
+        }
+
+        Fila icono(String paquete) {
+            LayoutParams p = new LayoutParams(dp(getContext(), 36), dp(getContext(), 36));
+            p.rightMargin = dp(getContext(), 16);
+            addView(Iconos.crear(getContext(), paquete), 0, p);
+            return this;
+        }
+
+        Fila valor(String s) {
+            valor.setText(s);
+            return this;
+        }
+
+        Fila encendido(boolean si, String s) {
+            encendido = si;
+            valor.setText(s);
+            valor.setTextSize(15);
+            valor.setPadding(
+                    dp(getContext(), 14),
+                    dp(getContext(), 4),
+                    dp(getContext(), 14),
+                    dp(getContext(), 4));
+            pintar(isFocused());
+            return this;
+        }
+
+        Fila barra(float f) {
+            LayoutParams p = new LayoutParams(-1, dp(getContext(), 8));
+            p.topMargin = dp(getContext(), 8);
+            p.bottomMargin = dp(getContext(), 4);
+            textos.addView(new Barra(getContext(), f), p);
+            return this;
+        }
+
+        /** Izquierda y derecha cambian el valor; OK también avanza. */
+        Fila ajuste(Ajuste a) {
+            ajuste = a;
+            pintar(isFocused());
+            return this;
+        }
+
+        private void mover(int paso) {
+            ajuste.mover(paso);
+            pintar(isFocused());
+        }
+
+        @Override
+        public boolean performClick() {
+            if (ajuste != null) {
+                mover(1);
+                return true;
+            }
+            return super.performClick();
+        }
+
+        @Override
+        public boolean onKeyDown(int k, KeyEvent e) {
+            if (ajuste != null
+                    && (k == KeyEvent.KEYCODE_DPAD_LEFT || k == KeyEvent.KEYCODE_DPAD_RIGHT)) {
+                mover(k == KeyEvent.KEYCODE_DPAD_LEFT ? -1 : 1);
+                return true;
+            }
+            return super.onKeyDown(k, e);
+        }
+
+        @Override
+        protected void onFocusChanged(boolean f, int d, Rect r) {
+            super.onFocusChanged(f, d, r);
+            pintar(f);
+            animate().scaleX(f ? 1.025f : 1).scaleY(f ? 1.025f : 1).setDuration(120);
+        }
+
+        private void pintar(boolean f) {
+            Context c = getContext();
+            setBackground(caja(c, f ? FOCO : TARJETA, 12));
+            titulo.setTextColor(f ? SOBRE : TEXTO);
+            if (sub != null) sub.setTextColor(f ? SOBRE2 : SUAVE);
+            if (ajuste != null) {
+                valor.setText(f ? "\u2039   " + ajuste.texto() + "   \u203a" : ajuste.texto());
+            }
+            valor.setTextColor(f ? SOBRE : ACENTO);
+            if (encendido != null) {
+                valor.setBackground(caja(c, encendido ? LUZ : f ? 0xFFCBD8DE : CARRIL, 14));
+                valor.setTextColor(encendido || f ? TINTA : TEXTO);
+            }
+        }
+    }
+
+    /**
+     * Íconos de las apps instaladas. Se leen fuera del hilo de la pantalla y se guardan ya
+     * reducidos.
+     */
+    static final class Iconos {
+        private static final ConcurrentHashMap<String, Bitmap> LISTOS =
+                new ConcurrentHashMap<String, Bitmap>();
+        private static final ExecutorService HILO = Executors.newSingleThreadExecutor();
+        private static final Handler H = new Handler(Looper.getMainLooper());
+
+        static ImageView crear(Context c, final String paquete) {
+            final ImageView v = new ImageView(c);
+            Bitmap b = LISTOS.get(paquete);
+            if (b != null) {
+                v.setImageBitmap(b);
+                return v;
+            }
+            v.setBackground(caja(c, CARRIL, 12));
+            final Context a = c.getApplicationContext();
+            final int lado = dp(c, 56);
+            HILO.execute(
+                    new Runnable() {
+                        @Override
+                        public void run() {
+                            final Bitmap n = leer(a, paquete, lado);
+                            if (n == null) return;
+                            LISTOS.put(paquete, n);
+                            H.post(
+                                    new Runnable() {
+                                        @Override
+                                        public void run() {
+                                            v.setBackground(null);
+                                            v.setImageBitmap(n);
+                                        }
+                                    });
+                        }
+                    });
+            return v;
+        }
+
+        static Bitmap leer(Context c, String p, int lado) {
+            try {
+                Drawable d = c.getPackageManager().getApplicationIcon(p);
+                Bitmap b = Bitmap.createBitmap(lado, lado, Bitmap.Config.ARGB_8888);
+                d.setBounds(0, 0, lado, lado);
+                d.draw(new Canvas(b));
+                return b;
+            } catch (Exception | OutOfMemoryError e) {
+                return null;
+            }
+        }
+    }
+
+    /** Tarjeta de una app en la cuadrícula de límites: ícono, nombre, límite de hoy y avance. */
+    static final class App extends LinearLayout {
+        private final TextView nombre, limite;
+        private final int color;
+
+        App(Context c, String paquete, String n, String l, float avance, boolean bloqueada) {
+            super(c);
+            color = bloqueada ? ALERTA : avance >= 0 ? ACENTO : SUAVE;
+            setOrientation(VERTICAL);
+            setGravity(Gravity.CENTER_HORIZONTAL);
+            setFocusable(true);
+            setClickable(true);
+            setPadding(dp(c, 10), dp(c, 12), dp(c, 10), dp(c, 8));
+            setContentDescription(n + ", " + l);
+            addView(Iconos.crear(c, paquete), new LayoutParams(dp(c, 46), dp(c, 46)));
+            nombre = texto(c, n, 14, TEXTO, true);
+            nombre.setGravity(Gravity.CENTER);
+            nombre.setMaxLines(2);
+            nombre.setEllipsize(TextUtils.TruncateAt.END);
+            addView(nombre, new LayoutParams(-1, dp(c, 40)));
+            limite = texto(c, l, 13, color, avance >= 0);
+            limite.setGravity(Gravity.CENTER);
+            limite.setSingleLine(true);
+            limite.setEllipsize(TextUtils.TruncateAt.END);
+            addView(limite, new LayoutParams(-1, -2));
+            if (avance >= 0) {
+                LayoutParams p = new LayoutParams(-1, dp(c, 6));
+                p.topMargin = dp(c, 5);
+                addView(new Barra(c, avance), p);
+            }
+            pintar(false);
+        }
+
+        @Override
+        protected void onFocusChanged(boolean f, int d, Rect r) {
+            super.onFocusChanged(f, d, r);
+            pintar(f);
+            animate().scaleX(f ? 1.07f : 1).scaleY(f ? 1.07f : 1).setDuration(120);
+            setZ(f ? 1 : 0);
+        }
+
+        private void pintar(boolean f) {
+            setBackground(caja(getContext(), f ? FOCO : TARJETA, 14));
+            nombre.setTextColor(f ? SOBRE : TEXTO);
+            limite.setTextColor(f ? SOBRE2 : color);
+        }
+    }
+
+    /** Ficha del inicio: ícono, nombre y valor actual. */
+    static final class Ficha extends LinearLayout {
+        private final ImageView icono;
+        private final TextView titulo, valor;
+        private final boolean alerta;
+
+        Ficha(Context c, int dibujo, String t, String v, boolean alerta) {
+            super(c);
+            this.alerta = alerta;
+            setOrientation(VERTICAL);
+            setGravity(Gravity.CENTER_VERTICAL);
+            setFocusable(true);
+            setClickable(true);
+            setPadding(dp(c, 16), dp(c, 8), dp(c, 12), dp(c, 8));
+            setContentDescription(v.length() == 0 ? t : t + ", " + v);
+            icono = new ImageView(c);
+            icono.setImageResource(dibujo);
+            addView(icono, new LayoutParams(dp(c, 30), dp(c, 30)));
+            titulo = texto(c, t, 16, TEXTO, true);
+            titulo.setMaxLines(1);
+            titulo.setEllipsize(TextUtils.TruncateAt.END);
+            titulo.setPadding(0, dp(c, 6), 0, 0);
+            addView(titulo);
+            valor = texto(c, v, 14, SUAVE, false);
+            valor.setMaxLines(1);
+            valor.setEllipsize(TextUtils.TruncateAt.END);
+            addView(valor);
+            pintar(false);
+        }
+
+        @Override
+        protected void onFocusChanged(boolean f, int d, Rect r) {
+            super.onFocusChanged(f, d, r);
+            pintar(f);
+            animate().scaleX(f ? 1.05f : 1).scaleY(f ? 1.05f : 1).setDuration(120);
+        }
+
+        private void pintar(boolean f) {
+            setBackground(caja(getContext(), f ? FOCO : TARJETA, 14));
+            icono.setColorFilter(f ? SOBRE : alerta ? ALERTA : ACENTO);
+            titulo.setTextColor(f ? SOBRE : TEXTO);
+            valor.setTextColor(f ? SOBRE2 : alerta ? ALERTA : SUAVE);
+        }
+    }
+}

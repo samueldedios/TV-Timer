@@ -1,0 +1,562 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
+// Copyright (C) 2026 Samuel Dedios
+package io.github.samueldedios.tvtimer;
+
+import android.content.Context;
+import android.content.SharedPreferences;
+import android.graphics.Bitmap;
+import android.net.wifi.WifiManager;
+import android.os.SystemClock;
+import android.provider.Settings;
+
+import java.io.ByteArrayOutputStream;
+import java.io.File;
+import java.io.IOException;
+import java.io.InputStream;
+import java.net.InetAddress;
+import java.util.Collection;
+import java.util.concurrent.Callable;
+import java.util.concurrent.FutureTask;
+import java.util.concurrent.TimeUnit;
+import java.util.concurrent.atomic.AtomicBoolean;
+
+/**
+ * El control web del lado del TV: enciende y apaga el servidor, y ejecuta sus órdenes. {@link Web}
+ * atiende en otros hilos; todo lo que toca las reglas o la pantalla pasa aquí al hilo principal.
+ */
+final class Mando implements Web.Fuente, Ordenes.Aparato, Mandos.Imagenes {
+    private final Control control;
+    private final Ordenes ordenes;
+    final Acceso acceso;
+    private Web web;
+    private String fallo = "", falloNombre = "";
+    private volatile NombreRed red;
+    private WifiManager.MulticastLock antena;
+    private final AtomicBoolean reiniciando = new AtomicBoolean();
+
+    Mando(final Control control) {
+        this.control = control;
+        ordenes =
+                new Ordenes(
+                        control.reglas,
+                        this,
+                        new Historico(new File(control.contexto.getFilesDir(), "historico.tsv")));
+        acceso =
+                new Acceso(
+                        new Acceso.Almacen() {
+                            @Override
+                            public String leer(String k) {
+                                return control.datos.prefs.getString(k, null);
+                            }
+
+                            @Override
+                            public void escribir(String k, String v) {
+                                SharedPreferences.Editor e = control.datos.prefs.edit();
+                                e.putString(k, v).apply();
+                            }
+                        });
+    }
+
+    /** Una vez al día y al empezar, en otro hilo: guarda el resumen de los días terminados. */
+    void archivar(final long hoy, final long zona) {
+        new Thread("historico") {
+            @Override
+            public void run() {
+                ordenes.archivar(control.historial, hoy, zona);
+            }
+        }.start();
+    }
+
+    boolean activo() {
+        return control.datos.prefs.getBoolean("web", false);
+    }
+
+    boolean abierto() {
+        return web != null && web.abierto();
+    }
+
+    void activar(boolean si) {
+        control.datos.prefs.edit().putBoolean("web", si).apply();
+        if (!si) acceso.quitarCodigo();
+        revisar();
+    }
+
+    /** Deja el servidor como pide el ajuste. Se repite por si el puerto estaba ocupado. */
+    void revisar() {
+        revisarServidor();
+        revisarNombre();
+    }
+
+    private void revisarServidor() {
+        if (activo() == abierto()) return;
+        if (!activo()) {
+            web.cerrar();
+            web = null;
+            Registro.nota("control web apagado");
+            return;
+        }
+        try {
+            web = new Web(Web.PUERTO, acceso, this);
+            fallo = "";
+            Registro.nota("control web en el puerto " + Web.PUERTO);
+        } catch (IOException e) {
+            // El mismo error en cada intento se anota una vez.
+            if (!fallo.equals(String.valueOf(e))) Registro.error("control web", e);
+            fallo = String.valueOf(e);
+        }
+    }
+
+    /** Publica el nombre mientras el control web esté abierto, y otra vez si cambia la red. */
+    private void revisarNombre() {
+        String ip = abierto() ? Compartir.ip() : null, base = NombreRed.enRed(nombreTv());
+        NombreRed r = red;
+        if (r != null && !r.fallo().equals(falloNombre)) {
+            falloNombre = r.fallo();
+            if (falloNombre.length() > 0) Registro.problema("nombre en la red: " + falloNombre);
+        }
+        if (r == null ? ip == null : r.vale(base, ip)) return;
+        if (r != null) r.cerrar();
+        red = null;
+        antena(ip != null);
+        if (ip == null) return;
+        try {
+            red = new NombreRed(base, InetAddress.getByName(ip));
+        } catch (IOException e) {
+            Registro.error("nombre en la red", e);
+        }
+    }
+
+    /** Sin esto, muchos equipos con wifi no entregan a las apps lo que va para todos. */
+    private void antena(boolean si) {
+        try {
+            if (antena == null) {
+                WifiManager w =
+                        (WifiManager) control.contexto.getSystemService(Context.WIFI_SERVICE);
+                if (w == null) return;
+                antena = w.createMulticastLock("tvtimer");
+                antena.setReferenceCounted(false);
+            }
+            if (si) {
+                antena.acquire();
+            } else {
+                antena.release();
+            }
+        } catch (RuntimeException e) {
+            Registro.error("wifi", e);
+        }
+    }
+
+    @Override
+    public String nombreTv() {
+        return control.datos.prefs.getString("nombreTv", NombreRed.INICIAL);
+    }
+
+    @Override
+    public String nombreRed() {
+        NombreRed r = red;
+        return r == null ? NombreRed.enRed(nombreTv()) : r.nombre();
+    }
+
+    String direccionFija() {
+        return nombreRed() + ".local:" + Web.PUERTO;
+    }
+
+    @Override
+    public String usuario() {
+        return control.datos.prefs.getString("webUsuario", Acceso.USUARIO);
+    }
+
+    /** Se olvidó la contraseña: se empieza de nuevo, sin tocar las reglas ni el historial. */
+    void reiniciarAcceso() {
+        acceso.reiniciar();
+        control.datos.prefs.edit().remove("webUsuario").apply();
+        Registro.nota("control web: se reinician el usuario y la contraseña");
+    }
+
+    @Override
+    public void ponerUsuario(String s) {
+        String n = NombreRed.limpiar(s, Acceso.USUARIO);
+        control.datos.prefs.edit().putString("webUsuario", n).apply();
+        Registro.nota("control web: cambia el usuario");
+    }
+
+    @Override
+    public void ponerNombre(String s) {
+        String n = NombreRed.limpiar(s, NombreRed.INICIAL);
+        Registro.nota("el TV se llama " + n);
+        control.datos.prefs.edit().putString("nombreTv", n).apply();
+        revisarNombre();
+    }
+
+    // ---- Lo que pide el servidor, desde sus hilos ----
+
+    @Override
+    public InputStream abrir(String n) throws IOException {
+        return control.contexto.getAssets().open(n.endsWith(".ttf") ? n : "web/" + n);
+    }
+
+    @Override
+    public long reloj() {
+        return System.currentTimeMillis();
+    }
+
+    @Override
+    public String idioma() {
+        return control.t(R.string.k_codigo);
+    }
+
+    @Override
+    public Web.Respuesta atender(
+            final boolean escribe, final String ruta, final String q, final String cuerpo)
+            throws Exception {
+        Callable<Web.Respuesta> c =
+                new Callable<Web.Respuesta>() {
+                    @Override
+                    public Web.Respuesta call() throws Exception {
+                        return Mandos.atender(
+                                escribe,
+                                ruta,
+                                q,
+                                cuerpo,
+                                ordenes,
+                                control.historial,
+                                control.reglas,
+                                Mando.this);
+                    }
+                };
+        // Leer un mes de historial o una imagen no debe detener la pantalla.
+        boolean aparte = !escribe && !ruta.equals("estado") && !ruta.equals("ajustes");
+        boolean espera =
+                ruta.equals("reiniciar") || ruta.equals("apagar") || ruta.equals("importar");
+        if (aparte || espera) return c.call();
+        FutureTask<Web.Respuesta> f = new FutureTask<Web.Respuesta>(c);
+        control.principal.post(f);
+        try {
+            return f.get(6, TimeUnit.SECONDS);
+        } finally {
+            f.cancel(false);
+        }
+    }
+
+    @Override
+    public byte[] captura(String id) throws IOException {
+        return control.capturas.leer(id);
+    }
+
+    /** "no", "si", "permiso" si falta aceptarlo en el TV, o "adb" si este TV no trae el aviso. */
+    @Override
+    public String vivo() {
+        if (!control.datos.prefs.getBoolean("vivo", false)) return "no";
+        if (control.capturas.puede()) return "si";
+        return PedirPantalla.sinAviso && !Espejo.siempre(control.contexto) ? "adb" : "permiso";
+    }
+
+    @Override
+    public Web.Respuesta pantalla() throws InterruptedException {
+        String v = vivo();
+        if (v.equals("no")) return Web.Respuesta.error(409, "vivo_no");
+        if (!enUso() || control.tipo != Reglas.LIBRE) return Web.Respuesta.error(409, "vivo_nada");
+        if (!v.equals("si")) {
+            // Si ya se dio por adb, Android no pregunta y se abre solo.
+            if (Espejo.siempre(control.contexto) && PedirPantalla.toca()) pedirPantalla();
+            return Web.Respuesta.error(409, "vivo_" + v);
+        }
+        control.mirado = SystemClock.elapsedRealtime();
+        byte[] b = control.capturas.vivo();
+        if (b == null) return Web.Respuesta.error(503, "vivo_espera");
+        if (b.length == 0) return Web.Respuesta.error(409, "vivo_negro");
+        return Mandos.imagen(b);
+    }
+
+    /**
+     * Android no deja que una app reinicie el equipo. Se hace por la depuración del propio TV, con
+     * la clave que un adulto ya aceptó en "Dar permisos con un botón".
+     */
+    @Override
+    public Web.Respuesta reiniciar() {
+        if (!depura()) return Web.Respuesta.error(409, "sin_adb");
+        if (!reiniciando.compareAndSet(false, true)) return Web.Respuesta.json(200, "{}");
+        Adb a;
+        try {
+            a = conectar();
+        } catch (Exception e) {
+            reiniciando.set(false);
+            return sinConexion(e);
+        }
+        Registro.nota("control web: se reinicia el TV");
+        reiniciarPronto(a);
+        return Web.Respuesta.json(200, "{}");
+    }
+
+    private boolean depura() {
+        return Settings.Global.getInt(
+                        control.contexto.getContentResolver(), Settings.Global.ADB_ENABLED, 0)
+                == 1;
+    }
+
+    private Adb conectar() throws Exception {
+        Adb a = control.adb();
+        try {
+            a.conectar(5555, 15000);
+            return a;
+        } catch (Exception e) {
+            a.cerrar();
+            throw e;
+        }
+    }
+
+    private static Web.Respuesta sinConexion(Exception e) {
+        Registro.error("control web: no se pudo conectar con la depuración", e);
+        return Web.Respuesta.error(409, e instanceof Adb.SinPermiso ? "adb_negado" : "adb");
+    }
+
+    /**
+     * La completa puede apagar la pantalla sola, desde Android 9. La directa manda la tecla de
+     * espera por la depuración del propio TV; si este TV no la atiende, la de encendido.
+     */
+    @Override
+    public Web.Respuesta apagar() {
+        if (!control.energia.isInteractive()) return Web.Respuesta.json(200, "{}");
+        BloqueoService b = BloqueoService.instancia;
+        Registro.nota("control web: apagar el TV");
+        if (b != null && b.apagar() && seApago()) return Web.Respuesta.json(200, "{}");
+        if (!depura()) return Web.Respuesta.error(409, "sin_adb");
+        Adb a = null;
+        try {
+            a = conectar();
+            a.orden("input keyevent 223");
+            if (seApago()) return Web.Respuesta.json(200, "{}");
+            // Esta tecla también enciende: solo se manda si la pantalla sigue prendida.
+            a.orden("input keyevent 26");
+            return seApago()
+                    ? Web.Respuesta.json(200, "{}")
+                    : Web.Respuesta.error(409, "sin_apagar");
+        } catch (Exception e) {
+            // Al apagarse, el TV puede cortar la conexión antes de responder.
+            return control.energia.isInteractive() ? sinConexion(e) : Web.Respuesta.json(200, "{}");
+        } finally {
+            if (a != null) a.cerrar();
+        }
+    }
+
+    /** Espera hasta tres segundos a que la pantalla se apague. */
+    private boolean seApago() {
+        for (int i = 0; i < 15 && control.energia.isInteractive(); i++) SystemClock.sleep(200);
+        return !control.energia.isInteractive();
+    }
+
+    /** Un momento después, para que la página alcance a recibir la respuesta. */
+    private void reiniciarPronto(final Adb a) {
+        control.principal.post(
+                new Runnable() {
+                    @Override
+                    public void run() {
+                        control.guardar();
+                        control.historial.guardar();
+                    }
+                });
+        new Thread("reinicio") {
+            @Override
+            public void run() {
+                SystemClock.sleep(1200);
+                try {
+                    a.orden("svc power reboot || reboot");
+                } catch (IOException e) {
+                    /* al reiniciarse, corta la conexión */
+                } finally {
+                    a.cerrar();
+                }
+                // Si en 20 segundos sigue encendido, se puede volver a pedir.
+                SystemClock.sleep(20000);
+                Registro.problema("el TV no se reinició");
+                reiniciando.set(false);
+            }
+        }.start();
+    }
+
+    private void pedirPantalla() {
+        control.principal.post(
+                new Runnable() {
+                    @Override
+                    public void run() {
+                        PedirPantalla.abrir(control.contexto);
+                    }
+                });
+    }
+
+    /** Al encender, con el bloqueo puesto, abre el espejo sin interrumpir ningún video. */
+    void prepararVivo() {
+        if (activo()
+                && vivo().equals("permiso")
+                && control.bloqueo.capa != null
+                && Espejo.siempre(control.contexto)
+                && PedirPantalla.toca()) {
+            PedirPantalla.abrir(control.contexto);
+        }
+    }
+
+    @Override
+    public void ponerVivo(boolean x) {
+        guardarVivo(x);
+    }
+
+    /** Solo si alguien lo elige: el aviso de Android se repite en cada encendido. */
+    @Override
+    public void pedirAviso() {
+        if (!control.capturas.puede()) pedirPantalla();
+    }
+
+    void guardarVivo(boolean x) {
+        Registro.nota("vista en vivo " + (x ? "activada" : "apagada"));
+        control.datos.prefs.edit().putBoolean("vivo", x).apply();
+        if (!x) Espejo.parar(control.contexto);
+    }
+
+    @Override
+    public boolean puedeCapturas() {
+        return completa() || control.capturas.puede();
+    }
+
+    @Override
+    public byte[] icono(String app) {
+        Bitmap b = Ui.Iconos.leer(control.contexto, app, 96);
+        if (b == null) return null;
+        ByteArrayOutputStream o = new ByteArrayOutputStream();
+        b.compress(Bitmap.CompressFormat.WEBP, 90, o);
+        return o.toByteArray();
+    }
+
+    // ---- El TV, desde el hilo principal ----
+
+    @Override
+    public long ahora() {
+        return control.ahora();
+    }
+
+    @Override
+    public String app() {
+        return control.app;
+    }
+
+    @Override
+    public String nombre(String app) {
+        return control.nombre(app);
+    }
+
+    @Override
+    public Collection<String> instaladas() {
+        return control.instaladas().values();
+    }
+
+    @Override
+    public boolean esApp(String p) {
+        return control.esApp(p);
+    }
+
+    @Override
+    public boolean enUso() {
+        return control.energia.isInteractive() && !control.protector;
+    }
+
+    @Override
+    public boolean protegido() {
+        return Permisos.activa(control.contexto);
+    }
+
+    @Override
+    public boolean completa() {
+        return Permisos.completa(control.contexto);
+    }
+
+    @Override
+    public boolean capturas() {
+        return control.capturas.activas();
+    }
+
+    @Override
+    public boolean sinShorts() {
+        return control.sinShorts;
+    }
+
+    @Override
+    public String version() {
+        return control.version();
+    }
+
+    @Override
+    public String[] contenido() {
+        return capturas()
+                ? new String[] {control.titulo, control.canal, control.capturas.ultima}
+                : new String[] {control.titulo, control.canal, ""};
+    }
+
+    @Override
+    public void bloquear() {
+        Registro.nota("control web: bloquear");
+        control.bloquear();
+    }
+
+    @Override
+    public void conceder(int tipo, long ms) {
+        Registro.nota("control web: tiempo extra o desbloqueo");
+        control.conceder(tipo, ms);
+    }
+
+    @Override
+    public void guardarEstado() {
+        control.guardar();
+    }
+
+    @Override
+    public void guardarConfig() {
+        Registro.nota("control web: cambian los ajustes");
+        control.datos.guardarConfig(control.reglas);
+    }
+
+    @Override
+    public void ponerShorts(boolean x) {
+        control.datos.prefs.edit().putBoolean("sinShorts", x).apply();
+        control.cargarContenido();
+    }
+
+    @Override
+    public void ponerCapturas(boolean x) {
+        Registro.nota("control web: capturas " + (x ? "activadas" : "apagadas"));
+        control.datos.prefs.edit().putBoolean("capturas", x).apply();
+        control.avisoCapturas = false;
+    }
+
+    @Override
+    public boolean capturar() {
+        return enUso() && control.suena && control.capturas.tomar(control.caratula);
+    }
+
+    @Override
+    public void ponerEnCero() {
+        control.ponerEnCero();
+    }
+
+    @Override
+    public void suspender(boolean si) {
+        Registro.nota("control web: suspender o reanudar");
+        control.suspender(si);
+    }
+
+    @Override
+    public int suspension() {
+        return control.suspension();
+    }
+
+    @Override
+    public void ponerSuspension(int min) {
+        control.ponerSuspension(min);
+    }
+
+    @Override
+    public void borrarHistorial() {
+        Registro.nota("control web: se borra el historial");
+        control.historial.borrar();
+        ordenes.historico.borrar();
+        control.capturas.borrar();
+    }
+}

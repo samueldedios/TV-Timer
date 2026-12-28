@@ -1,0 +1,1 @@
+O identificador agora é io.github.samueldedios.tvtimer. O Android a trata como um app novo: não substitui a 3.37 nem as anteriores. Exporte o histórico, instale esta versão, configure-a, importe o histórico e desinstale a anterior. O menu avisa se as duas estão instaladas.

@@ -9,7 +9,7 @@ CLAVE, TOKEN = "k" * 40, "t" * 40
 @pytest.fixture(scope="session")
 def srv(tmp_path_factory):
     tmp = tmp_path_factory.mktemp("s")
-    subprocess.run(["javac", "-encoding", "UTF-8", "-d", tmp, RAIZ / "src/pe/homelab/tvtimer/Cliente.java", RAIZ / "servidor/pruebas/Envio.java"], check=True, capture_output=True)
+    subprocess.run(["javac", "-encoding", "UTF-8", "-d", tmp, RAIZ / "src/io/github/samueldedios/tvtimer/Cliente.java", RAIZ / "servidor/pruebas/Envio.java"], check=True, capture_output=True)
     with socket.socket() as s:
         s.bind(("127.0.0.1", 0)); puerto = s.getsockname()[1]
     env = os.environ | {"TVTIMER_DISPOSITIVOS": f"sala:{CLAVE}", "TVTIMER_TOKEN_LECTURA": TOKEN, "TVTIMER_BD": str(tmp / "p.db")}
@@ -31,7 +31,7 @@ def resumen(**k):
 
 
 def enviar(srv, cuerpo, clave=CLAVE, disp="sala", desfase=0):
-    r = subprocess.run(["java", "-cp", srv[1], "pe.homelab.tvtimer.Envio", srv[0], disp, clave, json.dumps(cuerpo, ensure_ascii=True), str(desfase)], capture_output=True, text=True)
+    r = subprocess.run(["java", "-cp", srv[1], "io.github.samueldedios.tvtimer.Envio", srv[0], disp, clave, json.dumps(cuerpo, ensure_ascii=True), str(desfase)], capture_output=True, text=True)
     assert r.returncode == 0, r.stderr
     return int(r.stdout)
 
@@ -90,7 +90,7 @@ def test_metricas(srv):
 
 
 def test_http_publico_prohibido(srv):
-    r = subprocess.run(["java", "-cp", srv[1], "pe.homelab.tvtimer.Envio", "http://8.8.8.8", "sala", CLAVE, "{}"], capture_output=True, text=True)
+    r = subprocess.run(["java", "-cp", srv[1], "io.github.samueldedios.tvtimer.Envio", "http://8.8.8.8", "sala", CLAVE, "{}"], capture_output=True, text=True)
     assert r.returncode != 0 and "red local" in r.stderr
 
 

@@ -1,7 +1,7 @@
 @echo off
 rem Da a TV Timer los permisos que el TV no muestra en sus ajustes y le permite iniciarse al encender. Uso: configurar-inicio.bat IP_DEL_TV:PUERTO   (requiere adb)
 if "%1"=="" (echo Uso: configurar-inicio.bat IP_DEL_TV:PUERTO & exit /b 1)
-set P=pe.homelab.tvtimer
+set P=io.github.samueldedios.tvtimer
 adb connect %1
 adb -s %1 shell monkey -p %P% -c android.intent.category.LEANBACK_LAUNCHER 1
 timeout /t 3 >nul

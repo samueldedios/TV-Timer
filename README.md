@@ -7,7 +7,7 @@
 <p align="center"><b>Español</b> &nbsp;|&nbsp; <a href="README.en.md">English</a> &nbsp;|&nbsp; <a href="README.pt-BR.md">Português</a></p>
 
 <p align="center">
-  <a href="CHANGELOG.md"><img alt="Versión: 3.37" src="https://img.shields.io/badge/Versi%C3%B3n-3.37-1F5FA8?style=flat-square&labelColor=14222C"></a>
+  <a href="CHANGELOG.md"><img alt="Versión: 3.38" src="https://img.shields.io/badge/Versi%C3%B3n-3.38-1F5FA8?style=flat-square&labelColor=14222C"></a>
   <a href="https://github.com/samueldedios/TV-Timer/actions/workflows/pruebas.yml"><img alt="Pruebas" src="https://img.shields.io/github/actions/workflow/status/samueldedios/TV-Timer/pruebas.yml?branch=main&style=flat-square&label=Pruebas&labelColor=14222C"></a>
   <a href="LICENSE"><img alt="Licencia: GPL-3.0" src="https://img.shields.io/badge/Licencia-GPL--3.0-1F5FA8?style=flat-square&labelColor=14222C"></a>
   <a href="docs/guias/es/funciones.md"><img alt="Idiomas: ES | EN | PT" src="https://img.shields.io/badge/Idiomas-ES%20%7C%20EN%20%7C%20PT-1F5FA8?style=flat-square&labelColor=14222C"></a>
@@ -16,8 +16,8 @@
 </p>
 
 <p align="center">
-  <a href="https://github.com/samueldedios/TV-Timer/raw/main/apk/TV-Timer-3.37-directa.apk"><img height="52" alt="Descargar para el TV. Edición directa, sin PC" src="docs/img/es/boton-descargar.svg"></a>
-  <a href="https://github.com/samueldedios/TV-Timer/raw/main/apk/TV-Timer-3.37.apk"><img height="52" alt="Edición completa. Con PC y adb" src="docs/img/es/boton-completa.svg"></a>
+  <a href="https://github.com/samueldedios/TV-Timer/raw/main/apk/TV-Timer-3.38-directa.apk"><img height="52" alt="Descargar para el TV. Edición directa, sin PC" src="docs/img/es/boton-descargar.svg"></a>
+  <a href="https://github.com/samueldedios/TV-Timer/raw/main/apk/TV-Timer-3.38.apk"><img height="52" alt="Edición completa. Con PC y adb" src="docs/img/es/boton-completa.svg"></a>
   <a href="docs/guias/es/instalar.md"><img height="52" alt="Cómo instalar. Guía paso a paso" src="docs/img/es/boton-instalar.svg"></a>
   <a href="docs/guias/es/control-web.md"><img height="52" alt="Control web. Desde el celular o la PC" src="docs/img/es/boton-web.svg"></a>
   <br>
@@ -25,7 +25,9 @@
 </p>
 
 > [!NOTE]
-> **Versión 3.37, en pruebas.** Se ha visto funcionar en un TCL con Google TV: instalación, bloqueo, pantalla atenuada e inicio automático. Falta probar un corte de luz y otros modelos. Las novedades recientes tienen pruebas automáticas, pero no todas se han comprobado en un TV. [Cambios](CHANGELOG.md)
+> **Versión 3.38, en pruebas.** Se ha visto funcionar en un TCL con Google TV: instalación, bloqueo, pantalla atenuada e inicio automático. Falta probar un corte de luz y otros modelos. Las novedades recientes tienen pruebas automáticas, pero no todas se han comprobado en un TV. [Cambios](CHANGELOG.md)
+>
+> **[¿Tienes la 3.37 o una anterior?](docs/guias/es/instalar.md#pasar-de-la-337-o-una-anterior)** La 3.38 no la reemplaza: sigue estos pasos una sola vez.
 
 ## Por qué existe
 
@@ -80,7 +82,7 @@ Desde el celular o la PC, en tu red, sin instalar nada. La página la sirve la p
 
 **[Guía completa, con el inicio automático en TCL y la edición completa](docs/guias/es/instalar.md)**
 
-| | [Directa](https://github.com/samueldedios/TV-Timer/raw/main/apk/TV-Timer-3.37-directa.apk) | [Completa](https://github.com/samueldedios/TV-Timer/raw/main/apk/TV-Timer-3.37.apk) |
+| | [Directa](https://github.com/samueldedios/TV-Timer/raw/main/apk/TV-Timer-3.38-directa.apk) | [Completa](https://github.com/samueldedios/TV-Timer/raw/main/apk/TV-Timer-3.38.apk) |
 |---|---|---|
 | Instalación | En el TV, sin PC | Con una PC y `adb` |
 | Límites, dormir, sesiones, PIN y tiempo extra | Sí | Sí |

@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // Copyright (C) 2026 Samuel Dedios
-package pe.homelab.tvtimer;
+package io.github.samueldedios.tvtimer;
 
 import android.content.Context;
 import android.os.Handler;

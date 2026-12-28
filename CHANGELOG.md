@@ -2,6 +2,14 @@
 
 Son del 27 y 28 de diciembre de 2026 y son versiones de prueba. La **directa** se instala desde el TV; la **completa**, con `adb`.
 
+## 3.38
+
+- **Nuevo identificador:** la app pasa de `pe.homelab.tvtimer` a `io.github.samueldedios.tvtimer`. El anterior correspondía a un dominio ajeno.
+- **No se instala encima de la 3.37 ni de las anteriores:** Android la trata como otra app. Hay que configurar de nuevo el PIN, los límites, los permisos y el vínculo con el panel. El historial se puede conservar: [pasos para cambiar](docs/guias/es/instalar.md#pasar-de-la-337-o-una-anterior).
+- El menú avisa si están instaladas las dos y abre la pantalla para quitar la anterior.
+
+APK: [completa](apk/TV-Timer-3.38.apk), [directa](apk/TV-Timer-3.38-directa.apk)
+
 ## 3.37
 
 - **Vincular con el panel:** en **Control web > Vincular con el panel**, el TV se une a tu [TV Timer Server](https://github.com/samueldedios/TV-Timer-Server). Muestra un código y un QR, se compara un número con el celular y se confirma con el PIN.
@@ -9,7 +17,7 @@ Son del 27 y 28 de diciembre de 2026 y son versiones de prueba. La **directa** s
 - Funciona con dominio o con la IP de casa. Con un certificado propio, muestra su huella para compararla con la del panel.
 - Se desvincula desde el TV o desde el panel. El envío a Prometheus y Home Assistant sigue aparte.
 
-APK: [completa](apk/TV-Timer-3.37.apk), [directa](apk/TV-Timer-3.37-directa.apk)
+APK: [completa](apk/anteriores/TV-Timer-3.37.apk), [directa](apk/anteriores/TV-Timer-3.37-directa.apk)
 
 ## 3.36
 

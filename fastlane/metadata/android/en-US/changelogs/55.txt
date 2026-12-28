@@ -1,0 +1,1 @@
+The app ID is now io.github.samueldedios.tvtimer. Android treats it as a new app: it does not replace 3.37 or earlier. Export your history, install this version, set it up, import the history and uninstall the old one. The menu tells you if both are installed.

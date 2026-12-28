@@ -31,24 +31,24 @@ javac -nowarn -encoding UTF-8 -source 8 -target 8 -bootclasspath "$J" -d build/c
 
 if [ -z "$SIN_FIRMA" ]; then
 # 2. Pruebas: reglas, idiomas, cliente adb y animaciones. Corren en la PC, sin Android
-javac -nowarn -encoding UTF-8 -d build/t src/pe/homelab/tvtimer/{Motor,Pin,Intentos,Reglas,Reloj,Contenido,Equipo,Reto,Ayudante,Registro,Compartir,Qr,Adb,Cuadro,NombreRed,Web,Acceso}.java test/Prueba.java
-java -cp build/t pe.homelab.tvtimer.Prueba
+javac -nowarn -encoding UTF-8 -d build/t src/io/github/samueldedios/tvtimer/{Motor,Pin,Intentos,Reglas,Reloj,Contenido,Equipo,Reto,Ayudante,Registro,Compartir,Qr,Adb,Cuadro,NombreRed,Web,Acceso}.java test/Prueba.java
+java -cp build/t io.github.samueldedios.tvtimer.Prueba
 python3 test/idiomas.py
 python3 test/ficha.py
 mkdir -p build/adb
-javac -nowarn -encoding UTF-8 -d build/adb src/pe/homelab/tvtimer/{Adb,Ayudante}.java test/adb/PruebaAdb.java
+javac -nowarn -encoding UTF-8 -d build/adb src/io/github/samueldedios/tvtimer/{Adb,Ayudante}.java test/adb/PruebaAdb.java
 python3 test/adb/prueba_adb.py
 mkdir -p build/web
-javac -nowarn -encoding UTF-8 -cp "$JSON" -d build/web src/pe/homelab/tvtimer/{Motor,Reglas,Equipo,Intentos,Registro,Acceso,Web,Historial,Ordenes,Historico,Mandos,NombreRed}.java test/web/*.java
-java -cp "build/web:$JSON" pe.homelab.tvtimer.PruebaWeb
+javac -nowarn -encoding UTF-8 -cp "$JSON" -d build/web src/io/github/samueldedios/tvtimer/{Motor,Reglas,Equipo,Intentos,Registro,Acceso,Web,Historial,Ordenes,Historico,Mandos,NombreRed}.java test/web/*.java
+java -cp "build/web:$JSON" io.github.samueldedios.tvtimer.PruebaWeb
 python3 test/web/prueba_web.py "build/web:$JSON"
 mkdir -p build/panel
-javac -nowarn -encoding UTF-8 -cp "$JSON" -d build/panel $(find test/panel build/gen -name '*.java') src/pe/homelab/tvtimer/{Panel,RedPanel,Reporte,Cliente,Reglas,Motor,Equipo}.java
-java -cp "build/panel:$JSON" pe.homelab.tvtimer.PruebaPanel
+javac -nowarn -encoding UTF-8 -cp "$JSON" -d build/panel $(find test/panel build/gen -name '*.java') src/io/github/samueldedios/tvtimer/{Panel,RedPanel,Reporte,Cliente,Reglas,Motor,Equipo}.java
+java -cp "build/panel:$JSON" io.github.samueldedios.tvtimer.PruebaPanel
 mkdir -p build/g
-javac -nowarn -encoding UTF-8 -cp "$JSON" -d build/g test/grafico/android/graphics/*.java src/pe/homelab/tvtimer/{Dibujo,Lottie}.java test/grafico/Previa.java
-java -Djava.awt.headless=true -cp "build/g:$JSON" pe.homelab.tvtimer.Previa res/raw
-mkdir -p build/claro; java -Djava.awt.headless=true -cp "build/g:$JSON" pe.homelab.tvtimer.Previa res/raw build/claro assets/nunito.ttf claro
+javac -nowarn -encoding UTF-8 -cp "$JSON" -d build/g test/grafico/android/graphics/*.java src/io/github/samueldedios/tvtimer/{Dibujo,Lottie}.java test/grafico/Previa.java
+java -Djava.awt.headless=true -cp "build/g:$JSON" io.github.samueldedios.tvtimer.Previa res/raw
+mkdir -p build/claro; java -Djava.awt.headless=true -cp "build/g:$JSON" io.github.samueldedios.tvtimer.Previa res/raw build/claro assets/nunito.ttf claro
 fi
 
 # 3. Las dos ediciones comparten el mismo código y cambian el manifiesto

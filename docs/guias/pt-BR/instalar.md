@@ -26,6 +26,16 @@ As TVs TCL trazem o **Safety Guard**, que pode impedir que outros apps iniciem s
 
 Como reserva, o app também programa uma verificação a cada 15 minutos. **Permissões e PIN** mostra se o último reinício funcionou.
 
+## Mudar da 3.37 ou anterior
+
+A partir da 3.38, o app tem outro identificador e é instalado como um app novo. Faça isto uma única vez:
+
+1. No app anterior, abra a página web da TV e entre em **Histórico > Cópia do histórico > Exportar**. Anote também seus limites e horários.
+2. Se estava vinculado ao painel, desvincule em **Controle web > Vincular ao painel**.
+3. Instale a versão nova, crie o PIN, dê as permissões e defina os limites de novo.
+4. Na página web do app novo, use **Importar** com o arquivo do passo 1.
+5. No menu do app novo, pressione **Remover a versão anterior** e desinstale-a. Se não for permitido, desative antes o administrador do dispositivo em **Permissões e PIN**.
+
 ## Instalar a edição completa
 
 1. Na TV, ative as opções do desenvolvedor e a depuração pela rede.
@@ -53,4 +63,4 @@ O app se chamava Pausa TV. Desde a 3.0 ele tem outro identificador e outra assin
 
 ## Se esquecer o PIN
 
-`adb uninstall pe.homelab.tvtimer` (se você ativou o administrador, remova-o antes nas configurações de segurança da TV).
+`adb uninstall io.github.samueldedios.tvtimer` (se você ativou o administrador, remova-o antes nas configurações de segurança da TV).

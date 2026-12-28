@@ -57,7 +57,7 @@ class TV(threading.Thread):
             self.manda(c, b"CLSE", 9, a)
 
 
-def corre(puerto, clave, *mas): return subprocess.run(["java", "-cp", R / "build/adb", "pe.homelab.tvtimer.PruebaAdb", str(puerto), clave, *mas], capture_output=True, text=True).stdout.split("\n")[:-1]
+def corre(puerto, clave, *mas): return subprocess.run(["java", "-cp", R / "build/adb", "io.github.samueldedios.tvtimer.PruebaAdb", str(puerto), clave, *mas], capture_output=True, text=True).stdout.split("\n")[:-1]
 
 
 with tempfile.TemporaryDirectory() as t:

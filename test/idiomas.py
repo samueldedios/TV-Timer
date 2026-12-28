@@ -63,7 +63,7 @@ for f in ("README.md", "README.en.md", "README.pt-BR.md"):
     t_ = (R / f).read_text()
     if not all(x in t_ for x in (f"-{ver}-1F5FA8", f"/TV-Timer-{ver}-directa.apk", f"/TV-Timer-{ver}.apk")):
         errores.append(f"{f}: la etiqueta o los botones no son de la {ver}")
-vig = (R / "src/pe/homelab/tvtimer/Vigia.java").read_text()
+vig = (R / "src/io/github/samueldedios/tvtimer/Vigia.java").read_text()
 if "alFrente()" not in vig[vig.index("int onStartCommand"):][:200]: errores.append("Vigia.onStartCommand debe llamar a startForeground: sin eso Android cierra la app a los 30 s")
 print("\n".join(errores) or f"idiomas: {len(base)} textos en es, en y pt")
 sys.exit(bool(errores))

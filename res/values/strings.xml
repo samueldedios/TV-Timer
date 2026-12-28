@@ -398,6 +398,7 @@
         <item>Helmet and knee pads on, let\'s skate!</item>
     </string-array>
     <string-array name="ac_cambios">
+        <item>3.38|The app ID changed. Set this one up and uninstall the previous one.</item>
         <item>3.37|Link the TV to the TV Timer Server panel.</item>
         <item>3.36|History backup and PDF report on the web. Turn off the TV from the web.</item>
         <item>3.35|Reset the web username and password from the TV.</item>
@@ -518,4 +519,6 @@
     <string name="pn_e_max">The account already has the maximum number of TVs.</string>
     <string name="pn_e_quitado">This TV was unlinked from the panel.</string>
     <string name="pn_sin_cifrar">Unencrypted connection: use it only at home.</string>
+    <string name="anterior">Remove the previous version</string>
+    <string name="anterior_sub">There are two TV Timers installed. Uninstall the other one so they do not both block.</string>
 </resources>

@@ -3,7 +3,7 @@ import hashlib, hmac, json, os, pathlib, shutil, socket, subprocess, sys, tempfi
 
 CP, RAIZ = sys.argv[1], pathlib.Path(__file__).resolve().parents[2]
 dir_ = tempfile.mkdtemp()
-D = subprocess.Popen(["java", "-Djava.awt.headless=true", "-cp", CP, "pe.homelab.tvtimer.Demo", dir_, "0", "lleno", "fijo"],
+D = subprocess.Popen(["java", "-Djava.awt.headless=true", "-cp", CP, "io.github.samueldedios.tvtimer.Demo", dir_, "0", "lleno", "fijo"],
                      stdin=subprocess.PIPE, stdout=subprocess.PIPE, stderr=subprocess.DEVNULL, text=True, cwd=RAIZ)
 puerto, codigo = D.stdout.readline().split()
 puerto, n = int(puerto), 0

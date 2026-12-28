@@ -1,4 +1,4 @@
-package pe.homelab.tvtimer;
+package io.github.samueldedios.tvtimer;
 
 import java.math.BigInteger;
 import java.security.*;

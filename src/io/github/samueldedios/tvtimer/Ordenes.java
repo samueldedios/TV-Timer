@@ -1,0 +1,655 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
+// Copyright (C) 2026 Samuel Dedios
+package io.github.samueldedios.tvtimer;
+
+import org.json.JSONArray;
+import org.json.JSONException;
+import org.json.JSONObject;
+
+import java.text.SimpleDateFormat;
+import java.util.ArrayList;
+import java.util.Collection;
+import java.util.Collections;
+import java.util.Comparator;
+import java.util.Date;
+import java.util.HashMap;
+import java.util.Iterator;
+import java.util.List;
+import java.util.Locale;
+import java.util.Map;
+import java.util.TimeZone;
+import java.util.TreeSet;
+
+/**
+ * Lo que el control web puede preguntar y ordenar, traducido a las {@link Reglas}. Revisa cada
+ * valor antes de aplicarlo: lo que llega de la red no es de fiar aunque tenga sesión. Solo usa
+ * org.json, así que se prueba en la PC.
+ */
+final class Ordenes {
+    /** Lo que depende del TV. */
+    interface Aparato {
+        long ahora();
+
+        String app();
+
+        String nombre(String app);
+
+        Collection<String> instaladas();
+
+        /** Encendido y sin protector de pantalla. */
+        boolean enUso();
+
+        /** Falso para la pantalla de inicio del TV y otras que no son apps. */
+        boolean esApp(String app);
+
+        /** Con los permisos dados; sin ellos, bloquear no haría nada. */
+        boolean protegido();
+
+        boolean completa();
+
+        boolean capturas();
+
+        boolean sinShorts();
+
+        /** Estado de la vista en vivo; ver {@link Mando#vivo}. */
+        String vivo();
+
+        void ponerVivo(boolean x);
+
+        /** Muestra en el TV el aviso de Android para ver la pantalla. */
+        void pedirAviso();
+
+        boolean puedeCapturas();
+
+        String version();
+
+        /** Título y canal de lo que suena, y la última captura; vacíos si no se sabe. */
+        String[] contenido();
+
+        void bloquear();
+
+        /** ms menor que cero quita el bloqueo por completo. */
+        void conceder(int tipo, long ms);
+
+        void guardarEstado();
+
+        void guardarConfig();
+
+        void ponerShorts(boolean x);
+
+        void ponerCapturas(boolean x);
+
+        /** Falso si no se puede ahora. */
+        boolean capturar();
+
+        void borrarHistorial();
+
+        void ponerEnCero();
+
+        void suspender(boolean si);
+
+        /** Minutos que dura una suspensión. */
+        int suspension();
+
+        void ponerSuspension(int min);
+
+        String nombreTv();
+
+        void ponerNombre(String s);
+
+        void ponerUsuario(String s);
+    }
+
+    /** Un valor que no vale; el texto es la clave del mensaje en la página. */
+    static final class Mal extends Exception {
+        Mal(String s) {
+            super(s);
+        }
+    }
+
+    static final int MAX_LIMITE = 1440, MAX_APPS = 200;
+    private final Reglas reglas;
+    private final Aparato tv;
+    final Historico historico;
+
+    Ordenes(Reglas reglas, Aparato tv, Historico historico) {
+        this.historico = historico;
+        this.reglas = reglas;
+        this.tv = tv;
+    }
+
+    private static Object tiempo(long ms) {
+        return ms >= Reglas.INF ? JSONObject.NULL : (Object) Math.max(0, ms);
+    }
+
+    JSONObject estado() throws JSONException {
+        long t = tv.ahora();
+        String app = tv.app();
+        boolean yt = Equipo.esYoutube(app);
+        int tipo = reglas.decidir(t, app, yt);
+        String[] c = tv.contenido();
+        JSONArray apps = new JSONArray();
+        List<Map.Entry<String, Long>> l = new ArrayList<Map.Entry<String, Long>>();
+        for (Map.Entry<String, Long> e : reglas.usado.entrySet()) {
+            if (e.getValue() >= Reglas.MIN / 2) l.add(e);
+        }
+        for (Map.Entry<String, Long> e : l) {
+            apps.put(
+                    new JSONObject()
+                            .put("app", e.getKey())
+                            .put("nombre", tv.nombre(e.getKey()))
+                            .put("ms", e.getValue())
+                            .put("limite", reglas.limiteApp(t, e.getKey())));
+        }
+        return new JSONObject()
+                .put("version", tv.version())
+                .put("ahora", t)
+                .put("zona", reglas.zona)
+                .put("dia", reglas.diaDe(t))
+                .put("inicioDia", reglas.reinicio * 60)
+                .put("completa", tv.completa())
+                .put("protegido", tv.protegido())
+                .put("capturas", tv.capturas())
+                .put("vivo", tv.vivo())
+                .put("enUso", tv.enUso())
+                .put("app", tv.esApp(app) ? app : "")
+                .put("nombre", tv.esApp(app) ? tv.nombre(app) : "")
+                .put("titulo", c[0])
+                .put("canal", c[1])
+                .put("foto", c[2])
+                .put("bloqueo", Reglas.MOTIVOS[tipo])
+                .put("abre", reglas.abre(t, tipo, tipo == Reglas.APP ? app : null))
+                .put("queda", tiempo(tipo == Reglas.LIBRE ? reglas.queda(t, app, yt) : 0))
+                .put("usadoTv", reglas.usadoTv)
+                .put("vistoTv", reglas.vistoTv())
+                .put("limiteTv", reglas.tv[reglas.hoy(t)])
+                .put("extraTv", Math.max(0, reglas.bonoTv))
+                .put("unaMas", reglas.unaMas)
+                .put("suspendida", reglas.suspendida(t) ? reglas.suspendido : 0)
+                .put("suspension", tv.suspension())
+                .put("apps", apps);
+    }
+
+    JSONObject ajustes() throws JSONException {
+        JSONArray apps = new JSONArray();
+        for (String p : new TreeSet<String>(tv.instaladas())) {
+            int[] l = reglas.limites.get(p);
+            apps.put(
+                    new JSONObject()
+                            .put("app", p)
+                            .put("nombre", tv.nombre(p))
+                            .put("comoYoutube", !reglas.clave(p).equals(p))
+                            .put("limite", l == null ? JSONObject.NULL : lista(l)));
+        }
+        return new JSONObject()
+                .put("tv", lista(reglas.tv))
+                .put("ciclo", reglas.ciclo)
+                .put("sesion", reglas.motor.limite / Reglas.MIN)
+                .put("descanso", reglas.motor.bloqueo / Reglas.MIN)
+                .put("duerme", lista(reglas.duerme))
+                .put("despierta", lista(reglas.despierta))
+                .put("completa", tv.completa())
+                .put("sinShorts", tv.sinShorts())
+                .put("capturas", tv.capturas())
+                .put("puedeCapturas", tv.puedeCapturas())
+                .put("vivo", !tv.vivo().equals("no"))
+                .put("suspension", tv.suspension())
+                .put("nombre", tv.nombreTv())
+                .put("apps", apps);
+    }
+
+    /** Aplica una orden. Lanza {@link Mal} sin haber cambiado nada si algún valor no vale. */
+    void aplicar(String cuerpo) throws Mal {
+        // Las órdenes son planas. Miles de llaves anidadas agotarían la pila al leerlas.
+        int anidado = 0;
+        for (int i = 0; i < cuerpo.length(); i++) {
+            if (cuerpo.charAt(i) == '{' || cuerpo.charAt(i) == '[') anidado++;
+        }
+        if (anidado > 8) throw new Mal("orden");
+        try {
+            JSONObject o = new JSONObject(cuerpo);
+            String que = o.getString("que");
+            if (que.equals("bloquear")) {
+                if (!tv.protegido()) throw new Mal("sin_permisos");
+                tv.bloquear();
+            } else if (que.equals("conceder")) {
+                conceder(entero(o, "min", -1, 240));
+            } else if (que.equals("unaMas")) {
+                unaMas(entero(o, "min", 0, 240));
+            } else if (que.equals("ajustes")) {
+                ajustar(o);
+            } else if (que.equals("capturar")) {
+                if (!tv.capturas() || !tv.capturar()) throw new Mal("sin_captura");
+            } else if (que.equals("vivo")) {
+                boolean aviso = o.has("aviso") && o.getBoolean("aviso");
+                tv.ponerVivo(o.getBoolean("activo"));
+                if (aviso) tv.pedirAviso();
+            } else if (que.equals("suspender")) {
+                boolean si = o.getBoolean("activo");
+                if (si && !tv.protegido()) throw new Mal("sin_permisos");
+                tv.suspender(si);
+            } else if (que.equals("ponerEnCero")) {
+                tv.ponerEnCero();
+            } else if (que.equals("borrarHistorial")) {
+                tv.borrarHistorial();
+            } else {
+                throw new Mal("orden");
+            }
+        } catch (JSONException e) {
+            throw new Mal("orden");
+        }
+    }
+
+    private void conceder(int min) throws Mal {
+        if (min == 0) throw new Mal("valor");
+        long t = tv.ahora();
+        String app = tv.app();
+        int tipo = reglas.decidir(t, app, Equipo.esYoutube(app));
+        if (tipo == Reglas.LIBRE) throw new Mal("libre");
+        tv.conceder(tipo, min < 0 ? -1 : min * Reglas.MIN);
+    }
+
+    private void unaMas(int min) throws Mal {
+        if (min > 0) {
+            if (!tv.protegido()) throw new Mal("sin_permisos");
+            long t = tv.ahora();
+            String app = tv.app();
+            if (reglas.decidir(t, app, Equipo.esYoutube(app)) != Reglas.LIBRE) {
+                throw new Mal("bloqueado");
+            }
+        }
+        reglas.unaMas = min * Reglas.MIN;
+        tv.guardarEstado();
+    }
+
+    private void ajustar(JSONObject o) throws JSONException, Mal {
+        // Primero se revisa todo; después se cambia.
+        int[] tvN = o.has("tv") ? dias(o.getJSONArray("tv"), 7, -1, MAX_LIMITE) : null,
+                duerme = o.has("duerme") ? dias(o.getJSONArray("duerme"), 4, -1, 1439) : null,
+                despierta =
+                        o.has("despierta") ? dias(o.getJSONArray("despierta"), 4, 0, 1439) : null;
+        int sesion = o.has("sesion") ? entero(o, "sesion", 1, 480) : 0,
+                descanso = o.has("descanso") ? entero(o, "descanso", 1, 1440) : 0;
+        int suspension = o.has("suspension") ? entero(o, "suspension", 5, 720) : 0;
+        String nombre = o.has("nombre") ? o.getString("nombre") : null,
+                usuario = o.has("usuario") ? o.getString("usuario") : null;
+        int[] d = duerme == null ? reglas.duerme : duerme,
+                p = despierta == null ? reglas.despierta : despierta;
+        for (int i = 0; i < 4; i++) if (d[i] >= 0 && d[i] == p[i]) throw new Mal("horas");
+        String app = o.optString("app", "");
+        int[] limite = null;
+        if (app.length() > 0) {
+            if (!app.matches("[A-Za-z0-9_.]{1,150}")) throw new Mal("valor");
+            if (!o.isNull("limite")) {
+                limite = dias(o.getJSONArray("limite"), 7, -1, MAX_LIMITE);
+                if (!reglas.limites.containsKey(app) && reglas.limites.size() >= MAX_APPS) {
+                    throw new Mal("valor");
+                }
+            }
+        }
+        boolean ciclo = o.has("ciclo") ? o.getBoolean("ciclo") : reglas.ciclo;
+        Boolean shorts = o.has("sinShorts") ? (Boolean) o.getBoolean("sinShorts") : null,
+                capturas = o.has("capturas") ? (Boolean) o.getBoolean("capturas") : null;
+        if (shorts != null && !tv.completa()) throw new Mal("completa");
+        if (capturas != null && capturas && !tv.puedeCapturas()) throw new Mal("sin_vivo");
+
+        if (tvN != null) reglas.tv = tvN;
+        reglas.duerme = d;
+        reglas.despierta = p;
+        reglas.ciclo = ciclo;
+        if (sesion > 0) reglas.motor.limite = sesion * Reglas.MIN;
+        if (descanso > 0) reglas.motor.bloqueo = descanso * Reglas.MIN;
+        if (app.length() > 0) {
+            if (limite == null || sinLimite(limite)) {
+                reglas.limites.remove(app);
+            } else {
+                reglas.limites.put(app, limite);
+            }
+        }
+        tv.guardarConfig();
+        if (suspension > 0) tv.ponerSuspension(suspension);
+        if (nombre != null) tv.ponerNombre(nombre);
+        if (usuario != null) tv.ponerUsuario(usuario);
+        if (shorts != null) tv.ponerShorts(shorts);
+        if (capturas != null) tv.ponerCapturas(capturas);
+    }
+
+    /** Hasta la 3.30 se anotaba también la pantalla de inicio: se deja fuera al leer. */
+    private List<Historial.Tramo> tramos(Historial h, long d) {
+        List<Historial.Tramo> r = new ArrayList<Historial.Tramo>();
+        for (Historial.Tramo x : h.dia(d)) {
+            if (x.tipo != Historial.USO || tv.esApp(x.app)) r.add(x);
+        }
+        return r;
+    }
+
+    /** Tramos de un día, para la línea de tiempo. */
+    JSONObject dia(Historial h, long d) throws JSONException {
+        JSONArray r = new JSONArray();
+        JSONObject nombres = new JSONObject();
+        for (Historial.Tramo x : tramos(h, d)) {
+            JSONObject o =
+                    new JSONObject()
+                            .put("desde", x.desde)
+                            .put("hasta", x.hasta)
+                            .put("tipo", String.valueOf(x.tipo))
+                            .put("app", x.app);
+            if (x.titulo.length() > 0) o.put("titulo", x.titulo);
+            if (x.canal.length() > 0) o.put("canal", x.canal);
+            if (!x.fotos.isEmpty()) o.put("fotos", new JSONArray(x.fotos));
+            r.put(o);
+            if (x.tipo == Historial.USO && !nombres.has(x.app)) {
+                nombres.put(x.app, nombre(x.app));
+            }
+        }
+        return new JSONObject().put("dia", d).put("tramos", r).put("nombres", nombres);
+    }
+
+    /** El resumen de un día: del detalle si lo hay; si no, del histórico. */
+    private Historico.Dia resumen(Historial h, long d, long zona) {
+        List<Historial.Tramo> l = tramos(h, d);
+        if (l.isEmpty()) {
+            Historico.Dia x = historico.dia(d);
+            return x == null ? new Historico.Dia() : x;
+        }
+        Historico.Dia r = new Historico.Dia();
+        r.apps.putAll(Historial.porApp(l));
+        Historial.porHora(l, zona, r.horas);
+        for (Historial.Tramo x : l) if (x.tipo == Historial.BLOQUEO) r.bloqueos++;
+        return r;
+    }
+
+    /** Pasa al histórico los días ya terminados que faltan. Lee archivos: fuera de la pantalla. */
+    void archivar(Historial h, long hoy, long zona) {
+        boolean hay = false;
+        for (long d = hoy - Historial.DIAS + 1; d < hoy; d++) {
+            if (historico.dia(d) == null && !h.dia(d).isEmpty()) {
+                archivar(h, d, zona, historico);
+                hay = true;
+            }
+        }
+        if (hay) historico.guardar(hoy);
+    }
+
+    private void archivar(Historial h, long d, long zona, Historico donde) {
+        Historico.Dia x = resumen(h, d, zona);
+        for (String p : x.apps.keySet()) {
+            // Sin instalar, el TV solo sabe el nombre del paquete: no reemplaza uno mejor.
+            String n = tv.nombre(p);
+            if (!n.equals(p) || donde.nombre(p) == null) donde.llamar(p, n);
+        }
+        donde.poner(d, x);
+    }
+
+    private String nombre(String app) {
+        String n = tv.nombre(app), g = n.equals(app) ? historico.nombre(app) : null;
+        return g == null ? n : g;
+    }
+
+    /** Tiempo por día, por app y por hora de los días que terminan en "fin". */
+    JSONObject estadisticas(Historial h, long fin, int cuantos, long zona) throws JSONException {
+        JSONArray dias = new JSONArray();
+        JSONObject nombres = new JSONObject(), motivos = new JSONObject();
+        Map<String, Long> videos = new HashMap<String, Long>(),
+                canales = new HashMap<String, Long>();
+        long[] horas = new long[24];
+        for (long d = fin - cuantos + 1; d <= fin; d++) {
+            Historico.Dia x = resumen(h, d, zona);
+            for (int i = 0; i < 24; i++) horas[i] += x.horas[i];
+            for (String p : x.apps.keySet()) {
+                if (!nombres.has(p)) nombres.put(p, nombre(p));
+            }
+            dias.put(
+                    new JSONObject()
+                            .put("dia", d)
+                            .put("semana", Reglas.semana(d))
+                            .put("apps", new JSONObject(x.apps))
+                            .put("bloqueos", x.bloqueos));
+            for (Historial.Tramo y : tramos(h, d)) {
+                if (y.tipo == Historial.BLOQUEO) motivos.put(y.app, motivos.optInt(y.app) + 1);
+                if (y.titulo.length() > 0) sumar(videos, y.titulo, y.dura());
+                if (y.canal.length() > 0) sumar(canales, y.canal, y.dura());
+            }
+        }
+        JSONArray hs = new JSONArray();
+        for (long x : horas) hs.put(x);
+        return new JSONObject()
+                .put("dias", dias)
+                .put("horas", hs)
+                .put("nombres", nombres)
+                .put("motivos", motivos)
+                .put("videos", mayores(videos))
+                .put("canales", mayores(canales));
+    }
+
+    private static void sumar(Map<String, Long> m, String k, long ms) {
+        m.put(k, Reglas.de(m, k) + ms);
+    }
+
+    /** Los ocho con más tiempo: [nombre, milisegundos]. */
+    private static JSONArray mayores(Map<String, Long> m) {
+        List<Map.Entry<String, Long>> l = new ArrayList<Map.Entry<String, Long>>(m.entrySet());
+        Collections.sort(
+                l,
+                new Comparator<Map.Entry<String, Long>>() {
+                    @Override
+                    public int compare(Map.Entry<String, Long> a, Map.Entry<String, Long> b) {
+                        return b.getValue().compareTo(a.getValue());
+                    }
+                });
+        JSONArray r = new JSONArray();
+        for (int i = 0; i < l.size() && i < 8; i++) {
+            r.put(new JSONArray().put(l.get(i).getKey()).put(l.get(i).getValue()));
+        }
+        return r;
+    }
+
+    // ---- Exportar e importar ----
+
+    static final String FORMATO = "tvtimer-historial";
+    static final int VERSION_ARCHIVO = 1, MAX_HONDO = 8;
+
+    /** Todo el historial en un archivo, sin las capturas. */
+    JSONObject exportar(Historial h, long hoy, long zona) throws JSONException {
+        TreeSet<Long> cuales = new TreeSet<Long>(historico.cuales());
+        for (long d = hoy - Historial.DIAS + 1; d <= hoy; d++) cuales.add(d);
+        JSONArray dias = new JSONArray();
+        JSONObject nombres = new JSONObject();
+        for (long d : cuales) {
+            Historico.Dia x = resumen(h, d, zona);
+            if (x.apps.isEmpty() && x.bloqueos == 0) continue;
+            JSONArray horas = new JSONArray(), tr = new JSONArray();
+            for (long y : x.horas) horas.put(y);
+            for (String p : x.apps.keySet()) nombres.put(p, nombre(p));
+            for (Historial.Tramo y : tramos(h, d)) {
+                tr.put(
+                        new JSONArray()
+                                .put(y.desde)
+                                .put(y.hasta)
+                                .put(String.valueOf(y.tipo))
+                                .put(y.app)
+                                .put(y.titulo)
+                                .put(y.canal));
+            }
+            JSONObject o =
+                    new JSONObject()
+                            .put("dia", d)
+                            .put("apps", new JSONObject(x.apps))
+                            .put("horas", horas)
+                            .put("bloqueos", x.bloqueos);
+            if (tr.length() > 0) o.put("tramos", tr);
+            dias.put(o);
+        }
+        return new JSONObject()
+                .put("formato", FORMATO)
+                .put("version", VERSION_ARCHIVO)
+                .put("tv", tv.nombreTv())
+                .put("creado", tv.ahora())
+                .put("nombres", nombres)
+                .put("dias", dias);
+    }
+
+    /** "tv-sala-2026-12-28", para nombrar lo que se descarga. */
+    String archivo() {
+        SimpleDateFormat f = new SimpleDateFormat("yyyy-MM-dd", Locale.ROOT);
+        f.setTimeZone(TimeZone.getTimeZone("UTC"));
+        return NombreRed.enRed(tv.nombreTv()) + "-" + f.format(new Date(tv.ahora() + reglas.zona));
+    }
+
+    /** Un día del archivo, ya revisado. */
+    private static final class Entrante {
+        long dia;
+        final Historico.Dia resumen = new Historico.Dia();
+        final List<Historial.Tramo> tramos = new ArrayList<Historial.Tramo>();
+    }
+
+    /**
+     * Suma un archivo exportado al historial. Primero lo revisa entero: si algo no vale, no cambia
+     * nada. Un día que ya estaba no se duplica: del detalle se agrega lo que falta y, si solo hay
+     * resumen, queda el que tenga más tiempo.
+     */
+    JSONObject importar(String cuerpo, Historial h, long hoy, long zona) throws Mal {
+        List<Entrante> l = new ArrayList<Entrante>();
+        Map<String, String> nombres = new HashMap<String, String>();
+        try {
+            if (hondo(cuerpo) > MAX_HONDO) throw new Mal("archivo");
+            JSONObject o = new JSONObject(cuerpo);
+            if (!FORMATO.equals(o.getString("formato"))) throw new Mal("archivo");
+            if (o.getInt("version") > VERSION_ARCHIVO) throw new Mal("archivo_nuevo");
+            JSONObject ns = o.getJSONObject("nombres");
+            for (Iterator<String> i = ns.keys(); i.hasNext(); ) {
+                String p = i.next();
+                nombres.put(paquete(p), NombreRed.limpiar(ns.getString(p), p));
+            }
+            JSONArray dias = o.getJSONArray("dias");
+            if (dias.length() > Historico.DIAS + 1) throw new Mal("archivo");
+            for (int i = 0; i < dias.length(); i++) {
+                Entrante e = revisar(dias.getJSONObject(i));
+                // Lo de un reloj adelantado, o de hace más de tres años, no se guarda.
+                if (e.dia <= hoy && e.dia > hoy - Historico.DIAS) l.add(e);
+            }
+        } catch (JSONException e) {
+            throw new Mal("archivo");
+        }
+        int nuevos = 0, completados = 0;
+        for (Entrante e : l) {
+            Historico.Dia antes = resumen(h, e.dia, zona);
+            boolean habia = antes.total() > 0 || antes.bloqueos > 0, cambia;
+            if (e.dia > hoy - Historial.DIAS && !e.tramos.isEmpty()) {
+                cambia = h.unir(e.dia, e.tramos) > 0;
+                if (cambia && e.dia < hoy) archivar(h, e.dia, zona, historico);
+            } else {
+                cambia = e.resumen.total() > antes.total() && tramos(h, e.dia).isEmpty();
+                if (cambia) historico.poner(e.dia, e.resumen);
+            }
+            if (cambia && habia) completados++;
+            if (cambia && !habia) nuevos++;
+        }
+        for (Map.Entry<String, String> e : nombres.entrySet()) {
+            if (tv.nombre(e.getKey()).equals(e.getKey())) {
+                historico.llamar(e.getKey(), e.getValue());
+            }
+        }
+        historico.guardar(hoy);
+        try {
+            return new JSONObject()
+                    .put("nuevos", nuevos)
+                    .put("completados", completados)
+                    .put("iguales", l.size() - nuevos - completados);
+        } catch (JSONException e) {
+            throw new IllegalStateException(e);
+        }
+    }
+
+    private static Entrante revisar(JSONObject o) throws JSONException, Mal {
+        Entrante e = new Entrante();
+        e.dia = entre(o.get("dia"), 0, 100000);
+        e.resumen.bloqueos = (int) entre(o.get("bloqueos"), 0, Historial.TOPE_TRAMOS);
+        JSONObject apps = o.getJSONObject("apps");
+        for (Iterator<String> i = apps.keys(); i.hasNext(); ) {
+            String p = i.next();
+            e.resumen.apps.put(paquete(p), entre(apps.get(p), 0, Reglas.DIA));
+        }
+        if (e.resumen.total() > Reglas.DIA + Reglas.HORA) throw new Mal("archivo");
+        JSONArray horas = o.getJSONArray("horas");
+        if (horas.length() != 24) throw new Mal("archivo");
+        for (int i = 0; i < 24; i++) e.resumen.horas[i] = entre(horas.get(i), 0, Reglas.DIA);
+        JSONArray t = o.optJSONArray("tramos");
+        if (t == null) return e;
+        if (t.length() > Historial.TOPE_TRAMOS) throw new Mal("archivo");
+        // Un día va de 4:00 a 4:00, y la zona mueve hasta 14 horas.
+        long ini = (e.dia - 1) * Reglas.DIA, fin = (e.dia + 3) * Reglas.DIA, ultimo = ini;
+        for (int i = 0; i < t.length(); i++) {
+            JSONArray x = t.getJSONArray(i);
+            Historial.Tramo y = new Historial.Tramo();
+            y.desde = entre(x.get(0), ini, fin);
+            y.hasta = entre(x.get(1), y.desde, fin);
+            // Si el reloj retrocedió, dos ratos se cruzan: contar ambos sumaría de más.
+            if (y.desde < ultimo) continue;
+            ultimo = y.hasta;
+            String tipo = x.getString(2);
+            if (!tipo.equals("u") && !tipo.equals("b")) throw new Mal("archivo");
+            y.tipo = tipo.charAt(0);
+            y.app = paquete(x.getString(3));
+            y.titulo = x.getString(4);
+            y.canal = x.getString(5);
+            e.tramos.add(y);
+        }
+        return e;
+    }
+
+    private static String paquete(String p) throws Mal {
+        if (!p.matches("[A-Za-z0-9_.]{1,150}")) throw new Mal("archivo");
+        return p;
+    }
+
+    private static long entre(Object x, long min, long max) throws Mal {
+        if (!(x instanceof Integer || x instanceof Long)) throw new Mal("archivo");
+        long n = ((Number) x).longValue();
+        if (n < min || n > max) throw new Mal("archivo");
+        return n;
+    }
+
+    /** Cuántas llaves se abren unas dentro de otras. Demasiadas agotarían la pila al leerlas. */
+    private static int hondo(String s) {
+        int n = 0, max = 0;
+        boolean texto = false;
+        for (int i = 0; i < s.length(); i++) {
+            char c = s.charAt(i);
+            if (texto && c == '\\') i++;
+            else if (c == '"') texto = !texto;
+            else if (!texto && (c == '{' || c == '[')) max = Math.max(max, ++n);
+            else if (!texto && (c == '}' || c == ']')) n--;
+        }
+        return max;
+    }
+
+    private static boolean sinLimite(int[] l) {
+        for (int x : l) if (x >= 0) return false;
+        return true;
+    }
+
+    private static int entero(JSONObject o, String k, int min, int max) throws JSONException, Mal {
+        return dentro(o.get(k), min, max);
+    }
+
+    private static int[] dias(JSONArray a, int n, int min, int max) throws JSONException, Mal {
+        if (a.length() != n) throw new Mal("valor");
+        int[] r = new int[n];
+        for (int i = 0; i < n; i++) r[i] = dentro(a.get(i), min, max);
+        return r;
+    }
+
+    private static int dentro(Object x, int min, int max) throws Mal {
+        if (!(x instanceof Integer) || (Integer) x < min || (Integer) x > max) {
+            throw new Mal("valor");
+        }
+        return (Integer) x;
+    }
+
+    private static JSONArray lista(int[] v) {
+        JSONArray r = new JSONArray();
+        for (int x : v) r.put(x);
+        return r;
+    }
+}
