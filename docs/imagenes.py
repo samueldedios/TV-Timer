@@ -1,4 +1,4 @@
-"""Genera los banners y las recreaciones de pantalla del README (pip install playwright).
+"""Genera los banners y las recreaciones de pantalla del README (pip install playwright qrcode).
 
 Los textos salen de res/values*/strings.xml; medidas y colores, de Ui.java, Control.java y MainActivity.java.
 No son capturas de un TV: para tomarlas, usa docs/capturas.sh.
@@ -52,6 +52,13 @@ CANDADO = base64.b64encode((SALIDA / "candado.png").read_bytes()).decode()  # un
 LOGO = base64.b64encode((SALIDA.parents[1] / "res/mipmap-xxxhdpi/icono.png").read_bytes()).decode()
 REGISTRO = ("27/12 23:31:40 #46 +118s   aparece el bloqueo: manual, en Vigia, por encendido", "27/12 23:31:39 #46 +117s   servicio creado", "27/12 23:31:39 #46 +117s ! la app estuvo cerrada unos 58 s con el TV encendido", "27/12 23:31:39 #46 +117s ! cierre a las 27/12 23:30:41: faltó memoria (null, importancia 125)",
             "27/12 23:30:40 #46 +58s ! el bloqueo perdió la pantalla: foco=0 puesta=1 visible=1 en=Vigia app=com.ejemplo fase=0", "27/12 23:30:38 #46 +56s   se conecta una salida de audio: Bluetooth", "27/12 23:30:05 #46 +23s   aparece el bloqueo: manual, en Vigia, por encendido", "27/12 23:30:04 #46 +22s   arranque: aviso temprano")
+def _qr():
+    import qrcode
+    q = qrcode.QRCode(version=3, error_correction=qrcode.constants.ERROR_CORRECT_M, border=4); q.add_data("http://192.168.1.50:8090/4839"); q.make(fit=False)
+    return '<svg style="display:block;width:185px;background:#fff" viewBox="0 0 37 37" shape-rendering="crispEdges"><path d="' + "".join(f"M{x},{y}h1v1h-1z" for y, f in enumerate(q.get_matrix()) for x, c in enumerate(f) if c) + '"/></svg>'
+
+
+QR = _qr()
 NEGATIVO = base64.b64encode((SALIDA.parents[1] / "res/drawable-nodpi/icono_negativo.png").read_bytes()).decode()
 
 
@@ -108,11 +115,11 @@ def pantallas(carpeta):
         return paneles(S["as_titulo"], S["as_d"], "".join(q) + fila(S["as_ayuda"]), marcas(e))
     return {
         "permisos-tcl": paneles(S["permisos_pin"], S["d_permisos"], fila(S["au_titulo"], off, S["au_listo_tcl"], on=False) + fila(S["as_titulo"], "", S["as_menu_sub"], True) + fila(S["p_sobre_ob"], on, on=True) + fila(S["p_uso_ob"], on, on=True) + fila(S["reinicio_dia"], "04:00") + fila(S["cambiar_pin"])),
-        "acerca": paneles(S["ac_titulo"], S["lema"] + "\n\n" + x("ac_version", "3.17"), f'<style>@font-face{{font-family:N;src:url(data:font/ttf;base64,{NUNITO})}}</style><div style="display:flex;align-items:center;background:#1A3141;border-radius:14px;padding:14px 20px;margin-bottom:14px"><div style="font-size:40px;color:#E5484D;padding:0 18px 4px 0">♥</div><div style="font:21px/1.4 N">{S["ac_nota"]}</div></div>'
-                          + fila(S["ac_novedades"], "3.17", f=True) + fila(S["ac_dev"], S["ac_autor"]) + fila(S["ac_tec"]) + fila(S["ac_lic"], "GPL-3.0"), f'<img style="width:112px;margin-top:24px" src="data:image/png;base64,{LOGO}">'),
+        "acerca": paneles(S["ac_titulo"], S["lema"] + "\n\n" + x("ac_version", "3.18"), f'<style>@font-face{{font-family:N;src:url(data:font/ttf;base64,{NUNITO})}}</style><div style="display:flex;align-items:center;background:#1A3141;border-radius:14px;padding:14px 20px;margin-bottom:14px"><div style="font-size:40px;color:#E5484D;padding:0 18px 4px 0">♥</div><div style="font:21px/1.4 N">{S["ac_nota"]}</div></div>'
+                          + fila(S["ac_novedades"], "3.18", f=True) + fila(S["ac_dev"], S["ac_autor"]) + fila(S["ac_tec"]) + fila(S["ac_lic"], "GPL-3.0"), f'<img style="width:112px;margin-top:24px" src="data:image/png;base64,{LOGO}">'),
         "registro": paneles(S["rg_titulo"], S["rg_d"], '<div style="align-self:stretch;height:484px;overflow:hidden">' + fila(S["rg_tv"], "", S["rg_tv_sub"], True) + fila(S["rg_borrar"])
                             + "".join(f'<div style="font:13px/17px \'DejaVu Sans Mono\',monospace;padding:3px 4px;{"color:#FF9B85" if " ! " in l else ""}">{l}</div>' for l in REGISTRO) + "</div>",
-                            f'<div class="m">{S["rg_celular"]}</div><div class="n">192.168.1.50:8090/4839</div><div class="g" style="font-size:14px;margin-top:6px">{S["rg_misma"]}</div>'),
+                            f'<div style="font-size:15px;padding:12px 0 8px">{S["rg_celular"]}</div>{QR}<div class="g" style="font-size:15px;margin-top:6px">192.168.1.50:8090/4839</div>'),
         "novedades": paneles(S["ac_novedades"], S["ac_todas"], '<div style="align-self:stretch;height:484px;overflow:hidden">' + "".join(f'<div class="s" style="margin:{12 if i else 0}px 0 6px 4px">TV Timer {a}</div><div style="font-size:17px;padding:6px 4px 10px">{b}</div>' for i, (a, b) in enumerate(e.text.split("|") for e in raiz.find("string-array[@name='ac_cambios']"))) + "</div>"),
         "asistente-1": ayud("✗–✗✗✗–", S["as_ve_dep"], extra=False),
         "asistente": ayud("✓✓✓✓✓✓", S["as_ok"] + "\n" + x("adb_cambio", "AUTO_START ignore", "AUTO_START allow, ASSOC_START allow"), 2, conf=True),
@@ -125,7 +132,7 @@ def pantallas(carpeta):
         "menu": paneles("TV Timer", S["d_menu"], '<div class="c">' + ficha("hoy", S["f_hoy"], dur(65)) + ficha("unamas", S["una_mas_t"]) + ficha("bloquear", S["f_bloquear"])
                 + ficha("youtube", "YouTube", "30 / 120 min", True) + ficha("apps", S["f_apps"], pl("con_limite", 3)) + ficha("tv", S["f_tv"], dur(120))
                 + ficha("dormir", S["f_dormir"], "20:30 / 22:00") + ficha("rapida", S["rapida"]) + ficha("permisos", S["f_permisos"], S["listo"])
-                + ficha("idioma", S["idioma"], S["f_auto"]) + ficha("tema", S["tema"], S["tema_hora"]) + ficha("servidor", S["f_servidor"], off) + "</div>", lado + f'<div style="position:absolute;left:48px;width:254px;bottom:20px">{fila(S["ac_titulo"], "3.17")}</div>', False),
+                + ficha("idioma", S["idioma"], S["f_auto"]) + ficha("tema", S["tema"], S["tema_hora"]) + ficha("servidor", S["f_servidor"], off) + "</div>", lado + f'<div style="position:absolute;left:48px;width:254px;bottom:20px">{fila(S["ac_titulo"], "3.18")}</div>', False),
         "rapida": paneles(S["rapida"], S["d_rapida"], perfil(1, 20, 180, "20:00", "21:00") + perfil(2, 30, 120, "20:30", "22:00", True) + perfil(3, 60, 60, "22:00", "23:00") + fila(S["perfil_no"])),
         "youtube": paneles(S["yt_sesion"], S["ciclo_nota"] + "\n\n" + S["d_ajuste"], fila(S["yt_sesion"], on, on=True) + fila(S["sesion"], dur(30), f=True, ajuste=True) + fila(S["descanso"], dur(120)) + fila(S["probar"]) + fila(S["sesion_cero"])),
         "limites": paneles("YouTube", S["nota_app"] + "\n\n" + S["d_ajuste"], fila(S["lun_vie"], dur(60), f=True, ajuste=True) + fila(S["sab_dom"], dur(90)) + fila(S["horario"], S["horario_2"])),

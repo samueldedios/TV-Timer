@@ -808,13 +808,21 @@ public class MainActivity extends Activity {
 
     /** Lo último que anotó la app, y una dirección para leerlo en el celular mientras se vea esta pantalla. */
     private void registro() {
-        if (compartir == null) try { compartir = new Compartir(); } catch (java.io.IOException e) { Registro.error("compartir", e); }
+        if (compartir == null) try { compartir = new Compartir(t(R.string.rg_titulo), t(R.string.rg_copiar), t(R.string.rg_copiado), t(R.string.rg_descargar), t(R.string.rg_whatsapp), t(R.string.rg_correo)); } catch (java.io.IOException e) { Registro.error("compartir", e); }
         String ip = Compartir.ip();
         LinearLayout v = base("registro", t(R.string.rg_titulo), t(R.string.rg_d), alAcerca);
         if (compartir != null && ip != null) {
-            medidor(t(R.string.rg_celular), ip + ":" + compartir.puerto() + "/" + compartir.codigo, -1);
-            TextView n = Ui.texto(this, t(R.string.rg_misma), 14, Ui.SUAVE, false);
-            n.setPadding(0, dp(6), 0, 0);
+            String u = ip + ":" + compartir.puerto() + "/" + compartir.codigo;
+            TextView n = Ui.texto(this, t(R.string.rg_celular), 15, Ui.TEXTO, false);
+            n.setPadding(0, dp(12), 0, dp(8));
+            lado.addView(n);
+            lado.addView(new Ui.CodigoQr(this, "http://" + u), new LinearLayout.LayoutParams(dp(185), dp(185)));
+            TextView d = Ui.texto(this, u, 15, Ui.SUAVE, false);
+            d.setPadding(0, dp(6), 0, 0);
+            lado.addView(d);
+        } else {
+            TextView n = Ui.texto(this, t(R.string.rg_sinred), 15, Ui.ALERTA, false);
+            n.setPadding(0, dp(12), 0, 0);
             lado.addView(n);
         }
         fila(v, t(R.string.rg_tv), new Al() { void pulsar() { traerRegistro(); } }).sub(t(R.string.rg_tv_sub));

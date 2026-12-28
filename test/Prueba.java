@@ -137,13 +137,19 @@ public class Prueba {
             Registro.nota("uno"); Registro.problema("dos\nlíneas"); Registro.error("tres", new RuntimeException("x", new java.io.IOException("raíz")));
             java.util.List<String> lin = Registro.leer(10);
             ok(lin.size() == 3 && lin.get(2).endsWith("uno") && !Registro.esProblema(lin.get(2)) && Registro.esProblema(lin.get(1)) && lin.get(1).contains("dos líneas") && lin.get(0).contains("raíz") && lin.get(0).contains("Prueba.java"), "registro: orden, problemas y errores");
-            Compartir comp = new Compartir(); String url = "http://127.0.0.1:" + comp.puerto() + "/";
+            Compartir comp = new Compartir("Título <b>", "Copiar", "Copiado", "Bajar", "WhatsApp", "Correo"); String url = "http://127.0.0.1:" + comp.puerto() + "/";
             try (java.util.Scanner sc = new java.util.Scanner(new java.net.URL(url + comp.codigo).openStream(), "UTF-8")) { ok(sc.useDelimiter("\\A").next().contains("dos líneas"), "el registro se lee por la red con el código"); }
+            Registro.nota("malo </pre><script>x</script>");
+            try (java.util.Scanner sc = new java.util.Scanner(new java.net.URL(url + comp.codigo).openStream(), "UTF-8")) { String pg = sc.useDelimiter("\\A").next(); ok(!pg.contains("<script>x") && pg.contains("Título &lt;b&gt;") && pg.contains("https://wa.me/?text=TV%20Timer%0A") && pg.contains("mailto:"), "la página del celular limpia los textos y trae los botones"); }
+            try (java.util.Scanner sc = new java.util.Scanner(new java.net.URL(url + comp.codigo + "/txt").openStream(), "UTF-8")) { ok(sc.useDelimiter("\\A").next().contains("</pre><script>x"), "el archivo trae el registro tal cual"); }
             for (int i = 0; i < 10; i++) { java.net.HttpURLConnection hc = (java.net.HttpURLConnection) new java.net.URL(url + "123").openConnection(); ok(hc.getResponseCode() == 404, "código equivocado"); }
-            Thread.sleep(200); boolean cerrado = false; try { new java.net.URL(url + comp.codigo).openStream(); } catch (java.io.IOException err) { cerrado = true; } ok(cerrado, "se cierra tras 10 códigos equivocados");
+            Thread.sleep(200); boolean cerrado = false; try { new java.net.URL(url + comp.codigo).openStream(); } catch (java.io.IOException err) { cerrado = true; } ok(cerrado && Compartir.resumen(1500).length() <= 1510, "se cierra tras 10 códigos equivocados");
             for (int i = 0; i < 6000; i++) Registro.nota("relleno para comprobar que el archivo no crece sin límite"); long tam = 0; for (java.io.File fi : dir.listFiles()) tam += fi.length(); ok(tam < 2.1 * Registro.TOPE, "el registro no crece sin límite");
             Registro.borrar(); ok(Registro.leer(5).isEmpty(), "borrar el registro");
         } catch (Exception err) { throw new AssertionError(err); }
+        boolean[][] qr = Qr.crear("http://192.168.88.250:8090/4839"); StringBuilder dib = new StringBuilder(); for (boolean[] fl : qr) for (boolean x1 : fl) dib.append(x1 ? 1 : 0);
+        if (System.getenv("QR") != null) System.out.println("QR " + dib);
+        ok(dib.length() == 841 && Integer.toHexString(dib.toString().hashCode()).equals("5baf4f7e"), "código QR igual al que leyó un lector");
         ok(Equipo.reposo(119999, 2) == 0 && Equipo.reposo(120000, 2) == 1 && Equipo.reposo(419999, 2) == 1 && Equipo.reposo(420000, 2) == 2 && Equipo.reposo(9999999, 0) == 0, "reposo de la pantalla: normal, tenue, negra, nunca");
         java.util.HashSet<Integer> zonas = new java.util.HashSet<Integer>(); boolean dentro = true; for (int i = 0; i < 60; i++) { float lx = Equipo.lugar(i, false), ly = Equipo.lugar(i, true); dentro &= lx >= 0 && lx < 1 && ly >= 0 && ly < 1; zonas.add((int) (lx * 4) * 4 + (int) (ly * 4)); } ok(dentro && zonas.size() == 16, "en una hora, la hora tenue pasa por toda la pantalla");
         for (final int tv : new int[]{0, 1, 2}) try {
