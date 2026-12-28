@@ -92,7 +92,14 @@ def bloqueo(i, esc, globo, falta, men, tiempo="", barra=False, abajo="boton", ti
             d.rounded_rectangle([x, y, x + w, y + 60], 14, fill=TAR, outline=ACE if h else None, width=2)
             d.text((x + w / 2, y + 17), a, font=let(15), fill=ACE if h else SUA, anchor="mm"); d.text((x + w / 2, y + 41), b, font=let(18), fill=TXT, anchor="mm"); x += w + 8
         y += 72
-    if abajo == "boton": w = let(17).getlength(S["k_padres"]) + 48; boton(d, 480 - w / 2, y, w, 51, S["k_padres"], 17)
+    if abajo == "boton":
+        w = let(17).getlength(S["k_padres"]) + 48; x = 480 - (w + 66) / 2; boton(d, x, y, w, 51, S["k_padres"], 17); boton(d, x + w + 10, y, 56, 51, "", 17)
+        import re
+        g = Image.new("L", (240, 240)); q = ImageDraw.Draw(g); z = lambda a, b: (a * 10, b * 10)
+        ruta = ET.parse(RAIZ / "res/drawable/i_ajustes.xml").getroot().find("path").get("{http://schemas.android.com/apk/res/android}pathData")
+        p = [z(float(a), float(b)) for a, b in re.findall(r"([\d.]+),([\d.]+)", ruta.split("z")[0])]
+        q.line(p + p[:2], fill=255, width=20, joint="curve"); q.ellipse([88, 88, 152, 152], outline=255, width=20)
+        g = g.resize((30, 30), Image.LANCZOS); im.paste(Image.new("RGB", (30, 30), TXT), (int(x + w + 23), int(y + 8)), g)
     elif abajo == "op":
         d.text((480, y + 18), "7x − 12 = 4x + 72", font=let(32), fill=ACE, anchor="mm"); y += 46
         for n, s in enumerate(("2", "8")):

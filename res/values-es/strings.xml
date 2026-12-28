@@ -250,6 +250,7 @@
     <string name="gu_hoy">Hoy se puede ver TV</string>
     <string name="gu_dar">Dar los permisos</string>
     <string name="gu_boton">Asistente</string>
+    <string name="ajustes">Ajustes</string>
     <string name="gu_t0">¡Bienvenidos!</string>
     <string name="gu_t1">Elige un perfil</string>
     <string name="gu_t2">Da los permisos</string>
@@ -396,6 +397,7 @@
         <item>Con casco y rodilleras, ¡a patinar!</item>
     </string-array>
     <string-array name="ac_cambios">
+        <item>3.23|Engranaje en la pantalla de bloqueo para entrar a los ajustes con el PIN.</item>
         <item>3.22|Al apagar y prender el TV se conserva el descanso en curso. Botón del asistente en el menú.</item>
         <item>3.21|Guía inicial con tarjetas e íconos. Segundos en la hora del bloqueo.</item>
         <item>3.20|Configuración guiada en cuatro pasos, con el gato y la osita.</item>
