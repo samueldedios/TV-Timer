@@ -8,7 +8,7 @@
 
 You set the rule once and the TV keeps it: it warns before time runs out, shows a "Come back in 2 hours" screen, and unlocks only with your PIN. For Android TV and Google TV. No account and no ads. Data stays on the TV unless you turn on sending to your own server.
 
-> Version 3.33, in testing. On a TCL with Google TV, installation, the lock and the dimmed screen have been seen working. Automatic startup also works on that TV and the lock stays on; a power cut is still untested. Other models are untested. The time rules have automated tests. What each version added: [CHANGELOG.md](CHANGELOG.md) (in Spanish).
+> Version 3.34, in testing. On a TCL with Google TV, installation, the lock and the dimmed screen have been seen working. Automatic startup also works on that TV and the lock stays on; a power cut is still untested. Other models are untested. The time rules have automated tests. What each version added: [CHANGELOG.md](CHANGELOG.md) (in Spanish).
 
 ## Screens for children
 
@@ -58,7 +58,7 @@ Manage it from a phone or PC without touching the TV or installing anything: the
 | ![Turn it on on the TV and scan the code](docs/img/en/web.png)<br>Turn it on on the TV and scan the code | ![A month of statistics on a PC](docs/img/en/web-pc.png)<br>A month of statistics on a PC |
 
 1. On the TV, open **Web control** and turn it on. It is off by default.
-2. Scan the QR code with your phone, on the same network, and create a password of 8 characters or more.
+2. Scan the QR code with your phone, on the same network, and choose your username and create a password of 8 characters or more. The username stays filled in when you sign in; change it in **Rules** or on the TV.
 3. Name the TV in **Web control > TV name**, for example “TV Bedroom”. From then on you open it at `http://tv-bedroom.local:8787`, even if its IP changes. Bookmark that address: the session lasts 30 days and renews as you use it.
 
 **If the name does not open**, use the IP shown on the TV. It happens on phones with an old Android, or when the phone and the TV are on separate networks. You can also create the name on your router; on MikroTik: `/ip dns static add name=tv-bedroom.lan address=192.168.1.50`, with the TV's IP reserved. The app accepts names ending in `.local`, `.lan` and `.home.arpa`.
@@ -107,7 +107,7 @@ Manage it from a phone or PC without touching the TV or installing anything: the
 
 ## Download
 
-| | [Direct](https://github.com/samueldedios/TV-Timer/raw/main/apk/TV-Timer-3.33-directa.apk) | [Full](https://github.com/samueldedios/TV-Timer/raw/main/apk/TV-Timer-3.33.apk) |
+| | [Direct](https://github.com/samueldedios/TV-Timer/raw/main/apk/TV-Timer-3.34-directa.apk) | [Full](https://github.com/samueldedios/TV-Timer/raw/main/apk/TV-Timer-3.34.apk) |
 |---|---|---|
 | Installation | On the TV, no computer | With a computer and `adb` |
 | Limits, bedtime, sessions, PIN and extra time | Yes | Yes |
@@ -126,7 +126,7 @@ The app used to be called Pausa TV. Since 3.0 it has a new identifier and signat
 
 ## Set up the direct edition
 
-1. On the TV, open `TV-Timer-3.33-directa.apk` with a file manager.
+1. On the TV, open `TV-Timer-3.34-directa.apk` with a file manager.
 2. Open TV Timer, create the PIN and go to **Permissions and PIN**.
 3. Turn on **Display over other apps** and **Usage access**. Also turn on **Keep running in the background** if your TV allows it. On Android 15 or later, if they are blocked, open Settings > Apps > TV Timer and choose **Allow restricted settings**; if the TV does not offer it, use `configurar-tv`. The menu should say "Protection is on".
    Or let the app do it: **Grant permissions with one button** grants all three and checks them.

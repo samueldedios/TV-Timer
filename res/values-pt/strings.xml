@@ -398,6 +398,7 @@
         <item>Capacete e joelheiras: vamos patinar!</item>
     </string-array>
     <string-array name="ac_cambios">
+        <item>3.34|Usuário próprio e fixo para entrar no controle web.</item>
         <item>3.33|Botão Suspender no bloqueio, com o tempo que você escolher. Nome fixo da TV para abrir o controle web.</item>
         <item>3.32|As permissões mostram na hora se estão prontas ou faltam.</item>
         <item>3.31|O tempo conta só o uso de apps, não a TV ligada.</item>
@@ -477,4 +478,7 @@
         <item>TV Crianças</item>
         <item>TV Cozinha</item>
     </string-array>
+    <string name="us_titulo">Usuário da web</string>
+    <string name="us_sub">Aparece fixo ao entrar.</string>
+    <string name="us_nota">O controle web já o mostra preenchido e você só digita a senha.</string>
 </resources>

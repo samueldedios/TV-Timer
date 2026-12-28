@@ -47,6 +47,9 @@ final class Web {
         /** Cómo se llama este TV. */
         String nombreTv();
 
+        /** Quién entra. Se muestra al entrar; lo que protege es la contraseña. */
+        String usuario();
+
         /** Ese nombre en la red, sin ".local". */
         String nombreRed();
     }
@@ -204,6 +207,8 @@ final class Web {
                             + fuente.idioma()
                             + "\",\"nombre\":\""
                             + fuente.nombreTv()
+                            + "\",\"usuario\":\""
+                            + fuente.usuario()
                             + "\",\"red\":\""
                             + fuente.nombreRed()
                             + ".local\"}");

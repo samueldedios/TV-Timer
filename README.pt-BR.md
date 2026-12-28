@@ -8,7 +8,7 @@
 
 Você define a regra uma vez e a TV cumpre: avisa antes de acabar, mostra uma tela de "Volte em 2 horas" e só desbloqueia com o seu PIN. Para Android TV e Google TV. Sem conta e sem anúncios. Os dados ficam na TV, a menos que você ative o envio para o seu próprio servidor.
 
-> Versão 3.33, em testes. Em uma TCL com Google TV, a instalação, o bloqueio e a tela escurecida já foram vistos funcionando. O início automático também funciona nessa TV e o bloqueio se mantém; falta testar uma queda de energia. Outros modelos não foram testados. As regras de tempo têm testes automáticos. O que cada versão trouxe: [CHANGELOG.md](CHANGELOG.md) (em espanhol).
+> Versão 3.34, em testes. Em uma TCL com Google TV, a instalação, o bloqueio e a tela escurecida já foram vistos funcionando. O início automático também funciona nessa TV e o bloqueio se mantém; falta testar uma queda de energia. Outros modelos não foram testados. As regras de tempo têm testes automáticos. O que cada versão trouxe: [CHANGELOG.md](CHANGELOG.md) (em espanhol).
 
 ## Telas para crianças
 
@@ -58,7 +58,7 @@ Controle pelo celular ou PC, sem tocar na TV e sem instalar nada: a página é s
 | ![Ativar na TV e escanear o código](docs/img/pt-BR/web.png)<br>Ativar na TV e escanear o código | ![Estatísticas de um mês no PC](docs/img/pt-BR/web-pc.png)<br>Estatísticas de um mês no PC |
 
 1. Na TV, abra **Controle web** e ative. Vem desligado.
-2. Escaneie o código QR com o celular, na mesma rede, e crie uma senha de 8 caracteres ou mais.
+2. Escaneie o código QR com o celular, na mesma rede, e escolha seu usuário e crie uma senha de 8 caracteres ou mais. O usuário fica fixo ao entrar; mude em **Regras** ou na TV.
 3. Dê um nome à TV em **Controle web > Nome da TV**, por exemplo “TV Sala”. A partir daí você abre com `http://tv-sala.local:8787`, mesmo que o IP mude. Guarde esse endereço nos favoritos: a sessão dura 30 dias e se renova com o uso.
 
 **Se o nome não abrir**, use o IP que a TV mostra. Acontece em celulares com um Android antigo, ou quando o celular e a TV estão em redes separadas. Você também pode criar o nome no roteador; no MikroTik: `/ip dns static add name=tv-sala.lan address=192.168.1.50`, com o IP da TV reservado. O app aceita os finais `.local`, `.lan` e `.home.arpa`.
@@ -107,7 +107,7 @@ Controle pelo celular ou PC, sem tocar na TV e sem instalar nada: a página é s
 
 ## Baixar
 
-| | [Direta](https://github.com/samueldedios/TV-Timer/raw/main/apk/TV-Timer-3.33-directa.apk) | [Completa](https://github.com/samueldedios/TV-Timer/raw/main/apk/TV-Timer-3.33.apk) |
+| | [Direta](https://github.com/samueldedios/TV-Timer/raw/main/apk/TV-Timer-3.34-directa.apk) | [Completa](https://github.com/samueldedios/TV-Timer/raw/main/apk/TV-Timer-3.34.apk) |
 |---|---|---|
 | Instalação | Na TV, sem computador | Com computador e `adb` |
 | Limites, hora de dormir, sessões, PIN e tempo extra | Sim | Sim |
@@ -126,7 +126,7 @@ O app se chamava Pausa TV. Desde a 3.0 ele tem outro identificador e outra assin
 
 ## Instalar a edição direta
 
-1. Na TV, abra `TV-Timer-3.33-directa.apk` com um gerenciador de arquivos.
+1. Na TV, abra `TV-Timer-3.34-directa.apk` com um gerenciador de arquivos.
 2. Abra o TV Timer, crie o PIN e entre em **Permissões e PIN**.
 3. Ative **Sobrepor a outros apps** e **Acesso ao uso**. Ative também **Continuar ativo em segundo plano** se a TV permitir. No Android 15 ou posterior, se aparecerem bloqueados, abra Configurações > Apps > TV Timer e escolha **Permitir configurações restritas**; se a TV não oferecer essa opção, use `configurar-tv`. O menu deve mostrar "Proteção ativa".
    Ou deixe o app fazer: **Dar permissões com um botão** dá as três e verifica.

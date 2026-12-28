@@ -17,8 +17,8 @@ public class Prueba {
                         && NombreRed.enRed("  Sala  2 ").equals("sala-2")
                         && NombreRed.enRed("2").equals("tv-2")
                         && NombreRed.enRed("\u4e2d").equals("tv")
-                        && NombreRed.limpiar("a\"<b>\\n").equals("abn")
-                        && NombreRed.limpiar("  ").equals(NombreRed.INICIAL),
+                        && NombreRed.limpiar("a\"<b>\\n", "x").equals("abn")
+                        && NombreRed.limpiar("  ", NombreRed.INICIAL).equals(NombreRed.INICIAL),
                 "nombre: de lo escrito a la direccion");
         byte[] ip = {(byte) 192, (byte) 168, 1, 50}, q = NombreRed.pregunta("tv-sala");
         byte[] a = NombreRed.responder(q, q.length, "tv-sala", ip, false);

@@ -398,6 +398,7 @@
         <item>Helmet and knee pads on, let\'s skate!</item>
     </string-array>
     <string-array name="ac_cambios">
+        <item>3.34|Your own fixed username to sign in to the web control.</item>
         <item>3.33|Suspend button on the lock screen, for as long as you choose. Fixed TV name to open the web control.</item>
         <item>3.32|Permissions show right away whether they are ready or missing.</item>
         <item>3.31|Time counts only app use, not the TV being on.</item>
@@ -477,4 +478,7 @@
         <item>TV Kids</item>
         <item>TV Kitchen</item>
     </string-array>
+    <string name="us_titulo">Web username</string>
+    <string name="us_sub">Already filled in when you sign in.</string>
+    <string name="us_nota">The web control shows it filled in, and you only type the password.</string>
 </resources>
