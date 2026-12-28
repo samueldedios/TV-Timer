@@ -85,5 +85,7 @@ public class BloqueoService extends AccessibilityService implements Anfitrion {
         gracia = SystemClock.elapsedRealtime() + 2000;
         performGlobalAction(GLOBAL_ACTION_HOME);
     }
+    // 8 es GLOBAL_ACTION_LOCK_SCREEN, de Android 9: en un TV apaga la pantalla.
+    @Override public boolean apagar() { return android.os.Build.VERSION.SDK_INT >= 28 && performGlobalAction(8); }
     @Override public void atras() { performGlobalAction(GLOBAL_ACTION_BACK); }
 }

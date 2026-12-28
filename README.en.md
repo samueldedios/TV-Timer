@@ -8,7 +8,7 @@
 
 You set the rule once and the TV keeps it: it warns before time runs out, shows a "Come back in 2 hours" screen, and unlocks only with your PIN. For Android TV and Google TV. No account and no ads. Data stays on the TV unless you turn on sending to your own server.
 
-> Version 3.9, in testing. The time rules have automated tests, but the app has not yet been validated on a real TV.
+> Version 3.10, in testing. The time rules have automated tests, but the app has not yet been validated on a real TV.
 
 ## Screens for children
 
@@ -31,6 +31,7 @@ You set the rule once and the TV keeps it: it warns before time runs out, shows 
 | ![YouTube: session and break](docs/img/en/youtube.png)<br>YouTube: session and break | ![Today at a glance](docs/img/en/hoy.png)<br>Today at a glance |
 | ![Per-app limits, with their icons](docs/img/en/apps.png)<br>Per-app limits, with their icons | ![Extra time with the PIN](docs/img/en/n-extra.png)<br>Extra time with the PIN |
 | ![Math problem instead of the PIN](docs/img/en/n-operacion.png)<br>Math problem instead of the PIN | ![PIN or math](docs/img/en/acceso.png)<br>PIN or math |
+| ![Dimmed screen during a long lock](docs/img/en/n-reposo.png)<br>Dimmed screen during a long lock | |
 | ![Daytime, light theme](docs/img/en/menu-claro.png)<br>Daytime, light theme | ![Daytime, light theme](docs/img/en/apps-claro.png)<br>Daytime, light theme |
 
 <sub>The animations and drawings come from the app's code; the other screens are recreations with sample data. They are not captures from a TV.</sub>
@@ -40,6 +41,7 @@ You set the rule once and the TV keeps it: it warns before time runs out, shows 
 - **Screens for children:** a cat and a little bear invite them to play, paint, ride bikes, skate, read, dance or sleep, with 10 rotating phrases. The time and date are shown too. There are 10 original Lottie animations, in `animaciones/` (JSON) and `res/raw/` (dotLottie).
 - **Quick setup:** three ready profiles: Strict, Balanced and Flexible.
 - **Light and dark themes:** they switch by time of day, light from 6:00 to 18:00. You can change the hours or keep one in **Appearance**. The bedtime screen is always dark.
+- **Protects the screen:** after 2 minutes without touching the remote, the lock screen turns black with a faint clock that moves every minute. After 5 more minutes it is fully black, and the full edition puts the TV in standby (Android 9 or later). Any button brings the screen back. Change the time in **Appearance**.
 - **On-screen timer:** while YouTube is on, the time left shows at the top right. It turns yellow at 5 minutes and red in the last one. It can also show in every app, or be turned off.
 - **PIN or math problem:** choose it in **Permissions and PIN > Grown-up access**. PIN for everything, math to unlock and PIN for the settings, or math only. There are two levels: a multiplication, like YouTube Kids, or an equation for people over 12. Each mistake changes the problem. With either one, three mistakes mean a 5-minute wait, even if the TV is turned off.
 - **PIN at power-on:** the TV starts locked until a grown-up enters the PIN. Ask always, only after a restart, or never. After a restart, the screen appears once Android finishes loading apps, not before.
@@ -62,11 +64,12 @@ You set the rule once and the TV keeps it: it warns before time runs out, shows 
 
 ## Download
 
-| | [Direct](https://github.com/samueldedios/TV-Timer/raw/main/apk/TV-Timer-3.9-directa.apk) | [Full](https://github.com/samueldedios/TV-Timer/raw/main/apk/TV-Timer-3.9.apk) |
+| | [Direct](https://github.com/samueldedios/TV-Timer/raw/main/apk/TV-Timer-3.10-directa.apk) | [Full](https://github.com/samueldedios/TV-Timer/raw/main/apk/TV-Timer-3.10.apk) |
 |---|---|---|
 | Installation | On the TV, no computer | With a computer and `adb` |
 | Limits, bedtime, sessions, PIN and extra time | Yes | Yes |
 | Shorts, channels and pause count | No | Yes |
+| Turns the TV off during a long lock | No; leaves the screen black | Yes, from Android 9 |
 | Blocks the Home button on the lock screen | No; the screen stays on top | Yes |
 | Permissions | Display over other apps and Usage access | Also Accessibility and notifications |
 
@@ -80,7 +83,7 @@ The app used to be called Pausa TV. Since 3.0 it has a new identifier and signat
 
 ## Set up the direct edition
 
-1. On the TV, open `TV-Timer-3.9-directa.apk` with a file manager.
+1. On the TV, open `TV-Timer-3.10-directa.apk` with a file manager.
 2. Open TV Timer, create the PIN and go to **Permissions and PIN**.
 3. Turn on **Display over other apps** and **Usage access**. Also turn on **Keep running in the background** if your TV allows it. On Android 15 or later, if they are blocked, open Settings > Apps > TV Timer and choose **Allow restricted settings**; if the TV does not offer it, use `configurar-tv`. The menu should say "Protection is on".
 4. Test it with **YouTube: session and break > Test a 1-minute lock**.

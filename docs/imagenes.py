@@ -87,9 +87,13 @@ def pantallas(carpeta):
     cuad = ('<div style="align-self:stretch;height:484px">' + tit(S["s_con"], 0) + rej(tarj("Y", "#E5484D", "YouTube", x("r_quedan", dur(20)), .67, True), tarj("P", "#3E63DD", "Películas", dur(90), 0), tarj("J", "#30A46C", "Juegos", S["bloqueada"], 1, no=True), tarj("A", "#8E8C99", "Ajustes", S["bloqueada"], 1, no=True))
             + tit(S["mas_usadas"]) + rej(tarj("D", "#6E56CF", "Dibujos", dur(18)), tarj("M", "#F76808", "Música", dur(7))) + tit(S["s_todas"]) + rej(tarj("N", "#0091FF", "Navegador", S["sin_limite"]), tarj("E", "#12A594", "Explorador", S["sin_limite"]), tarj("T", "#AB4ABA", "Tienda", S["sin_limite"]), tarj("G", "#978365", "Guía", S["sin_limite"])) + "</div>")
     med = lambda a, b: f'<div class="m">{a}</div><div class="n">{b}</div>'
+    # Mismo tamaño y color que Control.descansar.
+    tenue = ('<style>@font-face{font-family:N;src:url(data:font/ttf;base64,' + NUNITO + ')}</style><div style="height:100%;background:#000;position:relative">'
+             f'<div style="position:absolute;left:560px;top:330px;font:26px/1.36 N;color:#56646E">18:48<br>{x("vuelve_en", dur(80))}</div></div>')
     return {
+        "n-reposo": tenue,
         "apps": paneles(S["limites_app"], S["d_apps"], cuad, med(S["s_con"], 4) + med(S["usado_hoy"], dur(65))),
-        "tema": paneles(S["tema"], S["d_tema"], fila(S["tema_hora"], "✓", f=True) + fila(S["tema_claro"]) + fila(S["tema_oscuro"]) + fila(S["claro_desde"], "06:00") + fila(S["oscuro_desde"], "18:00")),
+        "tema": paneles(S["tema"], S["d_tema"], fila(S["tema_hora"], "✓", f=True) + fila(S["tema_claro"]) + fila(S["tema_oscuro"]) + fila(S["claro_desde"], "06:00") + fila(S["oscuro_desde"], "18:00") + fila(S["reposo"], dur(2)) + f'<div class="g" style="font-size:16px;padding:6px 4px">{S["reposo_nota"]}</div>'),
         "acceso": paneles(S["acceso"], S["d_acceso"], fila(S["acc_pin"], "", S["acc_pin_d"]) + fila(S["acc_mixto"], "✓", S["acc_mixto_d"], True) + fila(S["acc_op"], "", S["acc_op_d"]) + f'<div class="s">{S["dificultad"]}</div>' + fila(S["dif_1"], "✓", "7x − 12 = 4x + 72") + fila(S["dif_0"], "", "7 × 8 = ?") + f'<div class="g" style="font-size:16px;padding:6px 4px">{S["nota_op"]}</div>'),
         "pin": paneles(S["pin_ingresa"], S["d_pin"], entrada, lado, False),
         "menu": paneles("TV Timer", S["d_menu"], '<div class="c">' + ficha("hoy", S["f_hoy"], dur(65)) + ficha("unamas", S["una_mas_t"]) + ficha("bloquear", S["f_bloquear"])

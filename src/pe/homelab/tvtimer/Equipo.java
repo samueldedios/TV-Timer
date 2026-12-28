@@ -59,6 +59,18 @@ final class Equipo {
     /** App vacía que Android TV pone donde falta una pantalla de ajustes. */
     static boolean hueca(String p) { return p != null && p.endsWith("frameworkpackagestubs"); }
 
+    /** Minutos sin tocar el control antes de atenuar un bloqueo; 0 es nunca. */
+    static final int[] REPOSO = {0, 1, 2, 5, 10};
+
+    /** 0: pantalla normal; 1: negra con la hora tenue; 2, cinco minutos después: negra del todo. */
+    static int reposo(long quieto, int minutos) {
+        if (minutos <= 0 || quieto < minutos * Reglas.MIN) return 0;
+        return quieto < (minutos + 5) * Reglas.MIN ? 1 : 2;
+    }
+
+    /** Lugar de la hora tenue, de 0 a 1. Cambia cada minuto y reparte el desgaste por toda la pantalla. */
+    static float lugar(long minuto, boolean alto) { return (float) (minuto * (alto ? 0.7548776662 : 0.5698402910) % 1); }
+
     /** Lee "appops get": si el TV deja que la app se inicie sola. El nombre del permiso cambia según el modelo. */
     static boolean iniciaSola(String ops) { return java.util.regex.Pattern.compile("(?m)^\\s*(APP_)?AUTO_START: allow").matcher(ops).find(); }
 

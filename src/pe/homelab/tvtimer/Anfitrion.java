@@ -6,4 +6,6 @@ interface Anfitrion {
     int tipoVentana();
     void inicio();
     void atras();
+    /** Pone el TV en espera, si este servicio puede. */
+    boolean apagar();
 }
