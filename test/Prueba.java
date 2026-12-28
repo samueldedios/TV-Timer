@@ -117,6 +117,20 @@ public class Prueba {
         q.bloquear(M); ok(q.total == M, "la barra usa la duracion real del bloqueo");
         r = nueva(); r.sinUso = true; ok(r.decidir(lunes(10), "", false) == Reglas.MANIPULADO, "sin acceso a uso: bloquea el TV");
         r.extra(Reglas.MANIPULADO, "", -1, lunes(10)); ok(r.decidir(lunes(11), "", false) == Reglas.LIBRE, "un adulto puede entrar a repararlo");
+        {
+            // Lunes 5 de enero de 1970, en hora UTC.
+            long lun = 4 * Reglas.DIA; Reglas hh = new Reglas(); hh.duerme = new int[]{1230, 1320}; hh.despierta = new int[]{420, 480}; hh.dia = hh.diaDe(lun + 12 * Reglas.HORA);
+            hh.motor.restante = 2 * Reglas.HORA;
+            ok(hh.abre(lun + 16 * Reglas.HORA, Reglas.CICLO, null) == lun + 18 * Reglas.HORA, "un descanso de tarde abre al terminar");
+            ok(hh.abre(lun + 19 * Reglas.HORA, Reglas.CICLO, null) == lun + 31 * Reglas.HORA, "un descanso que termina de noche abre a las 7:00");
+            hh.motor.restante = 0; hh.tv = new int[]{60, 0, 60, 60, 60, -1, -1}; hh.usadoTv = Reglas.HORA;
+            ok(hh.abre(lun + 16 * Reglas.HORA, Reglas.TV, null) == lun + 55 * Reglas.HORA, "límite gastado y mañana sin TV: abre el miércoles a las 7:00");
+            ok(hh.abre(lun, Reglas.MANUAL, null) == -1, "el bloqueo de un adulto no tiene hora");
+            hh.tv = new int[]{-1, -1, -1, -1, -1, -1, -1}; java.util.List<int[]> sm = hh.semanal(null);
+            ok(sm.size() == 4 && java.util.Arrays.equals(sm.get(0), new int[]{0, 3, 420, 1230, -1}) && java.util.Arrays.equals(sm.get(1), new int[]{4, 4, 420, 1320, -1}) && java.util.Arrays.equals(sm.get(2), new int[]{5, 5, 480, 1320, -1}) && java.util.Arrays.equals(sm.get(3), new int[]{6, 6, 480, 1230, -1}), "horario semanal agrupado");
+            hh.duerme = new int[]{-1, -1}; hh.limites.put("a", new int[]{30, 30, 30, 30, 30, 90, 90}); ok(hh.semanal(null).size() == 1 && hh.semanal("a").size() == 2 && hh.semanal("a").get(1)[4] == 90, "horario de una app");
+            ok(Equipo.breve(150).equals("2 h 30 min") && Equipo.breve(120).equals("2 h") && Equipo.breve(45).equals("45 min"), "duración breve");
+        }
         ok(Equipo.reposo(119999, 2) == 0 && Equipo.reposo(120000, 2) == 1 && Equipo.reposo(419999, 2) == 1 && Equipo.reposo(420000, 2) == 2 && Equipo.reposo(9999999, 0) == 0, "reposo de la pantalla: normal, tenue, negra, nunca");
         java.util.HashSet<Integer> zonas = new java.util.HashSet<Integer>(); boolean dentro = true; for (int i = 0; i < 60; i++) { float lx = Equipo.lugar(i, false), ly = Equipo.lugar(i, true); dentro &= lx >= 0 && lx < 1 && ly >= 0 && ly < 1; zonas.add((int) (lx * 4) * 4 + (int) (ly * 4)); } ok(dentro && zonas.size() == 16, "en una hora, la hora tenue pasa por toda la pantalla");
         ok(Equipo.iniciaSola("Uid mode: X: allow\nAUTO_START: allow; time=+1s") && Equipo.iniciaSola("APP_AUTO_START: allow") && !Equipo.iniciaSola("AUTO_START: ignore\nASSOC_START: allow"), "permiso de inicio del TCL");

@@ -8,7 +8,7 @@
 
 Tú pones la regla una vez y el TV la cumple: avisa antes de terminar, muestra una pantalla de "Vuelve en 2 horas" y solo se desbloquea con tu PIN. Para Android TV y Google TV. Sin cuenta y sin anuncios. Los datos se quedan en el TV, salvo que actives el envío a tu propio servidor.
 
-> Versión 3.10, en pruebas. Las reglas de tiempo tienen pruebas automáticas; aún no se ha validado en un TV real.
+> Versión 3.11, en pruebas. Las reglas de tiempo tienen pruebas automáticas; aún no se ha validado en un TV real.
 
 ## Pantallas para niños
 
@@ -31,7 +31,7 @@ Tú pones la regla una vez y el TV la cumple: avisa antes de terminar, muestra u
 | ![YouTube: sesión y descanso](docs/img/es/youtube.png)<br>YouTube: sesión y descanso | ![Hoy de un vistazo](docs/img/es/hoy.png)<br>Hoy de un vistazo |
 | ![Límites por app, con sus íconos](docs/img/es/apps.png)<br>Límites por app, con sus íconos | ![Tiempo extra con PIN](docs/img/es/n-extra.png)<br>Tiempo extra con PIN |
 | ![Operación en lugar del PIN](docs/img/es/n-operacion.png)<br>Operación en lugar del PIN | ![PIN u operación](docs/img/es/acceso.png)<br>PIN u operación |
-| ![Pantalla atenuada en un bloqueo largo](docs/img/es/n-reposo.png)<br>Pantalla atenuada en un bloqueo largo | |
+| ![Pantalla atenuada en un bloqueo largo](docs/img/es/n-reposo.png)<br>Pantalla atenuada en un bloqueo largo | ![Fin del tiempo del día, con el horario de la semana](docs/img/es/n-limite.png)<br>Fin del tiempo del día, con el horario de la semana |
 | ![De día, tema claro](docs/img/es/menu-claro.png)<br>De día, tema claro | ![De día, tema claro](docs/img/es/apps-claro.png)<br>De día, tema claro |
 
 <sub>Las animaciones y el dibujo salen del código de la app; las demás pantallas son recreaciones con datos de ejemplo. No son capturas de un TV.</sub>
@@ -41,6 +41,7 @@ Tú pones la regla una vez y el TV la cumple: avisa antes de terminar, muestra u
 - **Pantallas para niños:** un gato y una osita invitan a jugar, pintar, montar bicicleta, patinar, leer, bailar o dormir, con 10 frases que van cambiando. También muestran la hora y la fecha. Son 10 animaciones Lottie originales, en `animaciones/` (JSON) y `res/raw/` (dotLottie).
 - **Configuración rápida:** tres perfiles listos: Estricto, Equilibrado y Flexible.
 - **Tema claro y oscuro:** cambia solo según la hora, claro de 6:00 a 18:00. Las horas se ajustan, o se puede fijar uno en **Apariencia**. La pantalla de dormir es siempre oscura.
+- **Información en el bloqueo:** cuenta regresiva hasta que se desbloquea, la hora de vuelta, el motivo y el horario permitido de la semana, con el día de hoy resaltado. Sin horarios puestos, muestra lo visto hoy.
 - **Cuida la pantalla:** tras 2 minutos sin tocar el control, el bloqueo queda en negro con la hora tenue, que cambia de lugar cada minuto. A los 5 minutos siguientes queda negro del todo y la edición completa pone el TV en espera (Android 9 o posterior). Cualquier botón enciende la pantalla. El tiempo se cambia en **Apariencia**.
 - **Cronómetro en pantalla:** mientras se ve YouTube, arriba a la derecha se muestra el tiempo que queda. Se pone amarillo a los 5 minutos y rojo en el último. Se puede mostrar en todas las apps o quitar.
 - **PIN u operación matemática:** se elige en **Permisos y PIN > Acceso de adultos**. Puede ser PIN en todo, operación para desbloquear y PIN para los ajustes, o solo operación. Hay dos dificultades: una multiplicación, como en YouTube Kids, o una ecuación para mayores de 12 años. Cada error cambia la operación. Con PIN u operación, al tercer error hay que esperar 5 minutos, aunque se apague el TV.
@@ -64,7 +65,7 @@ Tú pones la regla una vez y el TV la cumple: avisa antes de terminar, muestra u
 
 ## Descargar
 
-| | [Directa](https://github.com/samueldedios/TV-Timer/raw/main/apk/TV-Timer-3.10-directa.apk) | [Completa](https://github.com/samueldedios/TV-Timer/raw/main/apk/TV-Timer-3.10.apk) |
+| | [Directa](https://github.com/samueldedios/TV-Timer/raw/main/apk/TV-Timer-3.11-directa.apk) | [Completa](https://github.com/samueldedios/TV-Timer/raw/main/apk/TV-Timer-3.11.apk) |
 |---|---|---|
 | Instalación | En el TV, sin PC | Con una PC y `adb` |
 | Límites, dormir, sesiones, PIN y tiempo extra | Sí | Sí |
@@ -83,7 +84,7 @@ La app se llamaba Pausa TV. Desde la 3.0 tiene otro identificador y otra firma, 
 
 ## Instalar la edición directa
 
-1. En el TV, abre `TV-Timer-3.10-directa.apk` con un administrador de archivos.
+1. En el TV, abre `TV-Timer-3.11-directa.apk` con un administrador de archivos.
 2. Abre TV Timer, crea el PIN y entra a **Permisos y PIN**.
 3. Activa **Mostrar sobre otras apps** y **Acceso a uso**. Activa también **Seguir activa en segundo plano** si tu TV lo permite. En Android 15 o posterior, si salen bloqueados, abre Ajustes > Apps > TV Timer y elige **Permitir ajustes restringidos**; si el TV no ofrece esa opción, usa `configurar-tv`. El menú debe decir "Protección activa".
 4. Prueba con **YouTube: sesión y descanso > Probar bloqueo de 1 minuto**.

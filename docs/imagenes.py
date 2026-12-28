@@ -49,6 +49,8 @@ def paneles(titulo, desc, derecha, extra="", volver=True):
 NUNITO = base64.b64encode((SALIDA.parents[1] / "assets/nunito.ttf").read_bytes()).decode()
 CANDADO = base64.b64encode((SALIDA / "candado.png").read_bytes()).decode()  # un cuadro de candado.lottie
 
+NEGATIVO = base64.b64encode((SALIDA.parents[1] / "res/drawable-nodpi/icono_negativo.png").read_bytes()).decode()
+
 
 def pantallas(carpeta):
     raiz = ET.parse(SALIDA.parents[1] / f"res/{carpeta}/strings.xml").getroot()
@@ -89,7 +91,7 @@ def pantallas(carpeta):
     med = lambda a, b: f'<div class="m">{a}</div><div class="n">{b}</div>'
     # Mismo tamaño y color que Control.descansar.
     tenue = ('<style>@font-face{font-family:N;src:url(data:font/ttf;base64,' + NUNITO + ')}</style><div style="height:100%;background:#000;position:relative">'
-             f'<div style="position:absolute;left:560px;top:330px;font:26px/1.36 N;color:#56646E">18:48<br>{x("vuelve_en", dur(80))}</div></div>')
+             f'<div style="position:absolute;left:430px;top:300px;display:flex;align-items:center;font:20px/1.36 N;color:#46525B"><img style="width:101px;height:110px;margin-right:18px;opacity:.32" src="data:image/png;base64,{NEGATIVO}"><div><span style="font-size:38px;line-height:1.3">18:48</span><br>{x("vuelve_hoy", "19:53")}<br>{x("h_hoy", x("h_de", "08:00", "20:30") + " &nbsp;·&nbsp; 3 h")}</div></div></div>')
     return {
         "n-reposo": tenue,
         "apps": paneles(S["limites_app"], S["d_apps"], cuad, med(S["s_con"], 4) + med(S["usado_hoy"], dur(65))),
