@@ -93,7 +93,46 @@ def png(s, ruta, ancho):
     subprocess.run(["rsvg-convert", "-w", str(ancho), "-o", str(ruta)], input=s.encode(), check=True)
 
 
+def negativo(ruta, alto=360):
+    """Icono en negativo para la pantalla atenuada: solo trazos y ojos encendidos sobre negro, para gastar menos la pantalla."""
+    import io, numpy as np
+    from PIL import Image
+    from scipy import ndimage as nd
+    b = subprocess.run(["rsvg-convert", "-w", "2160"], input=hoja(108, 108, mono()).encode(), check=True, capture_output=True).stdout
+    m = np.array(Image.open(io.BytesIO(b)).convert("RGBA"))[..., 3] > 127
+    m = np.pad(m[np.ix_(m.any(1), m.any(0))], ((60, 0), (60, 60)))
+    lejos = lambda q, r: nd.distance_transform_edt(~q) > r
+    sale = np.zeros_like(m)
+    partes, n = nd.label(m); tam = nd.sum(m, partes, range(1, n + 1)); orden = [i + 1 for i in np.argsort(-tam) if tam[i] > 200]
+    # Las piezas de delante tapan el trazo de las de atrás: candado, osita, gato.
+    fijas = [partes == i for i in orden]
+    grandes = sorted([q for q in fijas if q.sum() > 60000], key=lambda q: -np.argwhere(q)[:, 0].mean())
+    # Ojos, narices y bocas: huecos pequeños que se encienden.
+    hue, k = nd.label(~m)
+    cara = np.zeros_like(m)
+    for i in range(1, k + 1):
+        if 200 < (hue == i).sum() < 8000: cara |= hue == i
+    tapa = np.zeros_like(m)
+    for n, q in enumerate(grandes):
+        q = q | (cara & nd.binary_fill_holes(q))
+        r = np.pad(q, ((0, 40), (0, 0)), mode="edge")
+        borde = q & (nd.distance_transform_edt(r)[:-40] <= 16)
+        sale |= borde & ((lejos(tapa, 62) & lejos(grandes[0], 125)) if n else True)
+        tapa |= q
+    for q in fijas:
+        if q.sum() <= 60000: sale |= q
+    sale |= cara
+    # Se quitan los restos sueltos de trazo.
+    e, k = nd.label(sale)
+    for i in range(1, k + 1):
+        if (e == i).sum() < 3500: sale &= e != i
+    sale = sale[:np.argwhere(grandes[0])[:, 0].max() + 20]
+    a = Image.fromarray((sale * 255).astype("uint8")).resize((round(alto * sale.shape[1] / sale.shape[0]), alto), Image.LANCZOS)
+    im = Image.new("RGBA", a.size, "white"); im.putalpha(a); ruta.parent.mkdir(parents=True, exist_ok=True); im.save(ruta)
+
+
 if __name__ == "__main__":
+    negativo(RES / "drawable-nodpi/icono_negativo.png")
     E = .39
     fondo = f'<rect width="108" height="108" fill="{AZUL}"/><circle cx="54" cy="58" r="33" fill="{AZUL2}"/>'
     frente = pareja(54.3, 49, E)

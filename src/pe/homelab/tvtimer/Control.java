@@ -70,7 +70,10 @@ final class Control {
 
     private Anfitrion dueno;
     private FrameLayout capa;
-    private TextView mensaje, tiempo, ayuda;
+    private TextView mensaje, tiempo, ayuda, falta, tituloHorario;
+    private LinearLayout tarjetas;
+    private int diaHorario;
+    private String hoyHorario;
     private Ui.Globo globo;
     private Ui.Escena escena;
     /** Una escena por cada frase de k_frases, en el mismo orden. */
@@ -95,9 +98,9 @@ final class Control {
     /** Cubierta negra que cuida la pantalla en bloqueos largos, y la hora tenue que lleva encima. */
     private FrameLayout reposo;
     private TextView horaTenue;
+    private LinearLayout grupoTenue;
     private int fase;
     private long quieto;
-    private WindowManager.LayoutParams lugarCapa;
 
     private final AudioManager.OnAudioFocusChangeListener foco = new AudioManager.OnAudioFocusChangeListener() {
         @Override public void onAudioFocusChange(int c) { }
@@ -279,6 +282,7 @@ final class Control {
             if (audio.isMusicActive()) pausar();
         } else {
             quieto = 0;
+            if (datos.p.contains("bloqueoDesde")) datos.p.edit().remove("bloqueoDesde").apply();
             if (capa != null) { quitarCapa(); guardar(); enlace.evento("libre", MOTIVOS[tipoCapa], 0); enlace.enviar(app, tipo); }
             if (activo) avisar(a, t, yt);
             cronometro(a, reglas.queda(t, app, yt), yt, activo);
@@ -529,13 +533,16 @@ final class Control {
         // Alto fijo, para que nada se mueva al cambiar de frase.
         globo.setMinLines(tipo == Reglas.CICLO || tipo == Reglas.TV || tipo == Reglas.APP ? 3 : 2);
         lado.addView(globo, new LinearLayout.LayoutParams(-1, -2));
-        mensaje = texto(c, lado, 24, Ui.ACENTO);
+        falta = texto(c, lado, 26, Ui.ACENTO);
+        falta.setFontFeatureSettings("tnum");
         barra = new Ui.BarraViva(c);
         LinearLayout.LayoutParams pb = new LinearLayout.LayoutParams(-1, dp(22));
         pb.leftMargin = dp(14);
         lado.addView(barra, pb);
-        tiempo = texto(c, lado, 20, Ui.SUAVE);
-        for (TextView x : new TextView[]{mensaje, tiempo}) {
+        mensaje = texto(c, lado, tipo == Reglas.MANUAL || tipo == Reglas.MANIPULADO ? 24 : 20, tipo == Reglas.MANUAL || tipo == Reglas.MANIPULADO ? Ui.ACENTO : Ui.TEXTO);
+        tiempo = texto(c, lado, 17, Ui.SUAVE);
+        for (TextView x : new TextView[]{falta, mensaje, tiempo}) {
+            x.setPadding(dp(14), dp(5), dp(14), dp(5));
             x.setTypeface(Ui.redonda(c));
             x.setGravity(Gravity.START);
         }
@@ -543,8 +550,16 @@ final class Control {
         pl.leftMargin = dp(12);
         fila.addView(lado, pl);
         LinearLayout.LayoutParams pf = new LinearLayout.LayoutParams(-2, -2);
-        pf.bottomMargin = dp(18);
+        pf.bottomMargin = dp(10);
         v.addView(fila, pf);
+        tituloHorario = texto(c, v, 16, Ui.SUAVE);
+        tituloHorario.setTypeface(Ui.redonda(c));
+        tituloHorario.setPadding(dp(14), 0, dp(14), dp(5));
+        tarjetas = new LinearLayout(c);
+        LinearLayout.LayoutParams ph = new LinearLayout.LayoutParams(-2, -2);
+        ph.bottomMargin = dp(12);
+        v.addView(tarjetas, ph);
+        diaHorario = -1;
         pin = new PinVista(c, reto(false), new PinVista.Teclado() { @Override public void tecla(int k) { pulsar(k); } });
         if (!reglas.manual) encendido = false;
         pin.setVisibility(encendido ? View.VISIBLE : View.GONE);
@@ -583,7 +598,7 @@ final class Control {
         lp.setTitle("TV Timer");
         wm(a).addView(f, lp);
         capa = f;
-        lugarCapa = lp;
+        if (tipo != datos.p.getInt("bloqueoTipo", -1) || !datos.p.contains("bloqueoDesde")) datos.p.edit().putInt("bloqueoTipo", tipo).putLong("bloqueoDesde", ahora()).apply();
         // Si el bloqueo es el mismo y solo se redibuja, sigue contando desde la última tecla.
         if (quieto == 0 || tipo != tipoCapa) quieto = SystemClock.elapsedRealtime();
         dueno = a;
@@ -592,6 +607,8 @@ final class Control {
         audio.requestAudioFocus(foco, AudioManager.STREAM_MUSIC, AudioManager.AUDIOFOCUS_GAIN);
         pausar();
     }
+
+    private static final int TENUE = 0xFF46525B;
 
     int minutosReposo() { return datos.p.getInt("reposo", 2); }
 
@@ -610,25 +627,34 @@ final class Control {
             r.setBackgroundColor(0xFF000000);
             horaTenue = new TextView(tele);
             horaTenue.setTypeface(Ui.redonda(tele));
-            horaTenue.setTextSize(26);
-            horaTenue.setTextColor(0xFF56646E);
-            r.addView(horaTenue, new FrameLayout.LayoutParams(-2, -2, Gravity.TOP | Gravity.LEFT));
+            horaTenue.setTextSize(20);
+            horaTenue.setTextColor(TENUE);
+            horaTenue.setPadding(dp(18), 0, 0, 0);
+            // Icono en negativo: solo trazos encendidos sobre negro.
+            android.widget.ImageView n = new android.widget.ImageView(tele);
+            n.setImageResource(R.drawable.icono_negativo);
+            n.setColorFilter(TENUE);
+            grupoTenue = new LinearLayout(tele);
+            grupoTenue.setGravity(Gravity.CENTER_VERTICAL);
+            grupoTenue.addView(n, new LinearLayout.LayoutParams(dp(101), dp(110)));
+            grupoTenue.addView(horaTenue, new LinearLayout.LayoutParams(-2, -2));
+            r.addView(grupoTenue, new FrameLayout.LayoutParams(-2, -2, Gravity.TOP | Gravity.LEFT));
             capa.addView(r, new FrameLayout.LayoutParams(-1, -1));
             r.setAlpha(x == 2 ? 1 : 0);
             // Al terminar se oculta lo de abajo, y con eso se detienen las animaciones.
             r.animate().alpha(1).setDuration(2000).withEndAction(new Runnable() { @Override public void run() { if (reposo == r) centro.setVisibility(View.INVISIBLE); } });
         }
         if (x == 1) {
-            horaTenue.setText(hora.getText() + "\n" + mensaje.getText());
-            horaTenue.setTranslationX(dp(48) + Equipo.lugar(e / 60000, false) * Math.max(0, capa.getWidth() - dp(96) - horaTenue.getWidth()));
-            horaTenue.setTranslationY(dp(27) + Equipo.lugar(e / 60000, true) * Math.max(0, capa.getHeight() - dp(54) - horaTenue.getHeight()));
+            android.text.SpannableString s = new android.text.SpannableString(hora.getText() + "\n" + mensaje.getText() + (hoyHorario == null ? "" : "\n" + t(R.string.h_hoy, hoyHorario)));
+            s.setSpan(new android.text.style.RelativeSizeSpan(1.9f), 0, hora.getText().length(), 0);
+            horaTenue.setText(s);
+            grupoTenue.setTranslationX(dp(48) + Equipo.lugar(e / 60000, false) * Math.max(0, capa.getWidth() - dp(96) - grupoTenue.getWidth()));
+            grupoTenue.setTranslationY(dp(27) + Equipo.lugar(e / 60000, true) * Math.max(0, capa.getHeight() - dp(54) - grupoTenue.getHeight()));
         }
         if (x == fase) return;
         fase = x;
-        // Algunos TV aceptan que una ventana baje su brillo; los demás lo ignoran.
-        brillo(x == 1 ? .4f : .01f);
         if (x == 2) {
-            horaTenue.setVisibility(View.GONE);
+            grupoTenue.setVisibility(View.GONE);
             if (!a.apagar()) Log.i("TVTimer", "este servicio no puede apagar el TV; queda en negro");
         }
     }
@@ -639,13 +665,78 @@ final class Control {
         fase = 0;
         centro.setVisibility(View.VISIBLE);
         if (reposo != null) { reposo.animate().cancel(); capa.removeView(reposo); reposo = null; }
-        brillo(-1);
         actualizar();
     }
 
-    private void brillo(float b) {
-        lugarCapa.screenBrightness = b;
-        try { wm(dueno).updateViewLayout(capa, lugarCapa); } catch (RuntimeException x) { Log.w("TVTimer", "brillo", x); }
+    private String hora(int m) { return String.format(Locale.ROOT, "%02d:%02d", m / 60, m % 60); }
+
+    private String franja(int[] g) {
+        if (g[4] == 0) return t(R.string.h_nada);
+        if (g[2] == 0 && g[3] == 1440) return t(R.string.h_todo);
+        return g[2] == 0 ? t(R.string.h_hasta, hora(g[3])) : g[3] == 1440 ? t(R.string.h_desde, hora(g[2])) : t(R.string.h_de, hora(g[2]), hora(g[3]));
+    }
+
+    private String nombreDia(int d) {
+        Locale l = new Locale(t(R.string.k_codigo));
+        SimpleDateFormat f = new SimpleDateFormat("EEE", l);
+        f.setTimeZone(java.util.TimeZone.getTimeZone("UTC"));
+        // El 5 de enero de 1970 fue lunes.
+        String s = f.format(new Date((d + 4) * Reglas.DIA)).replace(".", "");
+        return s.substring(0, 1).toUpperCase(l) + s.substring(1);
+    }
+
+    /** En inglés los días van siempre con mayúscula. */
+    private String minuscula(String d) { Locale l = new Locale(t(R.string.k_codigo)); return l.getLanguage().equals("en") ? d : d.toLowerCase(l); }
+
+    /** Una tarjeta por cada grupo de días con el mismo horario; la de hoy va resaltada. */
+    private void ponerHorario(int hoy) {
+        tarjetas.removeAllViews();
+        List<int[]> s = reglas.semanal(tipoCapa == Reglas.APP ? app : null);
+        for (int[] g : s) {
+            boolean es = hoy >= g[0] && hoy <= g[1];
+            String f = franja(g), lim = g[4] > 0 ? "  \u00b7  " + Equipo.breve(g[4]) : "";
+            if (es) hoyHorario = f + lim;
+            String n = g[0] == 0 && g[1] == 6 ? t(R.string.h_dias) : g[0] == g[1] ? nombreDia(g[0]) : t(R.string.h_de, nombreDia(g[0]), minuscula(nombreDia(g[1])));
+            tarjeta(n + (s.size() > 4 ? lim.replace("  ", " ") : lim), f, es, s.size() > 4);
+        }
+        // Sin horario ni límite se muestra lo visto hoy.
+        if (s.size() == 1 && s.get(0)[2] == 0 && s.get(0)[3] == 1440 && s.get(0)[4] < 0) {
+            tarjetas.removeAllViews();
+            hoyHorario = null;
+            long y = 0;
+            String mas = null;
+            for (Map.Entry<String, Long> u : reglas.usado.entrySet()) {
+                if (esYoutube(u.getKey())) y += u.getValue();
+                else if (!u.getKey().equals(cx.getPackageName()) && (mas == null || u.getValue() > Reglas.de(reglas.usado, mas))) mas = u.getKey();
+            }
+            tarjeta(t(R.string.usado_hoy), Equipo.breve((int) (reglas.usadoTv / Reglas.MIN)), false, false);
+            if (y >= Reglas.MIN) tarjeta("YouTube", Equipo.breve((int) (y / Reglas.MIN)), false, false);
+            if (mas != null && Reglas.de(reglas.usado, mas) >= Reglas.MIN) tarjeta(nombre(mas), Equipo.breve((int) (Reglas.de(reglas.usado, mas) / Reglas.MIN)), false, false);
+            tarjeta(t(R.string.h_titulo), t(R.string.h_todo), false, false);
+        }
+    }
+
+    private void tarjeta(String arriba, String abajo, boolean hoy, boolean chica) {
+        LinearLayout x = new LinearLayout(tele);
+        x.setOrientation(LinearLayout.VERTICAL);
+        x.setGravity(Gravity.CENTER_HORIZONTAL);
+        x.setPadding(dp(8), dp(6), dp(8), dp(8));
+        x.setMinimumWidth(dp(chica ? 116 : 196));
+        android.graphics.drawable.GradientDrawable b = Ui.caja(tele, Ui.TARJETA, 14);
+        if (hoy) b.setStroke(dp(2), Ui.ACENTO);
+        x.setBackground(b);
+        for (int i = 0; i < 2; i++) {
+            TextView y = texto(tele, x, chica ? (i == 0 ? 13 : 15) : (i == 0 ? 15 : 18), i == 0 ? (hoy ? Ui.ACENTO : Ui.SUAVE) : Ui.TEXTO);
+            y.setText(i == 0 ? arriba : abajo);
+            y.setPadding(0, 0, 0, 0);
+            y.setMaxLines(1);
+            y.setEllipsize(android.text.TextUtils.TruncateAt.END);
+            y.setMaxWidth(dp(chica ? 116 : 210));
+            y.setTypeface(Ui.redonda(tele));
+        }
+        LinearLayout.LayoutParams p = new LinearLayout.LayoutParams(-2, -2);
+        p.leftMargin = p.rightMargin = dp(4);
+        tarjetas.addView(x, p);
     }
 
     private TextView texto(Context c, LinearLayout v, int sp, int color) {
@@ -718,11 +809,10 @@ final class Control {
 
     private void actualizar() {
         Ui.tema(capaClara);
-        long t = ahora(), e = SystemClock.elapsedRealtime(), hasta = reglas.hasta;
+        long t = ahora(), e = SystemClock.elapsedRealtime(), hasta = reglas.abre(t, tipo, tipo == Reglas.APP ? app : null);
         String s = "", m;
         if (tipo == Reglas.MANUAL && encendido) m = t(pin.esReto() ? R.string.k_encender_op : R.string.k_encender);
         else if (tipo == Reglas.MANUAL || hasta < 0) m = t(R.string.pide_adulto);
-        else if (tipo == Reglas.CICLO) m = t(R.string.vuelve_en, Idioma.duracion(cx, hasta - t));
         else m = reapertura(hasta, tipo == Reglas.SUENO);
         if (tipo == Reglas.MANUAL) s = t(R.string.tv_bloqueado);
         else if (tipo == Reglas.CICLO) s = t(R.string.fin_youtube);
@@ -740,10 +830,15 @@ final class Control {
         hora.setText(horaTexto(t));
         fecha.setText(fechaTexto(t));
         mensaje.setText(m);
-        // Solo el descanso de YouTube tiene una duración conocida; en los demás se muestra la hora, sin barra.
-        barra.setVisibility(tipo == Reglas.CICLO ? View.VISIBLE : View.GONE);
-        barra.poner((hasta - t) / (float) Math.max(reglas.motor.total > 0 ? reglas.motor.total : reglas.motor.bloqueo, 1));
-        tiempo.setText(tipo == Reglas.CICLO ? Motor.cuenta(hasta - t) : tipo == Reglas.TV || tipo == Reglas.APP ? s : "");
+        falta.setVisibility(hasta > t ? View.VISIBLE : View.GONE);
+        if (hasta > t) falta.setText(t(R.string.abre_en, Motor.cuenta(hasta - t)));
+        // Solo el descanso de YouTube tiene una duración conocida. Si termina de noche, abre por la mañana y la barra no aplica.
+        barra.setVisibility(tipo == Reglas.CICLO && hasta == t + reglas.motor.restante ? View.VISIBLE : View.GONE);
+        barra.poner(reglas.motor.restante / (float) Math.max(reglas.motor.total > 0 ? reglas.motor.total : reglas.motor.bloqueo, 1));
+        // Por qué está bloqueado. El descanso ya lo dice con la barra, y dormir, con el globo.
+        long desde = datos.p.getLong("bloqueoDesde", t);
+        tiempo.setText(tipo != Reglas.MANUAL ? s : encendido ? t(R.string.h_encendido) : t(R.string.h_desde_las, horaTexto(desde)));
+        tiempo.setVisibility(tipo == Reglas.CICLO || tipo == Reglas.SUENO || tipo == Reglas.MANIPULADO ? View.GONE : View.VISIBLE);
         // Mueve el contenido unos puntos cada minuto para no marcar la pantalla en bloqueos largos.
         long min = e / 60000;
         centro.setTranslationX(dp((int) (min % 5 - 2) * 6));
@@ -752,6 +847,15 @@ final class Control {
         boolean p = pin.getVisibility() == View.VISIBLE, o = opciones.getVisibility() == View.VISIBLE;
         if ((o || (p && !encendido)) && e - ultimaTecla > (p && pin.esReto() ? 90000 : 20000)) { pin.setVisibility(View.GONE); opciones.setVisibility(View.GONE); p = o = false; }
         barraHora.setVisibility(p && pin.esReto() && pin.conNumeros() ? View.GONE : View.VISIBLE);
+        int hoy = Reglas.semana(Reglas.div(t + reglas.zona, Reglas.DIA));
+        int clave = hoy + 7 * (int) (reglas.usadoTv / Reglas.MIN);
+        if (clave != diaHorario) { diaHorario = clave; ponerHorario(hoy); }
+        // Con el PIN abierto solo cabe el horario de hoy; con la operación, ninguno.
+        tarjetas.setVisibility(p || o ? View.GONE : View.VISIBLE);
+        String regla = tipo == Reglas.CICLO ? t(R.string.h_ciclo, Equipo.breve((int) (reglas.motor.limite / Reglas.MIN)), Equipo.breve((int) (reglas.motor.bloqueo / Reglas.MIN))) : "";
+        String cab = hoyHorario == null && (p || o || regla.length() == 0) ? "" : p || o ? t(R.string.h_hoy, hoyHorario) : (hoyHorario == null ? "" : t(R.string.h_titulo) + "  \u00b7  ") + (regla.length() > 0 ? regla : t(R.string.h_visto, Equipo.breve((int) (reglas.usadoTv / Reglas.MIN))));
+        tituloHorario.setText(cab);
+        tituloHorario.setVisibility(cab.length() == 0 || (p && pin.esReto()) ? View.GONE : View.VISIBLE);
         if (intentos.espera(e) > 0) ayuda.setText(t(pin.esReto() ? R.string.op_espera : R.string.pin_espera, Equipo.corto(intentos.espera(e) * 1000L)));
         else if (o) ayuda.setText(t(R.string.elige));
         else if (p) ayuda.setText((pinMal ? t(pin.esReto() ? R.string.op_mal : R.string.pin_mal) + ". " : "") + t(pin.esReto() ? R.string.ayuda_op : R.string.ayuda_pin));

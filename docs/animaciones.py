@@ -10,13 +10,15 @@ CLARO = pathlib.Path(sys.argv[2]) if len(sys.argv) > 2 else None  # cuadros con 
 
 def tema(claro):
     """Mismos colores que Ui.tema."""
-    global HORA, FON, TXT, SUA, ACE, BOT, BOT2, CAS, CAS2, C
+    global TAR, HORA, FON, TXT, SUA, ACE, BOT, BOT2, CAS, CAS2, C
+    TAR = "#FFFFFF" if claro else "#1A3141"
     HORA = "10:29" if claro else "18:29"
     FON, TXT, SUA, ACE, BOT, BOT2, CAS, CAS2 = ("#EEF5FB", "#14222C", "#465B69", "#1F5FA8", "#FFFFFF", "#B7CADA", "#FFFFFF", "#9DB4C6") if claro else ("#14222C", "#F2F6F7", "#B9CCD8", LUZ, "#22394A", "#0D171E", "#1B3242", "#3A5568")
     C = CLARO if claro else pathlib.Path(sys.argv[1])
 
 
 tema(False)
+DIAS = {"es": ("Lun", "Jue", "Vie", "Sáb", "Dom"), "en": ("Mon", "Thu", "Fri", "Sat", "Sun"), "pt": ("Seg", "Qui", "Sex", "Sáb", "Dom")}
 FECHA = {"es": "Domingo 27 de diciembre de 2026", "en": "Sunday, December 27, 2026", "pt-BR": "Domingo, 27 de dezembro de 2026"}
 ima = lambda n: Image.open(C / n).convert("RGBA")
 
@@ -40,13 +42,26 @@ def partir(s, n, ancho):
     return r
 
 
-def bloqueo(i, esc, globo, men, tiempo="", barra=False, abajo="boton"):
+def semana(uso=False):
+    """Las tarjetas de Control.ponerHorario, con un horario de ejemplo o sin ninguno."""
+    if uso: return [(S["usado_hoy"], "1 h 5 min", 0), ("YouTube", "40 min", 0), (S["h_titulo"], S["h_todo"], 0)]
+    m = (lambda x: x) if S["k_codigo"] == "en" else str.lower
+    D = DIAS[S["k_codigo"]]
+    return [(tex("h_de", D[0], m(D[1])) + "  ·  2 h", tex("h_de", "07:00", "20:30"), 0), (D[2] + "  ·  2 h", tex("h_de", "07:00", "22:00"), 0), (D[3] + "  ·  3 h", tex("h_de", "08:00", "22:00"), 0), (D[4] + "  ·  3 h", tex("h_de", "08:00", "20:30"), 1)]
+
+
+def bloqueo(i, esc, globo, falta, men, tiempo="", barra=False, abajo="boton", titulo=None, cartas=None):
     """Mismas medidas que Control.mostrarCapa, en una pantalla de 960 x 540 dp."""
     im, d = lienzo()
-    hg = 147 if tiempo else 109
-    lado = hg + 53 + (22 if barra else 0) + 47
+    cartas = semana() if cartas is None else cartas
+    titulo = S["h_titulo"] + "  ·  " + tex("h_visto", "1 h 5 min") if titulo is None else titulo
+    if abajo in ("pin", "extra"): titulo, cartas = tex("h_hoy", cartas[-1][1] + "  ·  3 h") if cartas and len(cartas) == 4 else "", []
+    if abajo == "op": titulo, cartas = "", []
+    hg = 147 if falta and esc != "dormir" else 109
+    lado = hg + (45 if falta else 0) + (22 if barra else 0) + (37 if falta else 43) + (33 if tiempo else 0)
     alto = max(253, lado)
-    y = (540 - 60 - alto - 18 - {"boton": 51, "pin": 119, "op": 165, "extra": 103}[abajo]) // 2
+    y = (540 - 60 - alto - 10 - (27 if titulo else 0) - (72 if cartas else 0) - {"boton": 51, "pin": 119, "op": 165, "extra": 103}[abajo]) // 2
+    assert y >= 14, y
     ah, af = let(44).getlength(HORA) + 16, let(21).getlength(S["_fecha"]) + 16
     x = 480 - (ah + af) / 2
     d.text((x + 8, y + 30), HORA, font=let(44), fill=TXT, anchor="lm"); d.text((x + ah + 8, y + 33), S["_fecha"], font=let(21), fill=SUA, anchor="lm")
@@ -55,12 +70,22 @@ def bloqueo(i, esc, globo, men, tiempo="", barra=False, abajo="boton"):
     c = y + (alto - lado) // 2
     im.alpha_composite(ima(f"globo{hg}.png"), (506, c))
     lin = [l for q in globo.split("\n") for l in partir(q, 28, 342)]
-    assert len(lin) <= (3 if tiempo else 2), lin
+    assert len(lin) <= (3 if hg == 147 else 2), lin
     for n, l in enumerate(lin): d.text((542, c + hg / 2 + (n - (len(lin) - 1) / 2) * 38), l, font=let(28), fill=TXT, anchor="lm")
-    d.text((520, c + hg + 27), men, font=let(24 if let(24).getlength(men) < 390 else 21), fill=ACE, anchor="lm")
-    if barra: im.alpha_composite(ima(f"b_{i:03}.png"), (520, c + hg + 53))
-    d.text((520, c + hg + (98 if barra else 76)), tiempo, font=let(20), fill=SUA, anchor="lm")
-    y += alto + 18
+    c += hg
+    if falta: s = tex("abre_en", falta); assert let(26).getlength(s) < 390, s; d.text((520, c + 23), s, font=let(26), fill=ACE, anchor="lm"); c += 45
+    if barra: im.alpha_composite(ima(f"b_{i:03}.png"), (520, c)); c += 22
+    if falta: d.text((520, c + 18), men, font=let(20), fill=TXT, anchor="lm"); c += 37
+    else: d.text((520, c + 22), men, font=let(24 if let(24).getlength(men) < 390 else 21), fill=ACE, anchor="lm"); c += 43
+    d.text((520, c + 16), tiempo, font=let(17), fill=SUA, anchor="lm")
+    y += alto + 10
+    if titulo: d.text((480, y + 11), titulo, font=let(16), fill=SUA, anchor="mm"); y += 27
+    if cartas:
+        W = [max(196, int(max(let(15).getlength(a), let(18).getlength(b))) + 16) for a, b, _ in cartas]; x = 480 - (sum(W) + 8 * len(W) - 8) / 2
+        for w, (a, b, h) in zip(W, cartas):
+            d.rounded_rectangle([x, y, x + w, y + 60], 14, fill=TAR, outline=ACE if h else None, width=2)
+            d.text((x + w / 2, y + 17), a, font=let(15), fill=ACE if h else SUA, anchor="mm"); d.text((x + w / 2, y + 41), b, font=let(18), fill=TXT, anchor="mm"); x += w + 8
+        y += 72
     if abajo == "boton": w = let(17).getlength(S["k_padres"]) + 48; boton(d, 480 - w / 2, y, w, 51, S["k_padres"], 17)
     elif abajo == "op":
         d.text((480, y + 18), "7x − 12 = 4x + 72", font=let(32), fill=ACE, anchor="mm"); y += 46
@@ -121,25 +146,29 @@ if __name__ == "__main__":
         A = [q.text.replace("\\'", "'") for q in r.find("string-array[@name='k_frases']")]
         S["_fecha"] = FECHA[idioma]
         SAL = RAIZ / f"docs/img/{idioma}"; SAL.mkdir(parents=True, exist_ok=True)
-        V = tex("vuelve_en", tex("dur_y", P["horas"][0].replace("%d", "1"), P["minutos"][1].replace("%d", "24")))
+        V, VC = tex("vuelve_hoy", "19:53"), tex("vuelve_hoy", "11:53")
         pausa = lambda k: S["k_pausa"] + "\n" + A[k]
-        E = {"n-pelota": lambda i: bloqueo(i, "pelota", pausa(0), V, "1:23:52", True), "n-libro": lambda i: bloqueo(i, "libro", pausa(4), V, "1:23:33", True),
-             "n-baile": lambda i: bloqueo(i, "baile", pausa(5), V, "1:23:14", True), "n-dormir": lambda i: bloqueo(i, "dormir", S["k_dormir"], tex("abre_manana", "07:00")),
-             "n-pintar": lambda i: bloqueo(i, "pintar", A[1], S["pide_adulto"]), "n-bicicleta": lambda i: bloqueo(i, "bicicleta", A[8], S["pide_adulto"]), "n-patines": lambda i: bloqueo(i, "patines", A[3], S["pide_adulto"]),
-             "n-adulto": lambda i: bloqueo(i, "candado", S["k_adulto"], S["pide_adulto"]), "n-intro": None, "n-operacion": lambda i: bloqueo(i, "candado", S["k_hola"], S["k_encender_op"], "", False, "op"), "n-falta": lambda i: aviso(i, False), "n-final": lambda i: aviso(i, True),
-             "n-extra": lambda i: bloqueo(i, "pelota", pausa(0), V, "1:23:42", True, "extra")}
-        for q in A: bloqueo(0, "pelota", S["k_pausa"] + "\n" + q, V, "1", True); bloqueo(0, "pelota", q, V)  # comprueba que toda frase quepa
+        R = S["h_titulo"] + "  ·  " + tex("h_ciclo", "30 min", "2 h")
+        yt = lambda i, e, k, c, *z: bloqueo(i, e, pausa(k), c, V, "", True, *(z or ("boton",)), titulo=R)
+        AD = tex("h_desde_las", "18:10")
+        E = {"n-pelota": lambda i: yt(i, "pelota", 0, "1:23:52"), "n-libro": lambda i: yt(i, "libro", 4, "1:23:33"),
+             "n-baile": lambda i: yt(i, "baile", 5, "1:23:14"), "n-dormir": lambda i: bloqueo(i, "dormir", S["k_dormir"], "12:31:00", tex("abre_manana", "07:00")),
+             "n-pintar": lambda i: bloqueo(i, "pintar", A[1], "", S["pide_adulto"], AD), "n-bicicleta": lambda i: bloqueo(i, "bicicleta", A[8], "", S["pide_adulto"], AD), "n-patines": lambda i: bloqueo(i, "patines", A[3], "", S["pide_adulto"], AD),
+             "n-adulto": lambda i: bloqueo(i, "candado", S["k_adulto"], "", S["pide_adulto"], AD, titulo="", cartas=semana(True)), "n-intro": None, "n-operacion": lambda i: bloqueo(i, "candado", S["k_hola"], "", S["k_encender_op"], S["h_encendido"], False, "op"), "n-falta": lambda i: aviso(i, False), "n-final": lambda i: aviso(i, True),
+             "n-limite": lambda i: bloqueo(i, "bicicleta", S["k_hoy"] + "\n" + A[2], "12:31:00", tex("vuelve_manana", "07:00"), S["fin_tv"], titulo=S["h_titulo"] + "  ·  " + tex("h_visto", "3 h")),
+             "n-extra": lambda i: yt(i, "pelota", 0, "1:23:42", "extra")}
+        for q in A: bloqueo(0, "pelota", S["k_pausa"] + "\n" + q, "1:00:00", V, "", True); bloqueo(0, "pelota", q, "", V)  # comprueba que toda frase quepa
         for nombre, s, f, parte in (("n-cronometro", "24:35", ((20, 34, 44, 179), "#F2F6F7"), .82), ("n-cronometro-5", "4:12", ((255, 200, 87, 230), "#0F2230"), .14), ("n-cronometro-1", "0:48", ((216, 35, 47, 240), "#FFFFFF"), .03)):
             im, pill = cronometro(); pill(24, s, f, parte); im.convert("RGB").save(SAL / f"{nombre}.png")
         if CLARO:
             tema(True)
-            bloqueo(15, "pelota", pausa(0), V, "1:23:52", True).convert("RGB").save(SAL / "n-claro.png")
-            bloqueo(20, "patines", A[3], S["k_encender"], "", False, "pin").convert("RGB").save(SAL / "n-claro-pin.png")
+            bloqueo(15, "pelota", pausa(0), "1:23:52", VC, "", True, titulo=R).convert("RGB").save(SAL / "n-claro.png")
+            bloqueo(20, "patines", A[3], "", S["k_encender"], S["h_encendido"], False, "pin").convert("RGB").save(SAL / "n-claro-pin.png")
             tema(False)
-            bloqueo(15, "pelota", pausa(0), V, "1:23:52", True).convert("RGB").save(SAL / "n-oscuro.png")
+            yt(15, "pelota", 0, "1:23:52").convert("RGB").save(SAL / "n-oscuro.png")
         for n, f in E.items():
             if n == "n-intro":
-                pin = bloqueo(9, "candado", S["k_hola"], S["k_encender"], "", False, "pin")
+                pin = bloqueo(9, "candado", S["k_hola"], "", S["k_encender"], S["h_encendido"], False, "pin")
                 def cuadro(i):
                     b = Image.new("RGBA", (960, 540), "#14222C"); b.alpha_composite(ima(f"intro_{min(i, 143):03}.png").resize((960, 540), Image.LANCZOS))
                     return b if i < 95 else Image.blend(b, pin, min(1, (i - 95) / 10))
@@ -147,7 +176,7 @@ if __name__ == "__main__":
                     for k, i in enumerate(range(0, 144, 2)): cuadro(i).convert("RGB").save(f"{t}/{k:03}.png")
                     subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-framerate", "15", "-i", f"{t}/%03d.png", "-vf", "scale=640:-1:flags=lanczos,split[a][b];[a]palettegen=max_colors=128[p];[b][p]paletteuse=dither=none", str(SAL / "n-intro.gif")], check=True)
                 continue
-            if n in ("n-adulto", "n-falta", "n-extra", "n-operacion"): f(9).convert("RGB").save(SAL / f"{n}.png"); continue
+            if n in ("n-adulto", "n-falta", "n-extra", "n-operacion", "n-limite"): f(9).convert("RGB").save(SAL / f"{n}.png"); continue
             with tempfile.TemporaryDirectory() as t:
                 for k, i in enumerate(range(0, 144, 2)): f(i).convert("RGB").save(f"{t}/{k:03}.png")
                 subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-framerate", "15", "-i", f"{t}/%03d.png", "-vf", "scale=640:-1:flags=lanczos,split[a][b];[a]palettegen=max_colors=96[p];[b][p]paletteuse=dither=none", str(SAL / f"{n}.gif")], check=True)

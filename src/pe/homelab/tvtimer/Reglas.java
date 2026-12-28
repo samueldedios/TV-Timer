@@ -116,6 +116,39 @@ final class Reglas {
         return -1;
     }
 
+    /**
+     * Cuándo se podrá usar de verdad lo que está bloqueado: un descanso que termina de noche espera a la mañana, y un
+     * límite gastado, al día siguiente. app es null si el bloqueo es de todo el TV. -1 si depende de un adulto.
+     */
+    long abre(long pared, int tipo, String app) {
+        if (tipo == LIBRE || tipo == MANUAL || tipo == MANIPULADO) return -1;
+        long c = tipo == CICLO ? pared + motor.restante : pared, hoy = diaDe(pared);
+        for (int i = 0; i < 20; i++) {
+            long s = finSueno(c);
+            if (s > 0 && c >= permisoSueno) { c = s; continue; }
+            int t = tv[hoy(c)], l = app == null ? -1 : limiteApp(c, app);
+            boolean mismo = diaDe(c) == hoy;
+            if ((t >= 0 && (mismo ? usadoTv >= t * MIN + bonoTv : t == 0)) || (l >= 0 && (mismo ? usadoApp(app) >= l * MIN + bonoApp(app) : l == 0))) { c = finDia(c); continue; }
+            return c;
+        }
+        return -1;
+    }
+
+    /** Horario de la semana, con los días iguales y seguidos juntos: {primer día, último, abre, cierra, límite}, en minutos. */
+    java.util.List<int[]> semanal(String app) {
+        java.util.List<int[]> r = new java.util.ArrayList<int[]>();
+        int[] l = app == null ? null : limites.get(clave(app));
+        for (int d = 0; d < 7; d++) {
+            // La noche anterior decide a qué hora abre; la de hoy, a qué hora cierra.
+            int a = noche(d + 4 + 6), g = noche(d + 4);
+            int x = duerme[a] < 0 ? 0 : despierta[a], y = duerme[g] < 0 ? 1440 : duerme[g];
+            int m = l == null || tv[d] == 0 ? tv[d] : l[d];
+            int[] u = r.isEmpty() ? null : r.get(r.size() - 1);
+            if (u != null && u[2] == x && u[3] == y && u[4] == m) u[1] = d; else r.add(new int[]{d, d, x, y, m});
+        }
+        return r;
+    }
+
     /** Tiempo hasta el próximo bloqueo de lo que está en pantalla. */
     long queda(long pared, String app, boolean youtube) {
         long q = INF;

@@ -59,6 +59,9 @@ final class Equipo {
     /** App vacía que Android TV pone donde falta una pantalla de ajustes. */
     static boolean hueca(String p) { return p != null && p.endsWith("frameworkpackagestubs"); }
 
+    /** 150 es "2 h 30 min": cabe en las tarjetas y se lee igual en los tres idiomas. */
+    static String breve(int min) { return min < 60 ? min + " min" : min / 60 + " h" + (min % 60 == 0 ? "" : " " + min % 60 + " min"); }
+
     /** Minutos sin tocar el control antes de atenuar un bloqueo; 0 es nunca. */
     static final int[] REPOSO = {0, 1, 2, 5, 10};
 

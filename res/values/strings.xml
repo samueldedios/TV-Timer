@@ -4,7 +4,6 @@
     <string name="descripcion">Detects which app is on screen to measure its time, and shows the lock screen when the limit is reached. Data stays on the TV unless you turn on sending to your own server.</string>
     <string name="dur_y">%1$s and %2$s</string>
     <string name="fin_youtube">YouTube time is up</string>
-    <string name="vuelve_en">Come back in %1$s</string>
     <string name="vuelve_hoy">Come back today at %1$s</string>
     <string name="vuelve_manana">Come back tomorrow at %1$s</string>
     <string name="abre_hoy">The TV opens today at %1$s</string>
@@ -228,6 +227,19 @@
     <string name="d_tema">Colors of the app and the lock screens. The bedtime screen is always dark.</string>
     <string name="reposo">Dim the screen when locked</string>
     <string name="reposo_nota">If nobody touches the remote, the lock screen turns black with a faint clock. 5 minutes later it goes fully black. Any button brings it back.</string>
+    <string name="abre_en">Unlocks in %1$s</string>
+    <string name="h_titulo">Allowed hours</string>
+    <string name="h_hoy">Today: %1$s</string>
+    <string name="h_de">%1$s to %2$s</string>
+    <string name="h_desde">From %1$s</string>
+    <string name="h_hasta">Until %1$s</string>
+    <string name="h_todo">All day</string>
+    <string name="h_dias">Every day</string>
+    <string name="h_nada">Not available</string>
+    <string name="h_ciclo">YouTube: %1$s, then a %2$s break</string>
+    <string name="h_visto">Seen today: %1$s of TV</string>
+    <string name="h_encendido">Locked when the TV turned on</string>
+    <string name="h_desde_las">Locked since %1$s</string>
     <string name="tema_hora">By time of day</string>
     <string name="tema_claro">Light</string>
     <string name="tema_oscuro">Dark</string>

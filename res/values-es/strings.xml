@@ -4,7 +4,6 @@
     <string name="descripcion">Detecta qué app está en pantalla para medir su tiempo y muestra la pantalla de bloqueo al llegar al límite. Los datos se quedan en el TV, salvo que actives el envío a tu propio servidor.</string>
     <string name="dur_y">%1$s y %2$s</string>
     <string name="fin_youtube">Se terminó el tiempo de YouTube</string>
-    <string name="vuelve_en">Vuelve en %1$s</string>
     <string name="vuelve_hoy">Vuelve hoy a las %1$s</string>
     <string name="vuelve_manana">Vuelve mañana a las %1$s</string>
     <string name="abre_hoy">El TV abre hoy a las %1$s</string>
@@ -228,6 +227,19 @@
     <string name="d_tema">Colores de la app y de las pantallas de bloqueo. La de dormir es siempre oscura.</string>
     <string name="reposo">Atenuar al estar bloqueado</string>
     <string name="reposo_nota">Si nadie toca el control, el bloqueo queda en negro con la hora tenue. 5 minutos después, negro del todo. Cualquier botón enciende la pantalla.</string>
+    <string name="abre_en">Se desbloquea en %1$s</string>
+    <string name="h_titulo">Horario permitido</string>
+    <string name="h_hoy">Hoy: %1$s</string>
+    <string name="h_de">%1$s a %2$s</string>
+    <string name="h_desde">Desde %1$s</string>
+    <string name="h_hasta">Hasta %1$s</string>
+    <string name="h_todo">Todo el día</string>
+    <string name="h_dias">Todos los días</string>
+    <string name="h_nada">No disponible</string>
+    <string name="h_ciclo">YouTube: %1$s y %2$s de pausa</string>
+    <string name="h_visto">Visto hoy: %1$s de TV</string>
+    <string name="h_encendido">Se bloqueó al encender el TV</string>
+    <string name="h_desde_las">Bloqueado desde las %1$s</string>
     <string name="tema_hora">Según la hora</string>
     <string name="tema_claro">Clara</string>
     <string name="tema_oscuro">Oscura</string>

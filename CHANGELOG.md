@@ -2,13 +2,22 @@
 
 Todas son del 27 de diciembre de 2026 y son versiones de prueba. La **directa** se instala desde el TV; la **completa**, con `adb`.
 
+## 3.11
+
+- La pantalla de bloqueo muestra la cuenta regresiva hasta que se desbloquea, la hora de vuelta, el motivo y el horario permitido de la semana, con el día de hoy resaltado.
+- Sin horarios puestos, muestra lo visto hoy: TV, YouTube y la otra app más usada.
+- Corrige la hora de vuelta cuando un descanso de YouTube termina dentro de la hora de dormir: ahora indica la de la mañana.
+- La pantalla atenuada muestra el icono en negativo, con trazos finos, y el horario de hoy. Ya no cambia el brillo del TV: el negro basta.
+
+APK: [completa](apk/TV-Timer-3.11.apk), [directa](apk/TV-Timer-3.11-directa.apk)
+
 ## 3.10
 
 - Cuida la pantalla durante un bloqueo: a los 2 minutos sin tocar el control queda en negro con la hora tenue, que cambia de lugar cada minuto; 5 minutos después, negro del todo.
 - La edición completa además pone el TV en espera, desde Android 9.
 - Cualquier botón enciende la pantalla. El tiempo se cambia o se quita en **Apariencia > Atenuar al estar bloqueado**.
 
-APK: [completa](apk/TV-Timer-3.10.apk), [directa](apk/TV-Timer-3.10-directa.apk)
+APK: [completa](apk/anteriores/TV-Timer-3.10.apk), [directa](apk/anteriores/TV-Timer-3.10-directa.apk)
 
 ## 3.9
 
