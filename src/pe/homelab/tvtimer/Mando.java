@@ -151,6 +151,13 @@ final class Mando implements Web.Fuente, Ordenes.Aparato, Mandos.Imagenes {
         return control.datos.prefs.getString("webUsuario", Acceso.USUARIO);
     }
 
+    /** Se olvidó la contraseña: se empieza de nuevo, sin tocar las reglas ni el historial. */
+    void reiniciarAcceso() {
+        acceso.reiniciar();
+        control.datos.prefs.edit().remove("webUsuario").apply();
+        Registro.nota("control web: se reinician el usuario y la contraseña");
+    }
+
     @Override
     public void ponerUsuario(String s) {
         String n = NombreRed.limpiar(s, Acceso.USUARIO);

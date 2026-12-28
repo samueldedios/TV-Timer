@@ -398,6 +398,7 @@
         <item>Helmet and knee pads on, let\'s skate!</item>
     </string-array>
     <string-array name="ac_cambios">
+        <item>3.35|Reset the web username and password from the TV.</item>
         <item>3.34|Your own fixed username to sign in to the web control.</item>
         <item>3.33|Suspend button on the lock screen, for as long as you choose. Fixed TV name to open the web control.</item>
         <item>3.32|Permissions show right away whether they are ready or missing.</item>
@@ -481,4 +482,8 @@
     <string name="us_titulo">Web username</string>
     <string name="us_sub">Already filled in when you sign in.</string>
     <string name="us_nota">The web control shows it filled in, and you only type the password.</string>
+    <string name="ol_titulo">I forgot the password</string>
+    <string name="ol_sub">Deletes the web username and password so you can create new ones.</string>
+    <string name="ol_seguro">Are you sure? All sessions will close. Press OK again.</string>
+    <string name="ol_listo">Done. Scan the code and create your username and password.</string>
 </resources>

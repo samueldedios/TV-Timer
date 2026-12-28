@@ -160,6 +160,16 @@ for x in lentas: x.close()
 # Salir
 ok(pide("/api/salir", {}, s2)[0] == 200 and pide("/api/estado", galleta=s2)[0] == 401 and pide("/api/estado", galleta=s1)[0] == 200, "cerrar una sesion")
 ok(pide("/api/salir-todas", {}, s1)[0] == 200 and pide("/api/estado", galleta=s1)[0] == 401, "cerrar todas")
+# Contraseña olvidada: se reinicia desde el TV
+ok(crear("clave-nueva-1", manda("codigo"))[0] == 429, "olvido: tras tres errores hay que esperar")
+cod = manda("olvido"); ses = json.loads(pide("/api/sesion")[2])
+ok(not ses["creada"] and ses["usuario"] == "admin", "olvido: se borran usuario y clave")
+c, cab, _ = crear("clave-que-olvido", cod); s1 = galleta(cab)
+ok(c == 200 and usu("Samuel")[1] == "Samuel", "olvido: con el codigo se crea otra, sin espera")
+cod = manda("olvido")
+ok(pide("/api/estado", galleta=s1)[0] == 401 and json.loads(pide("/api/sesion")[2])["usuario"] == "admin", "olvido: cierra las sesiones")
+ok(pide("/api/entrar", prueba("clave-que-olvido"))[0] == 409 and crear("clave-nueva-1", "AAAAAAAA")[0] == 403, "olvido: la clave vieja no entra y sin el codigo no se crea otra")
+ok(crear("clave-nueva-1", cod)[0] == 200 and pide("/api/entrar", prueba("clave-nueva-1"))[0] == 200, "olvido: la clave nueva entra")
 for _ in range(130): reto()
 ok(pide("/api/sesion")[0] == 200, "pedir muchos retos no lo llena")
 # El cifrado de la página da lo mismo que el de aquí

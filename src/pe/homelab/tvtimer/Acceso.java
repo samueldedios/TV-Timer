@@ -172,6 +172,19 @@ final class Acceso {
         return v != null && t < v ? abrir(t) : null;
     }
 
+    /**
+     * Olvida la contraseña, las sesiones y las esperas por errores. Solo se llama desde el TV,
+     * detrás del PIN; para crear otra hace falta su código.
+     */
+    synchronized void reiniciar() {
+        almacen.escribir("webClave", null);
+        almacen.escribir("webSal", null);
+        quitarCodigo();
+        retos.clear();
+        visitas.clear();
+        cerrarTodas();
+    }
+
     synchronized boolean valida(String sesion, long t) {
         if (sesion == null) return false;
         String k = hex(sha(texto(sesion)));

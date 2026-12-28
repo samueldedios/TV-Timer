@@ -138,6 +138,11 @@ final class Demo implements Web.Fuente, Ordenes.Aparato {
         while (s.hasNextLine()) {
             String l = s.nextLine();
             if (l.equals("codigo")) System.out.println(x.nuevoCodigo(d.reloj()));
+            if (l.equals("olvido")) {
+                x.reiniciar();
+                d.usuario = Acceso.USUARIO;
+                System.out.println(x.nuevoCodigo(d.reloj()));
+            }
             if (l.equals("directa")) d.completa = d.capturas = false;
             if (l.equals("apagado")) d.enUso = false;
             if (l.equals("aceptar")) d.vivo = "si";
@@ -145,7 +150,7 @@ final class Demo implements Web.Fuente, Ordenes.Aparato {
             if (l.equals("negro")) d.negro = true;
             if (l.equals("ciclo")) d.reglas.motor.bloquear(83 * Reglas.MIN);
             if (l.equals("libre")) d.reglas.motor.liberar();
-            if (!l.equals("codigo")) System.out.println("ok");
+            if (!l.equals("codigo") && !l.equals("olvido")) System.out.println("ok");
             System.out.flush();
         }
         w.cerrar();
@@ -258,7 +263,7 @@ final class Demo implements Web.Fuente, Ordenes.Aparato {
     }
 
     public String version() {
-        return "3.34";
+        return "3.35";
     }
 
     public String[] contenido() {
