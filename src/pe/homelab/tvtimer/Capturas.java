@@ -25,8 +25,9 @@ import java.util.concurrent.atomic.AtomicReference;
 
 /**
  * Miniaturas de lo que se ve, solo si un adulto las activa y solo mientras una app reproduce algo.
- * La imagen la da Accesibilidad (edición completa, Android 11) o {@link Espejo}. Si el TV entrega
- * la imagen en negro, como pasa con video protegido, usa la carátula que publica la propia app.
+ * La imagen la da Accesibilidad (edición completa, Android 11), {@link PantallaAdb} o {@link
+ * Espejo}. Si el TV entrega la imagen en negro, como pasa con video protegido, usa la carátula que
+ * publica la propia app.
  */
 final class Capturas {
     private static final int ANCHO = 480, ALTO = 270, OSCURO = 14;
@@ -52,15 +53,17 @@ final class Capturas {
     String ultima = "";
     private byte[] enVivo;
     private long tomadaVivo;
+    private final PantallaAdb depuracion;
 
     Capturas(Control control) {
         this.control = control;
         carpeta = new File(control.contexto.getFilesDir(), "capturas");
+        depuracion = new PantallaAdb(control);
     }
 
     boolean activas() {
         return control.datos.prefs.getBoolean("capturas", false)
-                && (Permisos.completa(control.contexto) || Espejo.vivo());
+                && (Permisos.completa(control.contexto) || puede());
     }
 
     /** Se llama cada segundo mientras algo suena en la app visible. */
@@ -84,16 +87,11 @@ final class Capturas {
 
     /** Hay de dónde sacar la imagen de la pantalla. */
     boolean puede() {
-        return porAccesibilidad() || Espejo.vivo();
+        return porAccesibilidad() || Espejo.vivo() || depuracion.lista();
     }
 
     private static boolean porAccesibilidad() {
         return Build.VERSION.SDK_INT >= 30 && BloqueoService.instancia != null;
-    }
-
-    /** Esta edición, en este Android, necesita el permiso para ver la pantalla. */
-    boolean necesitaEspejo() {
-        return Build.VERSION.SDK_INT < 30 || !Permisos.completa(control.contexto);
     }
 
     /**
@@ -114,7 +112,7 @@ final class Capturas {
                         llego.countDown();
                     }
                 });
-        if (!llego.await(4, TimeUnit.SECONDS) || r.get() == null) return null;
+        if (!llego.await(8, TimeUnit.SECONDS) || r.get() == null) return null;
         tomadaVivo = SystemClock.elapsedRealtime();
         enVivo = negra(r.get()) ? new byte[0] : webp(r.get(), 55);
         return enVivo;
@@ -122,7 +120,12 @@ final class Capturas {
 
     private void pedir(final Receptor receptor) {
         if (!porAccesibilidad()) {
-            if (!Espejo.pedir(receptor)) receptor.imagen(null);
+            if (Espejo.pedir(receptor)) return;
+            if (depuracion.lista()) {
+                depuracion.pedir(receptor);
+            } else {
+                receptor.imagen(null);
+            }
             return;
         }
         try {

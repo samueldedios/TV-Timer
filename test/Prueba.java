@@ -721,6 +721,42 @@ public class Prueba {
                         && Equipo.callar(9000, false, true, true)
                                 == Equipo.PAUSAR + Equipo.SILENCIAR,
                 "sonido: si nada lo para, se silencia el TV");
+        for (int conColor = 0; conColor < 2; conColor++) {
+            // 960 x 542: cada bloque de 2 x 2 tiene un color; la mitad inferior es azul.
+            java.nio.ByteBuffer bb =
+                    java.nio.ByteBuffer.allocate(12 + 4 * conColor + 960 * 542 * 4)
+                            .order(java.nio.ByteOrder.LITTLE_ENDIAN);
+            bb.putInt(960).putInt(542).putInt(1);
+            if (conColor == 1) bb.putInt(0);
+            for (int yy = 0; yy < 542; yy++) {
+                for (int xx = 0; xx < 960; xx++) {
+                    bb.put((byte) (yy < 271 ? 250 : 0)).put((byte) (xx % 2 * 100));
+                    bb.put((byte) (yy < 271 ? 0 : 200)).put((byte) 0);
+                }
+            }
+            Cuadro cu = new Cuadro(conColor == 1);
+            byte[] bytesPantalla = bb.array();
+            boolean antesDelFin = false;
+            for (int trozo = 0; trozo < bytesPantalla.length; trozo += 4099) {
+                antesDelFin = cu.completo();
+                cu.recibir(
+                        java.util.Arrays.copyOfRange(
+                                bytesPantalla,
+                                trozo,
+                                Math.min(bytesPantalla.length, trozo + 4099)));
+            }
+            ok(
+                    !antesDelFin
+                            && cu.completo()
+                            && cu.ancho == 480
+                            && cu.alto == 271
+                            && cu.puntos[0] == 0xFFFA3200
+                            && cu.puntos[480 * 271 - 1] == 0xFF0032C8,
+                    "pantalla: reduce la imagen por trozos, cabecera " + (12 + 4 * conColor));
+        }
+        Cuadro malo = new Cuadro(true);
+        malo.recibir("WARNING: esto no es una imagen, es un texto".getBytes());
+        ok(!malo.completo(), "pantalla: un mensaje de error no pasa por imagen");
         ok(
                 Equipo.esClaro(0, 360, 360, 1080)
                         && !Equipo.esClaro(0, 359, 360, 1080)

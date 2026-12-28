@@ -52,18 +52,21 @@ class TV(threading.Thread):
             k, a, b, d = self.lee(c)
             if k != b"OPEN": continue
             self.manda(c, b"OKAY", 9, a)
-            for t in ([b"AUTO_START: ", b"allow\n"] if b"appops" in d else [b"x" * 4000] * 5):
+            for t in ([b"AUTO_START: ", b"allow\n"] if b"appops" in d else [b"i" * 262144] * 32 if d.startswith(b"exec:screencap") else [b"x" * 4000] * 5):
                 self.manda(c, b"WRTE", 9, a, t); r = self.lee(c); assert r[0] == b"OKAY"
             self.manda(c, b"CLSE", 9, a)
 
 
-def corre(puerto, clave): return subprocess.run(["java", "-cp", R / "build/adb", "pe.homelab.tvtimer.PruebaAdb", str(puerto), clave], capture_output=True, text=True).stdout.split("\n")[:-1]
+def corre(puerto, clave, *mas): return subprocess.run(["java", "-cp", R / "build/adb", "pe.homelab.tvtimer.PruebaAdb", str(puerto), clave, *mas], capture_output=True, text=True).stdout.split("\n")[:-1]
 
 
 with tempfile.TemporaryDirectory() as t:
     k = t + "/clave"; tv = TV()
     for _ in range(2): assert corre(tv.puerto, k) == ["AUTO_START: allow", "20000"], corre(tv.puerto, k)
     assert tv.pedidos == 1, "la segunda vez no debe volver a preguntar"
+    assert corre(tv.puerto, k, "ver") == [f"imagen {262144 * 32}"] and tv.pedidos == 1, "la pantalla llega entera"
+    otro = TV()
+    assert corre(otro.puerto, k, "ver") == ["SinPermiso"] and otro.pedidos == 0, "sin permiso previo no debe mostrar el aviso"
     assert corre(TV(acepta=False).puerto, k)[0].startswith("SinPermiso")
     assert corre(TV(tls=True).puerto, k)[0].startswith("SinConexion")
     assert corre(1, k)[0].startswith("SinConexion")

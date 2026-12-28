@@ -2,6 +2,15 @@
 
 Son del 27 y 28 de diciembre de 2026 y son versiones de prueba. La **directa** se instala desde el TV; la **completa**, con `adb`.
 
+## 3.29
+
+- **La vista en vivo ya no muestra el aviso de grabación de Android.** En la edición directa, la imagen sale por la depuración del propio TV, con el permiso que se acepta una sola vez en **Dar permisos con un botón**. Si ese permiso falta, la app no muestra ningún aviso: la web dice cómo darlo.
+- El aviso de Android queda como segunda opción, para quien prefiera apagar la depuración.
+- Las capturas por minuto usan la misma vía.
+- En **Historial**, un botón activa las capturas ahí mismo, en lugar de un texto que mandaba a Reglas.
+
+APK: [completa](apk/TV-Timer-3.29.apk), [directa](apk/TV-Timer-3.29-directa.apk)
+
 ## 3.28
 
 - **Corregido: YouTube podía seguir sonando detrás del bloqueo.** La app solo le pedía que se pausara, y algunos TV ignoran esa orden. Ahora, segundo y medio después de bloquear, pone una pantalla propia delante, y Android detiene el video.
@@ -9,7 +18,7 @@ Son del 27 y 28 de diciembre de 2026 y son versiones de prueba. La **directa** s
 - Vale para el descanso, el límite de una app, la hora de dormir y el bloqueo de un adulto. También se revisa al encender el TV.
 - Al redibujar el bloqueo ya no se suelta el audio, lo que podía reanudar el video.
 
-APK: [completa](apk/TV-Timer-3.28.apk), [directa](apk/TV-Timer-3.28-directa.apk)
+APK: [completa](apk/anteriores/TV-Timer-3.28.apk), [directa](apk/anteriores/TV-Timer-3.28-directa.apk)
 
 ## 3.27
 

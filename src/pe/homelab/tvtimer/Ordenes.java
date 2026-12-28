@@ -45,6 +45,9 @@ final class Ordenes {
 
         void ponerVivo(boolean x);
 
+        /** Muestra en el TV el aviso de Android para ver la pantalla. */
+        void pedirAviso();
+
         boolean puedeCapturas();
 
         String version();
@@ -187,7 +190,9 @@ final class Ordenes {
             } else if (que.equals("capturar")) {
                 if (!tv.capturas() || !tv.capturar()) throw new Mal("sin_captura");
             } else if (que.equals("vivo")) {
+                boolean aviso = o.has("aviso") && o.getBoolean("aviso");
                 tv.ponerVivo(o.getBoolean("activo"));
+                if (aviso) tv.pedirAviso();
             } else if (que.equals("apagar")) {
                 if (!tv.completa() || !tv.apagar()) throw new Mal("sin_apagar");
             } else if (que.equals("borrarHistorial")) {

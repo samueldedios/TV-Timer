@@ -226,13 +226,13 @@ function pintarAhora(v) {
   } else if (captura) {
     const cual = foto('/api/captura?id=' + s.foto, {class: 'toda'});
     vidrio.append(cual, el('time', {}, hora(s.foto * 1000)));
-  } else vidrio.append(...(s.app && s.vivo !== 'permiso' ? [deApp(s.app, 'icono'), el('p', {}, s.nombre)] : []));
+  } else vidrio.append(...(s.app && s.vivo !== 'permiso' && s.vivo !== 'adb' ? [deApp(s.app, 'icono'), el('p', {}, s.nombre)] : []));
   if (libre && s.enUso && !(vivo && enVivo.img)) {
-    if (s.vivo === 'no') vidrio.append(el('button.boton', {onclick: async ev => { if (await ordenar({que: 'vivo', activo: true}, t('v_pedido'), ev.currentTarget)) enVivo.falla = ''; }}, t('v_ver')));
+    if (s.vivo === 'no') vidrio.append(el('button.boton', {onclick: async ev => { if (await ordenar({que: 'vivo', activo: true}, t('v_cargando'), ev.currentTarget)) enVivo.falla = ''; }}, t('v_ver')));
     else {
-      const m = s.vivo === 'permiso' ? 'v_permiso' : s.vivo === 'adb' ? 'v_adb' : enVivo.falla === 'vivo_negro' ? 'v_negro' : 'v_cargando';
+      const m = s.vivo === 'permiso' || s.vivo === 'adb' ? 'v_permiso' : enVivo.falla === 'vivo_negro' ? 'v_negro' : 'v_cargando';
       vidrio.append(el('p.dice', {}, t(m)));
-      if (s.vivo === 'permiso') vidrio.append(el('button.boton', {onclick: ev => ordenar({que: 'vivo', activo: true}, t('v_pedido'), ev.currentTarget)}, t('v_otra')));
+      if (s.vivo === 'permiso') vidrio.append(el('button.boton', {onclick: ev => ordenar({que: 'vivo', activo: true, aviso: true}, t('v_pedido'), ev.currentTarget)}, t('v_otra')));
     }
   }
 
@@ -388,7 +388,12 @@ async function verHistorial(v) {
   const elige = el('select', {'aria-label': t('dia'), onchange: ev => abrir(+ev.target.value)}, Array.from({length: 31}, (_, i) => el('option', {value: hoy - i, selected: hoy - i === d}, nombreDia(hoy - i))));
   const cab = el('div.dias', {}, el('button', {'aria-label': t('anterior'), disabled: d <= hoy - 30, onclick: () => abrir(d - 1)}, '‹'), elige, el('button', {'aria-label': t('siguiente'), disabled: d >= hoy, onclick: () => abrir(d + 1)}, '›'));
   const usos = r.tramos.filter(x => x.tipo === 'u'), total = usos.reduce((a, x) => a + x.hasta - x.desde, 0);
-  const nota = !estado.capturas && el('p.nota', {}, t('sin_capturas'));
+  const nota = !estado.capturas && el('div.nota', {}, el('p', {}, t('sin_capturas')), el('button.boton', {onclick: async ev => {
+    // Las capturas salen de la misma imagen que la vista en vivo.
+    const b = ev.currentTarget;
+    if (estado.vivo === 'no' && !await ordenar({que: 'vivo', activo: true}, t('v_cargando'), b)) return;
+    if (await ordenar({que: 'ajustes', capturas: true}, t('capturas_si'), b)) { await refrescar(); abrir(d); }
+  }}, t('activar_capturas')));
   if (!r.tramos.length) { v.replaceChildren(cab, el('p', {}, t('vacio')), nota || ''); return; }
 
   // El día empieza a las 4:00 (o la hora elegida en el TV), no a medianoche.

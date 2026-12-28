@@ -398,6 +398,7 @@
         <item>Capacete e joelheiras: vamos patinar!</item>
     </string-array>
     <string-array name="ac_cambios">
+        <item>3.29|Visão ao vivo sem o aviso do Android.</item>
         <item>3.28|Corrigido: o YouTube podia continuar tocando atrás do bloqueio.</item>
         <item>3.27|Uma captura por minuto no histórico. Botão do PIN em vermelho. Reiniciar a TV pela web. Hora de dormir por dia.</item>
         <item>3.26|A tela da TV ao vivo no controle web, também na edição direta.</item>
@@ -439,10 +440,10 @@
     <string name="w_aviso">Esta TV guarda títulos e capturas para os pais</string>
     <string name="v_titulo">Ver a tela ao vivo</string>
     <string name="v_sub">A página web mostra o que está na TV. Não é guardado. Quem assiste é avisado.</string>
-    <string name="v_permitir">Permitir nesta TV</string>
-    <string name="v_permitir_sub">Falta aceitar o aviso do Android. Ele pergunta a cada vez que a TV liga.</string>
-    <string name="v_siempre">Não perguntar mais</string>
-    <string name="v_siempre_sub">Dar permissões com um botão também guarda esta.</string>
+    <string name="v_permitir">Usar o aviso do Android</string>
+    <string name="v_permitir_sub">O Android vai perguntar a cada vez que a TV ligar.</string>
+    <string name="v_siempre">Dar a permissão uma só vez</string>
+    <string name="v_siempre_sub">Com «Dar permissões com um botão». Não pergunta de novo.</string>
     <string name="v_aviso">Um adulto está vendo esta tela</string>
     <string name="v_notificacion">Visão ao vivo pronta para o controle web</string>
 </resources>

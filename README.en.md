@@ -8,7 +8,7 @@
 
 You set the rule once and the TV keeps it: it warns before time runs out, shows a "Come back in 2 hours" screen, and unlocks only with your PIN. For Android TV and Google TV. No account and no ads. Data stays on the TV unless you turn on sending to your own server.
 
-> Version 3.28, in testing. On a TCL with Google TV, installation, the lock and the dimmed screen have been seen working. Automatic startup also works on that TV and the lock stays on; a power cut is still untested. Other models are untested. The time rules have automated tests. What each version added: [CHANGELOG.md](CHANGELOG.md) (in Spanish).
+> Version 3.29, in testing. On a TCL with Google TV, installation, the lock and the dimmed screen have been seen working. Automatic startup also works on that TV and the lock stays on; a power cut is still untested. Other models are untested. The time rules have automated tests. What each version added: [CHANGELOG.md](CHANGELOG.md) (in Spanish).
 
 ## Screens for children
 
@@ -66,7 +66,7 @@ Manage it from a phone or PC without touching the TV or installing anything: the
 - **History:** each day on a timeline, with what was watched, when, and the locks. Kept on the TV for 31 days, starting when you install 3.25.
 - **Rules:** TV time, YouTube sessions, bedtime, limit per app and Shorts.
 
-**Live.** Press **View live**: the image changes every second and a half, without sound, and is not saved. The TV tells whoever is watching. In the direct edition, Android asks you to accept it with the remote each time the TV turns on; to stop that, use **Web control > Stop asking**. The full edition, with Android 11 or later, does not need it. Some apps, such as movie services, do not allow copying their video and appear black.
+**Live.** Press **View live**: the image changes every second and a half, without sound, and is not saved. The TV tells whoever is watching. In the direct edition, permission is given only once with **Permissions and PIN > Grant permissions with one button**, without Android's recording notice: the image comes through the TV's own debugging, which must stay on. You can also use the Android notice, but it repeats each time the TV turns on. The full edition, with Android 11 or later, does not need it. Some apps, such as movie services, do not allow copying their video and appear black.
 
 **Titles and captures.** Optional and off by default. They save the title, the channel and a WebP thumbnail **every minute**, only while an app is playing something. They take about 1 MB per hour of video and 150 MB at most: after that, the oldest are deleted. If the TV has less than 200 MB free, none are saved. When the TV turns on, a notice tells whoever is watching. Titles need the **full edition**; captures also work in the direct one with live view on. If the TV returns a black video, the artwork published by the app is used. To move from the direct to the full edition without losing your settings, run `configurar-tv` on top.
 
@@ -104,7 +104,7 @@ Manage it from a phone or PC without touching the TV or installing anything: the
 
 ## Download
 
-| | [Direct](https://github.com/samueldedios/TV-Timer/raw/main/apk/TV-Timer-3.28-directa.apk) | [Full](https://github.com/samueldedios/TV-Timer/raw/main/apk/TV-Timer-3.28.apk) |
+| | [Direct](https://github.com/samueldedios/TV-Timer/raw/main/apk/TV-Timer-3.29-directa.apk) | [Full](https://github.com/samueldedios/TV-Timer/raw/main/apk/TV-Timer-3.29.apk) |
 |---|---|---|
 | Installation | On the TV, no computer | With a computer and `adb` |
 | Limits, bedtime, sessions, PIN and extra time | Yes | Yes |
@@ -123,7 +123,7 @@ The app used to be called Pausa TV. Since 3.0 it has a new identifier and signat
 
 ## Set up the direct edition
 
-1. On the TV, open `TV-Timer-3.28-directa.apk` with a file manager.
+1. On the TV, open `TV-Timer-3.29-directa.apk` with a file manager.
 2. Open TV Timer, create the PIN and go to **Permissions and PIN**.
 3. Turn on **Display over other apps** and **Usage access**. Also turn on **Keep running in the background** if your TV allows it. On Android 15 or later, if they are blocked, open Settings > Apps > TV Timer and choose **Allow restricted settings**; if the TV does not offer it, use `configurar-tv`. The menu should say "Protection is on".
    Or let the app do it: **Grant permissions with one button** grants all three and checks them.

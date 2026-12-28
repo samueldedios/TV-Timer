@@ -398,6 +398,7 @@
         <item>Helmet and knee pads on, let\'s skate!</item>
     </string-array>
     <string-array name="ac_cambios">
+        <item>3.29|Live view without the Android notice.</item>
         <item>3.28|Fixed: YouTube could keep playing sound behind the lock.</item>
         <item>3.27|One capture per minute in the history. Red PIN button. Restart the TV from the web. Bedtime by day.</item>
         <item>3.26|The TV screen live in web control, also in the direct edition.</item>
@@ -439,10 +440,10 @@
     <string name="w_aviso">This TV saves titles and captures for the parents</string>
     <string name="v_titulo">View the screen live</string>
     <string name="v_sub">The web page shows what is on the TV. It is not saved. Viewers are told.</string>
-    <string name="v_permitir">Allow on this TV</string>
-    <string name="v_permitir_sub">Android\'s notice still has to be accepted. It asks each time the TV turns on.</string>
-    <string name="v_siempre">Stop asking</string>
-    <string name="v_siempre_sub">Grant permissions with one button also saves this one.</string>
+    <string name="v_permitir">Use the Android notice</string>
+    <string name="v_permitir_sub">Android will ask each time the TV turns on.</string>
+    <string name="v_siempre">Grant it only once</string>
+    <string name="v_siempre_sub">With "Grant permissions with one button". It does not ask again.</string>
     <string name="v_aviso">An adult is viewing this screen</string>
     <string name="v_notificacion">Live view ready for web control</string>
 </resources>
