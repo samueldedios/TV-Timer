@@ -2,12 +2,19 @@
 
 Son del 27 y 28 de diciembre de 2026 y son versiones de prueba. La **directa** se instala desde el TV; la **completa**, con `adb`.
 
+## 3.35
+
+- **Olvidé la contraseña:** en el TV, dentro de **Control web** y detrás del PIN, un botón borra el usuario y la contraseña de la web y muestra el código para crear otros. Pide OK dos veces.
+- Cierra todas las sesiones y quita la espera de 5 minutos por errores. Las reglas, el historial y el nombre del TV se conservan.
+
+APK: [completa](apk/TV-Timer-3.35.apk), [directa](apk/TV-Timer-3.35-directa.apk)
+
 ## 3.34
 
 - **Usuario del control web:** se elige al crear la contraseña y se cambia en **Reglas** o en el TV, en **Control web > Usuario de la web**. Queda guardado en el TV y aparece ya escrito al entrar, así que solo se pone la contraseña. Al inicio es `admin`.
 - Cambiarlo no cierra las sesiones ni cambia la contraseña.
 
-APK: [completa](apk/TV-Timer-3.34.apk), [directa](apk/TV-Timer-3.34-directa.apk)
+APK: [completa](apk/anteriores/TV-Timer-3.34.apk), [directa](apk/anteriores/TV-Timer-3.34-directa.apk)
 
 ## 3.33
 

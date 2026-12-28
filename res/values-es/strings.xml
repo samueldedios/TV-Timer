@@ -398,6 +398,7 @@
         <item>Con casco y rodilleras, ¡a patinar!</item>
     </string-array>
     <string-array name="ac_cambios">
+        <item>3.35|Reiniciar desde el TV el usuario y la contraseña de la web.</item>
         <item>3.34|Usuario propio y fijo para entrar al control web.</item>
         <item>3.33|Botón Suspender en el bloqueo, con el tiempo que elijas. Nombre fijo del TV para abrir el control web.</item>
         <item>3.32|Los permisos muestran al momento si están listos o faltan.</item>
@@ -481,4 +482,8 @@
     <string name="us_titulo">Usuario de la web</string>
     <string name="us_sub">Aparece fijo al entrar.</string>
     <string name="us_nota">El control web lo muestra ya escrito y tú solo pones la contraseña.</string>
+    <string name="ol_titulo">Olvidé la contraseña</string>
+    <string name="ol_sub">Borra el usuario y la contraseña de la web para crear otros.</string>
+    <string name="ol_seguro">¿Seguro? Se cierran todas las sesiones. Pulsa OK otra vez.</string>
+    <string name="ol_listo">Listo. Escanea el código y crea tu usuario y contraseña.</string>
 </resources>

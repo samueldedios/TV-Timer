@@ -90,6 +90,7 @@ final class PantallaWeb extends Pantalla {
                         })
                 .sub(t(R.string.us_sub))
                 .valor(x.usuario());
+        if (x.activo() && x.acceso.configurado()) ponerOlvido(v, x);
         ponerVivo(v, x);
         final boolean cap = control.datos.prefs.getBoolean("capturas", false);
         if (x.puedeCapturas()) {
@@ -173,6 +174,31 @@ final class PantallaWeb extends Pantalla {
                             })
                     .sub(NombreRed.enRed(s) + ".local");
         }
+    }
+
+    /** Borra el usuario y la contraseña. Pide OK dos veces y deja a la vista el código nuevo. */
+    private void ponerOlvido(LinearLayout v, final Mando x) {
+        final Ui.Fila[] f = new Ui.Fila[1];
+        f[0] =
+                fila(
+                        v,
+                        t(R.string.ol_titulo),
+                        new AlPulsar() {
+                            private boolean seguro;
+
+                            void pulsar() {
+                                if (!seguro) {
+                                    seguro = true;
+                                    f[0].sub(t(R.string.ol_seguro));
+                                    return;
+                                }
+                                dejarDeVincular();
+                                x.reiniciarAcceso();
+                                avisar(t(R.string.ol_listo));
+                                web();
+                            }
+                        });
+        f[0].sub(t(R.string.ol_sub));
     }
 
     private void usuario() {
