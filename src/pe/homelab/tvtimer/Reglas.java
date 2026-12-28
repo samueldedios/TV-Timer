@@ -146,6 +146,12 @@ final class Reglas {
         return recibido == actual ? 1 : actual == base || encendido < 3 * MIN ? 0 : 2;
     }
 
+    /**
+     * Si la app estuvo cerrada más de dos minutos sin que el TV se reiniciara, no pudo ver el apagado con el control:
+     * se trata como un encendido. latido es el último momento en que estuvo activa.
+     */
+    static boolean trasCorte(int modo, long latido, long ahora) { return modo == 2 && latido >= 0 && ahora - latido > 2 * MIN; }
+
     /** Deja el TV bloqueado hasta que un adulto ingrese el PIN. */
     void bloquearAlEncender() { unaMas = 0; manual = true; }
 

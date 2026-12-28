@@ -589,7 +589,7 @@ public class MainActivity extends Activity {
         if (!completa && android.os.Build.VERSION.SDK_INT >= 23)
             permiso(v, t(R.string.p_bateria), Permisos.sinAhorro(this), "android.settings.IGNORE_BATTERY_OPTIMIZATION_SETTINGS");
         int ini = control.inicio();
-        fila(v, t(R.string.p_inicio), new Al() { void pulsar() { inicioSolo(); } }).encendido(ini == 1, ini == 0 ? t(R.string.sin_comprobar) : siNo(ini == 1));
+        fila(v, t(R.string.p_inicio), new Al() { void pulsar() { inicioSolo(); } }).encendido(ini == 1 || ini == 3, ini == 0 ? t(R.string.sin_comprobar) : ini == 3 ? t(R.string.inicio_otra) : siNo(ini == 1));
         if (completa) {
             permiso(v, t(R.string.p_notif), Permisos.avisos(this), "android.settings.ACTION_NOTIFICATION_LISTENER_SETTINGS");
             final boolean admin = Permisos.admin(this);
@@ -615,7 +615,7 @@ public class MainActivity extends Activity {
         final android.content.Intent tcl = Permisos.guardiaTcl(this);
         LinearLayout v = base("inicio", t(R.string.p_inicio), t(R.string.inicio_1), new Runnable() { @Override public void run() { permisos(); } });
         nota(v, t(tcl != null ? R.string.inicio_tcl : R.string.inicio_otro), Ui.TEXTO);
-        nota(v, t(R.string.inicio_prueba), Ui.SUAVE);
+        nota(v, t(R.string.inicio_prueba) + "\n\n" + t(R.string.inicio_alt), Ui.SUAVE);
         if (tcl != null) fila(v, t(R.string.inicio_abrir), new Al() { void pulsar() { abrir(tcl); } });
         fila(v, t(R.string.inicio_ajustes), new Al() { void pulsar() {
             abrir(new Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS).setData(android.net.Uri.parse("package:" + getPackageName())));

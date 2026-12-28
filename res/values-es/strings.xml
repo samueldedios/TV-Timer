@@ -180,6 +180,8 @@
     <string name="inicio_ajustes">Abrir ajustes de TV Timer</string>
     <string name="mas_usadas">Más usadas hoy</string>
     <string name="intentos_quedan">Intentos antes de una espera: %1$d</string>
+    <string name="inicio_otra">Por otra vía</string>
+    <string name="inicio_alt">Para que el bloqueo salga al instante, activa en el TV Ajustes > Sistema > Energía > Inicio rápido (Quick start).\n\nSi nada de esto alcanza, un servidor en casa puede abrir TV Timer al encender el TV: mira el README.</string>
     <plurals name="con_limite">
         <item quantity="one">%d con límite</item>
         <item quantity="other">%d con límite</item>

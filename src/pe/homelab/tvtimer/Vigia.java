@@ -26,13 +26,22 @@ public class Vigia extends Service implements Anfitrion {
     static boolean vivo;
     private boolean iniciado, falta;
 
-    static void iniciar(Context c) {
+    static void iniciar(Context c) { iniciar(c, true); }
+
+    /** conPantalla: si Android niega el servicio en segundo plano, lo intenta desde una pantalla invisible. */
+    static void iniciar(Context c, boolean conPantalla) {
         Intent i = new Intent(c, Vigia.class);
         try {
             // startForegroundService existe desde Android 8; el proyecto compila con la API 23.
             if (Build.VERSION.SDK_INT >= 26) Context.class.getMethod("startForegroundService", Intent.class).invoke(c, i);
             else c.startService(i);
-        } catch (Exception e) { Log.e("TVTimer", "vigia", e); }
+        } catch (Exception e) {
+            Log.e("TVTimer", "vigia", e);
+            // Con "Mostrar sobre otras apps", Android sí permite abrir una pantalla propia en segundo plano.
+            if (conPantalla && Permisos.superponer(c)) try {
+                c.startActivity(new Intent(c, Iniciar.class).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_NO_ANIMATION));
+            } catch (RuntimeException x) { Log.e("TVTimer", "iniciar", x); }
+        }
     }
 
     private final Runnable ciclo = new Runnable() {
@@ -91,6 +100,7 @@ public class Vigia extends Service implements Anfitrion {
     @Override public void onCreate() {
         super.onCreate();
         control = Control.de(this);
+        Repaso.programar(this);
         // Cada 15 minutos comprueba que el servicio siga vivo, por si el sistema lo cerró.
         ((android.app.AlarmManager) getSystemService(ALARM_SERVICE)).setInexactRepeating(android.app.AlarmManager.ELAPSED_REALTIME,
                 SystemClock.elapsedRealtime() + 900000, 900000, android.app.PendingIntent.getBroadcast(this, 1, new Intent(this, Arranque.class),

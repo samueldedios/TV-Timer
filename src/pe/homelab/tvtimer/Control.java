@@ -83,7 +83,7 @@ final class Control {
     private int tipo, tipoCapa, opcion;
     private long ultimaTecla;
     final Intentos intentos = new Intentos();
-    private boolean pinMal, protector;
+    private boolean pinMal, protector, vioApagado;
     /** El bloqueo manual vigente es el del encendido: muestra el PIN ya abierto. */
     private boolean encendido;
 
@@ -108,15 +108,28 @@ final class Control {
         IntentFilter f = new IntentFilter(Intent.ACTION_DREAMING_STARTED);
         f.addAction(Intent.ACTION_DREAMING_STOPPED);
         f.addAction(Intent.ACTION_SCREEN_OFF);
+        f.addAction(Intent.ACTION_SCREEN_ON);
         c.registerReceiver(new BroadcastReceiver() {
             @Override public void onReceive(Context x, Intent i) {
                 protector = Intent.ACTION_DREAMING_STARTED.equals(i.getAction());
                 // Se bloquea al apagar, no al encender, para que la pantalla ya esté puesta cuando el TV despierte.
-                if (Intent.ACTION_SCREEN_OFF.equals(i.getAction()) && alEncender() == 2) bloquearEncendido();
+                boolean apaga = Intent.ACTION_SCREEN_OFF.equals(i.getAction()), prende = Intent.ACTION_SCREEN_ON.equals(i.getAction());
+                // Si la app empezó con la pantalla apagada, no vio el apagado y se bloquea al encender.
+                if (alEncender() == 2 && (apaga || (prende && !vioApagado))) bloquearEncendido();
+                if (apaga || prende) vioApagado = apaga;
             }
         }, f);
         encendido = reglas.manual && datos.p.getBoolean("encendido", false);
+        long latido = datos.p.getLong("latido", -1), e = SystemClock.elapsedRealtime();
         if (Build.VERSION.SDK_INT >= 24) arranque();
+        if (Reglas.trasCorte(alEncender(), latido, e)) bloquearEncendido();
+    }
+
+    /** La app se inició por el repaso o por la red, no por el aviso de encendido del TV. */
+    static void otraVia(Context c) {
+        boolean nueva = !Vigia.vivo;
+        Control k = de(c);
+        if (nueva && Build.VERSION.SDK_INT >= 24) k.datos.p.edit().putInt("inicioOtro", k.numero()).apply();
     }
 
     static boolean esYoutube(String p) {
@@ -159,7 +172,9 @@ final class Control {
     }
 
     int inicio() {
-        return Build.VERSION.SDK_INT < 24 ? 0 : Reglas.inicio(datos.p.getInt("inicioBase", numero()), datos.p.getInt("inicioAviso", -1), numero(), SystemClock.elapsedRealtime());
+        if (Build.VERSION.SDK_INT < 24) return 0;
+        if (datos.p.getInt("inicioAviso", -1) != numero() && datos.p.getInt("inicioOtro", -1) == numero() && datos.p.getInt("inicioBase", -1) != numero()) return 3;
+        return Reglas.inicio(datos.p.getInt("inicioBase", numero()), datos.p.getInt("inicioAviso", -1), numero(), SystemClock.elapsedRealtime());
     }
 
     /** Se llama al crear el proceso y al recibir el aviso de arranque; solo actúa una vez por arranque. */
@@ -184,7 +199,7 @@ final class Control {
     }
 
     boolean cubierto() { return capa != null; }
-    void guardar() { datos.p.edit().putLong("desfase", reloj.desfase).apply(); datos.guardar(reglas); }
+    void guardar() { datos.p.edit().putLong("desfase", reloj.desfase).putLong("latido", SystemClock.elapsedRealtime()).apply(); datos.guardar(reglas); }
 
     void paso(Anfitrion a, String actual) {
         n++;

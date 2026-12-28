@@ -16,5 +16,26 @@ services:
     logging:
       driver: json-file
       options: { max-size: 5m, max-file: "3" }
+  # Opcional: abre TV Timer al encender el TV. Se activa con COMPOSE_PROFILES=encendido en .env
+  encendido:
+    build: .
+    profiles: [encendido]
+    restart: unless-stopped
+    env_file: .env
+    entrypoint: [python, -m, tvtimer.encendido]
+    command: [vigilar]
+    healthcheck: { disable: true }
+    volumes:
+      - encendido:/datos
+    read_only: true
+    tmpfs: [/tmp]
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    mem_limit: 128m
+    pids_limit: 64
+    logging:
+      driver: json-file
+      options: { max-size: 5m, max-file: "3" }
 volumes:
   datos:
+  encendido:

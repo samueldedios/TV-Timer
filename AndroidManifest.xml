@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <manifest xmlns:android="http://schemas.android.com/apk/res/android"
-    package="pe.homelab.tvtimer" android:versionCode="17" android:versionName="3.0">
+    package="pe.homelab.tvtimer" android:versionCode="18" android:versionName="3.1">
     <uses-sdk android:minSdkVersion="22" android:targetSdkVersion="36" />
     <uses-permission android:name="android.permission.INTERNET" />
     <uses-permission android:name="android.permission.SYSTEM_ALERT_WINDOW" />
@@ -45,6 +45,16 @@
             <meta-data android:name="android.accessibilityservice" android:resource="@xml/accesibilidad" />
         </service>
         <!--/completa-->
+        <activity android:name=".Iniciar" android:exported="true" android:excludeFromRecents="true" android:noHistory="true"
+            android:taskAffinity="" android:launchMode="singleInstance" android:theme="@android:style/Theme.Translucent.NoTitleBar">
+            <intent-filter>
+                <action android:name="android.intent.action.VIEW" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <category android:name="android.intent.category.BROWSABLE" />
+                <data android:scheme="tvtimer" android:host="iniciar" />
+            </intent-filter>
+        </activity>
+        <service android:name=".Repaso" android:exported="false" android:permission="android.permission.BIND_JOB_SERVICE" />
         <!-- "dataSync" es un marcador: parche_manifiesto.py lo cambia por specialUse (API 34) al compilar -->
         <service android:name=".Vigia" android:exported="false" android:foregroundServiceType="dataSync">
             <property android:name="android.app.PROPERTY_SPECIAL_USE_FGS_SUBTYPE"
@@ -56,8 +66,11 @@
             <intent-filter><action android:name="android.service.notification.NotificationListenerService" /></intent-filter>
         </service>
         <!--/completa-->
+        <receiver android:name=".Temprano" android:exported="false" android:directBootAware="true">
+            <intent-filter android:priority="999"><action android:name="android.intent.action.LOCKED_BOOT_COMPLETED" /></intent-filter>
+        </receiver>
         <receiver android:name=".Arranque" android:exported="false">
-            <intent-filter>
+            <intent-filter android:priority="999">
                 <action android:name="android.intent.action.BOOT_COMPLETED" />
                 <action android:name="android.intent.action.MY_PACKAGE_REPLACED" />
             </intent-filter>

@@ -2,6 +2,15 @@
 
 Todas son del 27 de diciembre de 2026 y son versiones de prueba. La **directa** se instala desde el TV; la **completa**, con `adb`.
 
+## 3.1
+
+- Arranque más rápido: usa el primer aviso de Android al encender y, si el TV cerró la app, pide el PIN al volver.
+- Si Android niega el servicio en segundo plano, lo inicia desde una pantalla invisible.
+- Repaso cada 15 minutos que se conserva al reiniciar, como respaldo.
+- Servidor: contenedor opcional que abre TV Timer cuando el TV se enciende, sin `adb`, y ejemplo para Home Assistant.
+
+APK: [completa](apk/TV-Timer-3.1.apk), [directa](apk/TV-Timer-3.1-directa.apk)
+
 ## 3.0
 
 - La app pasa a llamarse TV Timer en todo el proyecto, con identificador `pe.homelab.tvtimer` y firma nueva. **No se instala encima de la 2.x:** desinstala Pausa TV primero.
@@ -9,7 +18,7 @@ Todas son del 27 de diciembre de 2026 y son versiones de prueba. La **directa** 
 - Casilla activa del PIN en amarillo, legible con brillo alto.
 - Servidor: variables `TVTIMER_`, métricas `tvtimer_` y servicio `tv-timer`. Hay que crear de nuevo el `.env`.
 
-APK: [completa](apk/TV-Timer-3.0.apk), [directa](apk/TV-Timer-3.0-directa.apk)
+APK: [completa](apk/anteriores/TV-Timer-3.0.apk), [directa](apk/anteriores/TV-Timer-3.0-directa.apk)
 
 ## 2.14
 
