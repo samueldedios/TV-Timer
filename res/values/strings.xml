@@ -194,6 +194,11 @@
     <string name="adb_negado">The TV prompt was not accepted. Try again.</string>
     <string name="adb_listo">Permission granted. Now turn debugging off, unplug the TV for 10 seconds and check.</string>
     <string name="adb_sin">Connected, but this TV does not have that permission. The other permissions were granted.</string>
+    <string name="hereda_yt">Uses the YouTube limit and adds to its time. If you change it, it gets its own.</string>
+    <string name="juntas_yt">Include SmartTube and TizenTube</string>
+    <string name="juntas_yt_sub">They share this limit and its time. Kids and Music are separate.</string>
+    <string name="ciclo_apps">Includes SmartTube, TizenTube and similar apps.</string>
+    <string name="volver_yt">Use the YouTube limit again</string>
     <plurals name="con_limite">
         <item quantity="one">%d with a limit</item>
         <item quantity="other">%d with limits</item>

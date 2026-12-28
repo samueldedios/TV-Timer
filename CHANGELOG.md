@@ -2,6 +2,14 @@
 
 Todas son del 27 de diciembre de 2026 y son versiones de prueba. La **directa** se instala desde el TV; la **completa**, con `adb`.
 
+## 3.4
+
+- Bloquear o limitar YouTube también bloquea SmartTube, TizenTube y similares. Comparten el límite, el tiempo usado y el tiempo extra. Se puede desactivar o darle a cada una su propio límite.
+- Corrige que TizenTube y el SmartTube estable antiguo no contaban como YouTube.
+- Reconoce por el nombre copias con otro identificador.
+
+APK: [completa](apk/TV-Timer-3.4.apk), [directa](apk/TV-Timer-3.4-directa.apk)
+
 ## 3.3
 
 - Límites por app en cuadrícula, con el ícono de cada app, el tiempo que queda y una barra de avance. Primero las que tienen límite y las usadas hoy.
@@ -9,7 +17,7 @@ Todas son del 27 de diciembre de 2026 y son versiones de prueba. La **directa** 
 - Permiso de inicio automático sin PC, desde el propio TV, con la depuración activada por un adulto.
 - Diagnóstico en **Permisos y PIN > Iniciar al encender el TV**.
 
-APK: [completa](apk/TV-Timer-3.3.apk), [directa](apk/TV-Timer-3.3-directa.apk)
+APK: [completa](apk/anteriores/TV-Timer-3.3.apk), [directa](apk/anteriores/TV-Timer-3.3-directa.apk)
 
 ## 3.2
 

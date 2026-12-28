@@ -65,6 +65,7 @@ final class Datos {
         r.despierta = semana(p.getString("despierta", "420,480"));
         r.tv = semana(p.getString("tv", "-1,-1,-1,-1,-1,-1,-1"));
         r.limites.clear();
+        r.juntas = p.getBoolean("juntas", true);
         try {
             JSONObject l = json("limites");
             for (Iterator<String> i = l.keys(); i.hasNext();) { String k = i.next(); r.limites.put(k, semana(l.getString(k))); }
@@ -77,7 +78,7 @@ final class Datos {
         p.edit().putBoolean("ciclo", r.ciclo).putInt("limite", (int) (r.motor.limite / Motor.MIN))
                 .putInt("bloqueo", (int) (r.motor.bloqueo / Motor.MIN)).putInt("reinicio", r.reinicio)
                 .putString("duerme", unir(r.duerme)).putString("despierta", unir(r.despierta))
-                .putString("tv", unir(r.tv)).putString("limites", new JSONObject(l).toString()).apply();
+                .putBoolean("juntas", r.juntas).putString("tv", unir(r.tv)).putString("limites", new JSONObject(l).toString()).apply();
     }
 
     Set<String> conjunto(String k) { return new TreeSet<String>(p.getStringSet(k, new TreeSet<String>())); }

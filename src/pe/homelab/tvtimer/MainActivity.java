@@ -441,7 +441,7 @@ public class MainActivity extends Activity {
         }
         for (final String p : orden.values()) {
             final String nombre = control.nombre(p);
-            uso(fila(v, nombre, new Al() { void pulsar() { semana(nombre, p, 0, aqui); } }).icono(p), Reglas.de(r.usado, p), r.limiteApp(t, p), Reglas.de(r.bono, p), r.pausas.get(p));
+            uso(fila(v, nombre, new Al() { void pulsar() { semana(nombre, p, 0, aqui); } }).icono(p), r.usadoApp(p), r.limiteApp(t, p), r.bonoApp(p), r.pausas.get(p));
         }
         if (orden.isEmpty()) nota(v, t(R.string.sin_uso), Ui.SUAVE);
     }
@@ -460,7 +460,7 @@ public class MainActivity extends Activity {
     private void apps() {
         List<String> todas = new ArrayList<String>(instaladas().values()), con = new ArrayList<String>(), hoy = new ArrayList<String>(), resto = new ArrayList<String>();
         for (String p : new java.util.LinkedHashSet<String>(todas))
-            (r.limites.containsKey(p) ? con : Reglas.de(r.usado, p) >= Motor.MIN ? hoy : resto).add(p);
+            (r.limites.containsKey(r.clave(p)) ? con : Reglas.de(r.usado, p) >= Motor.MIN ? hoy : resto).add(p);
         java.util.Collections.sort(hoy, new java.util.Comparator<String>() {
             @Override public int compare(String a, String b) { long x = Reglas.de(r.usado, a), y = Reglas.de(r.usado, b); return x < y ? 1 : x > y ? -1 : 0; }
         });
@@ -485,7 +485,7 @@ public class MainActivity extends Activity {
             }
             final String nombre = control.nombre(p);
             int lim = r.limiteApp(t, p);
-            long u = Reglas.de(r.usado, p), tope = lim * Motor.MIN + Reglas.de(r.bono, p);
+            long u = r.usadoApp(p), tope = lim * Motor.MIN + r.bonoApp(p);
             boolean usada = u >= Motor.MIN;
             String s = lim < 0 ? (usada ? dur(u) : t(R.string.sin_limite)) : tope <= 0 ? t(R.string.bloqueada) : usada ? t(R.string.r_quedan, dur(Math.max(0, tope - u))) : limite(lim);
             Ui.App a = new Ui.App(this, p, nombre, s, lim < 0 ? -1 : tope <= 0 ? 1 : u / (float) tope, lim >= 0 && tope <= u);
@@ -516,13 +516,17 @@ public class MainActivity extends Activity {
                 ps.add(i.activityInfo.packageName);
         for (String p : new String[]{"com.android.tv.settings", "com.android.settings", "com.droidlogic.tv.settings", "com.xiaomi.mitv.settings", "com.amazon.tv.settings", "com.amazon.tv.settings.v2"})
             try { getPackageManager().getApplicationInfo(p, 0); ps.add(p); } catch (PackageManager.NameNotFoundException e) { /* no está */ }
+        for (String p : ps) control.reconocer(p);
         for (String p : ps) if (!p.equals(getPackageName())) m.put(control.nombre(p).toLowerCase() + " " + p, p);
         return m;
     }
 
     /** p == null edita el tiempo total. forma: 0 automático, 1 igual, 2 semana y fin de semana, 3 cada día. */
     private void semana(final String nombre, final String p, int forma, final Runnable atras) {
-        int[] g = p == null ? r.tv : r.limites.get(p);
+        final boolean hereda = p != null && !r.clave(p).equals(p);
+        int[] g = p == null ? r.tv : r.limites.get(r.clave(p));
+        // Lo heredado se muestra, pero al cambiarlo la app pasa a tener su propio límite.
+        if (hereda && g != null) g = g.clone();
         final int[] s = g == null ? new int[]{-1, -1, -1, -1, -1, -1, -1} : g;
         if (forma == 0) {
             boolean lv = s[0] == s[1] && s[1] == s[2] && s[2] == s[3] && s[3] == s[4], fs = s[5] == s[6];
@@ -535,12 +539,28 @@ public class MainActivity extends Activity {
             LinearLayout.LayoutParams q = new LinearLayout.LayoutParams(dp(64), dp(64));
             q.topMargin = dp(14);
             lado.addView(Ui.Iconos.crear(this, p), 1, q);
-            medidor(t(R.string.usada_hoy), dur(Reglas.de(r.usado, p)), -1);
+            medidor(t(R.string.usada_hoy), dur(r.usadoApp(p)), -1);
         }
+        if (hereda) nota(v, t(R.string.hereda_yt), Ui.LUZ);
         if (f == 1) dia(v, t(R.string.cada_dia), p, s, 0, 6);
         else if (f == 2) { dia(v, t(R.string.lun_vie), p, s, 0, 4); dia(v, t(R.string.sab_dom), p, s, 5, 6); }
         else for (int i = 0; i < 7; i++) dia(v, Idioma.de(this).getStringArray(R.array.dias)[i], p, s, i, i);
+        if (p != null && Equipo.oficial(p) && Equipo.heredaYoutube(p)) {
+            final Ui.Fila[] j = new Ui.Fila[1];
+            j[0] = fila(v, t(R.string.juntas_yt), new Al() { void pulsar() {
+                r.juntas = !r.juntas;
+                control.datos.guardarConfig(r);
+                j[0].encendido(r.juntas, siNo(r.juntas));
+            }}).encendido(r.juntas, siNo(r.juntas)).sub(t(R.string.juntas_yt_sub));
+        }
+        if (p != null && !Equipo.oficial(p) && Equipo.heredaYoutube(p) && r.limites.containsKey(p))
+            fila(v, t(R.string.volver_yt), new Al() { void pulsar() {
+                r.limites.remove(p);
+                control.datos.guardarConfig(r);
+                semana(nombre, p, 0, atras);
+            }});
         fila(v, t(R.string.horario), new Al() { void pulsar() {
+            if (hereda) r.limites.put(p, s);
             int nueva = f % 3 + 1;
             if (nueva == 1) for (int i = 1; i < 7; i++) s[i] = s[0];
             control.datos.guardarConfig(r);
@@ -558,13 +578,14 @@ public class MainActivity extends Activity {
                 if (p == null) return;
                 boolean hay = false;
                 for (int d : s) hay |= d >= 0;
-                if (hay) r.limites.put(p, s); else r.limites.remove(p);
+                boolean aparte = Equipo.heredaYoutube(p) && !Equipo.oficial(p);
+                if (hay || aparte) r.limites.put(p, s); else r.limites.remove(p);
             }
         });
     }
 
     private void ciclo() {
-        LinearLayout v = base("ciclo", t(R.string.yt_sesion), t(R.string.ciclo_nota) + "\n\n" + t(R.string.d_ajuste), alMenu);
+        LinearLayout v = base("ciclo", t(R.string.yt_sesion), t(R.string.ciclo_nota) + "\n\n" + t(R.string.ciclo_apps) + "\n\n" + t(R.string.d_ajuste), alMenu);
         fila(v, t(R.string.yt_sesion), new Al() { void pulsar() {
             r.ciclo = !r.ciclo;
             r.motor.liberar();

@@ -132,5 +132,17 @@ public class Prueba {
         ok(Equipo.densidad(1920, 1080) == 320 && Equipo.densidad(1280, 720) == 213 && Equipo.densidad(3840, 2160) == 640 && Equipo.densidad(1080, 1920) == 320 && Equipo.densidad(1024, 768) == 170, "la pantalla mide 960 x 540 dp en cualquier equipo");
         ok(Equipo.esYoutube("com.google.android.youtube.tvkids") && Equipo.esYoutube("com.amazon.firetv.youtube") && !Equipo.esYoutube("com.netflix.ninja"), "reconoce YouTube en TV, TV box y Fire TV");
         ok(Equipo.hueca("com.google.android.tv.frameworkpackagestubs") && !Equipo.hueca("com.android.tv.settings") && !Equipo.hueca(null), "detecta ajustes vacíos");
+        String YT = "com.google.android.youtube.tv", ST = "org.smarttube.stable", TT = "io.gh.reisxd.tizentube.cobalt", KD = "com.google.android.youtube.tvkids";
+        ok(Equipo.esYoutube(TT) && Equipo.esYoutube(ST) && Equipo.esYoutube("com.teamsmart.videomanager.tv") && Equipo.nombreYoutube("TizenTube Cobalt") && Equipo.nombreYoutube("Smart Tube beta") && !Equipo.nombreYoutube("Tubi"), "reconoce TizenTube y SmartTube");
+        r = nueva(); r.ciclo = false; r.limites.put(YT, new int[]{0, 0, 0, 0, 0, 0, 0});
+        ok(r.decidir(lunes(10), ST, true) == Reglas.APP && r.decidir(lunes(10), TT, true) == Reglas.APP && r.decidir(lunes(10), KD, true) == Reglas.LIBRE && r.decidir(lunes(10), "com.netflix.ninja", false) == Reglas.LIBRE, "bloquear YouTube bloquea SmartTube y TizenTube, no Kids");
+        r.limites.put(YT, new int[]{60, 60, 60, 60, 60, 60, 60}); r.usado.put(YT, 30 * M); r.usado.put(ST, 20 * M); r.usado.put(TT, 9 * M);
+        ok(r.usadoApp(TT) == 59 * M && r.queda(lunes(10), ST, true) == M && r.decidir(lunes(10), YT, true) == Reglas.LIBRE, "el tiempo se suma entre todas");
+        r.usado.put(TT, 10 * M);
+        ok(r.decidir(lunes(10), ST, true) == Reglas.APP && r.decidir(lunes(10), YT, true) == Reglas.APP, "al llegar al limite se bloquean todas");
+        r.extra(Reglas.APP, ST, 15 * M, lunes(10)); ok(r.queda(lunes(10), TT, true) == 15 * M, "el tiempo extra tambien es comun");
+        r.limites.put(ST, new int[]{-1, -1, -1, -1, -1, -1, -1}); ok(r.decidir(lunes(10), ST, true) == Reglas.LIBRE && r.usadoApp(YT) == 40 * M, "un limite propio la separa");
+        r = nueva(); r.ciclo = false; r.juntas = false; r.limites.put(YT, new int[]{0, 0, 0, 0, 0, 0, 0}); ok(r.decidir(lunes(10), ST, true) == Reglas.LIBRE, "se puede desactivar");
+        r = nueva(); r.limites.put(ST, new int[]{0, 0, 0, 0, 0, 0, 0}); ok(r.decidir(lunes(10), YT, true) == Reglas.LIBRE, "bloquear SmartTube no bloquea YouTube");
     }
 }
