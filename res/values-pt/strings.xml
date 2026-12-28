@@ -186,6 +186,14 @@
     <string name="usada_hoy">Usado hoje</string>
     <string name="inicio_desa">Abrir opções do desenvolvedor</string>
     <string name="inicio_desa_sub">Se não aparecerem: Configurações > Sistema > Sobre, e pressione Versão 7 vezes.</string>
+    <string name="au_titulo">Início automático</string>
+    <string name="au_libre">Recomendado para este aparelho. Sem adb nem PC.</string>
+    <string name="au_tcl">Esta TV restringe isso: use também Dar permissões com um botão.</string>
+    <string name="au_activa">Ative o TV Timer em «%1$s» e volte com Voltar.</string>
+    <string name="au_falta">Falta uma permissão obrigatória. Ative abaixo ou use Dar permissões com um botão.</string>
+    <string name="au_listo">Pronto. Desligue e ligue o aparelho; ao abrir o TV Timer, você verá se funcionou.</string>
+    <string name="au_listo_tcl">Falta um passo nesta TV: Dar permissões com um botão.</string>
+    <string name="au_apagado">Desligado. Após reiniciar, não haverá limites até você abrir o TV Timer.</string>
     <string name="as_titulo">Dar permissões com um botão</string>
     <string name="as_menu_sub">Sem PC. Dá as permissões e verifica cada uma.</string>
     <string name="as_d">O TV Timer se dá as permissões por adb nesta mesma TV e lê cada uma de novo.</string>

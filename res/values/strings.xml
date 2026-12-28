@@ -186,6 +186,14 @@
     <string name="usada_hoy">Used today</string>
     <string name="inicio_desa">Open developer options</string>
     <string name="inicio_desa_sub">If missing: Settings > System > About, and press Build 7 times.</string>
+    <string name="au_titulo">Automatic startup</string>
+    <string name="au_libre">Recommended for this device. No adb or PC.</string>
+    <string name="au_tcl">This TV restricts it: also use Grant permissions with one button.</string>
+    <string name="au_activa">Turn on TV Timer in “%1$s” and press Back to return.</string>
+    <string name="au_falta">A required permission is missing. Turn it on below or use Grant permissions with one button.</string>
+    <string name="au_listo">Done. Turn the device off and on; open TV Timer to see whether it worked.</string>
+    <string name="au_listo_tcl">One more step on this TV: Grant permissions with one button.</string>
+    <string name="au_apagado">Off. After a restart there are no limits until you open TV Timer.</string>
     <string name="as_titulo">Grant permissions with one button</string>
     <string name="as_menu_sub">No PC. Grants the permissions and checks each one.</string>
     <string name="as_d">TV Timer grants itself the permissions through adb on this same TV, then reads each one again.</string>

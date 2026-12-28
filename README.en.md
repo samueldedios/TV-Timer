@@ -8,7 +8,7 @@
 
 You set the rule once and the TV keeps it: it warns before time runs out, shows a "Come back in 2 hours" screen, and unlocks only with your PIN. For Android TV and Google TV. No account and no ads. Data stays on the TV unless you turn on sending to your own server.
 
-> Version 3.12, in testing. The time rules have automated tests, but the app has not yet been validated on a real TV.
+> Version 3.13, in testing. The time rules have automated tests, but the app has not yet been validated on a real TV.
 
 ## Screens for children
 
@@ -66,7 +66,7 @@ You set the rule once and the TV keeps it: it warns before time runs out, shows 
 
 ## Download
 
-| | [Direct](https://github.com/samueldedios/TV-Timer/raw/main/apk/TV-Timer-3.12-directa.apk) | [Full](https://github.com/samueldedios/TV-Timer/raw/main/apk/TV-Timer-3.12.apk) |
+| | [Direct](https://github.com/samueldedios/TV-Timer/raw/main/apk/TV-Timer-3.13-directa.apk) | [Full](https://github.com/samueldedios/TV-Timer/raw/main/apk/TV-Timer-3.13.apk) |
 |---|---|---|
 | Installation | On the TV, no computer | With a computer and `adb` |
 | Limits, bedtime, sessions, PIN and extra time | Yes | Yes |
@@ -85,12 +85,16 @@ The app used to be called Pausa TV. Since 3.0 it has a new identifier and signat
 
 ## Set up the direct edition
 
-1. On the TV, open `TV-Timer-3.12-directa.apk` with a file manager.
+1. On the TV, open `TV-Timer-3.13-directa.apk` with a file manager.
 2. Open TV Timer, create the PIN and go to **Permissions and PIN**.
 3. Turn on **Display over other apps** and **Usage access**. Also turn on **Keep running in the background** if your TV allows it. On Android 15 or later, if they are blocked, open Settings > Apps > TV Timer and choose **Allow restricted settings**; if the TV does not offer it, use `configurar-tv`. The menu should say "Protection is on".
    Or let the app do it: **Grant permissions with one button** grants all three and checks them.
 4. Test it with **YouTube: session and break > Test a 1-minute lock**.
 5. Set the TV's **Settings** app to zero under **Apps**, so nobody can remove the permissions.
+
+### Automatic startup on other devices
+
+On Android TV devices and TV boxes that do not restrict startup, turn on **Permissions and PIN > Automatic startup**. The app opens each missing permission in turn, with no adb or PC. Then turn the device off and on: open TV Timer to see whether it worked. The same button turns it off.
 
 ### Start within seconds when a TCL turns on
 

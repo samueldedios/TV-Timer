@@ -104,6 +104,7 @@ def pantallas(carpeta):
         q.insert(1, f'<div class="a" style="font-size:16px;line-height:22px;padding:6px 4px 10px;white-space:pre-line">{men}</div>' if men else "")
         return paneles(S["as_titulo"], S["as_d"], "".join(q) + fila(S["as_ayuda"]), marcas(e))
     return {
+        "permisos-tcl": paneles(S["permisos_pin"], S["d_permisos"], fila(S["au_titulo"], off, S["au_listo_tcl"], on=False) + fila(S["as_titulo"], "", S["as_menu_sub"], True) + fila(S["p_sobre_ob"], on, on=True) + fila(S["p_uso_ob"], on, on=True) + fila(S["reinicio_dia"], "04:00") + fila(S["cambiar_pin"])),
         "asistente-1": ayud("✗–✗✗✗–", S["as_ve_dep"], extra=False),
         "asistente": ayud("✓✓✓✓✓✓", S["as_ok"] + "\n" + x("adb_cambio", "AUTO_START ignore", "AUTO_START allow, ASSOC_START allow"), 2, conf=True),
         "asistente-3": ayud("✓–✓✓✓✓", S["as_prueba_si"]),
@@ -122,7 +123,7 @@ def pantallas(carpeta):
         "dormir": paneles(S["hora_dormir"], S["d_dormir"] + "\n\n" + S["d_ajuste"], f'<div class="s" style="margin-top:0">{S["noches_semana"]}</div>' + fila(S["se_apaga"], "20:30", f=True, ajuste=True) + fila(S["abre"], "07:00")
                           + f'<div class="s">{S["noches_finde"]}</div>' + fila(S["se_apaga"], "22:00") + fila(S["abre"], "08:00")),
         "hoy": paneles(S["hoy"], S["d_hoy"] + "\n" + x("reinicia", "04:00"), uso("TV", 65, 55, f=True) + uso("Netflix", 45, 15, 1) + uso("YouTube", 20, 40, 2)),
-        "permisos": paneles(S["permisos_pin"], S["d_permisos"], fila(S["as_titulo"], "", S["as_menu_sub"]) + fila(S["p_sobre_ob"], on, on=True) + fila(S["p_uso_ob"], off, f=True, on=False) + fila(S["reinicio_dia"], "04:00") + fila(S["cambiar_pin"]))}
+        "permisos": paneles(S["permisos_pin"], S["d_permisos"], fila(S["au_titulo"], on, S["au_libre"], True, on=True) + fila(S["as_titulo"], "", S["as_menu_sub"]) + fila(S["p_sobre_ob"], on, on=True) + fila(S["p_uso_ob"], on, on=True) + fila(S["reinicio_dia"], "04:00") + fila(S["cambiar_pin"]))}
 
 
 LEMAS = {"es": ("Tiempo de TV con reglas claras", "Control de apps del TV box, para madres y padres"),

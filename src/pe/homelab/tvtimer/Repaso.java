@@ -19,6 +19,7 @@ public class Repaso extends JobService {
     }
 
     @Override public boolean onStartJob(JobParameters p) {
+        if (!Permisos.autoInicio(this)) return false;
         if (!Vigia.vivo) Control.de(this).hito("repaso");
         if (!Vigia.vivo) { Control.otraVia(this); Vigia.iniciar(this); }
         return false;
