@@ -30,6 +30,11 @@ final class Permisos {
 
     static boolean superponer(Context c) { return Build.VERSION.SDK_INT < 23 || Settings.canDrawOverlays(c); }
 
+    /** Android 10 o posterior no da este permiso en equipos de poca memoria. Ahí hace falta la edición completa. */
+    static boolean sinSuperponer(Context c) {
+        return Build.VERSION.SDK_INT >= 29 && !superponer(c) && ((android.app.ActivityManager) c.getSystemService(Context.ACTIVITY_SERVICE)).isLowRamDevice();
+    }
+
     /** Exento del ahorro de energía: permite que el sistema reinicie el servicio si cierra la app. */
     static boolean sinAhorro(Context c) {
         return Build.VERSION.SDK_INT < 23 || ((android.os.PowerManager) c.getSystemService(Context.POWER_SERVICE)).isIgnoringBatteryOptimizations(c.getPackageName());

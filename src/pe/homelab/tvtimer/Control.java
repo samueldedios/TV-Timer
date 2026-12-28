@@ -51,6 +51,8 @@ final class Control {
     final Enlace enlace;
     private final Reloj reloj = new Reloj();
     private final Context cx;
+    /** Contexto con las medidas de esta pantalla; se usa para dibujar. */
+    private final Context tele;
     private final AudioManager audio;
     private final PowerManager energia;
     private final MediaSessionManager medios;
@@ -86,6 +88,9 @@ final class Control {
     private boolean pinMal, protector, vioApagado;
     /** El bloqueo manual vigente es el del encendido: muestra el PIN ya abierto. */
     private boolean encendido;
+    /** Falta mostrar la entrada animada de este encendido. */
+    private boolean faltaIntro;
+    private Ui.Intro intro;
 
     private final AudioManager.OnAudioFocusChangeListener foco = new AudioManager.OnAudioFocusChangeListener() {
         @Override public void onAudioFocusChange(int c) { }
@@ -93,6 +98,7 @@ final class Control {
 
     private Control(Context c) {
         cx = c;
+        tele = Ui.tele(c);
         datos = new Datos(c);
         audio = (AudioManager) c.getSystemService(Context.AUDIO_SERVICE);
         energia = (PowerManager) c.getSystemService(Context.POWER_SERVICE);
@@ -117,6 +123,7 @@ final class Control {
                 // Si la app empezó con la pantalla apagada, no vio el apagado y se bloquea al encender.
                 if (alEncender() == 2 && (apaga || (prende && !vioApagado))) bloquearEncendido();
                 if (apaga || prende) vioApagado = apaga;
+                if (prende && intro != null) intro.invalidate();
             }
         }, f);
         encendido = reglas.manual && datos.p.getBoolean("encendido", false);
@@ -133,7 +140,7 @@ final class Control {
     }
 
     static boolean esYoutube(String p) {
-        return p.startsWith("com.google.android.youtube") || p.startsWith("com.liskovsoft.") || p.startsWith("org.smarttube") || p.startsWith("app.smarttube");
+        return Equipo.esYoutube(p);
     }
 
     void cargarContenido() {
@@ -194,6 +201,9 @@ final class Control {
         if (!datos.hayPin() || !Permisos.configurada(cx, datos)) return;
         reglas.bloquearAlEncender();
         encendido = true;
+        faltaIntro = datos.p.getBoolean("intro", true);
+        // Si ya había un bloqueo en pantalla, se rehace con la entrada.
+        if (faltaIntro && capa != null && intro == null) { Anfitrion a = dueno; quitarCapa(); tipo = Reglas.MANUAL; mostrarCapa(a); actualizar(); }
         datos.p.edit().putBoolean("encendido", true).apply();
         guardar();
     }
@@ -281,22 +291,22 @@ final class Control {
     // ---- Ventanas ----
 
     private static WindowManager wm(Anfitrion a) { return (WindowManager) a.contexto().getSystemService(Context.WINDOW_SERVICE); }
-    private int dp(int x) { return (int) (x * cx.getResources().getDisplayMetrics().density); }
+    private int dp(int x) { return Ui.dp(tele, x); }
 
     private void mostrarBanner(Anfitrion a, String s) {
         quitarBanner();
-        TextView t = new TextView(a.contexto());
+        TextView t = new TextView(tele);
         t.setText(s);
         t.setTextSize(22);
         t.setTextColor(0xFF0F2230);
-        t.setBackground(Ui.caja(a.contexto(), Ui.LUZ, 28));
+        t.setBackground(Ui.caja(tele, Ui.LUZ, 28));
         t.setPadding(dp(28), dp(14), dp(28), dp(14));
         ponerBanner(a, t, 8000);
     }
 
     private void mostrarCuenta(Anfitrion a, long q, boolean grande) {
         quitarBanner();
-        Context c = a.contexto();
+        Context c = Ui.tele(a.contexto());
         Ui.Contador x = new Ui.Contador(c, q, grande ? 10000 : q > Reglas.MIN ? 5 * Reglas.MIN : Reglas.MIN, grande);
         LinearLayout v = new LinearLayout(c);
         v.setGravity(Gravity.CENTER);
@@ -344,9 +354,20 @@ final class Control {
     }
 
     private void mostrarCapa(Anfitrion a) {
-        Context c = a.contexto();
+        Context c = Ui.tele(a.contexto());
         FrameLayout f = new FrameLayout(c) {
             @Override public boolean dispatchKeyEvent(KeyEvent e) { return tecla(e) || super.dispatchKeyEvent(e); }
+            @Override public boolean dispatchTouchEvent(android.view.MotionEvent e) {
+                pin.puntero();
+                if (intro != null) { intro.terminar(); return true; }
+                if (pin.getVisibility() == VISIBLE || opciones.getVisibility() == VISIBLE) return super.dispatchTouchEvent(e) || true;
+                if (e.getAction() == android.view.MotionEvent.ACTION_UP) pulsar(KeyEvent.KEYCODE_DPAD_CENTER);
+                return true;
+            }
+            @Override public boolean dispatchGenericMotionEvent(android.view.MotionEvent e) {
+                if (e.isFromSource(android.view.InputDevice.SOURCE_CLASS_POINTER)) pin.puntero();
+                return super.dispatchGenericMotionEvent(e);
+            }
         };
         f.setBackgroundColor(Ui.FONDO);
         f.setFocusable(true);
@@ -395,7 +416,7 @@ final class Control {
         LinearLayout.LayoutParams pf = new LinearLayout.LayoutParams(-2, -2);
         pf.bottomMargin = dp(18);
         v.addView(fila, pf);
-        pin = new PinVista(c);
+        pin = new PinVista(c, new PinVista.Teclado() { @Override public void tecla(int k) { pulsar(k); } });
         if (!reglas.manual) encendido = false;
         pin.setVisibility(encendido ? View.VISIBLE : View.GONE);
         pinMal = false;
@@ -403,17 +424,31 @@ final class Control {
         opciones = new LinearLayout(c);
         opciones.setGravity(Gravity.CENTER);
         opciones.setVisibility(View.GONE);
-        for (long x : EXTRA) {
+        for (int i = 0; i < EXTRA.length; i++) {
+            final int cual = i;
+            long x = EXTRA[i];
             TextView o = texto(c, opciones, 20, Ui.TEXTO);
             o.setText(x < 0 ? t(R.string.quitar_bloqueo) : "+" + x / Reglas.MIN + " min");
             o.setTypeface(Ui.redonda(c));
             o.setPadding(dp(22), dp(12), dp(22), dp(16));
             ((LinearLayout.LayoutParams) o.getLayoutParams()).setMargins(dp(6), 0, dp(6), 0);
+            o.setFocusable(false);
+            o.setOnClickListener(new View.OnClickListener() { @Override public void onClick(View v) { opcion = cual; pulsar(KeyEvent.KEYCODE_DPAD_CENTER); } });
         }
         v.addView(opciones);
         ayuda = texto(c, v, 17, Ui.TEXTO);
         ayuda.setTypeface(Ui.redonda(c));
         f.addView(v, new FrameLayout.LayoutParams(-1, -1));
+        if (faltaIntro && encendido && Ui.Intro.permitida(c)) {
+            final FrameLayout marco = f;
+            intro = new Ui.Intro(c, energia, new Runnable() { @Override public void run() {
+                if (intro == null) return;
+                marco.removeView(intro);
+                intro = null;
+                faltaIntro = false;
+            } });
+            f.addView(intro, new FrameLayout.LayoutParams(-1, -1));
+        }
         WindowManager.LayoutParams lp = new WindowManager.LayoutParams(-1, -1, a.tipoVentana(),
                 WindowManager.LayoutParams.FLAG_LAYOUT_IN_SCREEN | WindowManager.LayoutParams.FLAG_LAYOUT_NO_LIMITS, PixelFormat.OPAQUE);
         lp.setTitle("TV Timer");
@@ -442,6 +477,7 @@ final class Control {
         try { wm(dueno).removeViewImmediate(capa); } catch (RuntimeException e) { Log.e("TVTimer", "quitar", e); }
         capa = null;
         dueno = null;
+        intro = null;
         audio.abandonAudioFocus(foco);
     }
 
@@ -527,16 +563,19 @@ final class Control {
         else if (o) ayuda.setText(t(R.string.elige));
         else if (p) ayuda.setText((pinMal ? t(R.string.pin_mal) + ". " : "") + t(R.string.ayuda_pin));
         else ayuda.setText(t(R.string.k_padres) + (soloApp() ? "  \u00b7  " + t(R.string.ir_inicio) : ""));
-        ayuda.setBackground(p || o ? null : Ui.boton(cx, 0xFF22394A, 0xFF0D171E));
+        ayuda.setBackground(p || o ? null : Ui.boton(tele, 0xFF22394A, 0xFF0D171E));
         ayuda.setPadding(dp(24), dp(12), dp(24), dp(p || o ? 12 : 16));
         for (int i = 0; i < EXTRA.length; i++) {
             TextView x = (TextView) opciones.getChildAt(i);
-            x.setBackground(i == opcion ? Ui.boton(cx, Ui.LUZ, 0xFFD99A2B) : Ui.boton(cx, 0xFF22394A, 0xFF0D171E));
+            x.setBackground(i == opcion ? Ui.boton(tele, Ui.LUZ, 0xFFD99A2B) : Ui.boton(tele, 0xFF22394A, 0xFF0D171E));
             x.setTextColor(i == opcion ? Ui.TINTA : Ui.TEXTO);
             x.setScaleX(i == opcion ? 1.05f : 1);
             x.setScaleY(i == opcion ? 1.05f : 1);
         }
     }
+
+    /** Un clic o un toque hace lo mismo que la tecla. */
+    private void pulsar(int k) { tecla(new KeyEvent(KeyEvent.ACTION_DOWN, k)); }
 
     /** Mientras hay bloqueo consume todo menos encendido y volumen. */
     boolean tecla(KeyEvent ev) {
@@ -544,6 +583,8 @@ final class Control {
         if (k == KeyEvent.KEYCODE_POWER || k == KeyEvent.KEYCODE_SLEEP || k == KeyEvent.KEYCODE_WAKEUP
                 || k == KeyEvent.KEYCODE_VOLUME_UP || k == KeyEvent.KEYCODE_VOLUME_DOWN || k == KeyEvent.KEYCODE_VOLUME_MUTE) return false;
         if (ev.getAction() != KeyEvent.ACTION_DOWN || capa == null) return true;
+        // Cualquier botón salta la entrada.
+        if (intro != null) { intro.terminar(); return true; }
         long e = SystemClock.elapsedRealtime();
         boolean p = pin.getVisibility() == View.VISIBLE, o = opciones.getVisibility() == View.VISIBLE;
         if (soloApp() && (k == KeyEvent.KEYCODE_HOME || (k == KeyEvent.KEYCODE_BACK && !p && !o))) {

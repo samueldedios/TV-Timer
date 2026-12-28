@@ -2,7 +2,7 @@ package pe.homelab.tvtimer;
 import java.awt.*; import java.awt.image.BufferedImage; import java.io.*; import java.util.function.Consumer; import javax.imageio.ImageIO;
 /** Reproduce los .lottie con Lottie.java, comprueba que los bucles empalmen y, si se pide, guarda los cuadros. Uso: Previa res/raw [salida fuente.ttf] */
 public class Previa {
-    static final String[] N = {"pelota", "libro", "baile", "pintar", "bicicleta", "patines", "dormir", "candado", "reloj"};
+    static final String[] N = {"pelota", "libro", "baile", "pintar", "bicicleta", "patines", "dormir", "candado", "reloj", "intro"};
     static BufferedImage cuadro(int w, int h, Consumer<android.graphics.Canvas> f) { BufferedImage b = new BufferedImage(w, h, BufferedImage.TYPE_INT_ARGB); Graphics2D g = b.createGraphics(); f.accept(new android.graphics.Canvas(g)); g.dispose(); return b; }
     /** Diferencia media por canal entre dos imágenes. */
     static double dif(BufferedImage a, BufferedImage b) { long s = 0; int n = a.getWidth() * a.getHeight(); for (int i = 0; i < n; i++) { int x = a.getRGB(i % a.getWidth(), i / a.getWidth()), y = b.getRGB(i % a.getWidth(), i / a.getWidth()); for (int c = 0; c < 32; c += 8) s += Math.abs((x >> c & 255) - (y >> c & 255)); } return s / 4.0 / n; }
@@ -15,7 +15,7 @@ public class Previa {
             if (l.duracion() != Dibujo.BUCLE) throw new AssertionError(n + ": duración");
             // El último cuadro debe parecerse al primero tanto como dos cuadros seguidos cualesquiera.
             double corte = dif(cuadro(w, h, c -> l.dibujar(c, 1, 4767)), cuadro(w, h, c -> l.dibujar(c, 1, 0)));
-            if (corte > 3) throw new AssertionError(n + ": el bucle salta " + corte);
+            if (corte > 3 && !n.equals("intro")) throw new AssertionError(n + ": el bucle salta " + corte);
             if (a.length > 1) for (int i = 0; i < 144; i++) { final long t = Math.round(i * 1000 / 30.0); ImageIO.write(cuadro(w, h, c -> l.dibujar(c, 1, t)), "png", new File(a[1], String.format("%s_%03d.png", n, i))); }
         }
         System.out.println("animaciones: " + N.length + " archivos dotLottie válidos, con bucle continuo");

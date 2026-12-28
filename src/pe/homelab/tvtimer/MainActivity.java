@@ -51,6 +51,18 @@ public class MainActivity extends Activity {
         @Override public void onClick(View v) { pulsar(); }
     }
 
+    @Override protected void attachBaseContext(android.content.Context c) {
+        super.attachBaseContext(c);
+        applyOverrideConfiguration(Ui.medida(c));
+    }
+
+    @Override public boolean dispatchTouchEvent(android.view.MotionEvent e) { if (modo != DENTRO && pin != null) pin.puntero(); return super.dispatchTouchEvent(e); }
+
+    @Override public boolean dispatchGenericMotionEvent(android.view.MotionEvent e) {
+        if (modo != DENTRO && pin != null && e.isFromSource(android.view.InputDevice.SOURCE_CLASS_POINTER)) pin.puntero();
+        return super.dispatchGenericMotionEvent(e);
+    }
+
     @Override protected void onCreate(Bundle b) {
         super.onCreate(b);
         control = Control.de(this);
@@ -84,7 +96,9 @@ public class MainActivity extends Activity {
         for (TextView x : new TextView[]{hora, fecha}) { x.setTypeface(Ui.redonda(this)); x.setPadding(dp(8), 0, dp(8), 0); cuando.addView(x); }
         v.addView(cuando, new LinearLayout.LayoutParams(-2, -2));
         v.addView(new Ui.Escena(this, R.raw.candado), new LinearLayout.LayoutParams(dp(270), dp(155)));
-        pin = new PinVista(this);
+        pin = new PinVista(this, new PinVista.Teclado() {
+            @Override public void tecla(int k) { dispatchKeyEvent(new KeyEvent(KeyEvent.ACTION_DOWN, k)); }
+        });
         LinearLayout.LayoutParams p = new LinearLayout.LayoutParams(-2, -2);
         p.topMargin = dp(12);
         v.addView(pin, p);
@@ -456,7 +470,7 @@ public class MainActivity extends Activity {
         for (String c : new String[]{Intent.CATEGORY_LEANBACK_LAUNCHER, Intent.CATEGORY_LAUNCHER})
             for (ResolveInfo i : getPackageManager().queryIntentActivities(new Intent(Intent.ACTION_MAIN).addCategory(c), 0))
                 ps.add(i.activityInfo.packageName);
-        for (String p : new String[]{"com.android.tv.settings", "com.android.settings"})
+        for (String p : new String[]{"com.android.tv.settings", "com.android.settings", "com.droidlogic.tv.settings", "com.xiaomi.mitv.settings", "com.amazon.tv.settings", "com.amazon.tv.settings.v2"})
             try { getPackageManager().getApplicationInfo(p, 0); ps.add(p); } catch (PackageManager.NameNotFoundException e) { /* no está */ }
         for (String p : ps) if (!p.equals(getPackageName())) m.put(control.nombre(p).toLowerCase() + " " + p, p);
         return m;
@@ -588,6 +602,7 @@ public class MainActivity extends Activity {
         permiso(v, t(completa ? R.string.p_uso : R.string.p_uso_ob), Permisos.uso(this), Settings.ACTION_USAGE_ACCESS_SETTINGS);
         if (!completa && android.os.Build.VERSION.SDK_INT >= 23)
             permiso(v, t(R.string.p_bateria), Permisos.sinAhorro(this), "android.settings.IGNORE_BATTERY_OPTIMIZATION_SETTINGS");
+        if (!completa && Permisos.sinSuperponer(this)) nota(v, t(R.string.p_go), Ui.ALERTA);
         int ini = control.inicio();
         fila(v, t(R.string.p_inicio), new Al() { void pulsar() { inicioSolo(); } }).encendido(ini == 1 || ini == 3, ini == 0 ? t(R.string.sin_comprobar) : ini == 3 ? t(R.string.inicio_otra) : siNo(ini == 1));
         if (completa) {
@@ -607,6 +622,13 @@ public class MainActivity extends Activity {
             @Override public String texto() { return t(new int[]{R.string.nunca, R.string.enc_reinicio, R.string.enc_siempre}[control.alEncender()]); }
             @Override public void mover(int p) { control.datos.p.edit().putInt("alEncender", Math.max(0, Math.min(2, control.alEncender() + p))).apply(); }
         });
+        final Ui.Fila[] in = new Ui.Fila[1];
+        in[0] = fila(v, t(R.string.intro), new Al() { void pulsar() {
+            boolean si = !control.datos.p.getBoolean("intro", true);
+            control.datos.p.edit().putBoolean("intro", si).apply();
+            in[0].encendido(si, siNo(si));
+        }});
+        in[0].encendido(control.datos.p.getBoolean("intro", true), siNo(control.datos.p.getBoolean("intro", true)));
         fila(v, t(R.string.cambiar_pin), new Al() { void pulsar() { pedirPin(CREAR); } });
     }
 
@@ -688,13 +710,17 @@ public class MainActivity extends Activity {
         fila(v, t(R.string.srv_borrar), new Al() { void pulsar() { x.borrar(); servidor(); } });
     }
 
+    /** Prueba la pantalla exacta y, si el equipo no la trae, otras cada vez más generales. */
     private void abrir(Intent i) {
-        try {
-            startActivity(i);
+        Intent[] l = {i, new Intent(i.getAction()), new Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS).setData(android.net.Uri.parse("package:" + getPackageName())), new Intent(Settings.ACTION_SETTINGS)};
+        for (int n = 0; n < l.length; n++) try {
+            ComponentName c = l[n].resolveActivity(getPackageManager());
+            if (c != null && Equipo.hueca(c.getPackageName())) continue;
+            startActivity(l[n]);
             fuera = SystemClock.elapsedRealtime();
-        } catch (RuntimeException e) {
-            if (i.getData() != null) { abrir(new Intent(i.getAction())); return; }
-            avisar(t(R.string.sin_pantalla));
-        }
+            if (n > 1) avisar(t(R.string.sin_pantalla));
+            return;
+        } catch (RuntimeException e) { android.util.Log.w("TVTimer", "ajustes " + n, e); }
+        avisar(t(R.string.sin_pantalla));
     }
 }

@@ -79,7 +79,7 @@ public class BloqueoService extends AccessibilityService implements Anfitrion {
     @Override protected boolean onKeyEvent(KeyEvent e) { return control != null && control.cubierto() && control.tecla(e); }
 
     @Override public Context contexto() { return this; }
-    @Override public int tipoVentana() { return WindowManager.LayoutParams.TYPE_ACCESSIBILITY_OVERLAY; }
+    @Override public int tipoVentana() { return android.os.Build.VERSION.SDK_INT >= 22 ? WindowManager.LayoutParams.TYPE_ACCESSIBILITY_OVERLAY : WindowManager.LayoutParams.TYPE_SYSTEM_ALERT; }
     @Override public void inicio() {
         app = "";
         gracia = SystemClock.elapsedRealtime() + 2000;

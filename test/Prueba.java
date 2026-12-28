@@ -129,5 +129,8 @@ public class Prueba {
         r = nueva(); r.duerme = new int[]{1230, 1320}; ok(r.duermeHoy(lunes(10)) == 1230 && r.duermeHoy(lunes(10) + 4 * 24 * H) == 1320, "hora de dormir de esta noche");
         Intentos in = new Intentos(); in.mal(0); in.mal(0); ok(in.quedan() == 3, "intentos que quedan antes de la espera");
         ok(Reglas.trasCorte(2, 0, 3 * M) && !Reglas.trasCorte(2, 0, M) && !Reglas.trasCorte(1, 0, 9 * M) && !Reglas.trasCorte(2, -1, 9 * M) && !Reglas.trasCorte(2, 9 * M, M), "pide el PIN si la app estuvo cerrada");
+        ok(Equipo.densidad(1920, 1080) == 320 && Equipo.densidad(1280, 720) == 213 && Equipo.densidad(3840, 2160) == 640 && Equipo.densidad(1080, 1920) == 320 && Equipo.densidad(1024, 768) == 170, "la pantalla mide 960 x 540 dp en cualquier equipo");
+        ok(Equipo.esYoutube("com.google.android.youtube.tvkids") && Equipo.esYoutube("com.amazon.firetv.youtube") && !Equipo.esYoutube("com.netflix.ninja"), "reconoce YouTube en TV, TV box y Fire TV");
+        ok(Equipo.hueca("com.google.android.tv.frameworkpackagestubs") && !Equipo.hueca("com.android.tv.settings") && !Equipo.hueca(null), "detecta ajustes vacíos");
     }
 }

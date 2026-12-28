@@ -93,10 +93,19 @@ if __name__ == "__main__":
         E = {"n-pelota": lambda i: bloqueo(i, "pelota", pausa(0), V, "1:23:52", True), "n-libro": lambda i: bloqueo(i, "libro", pausa(4), V, "1:23:33", True),
              "n-baile": lambda i: bloqueo(i, "baile", pausa(5), V, "1:23:14", True), "n-dormir": lambda i: bloqueo(i, "dormir", S["k_dormir"], tex("abre_manana", "07:00")),
              "n-pintar": lambda i: bloqueo(i, "pintar", A[1], S["pide_adulto"]), "n-bicicleta": lambda i: bloqueo(i, "bicicleta", A[8], S["pide_adulto"]), "n-patines": lambda i: bloqueo(i, "patines", A[3], S["pide_adulto"]),
-             "n-adulto": lambda i: bloqueo(i, "candado", S["k_adulto"], S["pide_adulto"]), "n-falta": lambda i: aviso(i, False), "n-final": lambda i: aviso(i, True),
+             "n-adulto": lambda i: bloqueo(i, "candado", S["k_adulto"], S["pide_adulto"]), "n-intro": None, "n-falta": lambda i: aviso(i, False), "n-final": lambda i: aviso(i, True),
              "n-extra": lambda i: bloqueo(i, "pelota", pausa(0), V, "1:23:42", True, "extra")}
         for q in A: bloqueo(0, "pelota", S["k_pausa"] + "\n" + q, V, "1", True); bloqueo(0, "pelota", q, V)  # comprueba que toda frase quepa
         for n, f in E.items():
+            if n == "n-intro":
+                pin = bloqueo(9, "candado", S["k_hola"], S["k_encender"], "", False, "pin")
+                def cuadro(i):
+                    b = Image.new("RGBA", (960, 540), "#14222C"); b.alpha_composite(ima(f"intro_{min(i, 143):03}.png").resize((960, 540), Image.LANCZOS))
+                    return b if i < 95 else Image.blend(b, pin, min(1, (i - 95) / 10))
+                with tempfile.TemporaryDirectory() as t:
+                    for k, i in enumerate(range(0, 144, 2)): cuadro(i).convert("RGB").save(f"{t}/{k:03}.png")
+                    subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-framerate", "15", "-i", f"{t}/%03d.png", "-vf", "scale=640:-1:flags=lanczos,split[a][b];[a]palettegen=max_colors=128[p];[b][p]paletteuse=dither=none", str(SAL / "n-intro.gif")], check=True)
+                continue
             if n in ("n-adulto", "n-falta", "n-extra"): f(9).convert("RGB").save(SAL / f"{n}.png"); continue
             with tempfile.TemporaryDirectory() as t:
                 for k, i in enumerate(range(0, 144, 2)): f(i).convert("RGB").save(f"{t}/{k:03}.png")
