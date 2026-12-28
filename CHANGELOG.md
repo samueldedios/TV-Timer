@@ -2,13 +2,20 @@
 
 Son del 27 y 28 de diciembre de 2026 y son versiones de prueba. La **directa** se instala desde el TV; la **completa**, con `adb`.
 
+## 3.31
+
+- **El tiempo cuenta solo el uso de apps, no el TV encendido.** Antes el total sumaba también la pantalla de inicio y TV Timer.
+- Al actualizar se descuenta del día de hoy lo que se había sumado de más, y las estadísticas y el historial dejan fuera la pantalla de inicio, también en los días anteriores.
+
+APK: [completa](apk/TV-Timer-3.31.apk), [directa](apk/TV-Timer-3.31-directa.apk)
+
 ## 3.30
 
 - **Poner el contador en cero:** botón en el TV, en **Hoy**, y en el control web, en **Ahora**. El día vuelve a tener su tiempo completo y se quita el bloqueo si era por el tiempo de hoy. Pide confirmar.
 - El historial y las estadísticas se conservan, también las del servidor de casa, que sigue recibiendo el total real del día.
 - No cambia la sesión ni el descanso de YouTube.
 
-APK: [completa](apk/TV-Timer-3.30.apk), [directa](apk/TV-Timer-3.30-directa.apk)
+APK: [completa](apk/anteriores/TV-Timer-3.30.apk), [directa](apk/anteriores/TV-Timer-3.30-directa.apk)
 
 ## 3.29
 

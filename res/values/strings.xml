@@ -125,14 +125,14 @@
     <string name="completar_sub">Permissions are missing, so limits do not apply yet</string>
     <string name="d_menu">Use the arrows to move and OK to choose.</string>
     <string name="d_ajuste">Left and right change the value.</string>
-    <string name="d_hoy">Choose an app to change its limit.</string>
+    <string name="d_hoy">Counts app use, not the TV being on. Choose one to change its limit.</string>
     <string name="d_apps">Choose an app to give it a daily limit.</string>
     <string name="d_dormir">The TV locks at the time you choose and opens in the morning.</string>
     <string name="d_contenido">Applies to the YouTube app on this TV.</string>
     <string name="d_permisos">Turn on what is required for the limits to work.</string>
     <string name="d_idioma">Changes the language of TV Timer, not of the TV.</string>
     <string name="d_pin">Only grown-ups should know it.</string>
-    <string name="usado_hoy">TV used today</string>
+    <string name="usado_hoy">App time today</string>
     <string name="sesion_yt">YouTube session</string>
     <string name="sin_uso">No use recorded today yet.</string>
     <string name="horario">Schedule</string>
@@ -398,6 +398,7 @@
         <item>Helmet and knee pads on, let\'s skate!</item>
     </string-array>
     <string-array name="ac_cambios">
+        <item>3.31|Time counts only app use, not the TV being on.</item>
         <item>3.30|Button to reset the daily counter, keeping statistics.</item>
         <item>3.29|Live view without the Android notice.</item>
         <item>3.28|Fixed: YouTube could keep playing sound behind the lock.</item>

@@ -290,6 +290,11 @@ final class Mando implements Web.Fuente, Ordenes.Aparato, Mandos.Imagenes {
     }
 
     @Override
+    public boolean esApp(String p) {
+        return control.esApp(p);
+    }
+
+    @Override
     public boolean enUso() {
         return control.energia.isInteractive() && !control.protector;
     }

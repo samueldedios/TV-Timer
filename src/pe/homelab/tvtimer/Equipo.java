@@ -177,4 +177,18 @@ final class Equipo {
         if (suena && lleva >= 6000) r += SILENCIAR;
         return r;
     }
+
+    /**
+     * El tiempo se cuenta por uso de apps, no por tener el TV encendido: no suman la pantalla de
+     * inicio, los avisos del sistema ni TV Timer.
+     */
+    static boolean cuenta(String app, Set<String> inicios, String propia) {
+        return app.length() > 0
+                && !app.equals(propia)
+                && !inicios.contains(app)
+                && !app.equals("android")
+                && !app.equals("com.android.systemui")
+                && !app.endsWith(".permissioncontroller")
+                && !app.endsWith(".packageinstaller");
+    }
 }

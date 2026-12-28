@@ -125,14 +125,14 @@
     <string name="completar_sub">Faltan permisos para aplicar los límites</string>
     <string name="d_menu">Usa las flechas para moverte y OK para elegir.</string>
     <string name="d_ajuste">Izquierda y derecha cambian el valor.</string>
-    <string name="d_hoy">Elige una app para cambiar su límite.</string>
+    <string name="d_hoy">Cuenta el uso de apps, no el TV encendido. Elige una para cambiar su límite.</string>
     <string name="d_apps">Elige una app para ponerle un límite diario.</string>
     <string name="d_dormir">El TV se bloquea a la hora que elijas y abre por la mañana.</string>
     <string name="d_contenido">Se aplica a la app de YouTube de este TV.</string>
     <string name="d_permisos">Activa lo obligatorio para que los límites funcionen.</string>
     <string name="d_idioma">Cambia el idioma de TV Timer, no el del TV.</string>
     <string name="d_pin">Solo los adultos deben conocerlo.</string>
-    <string name="usado_hoy">TV usado hoy</string>
+    <string name="usado_hoy">Apps usadas hoy</string>
     <string name="sesion_yt">Sesión de YouTube</string>
     <string name="sin_uso">Aún no hay uso registrado hoy.</string>
     <string name="horario">Horario</string>
@@ -398,6 +398,7 @@
         <item>Con casco y rodilleras, ¡a patinar!</item>
     </string-array>
     <string-array name="ac_cambios">
+        <item>3.31|El tiempo cuenta solo el uso de apps, no el TV encendido.</item>
         <item>3.30|Botón para poner en cero el contador del día, sin perder estadísticas.</item>
         <item>3.29|Vista en vivo sin el aviso de Android.</item>
         <item>3.28|Corregido: YouTube podía seguir sonando detrás del bloqueo.</item>

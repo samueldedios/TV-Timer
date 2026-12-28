@@ -31,6 +31,9 @@ final class Ordenes {
         /** Encendido y sin protector de pantalla. */
         boolean enUso();
 
+        /** Falso para la pantalla de inicio del TV y otras que no son apps. */
+        boolean esApp(String app);
+
         /** Con los permisos dados; sin ellos, bloquear no haría nada. */
         boolean protegido();
 
@@ -128,8 +131,8 @@ final class Ordenes {
                 .put("capturas", tv.capturas())
                 .put("vivo", tv.vivo())
                 .put("enUso", tv.enUso())
-                .put("app", app)
-                .put("nombre", app.length() == 0 ? "" : tv.nombre(app))
+                .put("app", tv.esApp(app) ? app : "")
+                .put("nombre", tv.esApp(app) ? tv.nombre(app) : "")
                 .put("titulo", c[0])
                 .put("canal", c[1])
                 .put("foto", c[2])
@@ -278,11 +281,20 @@ final class Ordenes {
         if (capturas != null) tv.ponerCapturas(capturas);
     }
 
+    /** Hasta la 3.30 se anotaba también la pantalla de inicio: se deja fuera al leer. */
+    private List<Historial.Tramo> tramos(Historial h, long d) {
+        List<Historial.Tramo> r = new ArrayList<Historial.Tramo>();
+        for (Historial.Tramo x : h.dia(d)) {
+            if (x.tipo != Historial.USO || tv.esApp(x.app)) r.add(x);
+        }
+        return r;
+    }
+
     /** Tramos de un día, para la línea de tiempo. */
     JSONObject dia(Historial h, long d) throws JSONException {
         JSONArray r = new JSONArray();
         JSONObject nombres = new JSONObject();
-        for (Historial.Tramo x : h.dia(d)) {
+        for (Historial.Tramo x : tramos(h, d)) {
             JSONObject o =
                     new JSONObject()
                             .put("desde", x.desde)
@@ -306,7 +318,7 @@ final class Ordenes {
         JSONObject nombres = new JSONObject();
         long[] horas = new long[24];
         for (long d = hoy - cuantos + 1; d <= hoy; d++) {
-            List<Historial.Tramo> l = h.dia(d);
+            List<Historial.Tramo> l = tramos(h, d);
             Historial.porHora(l, zona, horas);
             JSONObject apps = new JSONObject();
             int bloqueos = 0;
