@@ -5,21 +5,30 @@ package pe.homelab.tvtimer;
 import android.content.Context;
 import android.content.res.Configuration;
 import android.content.res.Resources;
+
 import java.util.Locale;
 
-/** Textos en el idioma del TV o en el elegido en la app. Sin traducción disponible se usa inglés. */
+/**
+ * Textos en el idioma del TV o en el elegido en la app. Sin traducción disponible se usa inglés.
+ */
 final class Idioma {
     /** "" es automático: Android elige según la configuración del TV. */
     static final String[] CODIGOS = {"", "es", "en", "pt"};
+
     static final String[] NOMBRES = {"", "Español", "English", "Português"};
 
     private static Resources fijo;
     private static String codigoFijo = "";
 
-    static String elegido(Context c) { return c.getSharedPreferences("tvtimer", Context.MODE_PRIVATE).getString("idioma", ""); }
+    static String elegido(Context c) {
+        return c.getSharedPreferences("tvtimer", Context.MODE_PRIVATE).getString("idioma", "");
+    }
 
     static void elegir(Context c, String codigo) {
-        c.getSharedPreferences("tvtimer", Context.MODE_PRIVATE).edit().putString("idioma", codigo).apply();
+        c.getSharedPreferences("tvtimer", Context.MODE_PRIVATE)
+                .edit()
+                .putString("idioma", codigo)
+                .apply();
     }
 
     static synchronized Resources de(Context c) {
@@ -34,9 +43,13 @@ final class Idioma {
         return fijo;
     }
 
-    static String t(Context c, int id, Object... v) { return v.length == 0 ? de(c).getString(id) : de(c).getString(id, v); }
+    static String t(Context c, int id, Object... v) {
+        return v.length == 0 ? de(c).getString(id) : de(c).getString(id, v);
+    }
 
-    static String n(Context c, int id, int cantidad, Object... v) { return de(c).getQuantityString(id, cantidad, v); }
+    static String n(Context c, int id, int cantidad, Object... v) {
+        return de(c).getQuantityString(id, cantidad, v);
+    }
 
     static String duracion(Context c, long ms) {
         int m = (int) Motor.minutos(ms), h = m / 60;

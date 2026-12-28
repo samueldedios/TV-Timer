@@ -5,16 +5,19 @@ package pe.homelab.tvtimer;
 import java.util.Random;
 
 /**
- * Operación para comprobar que hay un adulto. La respuesta siempre tiene dos cifras.
- * BASICO: una multiplicación, como en YouTube Kids. SECUNDARIA: una ecuación con la x a los dos lados, que se enseña
- * después de los 12 años y se resuelve en dos pasos.
+ * Operación para comprobar que hay un adulto. La respuesta siempre tiene dos cifras. BASICO: una
+ * multiplicación, como en YouTube Kids. SECUNDARIA: una ecuación con la x a los dos lados, que se
+ * enseña después de los 12 años y se resuelve en dos pasos.
  */
 final class Reto {
     static final int BASICO = 0, SECUNDARIA = 1;
     final String texto;
     final int respuesta;
 
-    private Reto(String t, int r) { texto = t; respuesta = r; }
+    private Reto(String t, int r) {
+        texto = t;
+        respuesta = r;
+    }
 
     static Reto nuevo(Random z, int nivel) {
         if (nivel == BASICO) {
@@ -34,5 +37,7 @@ final class Reto {
         }
     }
 
-    boolean correcto(String s) { return s.equals("" + respuesta); }
+    boolean correcto(String s) {
+        return s.equals("" + respuesta);
+    }
 }

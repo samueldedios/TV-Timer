@@ -2,5 +2,7 @@
 // Copyright (C) 2026 Samuel Dedios
 package pe.homelab.tvtimer;
 
+import android.app.admin.DeviceAdminReceiver;
+
 /** Opcional: dificulta desinstalar la app. No usa ninguna política. */
-public class Admin extends android.app.admin.DeviceAdminReceiver { }
+public class Admin extends DeviceAdminReceiver {}

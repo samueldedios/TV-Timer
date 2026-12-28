@@ -397,6 +397,7 @@
         <item>Helmet and knee pads on, let\'s skate!</item>
     </string-array>
     <string-array name="ac_cambios">
+        <item>3.24|Code reorganized, with guides for other developers. Nothing changes in use.</item>
         <item>3.23|Gear on the lock screen to open the settings with the PIN.</item>
         <item>3.22|Turning the TV off and on keeps the current break. Setup assistant button in the menu.</item>
         <item>3.21|Setup guide with cards and icons. Seconds on the lock screen clock.</item>

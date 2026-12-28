@@ -11,17 +11,27 @@ import android.view.View;
 import android.widget.LinearLayout;
 import android.widget.TextView;
 
-/** Cuatro casillas; solo muestra el dígito que se está editando. Con mouse o pantalla táctil aparecen los números. */
+import java.security.SecureRandom;
+import java.util.Random;
+
+/**
+ * Cuatro casillas; solo muestra el dígito que se está editando. Con mouse o pantalla táctil
+ * aparecen los números.
+ */
 final class PinVista extends LinearLayout {
-    interface Teclado { void tecla(int codigo); }
+    interface Teclado {
+        void tecla(int codigo);
+    }
 
     final Pin pin;
+
     /** Operación que se muestra en lugar de pedir el PIN; null si se pide el PIN. */
     private Reto reto;
+
     private final int nivel;
-    private final TextView[] c;
+    private final TextView[] cifras;
     private final TextView enunciado;
-    private static final java.util.Random AZAR = new java.security.SecureRandom();
+    private static final Random AZAR = new SecureRandom();
     private final LinearLayout numeros;
 
     /** nivel: -1 pide el PIN; si no, una operación de Reto. */
@@ -29,7 +39,7 @@ final class PinVista extends LinearLayout {
         super(x);
         this.nivel = nivel;
         pin = new Pin(nivel < 0 ? 4 : 2);
-        c = new TextView[pin.d.length];
+        cifras = new TextView[pin.digitos.length];
         enunciado = Ui.texto(x, "", 32, Ui.ACENTO, false);
         enunciado.setTypeface(Ui.redonda(x));
         enunciado.setGravity(Gravity.CENTER);
@@ -38,14 +48,14 @@ final class PinVista extends LinearLayout {
         setOrientation(VERTICAL);
         setGravity(Gravity.CENTER);
         LinearLayout casillas = new LinearLayout(x);
-        for (int i = 0; i < c.length; i++) {
-            c[i] = new TextView(x);
-            c[i].setTextSize(34);
-            c[i].setTextColor(Color.WHITE);
-            c[i].setGravity(Gravity.CENTER);
+        for (int i = 0; i < cifras.length; i++) {
+            cifras[i] = new TextView(x);
+            cifras[i].setTextSize(34);
+            cifras[i].setTextColor(Color.WHITE);
+            cifras[i].setGravity(Gravity.CENTER);
             LayoutParams lp = new LayoutParams(Ui.dp(x, 60), Ui.dp(x, 72));
             lp.setMargins(Ui.dp(x, 6), 0, Ui.dp(x, 6), 0);
-            casillas.addView(c[i], lp);
+            casillas.addView(cifras[i], lp);
         }
         addView(casillas, new LayoutParams(-2, -2));
         numeros = new LinearLayout(x);
@@ -55,7 +65,13 @@ final class PinVista extends LinearLayout {
             TextView b = Ui.texto(x, "" + n, 20, Ui.TEXTO, true);
             b.setGravity(Gravity.CENTER);
             b.setBackground(Ui.boton(x, Ui.BOTON, Ui.BOTON2));
-            b.setOnClickListener(new OnClickListener() { @Override public void onClick(View v) { t.tecla(KeyEvent.KEYCODE_0 + n); } });
+            b.setOnClickListener(
+                    new OnClickListener() {
+                        @Override
+                        public void onClick(View v) {
+                            t.tecla(KeyEvent.KEYCODE_0 + n);
+                        }
+                    });
             b.setFocusable(false);
             LayoutParams lp = new LayoutParams(Ui.dp(x, 46), Ui.dp(x, 42));
             lp.setMargins(Ui.dp(x, 3), Ui.dp(x, 8), Ui.dp(x, 3), 0);
@@ -66,51 +82,80 @@ final class PinVista extends LinearLayout {
     }
 
     /** Hay un mouse, un control con puntero o una pantalla táctil. */
-    boolean conNumeros() { return numeros.getVisibility() == VISIBLE; }
+    boolean conNumeros() {
+        return numeros.getVisibility() == VISIBLE;
+    }
 
-    void puntero() { if (numeros.getVisibility() != VISIBLE) numeros.setVisibility(VISIBLE); }
+    void puntero() {
+        if (numeros.getVisibility() != VISIBLE) numeros.setVisibility(VISIBLE);
+    }
 
     /** Vacía las casillas y, si hay operación, propone otra: así no se puede acertar probando. */
     void limpiar() {
         pin.limpiar();
-        if (nivel >= 0) { reto = Reto.nuevo(AZAR, nivel); enunciado.setText(reto.texto); }
+        if (nivel >= 0) {
+            reto = Reto.nuevo(AZAR, nivel);
+            enunciado.setText(reto.texto);
+        }
         pintar();
     }
 
-    boolean esReto() { return nivel >= 0; }
-    boolean retoCorrecto() { return reto != null && reto.correcto(pin.valor()); }
+    boolean esReto() {
+        return nivel >= 0;
+    }
+
+    boolean retoCorrecto() {
+        return reto != null && reto.correcto(pin.valor());
+    }
 
     /** Devuelve true cuando el PIN está completo. */
     boolean tecla(int k) {
         boolean listo = false;
-        if (k >= KeyEvent.KEYCODE_0 && k <= KeyEvent.KEYCODE_9) listo = pin.numero(k - KeyEvent.KEYCODE_0);
-        else if (k >= KeyEvent.KEYCODE_NUMPAD_0 && k <= KeyEvent.KEYCODE_NUMPAD_9) listo = pin.numero(k - KeyEvent.KEYCODE_NUMPAD_0);
-        else if (k == KeyEvent.KEYCODE_DPAD_UP) pin.tecla(Pin.ARRIBA);
-        else if (k == KeyEvent.KEYCODE_DPAD_DOWN) pin.tecla(Pin.ABAJO);
-        else if (k == KeyEvent.KEYCODE_DPAD_LEFT) pin.tecla(Pin.IZQ);
-        else if (k == KeyEvent.KEYCODE_DPAD_RIGHT) pin.tecla(Pin.DER);
-        else if (esOk(k)) listo = pin.tecla(Pin.OK);
+        if (k >= KeyEvent.KEYCODE_0 && k <= KeyEvent.KEYCODE_9) {
+            listo = pin.numero(k - KeyEvent.KEYCODE_0);
+        } else if (k >= KeyEvent.KEYCODE_NUMPAD_0 && k <= KeyEvent.KEYCODE_NUMPAD_9) {
+            listo = pin.numero(k - KeyEvent.KEYCODE_NUMPAD_0);
+        } else if (k == KeyEvent.KEYCODE_DPAD_UP) {
+            pin.tecla(Pin.ARRIBA);
+        } else if (k == KeyEvent.KEYCODE_DPAD_DOWN) {
+            pin.tecla(Pin.ABAJO);
+        } else if (k == KeyEvent.KEYCODE_DPAD_LEFT) {
+            pin.tecla(Pin.IZQ);
+        } else if (k == KeyEvent.KEYCODE_DPAD_RIGHT) {
+            pin.tecla(Pin.DER);
+        } else if (esOk(k)) {
+            listo = pin.tecla(Pin.OK);
+        }
         pintar();
         return listo;
     }
 
     /** OK del control, Enter de un teclado o el botón A de un mando de juego. */
     static boolean esOk(int k) {
-        return k == KeyEvent.KEYCODE_DPAD_CENTER || k == KeyEvent.KEYCODE_ENTER || k == KeyEvent.KEYCODE_NUMPAD_ENTER || k == KeyEvent.KEYCODE_BUTTON_A
+        return k == KeyEvent.KEYCODE_DPAD_CENTER
+                || k == KeyEvent.KEYCODE_ENTER
+                || k == KeyEvent.KEYCODE_NUMPAD_ENTER
+                || k == KeyEvent.KEYCODE_BUTTON_A
                 || k == KeyEvent.KEYCODE_BUTTON_SELECT;
     }
 
     private void pintar() {
-        for (int i = 0; i < c.length; i++) {
+        for (int i = 0; i < cifras.length; i++) {
             boolean activo = i == pin.pos;
-            c[i].setText(activo ? "" + pin.d[i] : i < pin.pos ? nivel < 0 ? "\u2022" : "" + pin.d[i] : "");
+            cifras[i].setText(
+                    activo
+                            ? "" + pin.digitos[i]
+                            : i < pin.pos ? nivel < 0 ? "\u2022" : "" + pin.digitos[i] : "");
             GradientDrawable g = new GradientDrawable();
-            // La casilla activa es clara con número oscuro: se lee aunque el TV tenga el brillo muy alto.
+            // La casilla activa es clara con número oscuro: se lee aunque el TV tenga el brillo muy
+            // alto.
             g.setColor(activo ? Ui.LUZ : Ui.CASILLA);
-            c[i].setTextColor(activo ? Ui.TINTA : Ui.TEXTO);
+            cifras[i].setTextColor(activo ? Ui.TINTA : Ui.TEXTO);
             g.setCornerRadius(Ui.dp(getContext(), 10));
-            g.setStroke(Ui.dp(getContext(), 2), activo ? Ui.claro ? 0xFFD99A2B : 0xFFFFFFFF : Ui.CASILLA2);
-            c[i].setBackground(g);
+            g.setStroke(
+                    Ui.dp(getContext(), 2),
+                    activo ? Ui.claro ? 0xFFD99A2B : 0xFFFFFFFF : Ui.CASILLA2);
+            cifras[i].setBackground(g);
         }
     }
 }

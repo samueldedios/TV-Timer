@@ -1,0 +1,117 @@
+# Arquitectura
+
+Para quien va a leer, revisar o cambiar el código. Al final hay un [glosario español–inglés](#glosario--glossary).
+
+## Idea general
+
+Cada segundo, la app mira qué hay en pantalla, suma el tiempo, pregunta a las reglas y, si toca, pone el bloqueo encima.
+
+```mermaid
+flowchart TD
+    B["BloqueoService<br/>Accesibilidad, edición completa"] --> C
+    V["Vigia<br/>Acceso a uso, ambas ediciones"] --> C
+    C["Control<br/>paso() cada segundo"] --> R["Reglas, Motor, Equipo<br/>sin Android"]
+    R -->|"decidir()"| C
+    C --> P["PantallaBloqueo"]
+    C --> A["AvisosEnPantalla"]
+    C --> D["Datos<br/>SharedPreferences"]
+    C -.->|"opcional"| E["Enlace → Cliente<br/>servidor de casa"]
+    M["MainActivity y Pantalla*<br/>ajustes, con PIN"] --> R
+    M --> C
+```
+
+`Vigia` y `BloqueoService` son dos **anfitriones** (`Anfitrion`): averiguan qué app se ve y prestan su ventana. `Control` no sabe cuál de los dos lo llama. Si un aviso del sistema oculta la ventana, el bloqueo pasa a un tercer anfitrión, `Cubierta`, que es una pantalla propia.
+
+## Las dos ediciones
+
+Comparten todo el código compilado y solo cambian el manifiesto y dos archivos de `res/xml`. Lo que va entre `<!--completa-->` y `<!--/completa-->` en `AndroidManifest.xml` se quita para la directa. En tiempo de ejecución se distinguen con `Permisos.completa()`.
+
+El servicio se declara `dataSync` y `parche_manifiesto.py` lo cambia por `specialUse` en el APK, porque las herramientas de Ubuntu no conocen ese tipo.
+
+## Clases
+
+Las marcadas con ● no usan Android y se prueban en la PC.
+
+| Grupo | Clase | Qué hace |
+|---|---|---|
+| **Reglas** | `Reglas` ● | Límites, horarios, bloqueo manual. `decidir()` dice qué bloqueo toca y `abre()`, cuándo termina |
+| | `Motor` ● | Sesión y descanso de YouTube |
+| | `Equipo` ● | Diferencias entre marcas, y qué apps cuentan como YouTube |
+| | `Contenido` ● | Shorts y canales |
+| | `Reloj` ● | Descarta los cambios manuales de hora |
+| | `Pin`, `Reto`, `Intentos` ● | PIN, operación y límite de errores |
+| **Centro** | `Control` | Une las reglas con el TV. Único por proceso |
+| | `Datos` | Guarda y lee |
+| | `Permisos` | Qué permisos hay y cuáles faltan |
+| **Bloqueo** | `PantallaBloqueo` | Dibuja, atiende las teclas, atenúa y recupera la pantalla de bloqueo |
+| | `AvisosEnPantalla` | Avisos breves, cuenta final y cronómetro |
+| | `Cubierta` | Pantalla propia, por si algo oculta la ventana |
+| **Servicios** | `Vigia` | Servicio en primer plano, con «Acceso a uso» |
+| | `BloqueoService` | Accesibilidad, solo en la completa |
+| | `Avisos`, `Admin` | Exigidos por Android para medios y para dificultar la desinstalación. Solo en la completa |
+| **Arranque** | `Temprano`, `Arranque`, `Repaso`, `Iniciar` | Aviso temprano, aviso normal, repaso cada 15 minutos y apertura desde fuera |
+| **Ajustes** | `MainActivity` | PIN, foco, botón Atrás y piezas comunes |
+| | `Pantalla` y `Pantalla*` | Un grupo de pantallas por clase: menú, tiempos, permisos, guía, servidor, acerca |
+| **Dibujo** | `Ui`, `Guia`, `PinVista` | Colores, renglones, tarjetas y casillas |
+| | `Lottie`, `Dibujo` | Animaciones, con reproductor propio |
+| | `Qr` ● | Código QR |
+| | `Idioma` | Textos en el idioma elegido |
+| **Permisos por adb** | `Adb`, `Ayudante` ● | Cliente mínimo contra `127.0.0.1` y las órdenes que da |
+| **Diagnóstico** | `Registro`, `Compartir` ● | Registro en un archivo y página para verlo en el celular |
+| | `Diagnostico`, `Sonido` | Cierres de la app, avisos de arranque y parlantes |
+| **Servidor** | `Enlace`, `Cliente` ● | Cola de envíos y petición firmada |
+
+## Tipos de bloqueo
+
+| `Reglas.` | Cuándo | Termina |
+|---|---|---|
+| `MANUAL` | Un adulto lo pidió, o se encendió el TV | Con el PIN |
+| `CICLO` | Acabó la sesión de YouTube | Al cumplirse el descanso |
+| `SUENO` | Hora de dormir | Por la mañana |
+| `TV` | Se gastó el tiempo del día | Al día siguiente, a la hora de reinicio |
+| `APP` | Se gastó el tiempo de una app | Al día siguiente. Las demás apps siguen |
+| `MANIPULADO` | Alguien quitó un permiso | Con el PIN o al día siguiente, según el permiso |
+
+## Hilos
+
+`Control`, las reglas y todas las vistas se usan **solo desde el hilo principal**, y por eso no llevan bloqueos. Trabajan aparte `Enlace` (red), `Adb`, `Compartir` y la carga de íconos en `Ui.Iconos`; devuelven el resultado al hilo principal. `Registro` se llama desde cualquiera y está sincronizado.
+
+## Lo que no se nota al leer
+
+Cada una costó un fallo real en un TV:
+
+- **Tras cada `startForegroundService` hay que llamar `startForeground`,** aunque el servicio ya esté en marcha. Si no, Android cierra la app a los 30 segundos. Lo hace `Vigia.alFrente()` y lo vigila `test/idiomas.py`.
+- **Los avisos del sistema, como el de Bluetooth, ocultan las ventanas superpuestas.** Por eso existen `Cubierta` y `PantallaBloqueo.vigilar()`.
+- **El TV se bloquea al apagarse, no al encenderse,** para que la pantalla ya esté puesta al despertar.
+- **En los TCL, «Protector de Seguridad» puede impedir el inicio automático.** Ver `Permisos.guardiaTcl()` y `Ayudante`.
+- **`enableOnBackInvokedCallback="false"`:** con API 36, sin eso, el botón Atrás no llega a la pantalla de bloqueo.
+- **La densidad que declara el TV no es fiable.** `Ui.medida()` ajusta todo a un lienzo de 960 × 540 dp.
+
+## Límites conocidos del código
+
+- `PantallaBloqueo` es la clase más grande. Está dividida en métodos, pero el dibujo y las teclas aún comparten estado.
+- La pantalla de bloqueo, el foco y el arranque no tienen pruebas automáticas: dependen de un TV real.
+- Se compila contra la API 23 con herramientas de Ubuntu, sin Gradle. Lo posterior se usa por reflexión, que el compilador no comprueba.
+- Los tipos de bloqueo y los estados son constantes `int`, no enumeraciones.
+
+## Glosario / Glossary
+
+The code is written in Spanish. These are the words you need to read it.
+
+| Español | English | Español | English |
+|---|---|---|---|
+| `ahora` | now | `horario`, `semana` | schedule, week |
+| `anfitrion` | host (window owner) | `intentos` | attempts |
+| `aviso` | notice, warning | `lado` | side panel |
+| `bloqueo` | lock | `limite` | limit |
+| `capa` | overlay | `paso` | step, tick |
+| `ciclo` | session/break cycle | `permiso` | permission |
+| `cubierta` | cover activity | `quitar` / `poner` | remove / set |
+| `datos` | stored data | `reglas` | rules |
+| `descanso` | break | `reloj` | clock |
+| `desde` / `hasta` | since / until | `reposo` | dimmed screen |
+| `dueno` | owner | `reto` | math challenge |
+| `encendido` | power-on; enabled | `sueno`, `dormir` | bedtime |
+| `enlace` | server link | `tiempo` | time |
+| `ficha`, `fila` | card, row | `vigia` | watcher |
+| `guardar` | save | `volver` | go back |

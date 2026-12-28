@@ -2,11 +2,18 @@
 // Copyright (C) 2026 Samuel Dedios
 package pe.homelab.tvtimer;
 
+import java.util.Collections;
+import java.util.Locale;
+import java.util.Set;
+import java.util.concurrent.ConcurrentHashMap;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
+
 /** Diferencias entre televisores y TV box, sin dependencias de Android. */
 final class Equipo {
     /**
-     * Densidad con la que la pantalla mide 960 x 540 dp, el tamaño de diseño. Muchos TV box declaran una densidad de
-     * tableta o de teléfono, y todo saldría diminuto o cortado.
+     * Densidad con la que la pantalla mide 960 x 540 dp, el tamaño de diseño. Muchos TV box
+     * declaran una densidad de tableta o de teléfono, y todo saldría diminuto o cortado.
      */
     static int densidad(int ancho, int alto) {
         int w = Math.max(ancho, alto), h = Math.min(ancho, alto);
@@ -14,67 +21,112 @@ final class Equipo {
     }
 
     /** YouTube y las apps que muestran sus videos. */
-    private static final String[] YOUTUBE = {"com.google.android.youtube", "com.google.android.apps.youtube", "com.amazon.firetv.youtube",
-            "com.liskovsoft.", "com.teamsmart.videomanager", "org.smarttube", "app.smarttube", "io.gh.reisxd.tizentube",
-            "app.revanced.android.youtube", "app.rvx.android.youtube", "com.vanced.android.youtube", "org.schabi.newpipe", "com.github.libretube"};
+    private static final String[] YOUTUBE = {
+        "com.google.android.youtube",
+        "com.google.android.apps.youtube",
+        "com.amazon.firetv.youtube",
+        "com.liskovsoft.",
+        "com.teamsmart.videomanager",
+        "org.smarttube",
+        "app.smarttube",
+        "io.gh.reisxd.tizentube",
+        "app.revanced.android.youtube",
+        "app.rvx.android.youtube",
+        "com.vanced.android.youtube",
+        "org.schabi.newpipe",
+        "com.github.libretube"
+    };
+
     /** Las que se reconocen por su nombre, porque circulan copias con otro identificador. */
-    static final java.util.Set<String> POR_NOMBRE = java.util.Collections.newSetFromMap(new java.util.concurrent.ConcurrentHashMap<String, Boolean>());
+    static final Set<String> POR_NOMBRE =
+            Collections.newSetFromMap(new ConcurrentHashMap<String, Boolean>());
 
     static boolean esYoutube(String p) {
         for (String y : YOUTUBE) if (p.startsWith(y)) return true;
         return p.contains("tizentube") || p.contains("smarttube") || POR_NOMBRE.contains(p);
     }
 
-    static boolean oficial(String p) { return p.startsWith("com.google.android.") || p.startsWith("com.amazon."); }
-
-    /** Kids y Music son de YouTube, pero no heredan su límite diario: un adulto puede querer permitirlas. */
-    static boolean heredaYoutube(String p) { return esYoutube(p) && !p.contains("kids") && !p.contains("music"); }
-
-    static boolean nombreYoutube(String n) {
-        String s = n.toLowerCase(java.util.Locale.ROOT).replace(" ", "");
-        return s.contains("tizentube") || s.contains("smarttube") || s.equals("youtube") || s.startsWith("youtuberevanced") || s.startsWith("youtubevanced");
+    static boolean oficial(String p) {
+        return p.startsWith("com.google.android.") || p.startsWith("com.amazon.");
     }
 
-    /** Tema de una hora dada, en minutos del día. modo: 0 según la hora, 1 claro, 2 oscuro. El horario puede cruzar la medianoche. */
+    /**
+     * Kids y Music son de YouTube, pero no heredan su límite diario: un adulto puede querer
+     * permitirlas.
+     */
+    static boolean heredaYoutube(String p) {
+        return esYoutube(p) && !p.contains("kids") && !p.contains("music");
+    }
+
+    static boolean nombreYoutube(String n) {
+        String s = n.toLowerCase(Locale.ROOT).replace(" ", "");
+        return s.contains("tizentube")
+                || s.contains("smarttube")
+                || s.equals("youtube")
+                || s.startsWith("youtuberevanced")
+                || s.startsWith("youtubevanced");
+    }
+
+    /**
+     * Tema de una hora dada, en minutos del día. modo: 0 según la hora, 1 claro, 2 oscuro. El
+     * horario puede cruzar la medianoche.
+     */
     static boolean esClaro(int modo, int minuto, int desde, int hasta) {
         if (modo != 0) return modo == 1;
-        return desde <= hasta ? minuto >= desde && minuto < hasta : minuto >= desde || minuto < hasta;
+        return desde <= hasta
+                ? minuto >= desde && minuto < hasta
+                : minuto >= desde || minuto < hasta;
     }
 
     /** 24:35, o 1:05:00 si falta una hora o más. */
     static String corto(long ms) {
         long s = (ms + 999) / 1000;
-        return s < 3600 ? String.format(java.util.Locale.ROOT, "%d:%02d", s / 60, s % 60) : Motor.cuenta(ms);
+        return s < 3600 ? String.format(Locale.ROOT, "%d:%02d", s / 60, s % 60) : Motor.cuenta(ms);
     }
 
     /** Color del cronómetro: 0 normal, 1 quedan 5 minutos o menos, 2 el último minuto. */
-    static int urgencia(long ms) { return ms <= 60000 ? 2 : ms <= 300000 ? 1 : 0; }
+    static int urgencia(long ms) {
+        return ms <= 60000 ? 2 : ms <= 300000 ? 1 : 0;
+    }
 
     /**
-     * Si se muestra el cronómetro. modo: 0 nunca, 1 en YouTube y similares, 2 en cualquier app. falta es lo que queda
-     * hasta el próximo bloqueo; sin ningún límite no hay nada que contar.
+     * Si se muestra el cronómetro. modo: 0 nunca, 1 en YouTube y similares, 2 en cualquier app.
+     * falta es lo que queda hasta el próximo bloqueo; sin ningún límite no hay nada que contar.
      */
     static boolean cronometro(int modo, boolean youtube, boolean activo, long falta) {
         return activo && falta > 0 && falta < Reglas.DIA && (modo == 2 || (modo == 1 && youtube));
     }
 
     /** App vacía que Android TV pone donde falta una pantalla de ajustes. */
-    static boolean hueca(String p) { return p != null && p.endsWith("frameworkpackagestubs"); }
+    static boolean hueca(String p) {
+        return p != null && p.endsWith("frameworkpackagestubs");
+    }
 
     /** 150 es "2 h 30 min": cabe en las tarjetas y se lee igual en los tres idiomas. */
-    static String breve(int min) { return min < 60 ? min + " min" : min / 60 + " h" + (min % 60 == 0 ? "" : " " + min % 60 + " min"); }
+    static String breve(int min) {
+        return min < 60
+                ? min + " min"
+                : min / 60 + " h" + (min % 60 == 0 ? "" : " " + min % 60 + " min");
+    }
 
     /**
-     * Si el bloqueo sigue apartado para los ajustes. Se da 8 segundos para que abran, 90 para el PIN, 5 minutos sin tocar
-     * nada una vez dentro, y 3 si la propia app llevó a una pantalla de Android.
+     * Si el bloqueo sigue apartado para los ajustes. Se da 8 segundos para que abran, 90 para el
+     * PIN, 5 minutos sin tocar nada una vez dentro, y 3 si la propia app llevó a una pantalla de
+     * Android.
      */
-    static boolean siguenAjustes(boolean visible, boolean vistos, boolean dentro, boolean enAndroid, long quietos) {
+    static boolean siguenAjustes(
+            boolean visible, boolean vistos, boolean dentro, boolean enAndroid, long quietos) {
         if (visible) return quietos < (dentro ? 300000 : 90000);
         return vistos ? enAndroid && quietos < 180000 : quietos < 8000;
     }
 
-    /** El bloqueo perdió la pantalla y hay que recuperarla. Espera 2 segundos, por si es un aviso que se va solo; con la entrada animada, 8. */
-    static boolean recuperar(long sinFoco, long desdeIntento, boolean entrada) { return sinFoco >= (entrada ? 8000 : 2000) && desdeIntento >= 4000; }
+    /**
+     * El bloqueo perdió la pantalla y hay que recuperarla. Espera 2 segundos, por si es un aviso
+     * que se va solo; con la entrada animada, 8.
+     */
+    static boolean recuperar(long sinFoco, long desdeIntento, boolean entrada) {
+        return sinFoco >= (entrada ? 8000 : 2000) && desdeIntento >= 4000;
+    }
 
     /** Minutos sin tocar el control antes de atenuar un bloqueo; 0 es nunca. */
     static final int[] REPOSO = {0, 1, 2, 5, 10};
@@ -85,14 +137,25 @@ final class Equipo {
         return quieto < (minutos + 5) * Reglas.MIN ? 1 : 2;
     }
 
-    /** Lugar de la hora tenue, de 0 a 1. Cambia cada minuto y reparte el desgaste por toda la pantalla. */
-    static float lugar(long minuto, boolean alto) { return (float) (minuto * (alto ? 0.7548776662 : 0.5698402910) % 1); }
+    /**
+     * Lugar de la hora tenue, de 0 a 1. Cambia cada minuto y reparte el desgaste por toda la
+     * pantalla.
+     */
+    static float lugar(long minuto, boolean alto) {
+        return (float) (minuto * (alto ? 0.7548776662 : 0.5698402910) % 1);
+    }
 
-    /** Lee "appops get" y resume en una línea los permisos de inicio de TCL, para la pantalla y las fotos de diagnóstico. */
+    /**
+     * Lee "appops get" y resume en una línea los permisos de inicio de TCL, para la pantalla y las
+     * fotos de diagnóstico.
+     */
     static String permisosInicio(String ops) {
-        java.util.regex.Matcher m = java.util.regex.Pattern.compile("(?m)^\\s*((?:APP_)?AUTO_START|ASSOC_START): (\\w+)").matcher(ops);
+        Matcher m =
+                Pattern.compile("(?m)^\\s*((?:APP_)?AUTO_START|ASSOC_START): (\\w+)").matcher(ops);
         StringBuilder r = new StringBuilder();
-        while (m.find()) r.append(r.length() == 0 ? "" : ", ").append(m.group(1)).append(' ').append(m.group(2));
+        while (m.find()) {
+            r.append(r.length() == 0 ? "" : ", ").append(m.group(1)).append(' ').append(m.group(2));
+        }
         return r.length() == 0 ? "-" : r.toString();
     }
 }

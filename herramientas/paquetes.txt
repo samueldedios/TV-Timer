@@ -1,0 +1,1 @@
+aapt android-framework-res apksigner zipalign dalvik-exchange android-sdk-platform-23 default-jdk libandroid-json-org-java

@@ -8,7 +8,7 @@
 
 Tú pones la regla una vez y el TV la cumple: avisa antes de terminar, muestra una pantalla de "Vuelve en 2 horas" y solo se desbloquea con tu PIN. Para Android TV y Google TV. Sin cuenta y sin anuncios. Los datos se quedan en el TV, salvo que actives el envío a tu propio servidor.
 
-> Versión 3.23, en pruebas. En un TCL con Google TV se ha visto funcionar la instalación, el bloqueo y la pantalla atenuada. El inicio automático también funciona en ese TV y el bloqueo se mantiene; falta probar un corte de luz. No se han probado otros modelos. Las reglas de tiempo tienen pruebas automáticas. Qué trajo cada versión: [CHANGELOG.md](CHANGELOG.md).
+> Versión 3.24, en pruebas. En un TCL con Google TV se ha visto funcionar la instalación, el bloqueo y la pantalla atenuada. El inicio automático también funciona en ese TV y el bloqueo se mantiene; falta probar un corte de luz. No se han probado otros modelos. Las reglas de tiempo tienen pruebas automáticas. Qué trajo cada versión: [CHANGELOG.md](CHANGELOG.md).
 
 ## Pantallas para niños
 
@@ -78,7 +78,7 @@ Al instalarla, el gato y la osita guían a los padres: bienvenida, PIN y cuatro 
 
 ## Descargar
 
-| | [Directa](https://github.com/samueldedios/TV-Timer/raw/main/apk/TV-Timer-3.23-directa.apk) | [Completa](https://github.com/samueldedios/TV-Timer/raw/main/apk/TV-Timer-3.23.apk) |
+| | [Directa](https://github.com/samueldedios/TV-Timer/raw/main/apk/TV-Timer-3.24-directa.apk) | [Completa](https://github.com/samueldedios/TV-Timer/raw/main/apk/TV-Timer-3.24.apk) |
 |---|---|---|
 | Instalación | En el TV, sin PC | Con una PC y `adb` |
 | Límites, dormir, sesiones, PIN y tiempo extra | Sí | Sí |
@@ -97,7 +97,7 @@ La app se llamaba Pausa TV. Desde la 3.0 tiene otro identificador y otra firma, 
 
 ## Instalar la edición directa
 
-1. En el TV, abre `TV-Timer-3.23-directa.apk` con un administrador de archivos.
+1. En el TV, abre `TV-Timer-3.24-directa.apk` con un administrador de archivos.
 2. Abre TV Timer, crea el PIN y entra a **Permisos y PIN**.
 3. Activa **Mostrar sobre otras apps** y **Acceso a uso**. Activa también **Seguir activa en segundo plano** si tu TV lo permite. En Android 15 o posterior, si salen bloqueados, abre Ajustes > Apps > TV Timer y elige **Permitir ajustes restringidos**; si el TV no ofrece esa opción, usa `configurar-tv`. El menú debe decir "Protección activa".
    O deja que la app lo haga: **Dar permisos con un botón** da los tres y los comprueba.
@@ -180,9 +180,20 @@ La revisión independiente de la app está en [docs/REVISION.md](docs/REVISION.m
 
 `adb uninstall pe.homelab.tvtimer` (si activaste el administrador, quítalo primero en los ajustes de seguridad del TV).
 
-## Compilar
+## Para programadores
 
-`./compilar.sh` en Ubuntu ejecuta las pruebas y genera `TV-Timer.apk`. La primera vez crea `clave.jks`. Guárdala: sin ella no se puede actualizar una app instalada. No se sube al repositorio.
+El código está en Java, sin bibliotecas externas, y se compila en Ubuntu sin Android Studio:
+
+```
+sudo apt install $(cat herramientas/paquetes.txt)
+./compilar.sh
+```
+
+Eso ejecuta las pruebas y genera `TV-Timer.apk` y `TV-Timer-directa.apk`. La primera vez crea `clave.jks`. Guárdala: sin ella no se puede actualizar una app instalada. No se sube al repositorio.
+
+- [Arquitectura](docs/ARQUITECTURA.md): cómo está hecho, qué hace cada clase, y un glosario español–inglés.
+- [Cómo colaborar](CONTRIBUTING.md): estilo, pruebas y cómo enviar un cambio.
+- [Seguridad](SECURITY.md): contra qué protege y cómo avisar de un problema.
 
 ## Acerca de
 

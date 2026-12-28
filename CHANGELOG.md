@@ -1,13 +1,29 @@
 # Historial de versiones
 
-Todas son del 27 de diciembre de 2026 y son versiones de prueba. La **directa** se instala desde el TV; la **completa**, con `adb`.
+Son del 27 y 28 de diciembre de 2026 y son versiones de prueba. La **directa** se instala desde el TV; la **completa**, con `adb`.
+
+## 3.24
+
+Revisión del código para que otros programadores puedan leerlo y mejorarlo. No cambia el uso de la app.
+
+- **Clases más pequeñas:** los ajustes pasan de una clase a siete, y el bloqueo, los avisos en pantalla y el diagnóstico salen de `Control`. Los métodos más largos se dividieron.
+- **Formato único** con google-java-format, nombres de campos completos en lugar de una letra, e importaciones en lugar de nombres largos.
+- **Correcciones de los analizadores** PMD y SpotBugs: archivos y conexiones que se cierran siempre, errores que conservan su causa, y el registro se vacía si no se puede rotar.
+- La comprobación de textos fijos revisa todas las pantallas, también las llamadas de varias líneas.
+- **Guías:** [arquitectura](docs/ARQUITECTURA.md) con glosario en inglés, [cómo colaborar](CONTRIBUTING.md) y [seguridad](SECURITY.md).
+- **Pruebas automáticas en GitHub** en cada cambio.
+- La clave de firma se puede indicar con variables de entorno.
+
+Mover y formatear el código se comprobó comparando el resultado con el anterior. No se ha probado en un TV.
+
+APK: [completa](apk/TV-Timer-3.24.apk), [directa](apk/TV-Timer-3.24-directa.apk)
 
 ## 3.23
 
 - **Engranaje en la pantalla de bloqueo** para entrar a los ajustes: derecha y OK, el botón Menú del control, o un toque. Siempre pide el PIN.
 - El bloqueo se aparta mientras se ven los ajustes y su tiempo sigue corriendo. Vuelve al salir, al apagar el TV, a los 90 segundos sin poner el PIN o a los 5 minutos sin tocar nada.
 
-APK: [completa](apk/TV-Timer-3.23.apk), [directa](apk/TV-Timer-3.23-directa.apk)
+APK: [completa](apk/anteriores/TV-Timer-3.23.apk), [directa](apk/anteriores/TV-Timer-3.23-directa.apk)
 
 ## 3.22
 

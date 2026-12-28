@@ -397,6 +397,7 @@
         <item>Capacete e joelheiras: vamos patinar!</item>
     </string-array>
     <string-array name="ac_cambios">
+        <item>3.24|Código reorganizado e com guias para outros programadores. O uso não muda.</item>
         <item>3.23|Engrenagem na tela de bloqueio para abrir os ajustes com o PIN.</item>
         <item>3.22|Ao desligar e ligar a TV, a pausa em curso continua. Botão do assistente no menu.</item>
         <item>3.21|Guia inicial com cartões e ícones. Segundos na hora do bloqueio.</item>
