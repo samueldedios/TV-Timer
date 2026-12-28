@@ -195,6 +195,18 @@
     <string name="au_listo">Pronto. Desligue e ligue o aparelho; ao abrir o TV Timer, você verá se funcionou.</string>
     <string name="au_listo_tcl">Falta um passo nesta TV: Dar permissões com um botão.</string>
     <string name="au_apagado">Desligado. Após reiniciar, não haverá limites até você abrir o TV Timer.</string>
+    <string name="ac_titulo">Sobre</string>
+    <string name="ac_version">Versão %1$s</string>
+    <string name="ac_nota">Com amor, do Peru, para meus amados filhos Elias e Débora</string>
+    <string name="ac_novedades">Novidades</string>
+    <string name="ac_todas">Todas as mudanças: github.com/samueldedios/TV-Timer</string>
+    <string name="ac_dev">Desenvolvedor</string>
+    <string name="ac_autor">Samuel Dedios</string>
+    <string name="ac_tec">Tecnologias</string>
+    <string name="ac_lic">Licença</string>
+    <string name="ac_dev_d">Samuel Dedios\nEngenheiro de sistemas e informática\nLima, Peru\n\nCódigo, ajuda e sugestões:\ngithub.com/samueldedios/TV-Timer</string>
+    <string name="ac_tec_d">App: Java e Android SDK, do Android 5.0 ao 16. Sem bibliotecas externas.\n\nAnimações: Lottie, com desenhos e reprodutor próprios.\n\nFonte: Nunito, sob a licença SIL Open Font.\n\nPermissões sem PC: cliente adb próprio, só para esta TV.\n\nServidor opcional: Python, FastAPI, SQLite, Prometheus e Docker.</string>
+    <string name="ac_lic_d">Copyright © 2026 Samuel Dedios\n\nO TV Timer é software livre: você pode usar, estudar, compartilhar e modificar segundo a Licença Pública Geral GNU (GPL), versão 3 ou posterior. Se distribuir uma versão modificada, deve usar a mesma licença e entregar o código.\n\nÉ oferecido sem nenhuma garantia.\n\nTexto completo: gnu.org/licenses/gpl-3.0\nCódigo: github.com/samueldedios/TV-Timer</string>
     <string name="as_titulo">Dar permissões com um botão</string>
     <string name="as_menu_sub">Sem PC. Dá as permissões e verifica cada uma.</string>
     <string name="as_d">O TV Timer se dá as permissões por adb nesta mesma TV e lê cada uma de novo.</string>
@@ -323,5 +335,16 @@
         <item>De que cor você pintaria o céu?</item>
         <item>Capacete na cabeça e vamos pedalar!</item>
         <item>Capacete e joelheiras: vamos patinar!</item>
+    </string-array>
+    <string-array name="ac_cambios">
+        <item>3.15|Tela Sobre, com as novidades e a licença livre GPL.</item>
+        <item>3.14|Logo, nome e lema na tela de bloqueio.</item>
+        <item>3.13|Botão de início automático para aparelhos sem restrições.</item>
+        <item>3.12|Permissões com um botão, sem PC, verificadas uma a uma, e teste de reinício.</item>
+        <item>3.11|Contagem regressiva e horário permitido no bloqueio. Ícone em negativo ao escurecer.</item>
+        <item>3.10|A tela escurece sozinha durante um bloqueio longo, para protegê-la.</item>
+        <item>3.8|Três erros de PIN bloqueiam as tentativas por 5 minutos.</item>
+        <item>3.7|Tema claro e escuro, conforme a hora.</item>
+        <item>3.6|Cronômetro na tela enquanto se assiste ao YouTube.</item>
     </string-array>
 </resources>

@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
+// Copyright (C) 2026 Samuel Dedios
 package pe.homelab.tvtimer;
 
 /** Diferencias entre televisores y TV box, sin dependencias de Android. */

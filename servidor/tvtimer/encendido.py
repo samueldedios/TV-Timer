@@ -1,3 +1,5 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
+# Copyright (C) 2026 Samuel Dedios
 """Abre TV Timer cuando el TV se enciende. Usa el mismo servicio que la app de control remoto de Google; no necesita adb.
 
 Uso: python -m tvtimer.encendido emparejar | vigilar

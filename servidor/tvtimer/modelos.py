@@ -1,3 +1,5 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
+# Copyright (C) 2026 Samuel Dedios
 import datetime as dt
 from typing import Annotated, Literal
 from uuid import UUID

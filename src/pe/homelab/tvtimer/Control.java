@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
+// Copyright (C) 2026 Samuel Dedios
 package pe.homelab.tvtimer;
 
 import android.content.BroadcastReceiver;
@@ -195,11 +197,13 @@ final class Control {
         if (!h.contains(n)) datos.p.edit().putString("hitos", h + " " + n + "=" + SystemClock.elapsedRealtime() / 1000 + "s").apply();
     }
 
+    String version() {
+        try { return cx.getPackageManager().getPackageInfo(cx.getPackageName(), 0).versionName; } catch (PackageManager.NameNotFoundException e) { return "?"; }
+    }
+
     /** Una sola foto de estas líneas basta para saber qué falla. No incluye datos personales. */
     String diagnostico() {
-        String v = "?";
-        try { v = cx.getPackageManager().getPackageInfo(cx.getPackageName(), 0).versionName; } catch (PackageManager.NameNotFoundException e) { /* imposible */ }
-        return "TV Timer " + v + (Permisos.completa(cx) ? " completa" : " directa") + " | Android " + Build.VERSION.RELEASE + " | " + Build.MANUFACTURER + " " + Build.MODEL
+        return "TV Timer " + version() + (Permisos.completa(cx) ? " completa" : " directa") + " | Android " + Build.VERSION.RELEASE + " | " + Build.MANUFACTURER + " " + Build.MODEL
                 + "\nPIN=" + si(datos.hayPin()) + " sobre=" + si(Permisos.superponer(cx)) + " uso=" + si(Permisos.uso(cx)) + " fondo=" + si(Permisos.sinAhorro(cx)) + " listo=" + si(Permisos.configurada(cx, datos))
                 + " guard=" + si(Permisos.guardiaTcl(cx) != null) + " pedir=" + alEncender()
                 + "\nencendido " + (Build.VERSION.SDK_INT < 24 ? 0 : numero()) + ":" + datos.p.getString("hitos", "") + " | ahora=" + SystemClock.elapsedRealtime() / 1000 + "s";

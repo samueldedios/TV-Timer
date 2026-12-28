@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
+// Copyright (C) 2026 Samuel Dedios
 package pe.homelab.tvtimer;
 
 import android.content.BroadcastReceiver;

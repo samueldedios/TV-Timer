@@ -2,12 +2,19 @@
 
 Todas son del 27 de diciembre de 2026 y son versiones de prueba. La **directa** se instala desde el TV; la **completa**, con `adb`.
 
+## 3.15
+
+- **Acerca de**, abajo a la izquierda en el menú: dedicatoria, novedades de cada versión, desarrollador, tecnologías y licencia.
+- TV Timer pasa a ser software libre con la GNU General Public License, versión 3 o posterior.
+
+APK: [completa](apk/TV-Timer-3.15.apk), [directa](apk/TV-Timer-3.15-directa.apk)
+
 ## 3.14
 
 - La pantalla de bloqueo muestra el logo, el nombre y el lema a la izquierda, y la fecha y la hora a la derecha.
 - Lema nuevo en la app, los banners y los README: «App para controlar el uso de pantallas de los niños».
 
-APK: [completa](apk/TV-Timer-3.14.apk), [directa](apk/TV-Timer-3.14-directa.apk)
+APK: [completa](apk/anteriores/TV-Timer-3.14.apk), [directa](apk/anteriores/TV-Timer-3.14-directa.apk)
 
 ## 3.13
 

@@ -4,7 +4,7 @@ import xml.etree.ElementTree as ET
 R = pathlib.Path(__file__).resolve().parents[1]
 
 # Nombres propios y claves internas
-PROPIOS = {"asistente", "tema", "temas", "claroDesde", "oscuroDesde", "cronometro", "nivelReto", "acceso", "mano", "inicio", "rapida", "Shorts", "\\u2039  TV Timer", "menu", "idiomas", "apps", "semana", "ciclo", "dormir", "unaMas", "contenido", "permisos", "consentir", "servidor", "sans-serif-medium", "OVERLAY_PERMISSION", "package:", "TV Timer", "limite", "YouTube"}
+PROPIOS = {"acerca", "desarrollador", "tecnologias", "licencia", "novedades", "GPL-3.0", "TV Timer ", "asistente", "tema", "temas", "claroDesde", "oscuroDesde", "cronometro", "nivelReto", "acceso", "mano", "inicio", "rapida", "Shorts", "\\u2039  TV Timer", "menu", "idiomas", "apps", "semana", "ciclo", "dormir", "unaMas", "contenido", "permisos", "consentir", "servidor", "sans-serif-medium", "OVERLAY_PERMISSION", "package:", "TV Timer", "limite", "YouTube"}
 
 
 def leer(d):
@@ -30,5 +30,7 @@ for f, s in codigo.items():
         for i, l in enumerate(s.splitlines(), 1):
             if re.search(r"\b(texto|ficha|nota|seccion|fila|ajuste|base|medidor|avisar|setText|campo)\(", l) and "Log." not in l:
                 errores += [f"texto fijo en {f.name}:{i}: {m}" for m in re.findall(r'"([^"]*)"', l) if re.search(r"[A-Za-zÁ-ú]{4,}", re.sub(r"\\u[0-9a-f]{4}", "", m)) and m not in PROPIOS]
+ver = re.search(r'versionName="([^"]+)"', (R / "AndroidManifest.xml").read_text())[1]
+errores += [f"{d}: las novedades no empiezan por {ver}" for d in ("values", "values-es", "values-pt") if not leer(d)["ac_cambios:0"].startswith(ver + "|")]
 print("\n".join(errores) or f"idiomas: {len(base)} textos en es, en y pt")
 sys.exit(bool(errores))

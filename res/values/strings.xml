@@ -195,6 +195,18 @@
     <string name="au_listo">Done. Turn the device off and on; open TV Timer to see whether it worked.</string>
     <string name="au_listo_tcl">One more step on this TV: Grant permissions with one button.</string>
     <string name="au_apagado">Off. After a restart there are no limits until you open TV Timer.</string>
+    <string name="ac_titulo">About</string>
+    <string name="ac_version">Version %1$s</string>
+    <string name="ac_nota">With love from Peru for my beloved children Elias and Débora</string>
+    <string name="ac_novedades">What’s new</string>
+    <string name="ac_todas">All changes: github.com/samueldedios/TV-Timer</string>
+    <string name="ac_dev">Developer</string>
+    <string name="ac_autor">Samuel Dedios</string>
+    <string name="ac_tec">Technologies</string>
+    <string name="ac_lic">License</string>
+    <string name="ac_dev_d">Samuel Dedios\nSystems and computer engineer\nLima, Peru\n\nCode, help and suggestions:\ngithub.com/samueldedios/TV-Timer</string>
+    <string name="ac_tec_d">App: Java and Android SDK, from Android 5.0 to 16. No external libraries.\n\nAnimations: Lottie, with original artwork and our own player.\n\nTypeface: Nunito, under the SIL Open Font License.\n\nPermissions without a PC: our own adb client, only to this TV.\n\nOptional server: Python, FastAPI, SQLite, Prometheus and Docker.</string>
+    <string name="ac_lic_d">Copyright © 2026 Samuel Dedios\n\nTV Timer is free software: you can use, study, share and modify it under the GNU General Public License (GPL), version 3 or later. If you distribute a modified version, you must use the same license and provide its source code.\n\nIt comes with no warranty.\n\nFull text: gnu.org/licenses/gpl-3.0\nCode: github.com/samueldedios/TV-Timer</string>
     <string name="as_titulo">Grant permissions with one button</string>
     <string name="as_menu_sub">No PC. Grants the permissions and checks each one.</string>
     <string name="as_d">TV Timer grants itself the permissions through adb on this same TV, then reads each one again.</string>
@@ -323,5 +335,16 @@
         <item>What color would you paint the sky?</item>
         <item>Helmet on, let\'s pedal!</item>
         <item>Helmet and knee pads on, let\'s skate!</item>
+    </string-array>
+    <string-array name="ac_cambios">
+        <item>3.15|About screen, with what’s new and the free GPL license.</item>
+        <item>3.14|Logo, name and tagline on the lock screen.</item>
+        <item>3.13|Automatic startup button for devices without restrictions.</item>
+        <item>3.12|One-button permissions without a PC, checked one by one, and a restart test.</item>
+        <item>3.11|Countdown and allowed hours on the lock screen. Outline icon when dimmed.</item>
+        <item>3.10|The screen dims by itself during a long lock, to protect it.</item>
+        <item>3.8|Three wrong PINs block new attempts for 5 minutes.</item>
+        <item>3.7|Light and dark theme, by time of day.</item>
+        <item>3.6|On-screen timer while watching YouTube.</item>
     </string-array>
 </resources>
