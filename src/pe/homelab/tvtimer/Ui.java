@@ -232,22 +232,6 @@ final class Ui {
         }
     }
 
-    /** Punta del globo de la guía: apunta a los personajes, que están debajo. */
-    static final class Pico extends View {
-        private final Paint p = new Paint(Paint.ANTI_ALIAS_FLAG);
-        private final android.graphics.Path c = new android.graphics.Path();
-        Pico(Context x) { super(x); p.setColor(TARJETA); }
-        @Override protected void onDraw(Canvas k) {
-            float h = getHeight(), x = getWidth() * .27f;
-            c.reset();
-            c.moveTo(x - h, 0);
-            c.lineTo(x + h, 0);
-            c.lineTo(x, h);
-            c.close();
-            k.drawPath(c, p);
-        }
-    }
-
     /** Código QR sobre blanco, con su margen, para que el celular lo lea también en el tema oscuro. */
     static final class CodigoQr extends View {
         private final boolean[][] m;

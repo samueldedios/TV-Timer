@@ -68,8 +68,9 @@ def bloqueo(i, esc, globo, falta, men, tiempo="", barra=False, abajo="boton", ti
     d.rectangle([x, y + 13, x + 1, y + 47], fill=CAR)
     le = partir(S["lema"], 14, 188); assert len(le) <= 2, le
     for n, l in enumerate(le): d.text((x + 14, y + 30 + (n - (len(le) - 1) / 2) * 19), l, font=let(14), fill=SUA, anchor="lm")
-    ah = let(44).getlength(HORA); d.text((906, y + 30), HORA, font=let(44), fill=TXT, anchor="rm"); d.text((894 - ah, y + 33), S["_fecha"], font=let(17), fill=SUA, anchor="rm")
-    assert 894 - ah - let(17).getlength(S["_fecha"]) > x + 205, "encabezado"
+    sg = let(24).getlength(":45"); ah = let(44).getlength(HORA) + sg
+    d.text((906, y + 45), ":45", font=let(24), fill=TXT, anchor="rs"); d.text((906 - sg, y + 45), HORA, font=let(44), fill=TXT, anchor="rs"); d.text((894 - ah, y + 33), S["_fecha"], font=let(17), fill=SUA, anchor="rm")
+    assert 894 - ah - let(17).getlength(S["_fecha"]) > x + 200, "encabezado"
     y += 60
     im.alpha_composite(ima(f"{esc}_{i:03}.png").resize((440, 253), Image.LANCZOS), (54, y + (alto - 253) // 2))
     c = y + (alto - lado) // 2
