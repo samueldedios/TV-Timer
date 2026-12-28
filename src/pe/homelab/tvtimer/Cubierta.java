@@ -1,0 +1,63 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
+// Copyright (C) 2026 Samuel Dedios
+package pe.homelab.tvtimer;
+
+import android.app.Activity;
+import android.content.Context;
+import android.content.Intent;
+import android.os.Bundle;
+import android.util.Log;
+
+/**
+ * Segundo sostén del bloqueo. Algunas pantallas del sistema, como los avisos de Bluetooth, ocultan las ventanas que se
+ * muestran sobre otras apps. Una pantalla propia no se puede ocultar así: el bloqueo pasa a ella hasta que termina.
+ */
+public class Cubierta extends Activity implements Anfitrion {
+    /** La que se ve ahora; null si no hay. */
+    static Cubierta actual;
+    private static Cubierta creada;
+    private static Anfitrion servicio;
+
+    static void abrir(Anfitrion a) {
+        servicio = a;
+        try {
+            a.contexto().startActivity(new Intent(a.contexto(), Cubierta.class)
+                    .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_NO_ANIMATION | Intent.FLAG_ACTIVITY_REORDER_TO_FRONT));
+        } catch (RuntimeException e) { Log.w("TVTimer", "cubierta", e); }
+    }
+
+    static void cerrar() {
+        if (creada == null) return;
+        creada.finish();
+        creada.overridePendingTransition(0, 0);
+        actual = null;
+        creada = null;
+    }
+
+    @Override protected void onCreate(Bundle b) {
+        super.onCreate(b);
+        getWindow().getDecorView().setBackgroundColor(0xFF14222C);
+        // Si Android la recupera por su cuenta, no hay bloqueo que sostener.
+        if (servicio == null) { finish(); return; }
+        creada = this;
+    }
+
+    @Override protected void onResume() { super.onResume(); if (creada == this) actual = this; }
+
+    @Override protected void onStop() {
+        // La ventana del bloqueo no puede sobrevivir a esta pantalla; el servicio la vuelve a poner en un segundo.
+        if (actual == this) actual = null;
+        Control.de(this).soltar(this);
+        super.onStop();
+    }
+
+    @Override protected void onDestroy() { if (creada == this) creada = null; super.onDestroy(); }
+
+    @Override public void onBackPressed() { }
+
+    @Override public Context contexto() { return this; }
+    @Override public int tipoVentana() { return android.view.WindowManager.LayoutParams.TYPE_APPLICATION; }
+    @Override public void inicio() { servicio.inicio(); }
+    @Override public void atras() { }
+    @Override public boolean apagar() { return servicio.apagar(); }
+}

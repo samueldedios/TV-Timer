@@ -206,7 +206,8 @@ final class Control {
         return "TV Timer " + version() + (Permisos.completa(cx) ? " completa" : " directa") + " | Android " + Build.VERSION.RELEASE + " | " + Build.MANUFACTURER + " " + Build.MODEL
                 + "\nPIN=" + si(datos.hayPin()) + " sobre=" + si(Permisos.superponer(cx)) + " uso=" + si(Permisos.uso(cx)) + " fondo=" + si(Permisos.sinAhorro(cx)) + " listo=" + si(Permisos.configurada(cx, datos))
                 + " guard=" + si(Permisos.guardiaTcl(cx) != null) + " pedir=" + alEncender()
-                + "\nencendido " + (Build.VERSION.SDK_INT < 24 ? 0 : numero()) + ":" + datos.p.getString("hitos", "") + " | ahora=" + SystemClock.elapsedRealtime() / 1000 + "s";
+                + "\nencendido " + (Build.VERSION.SDK_INT < 24 ? 0 : numero()) + ":" + datos.p.getString("hitos", "") + " | ahora=" + SystemClock.elapsedRealtime() / 1000 + "s"
+                + "\ntapado=" + datos.p.getInt("tapado", 0) + " " + datos.p.getString("tapadoPor", "") + cierres();
     }
 
     private static String si(boolean x) { return x ? "1" : "0"; }
@@ -274,6 +275,9 @@ final class Control {
         long t = ahora();
         reglas.tick(t, SystemClock.elapsedRealtime(), app, activo, yt);
         tipo = reglas.decidir(t, app, yt);
+        // El bloqueo de una sola app no la usa: taparía también el resto del TV.
+        boolean todo = tipo != Reglas.LIBRE && tipo != Reglas.APP && !(tipo == Reglas.MANIPULADO && !reglas.sinUso);
+        if (!todo) Cubierta.cerrar(); else if (Cubierta.actual != null) { faltaIntro = false; a = Cubierta.actual; }
         if (tipo != Reglas.LIBRE) {
             quitarBanner();
             quitarCronometro();
@@ -283,6 +287,7 @@ final class Control {
             if (capa == null) { mostrarCapa(a); guardar(); enlace.evento("bloqueo", MOTIVOS[tipo], 0); enlace.enviar(app, tipo); }
             actualizar();
             descansar(a);
+            if (todo) vigilar(a);
             if (audio.isMusicActive()) pausar();
         } else {
             quieto = 0;
@@ -294,6 +299,35 @@ final class Control {
         }
         if (n % 10 == 0) guardar();
         if (n % 60 == 0) enlace.enviar(app, tipo);
+    }
+
+    private long sinFoco, intento;
+
+    /** Si otra ventana tapa u oculta el bloqueo, lo pasa a una pantalla propia y la trae al frente. */
+    private void vigilar(Anfitrion a) {
+        long e = SystemClock.elapsedRealtime();
+        if (capa == null || capa.hasWindowFocus() || !energia.isInteractive() || protector) { sinFoco = 0; return; }
+        if (sinFoco == 0) sinFoco = e;
+        if (!Equipo.recuperar(e - sinFoco, e - intento)) return;
+        intento = e;
+        datos.p.edit().putInt("tapado", datos.p.getInt("tapado", 0) + 1).putString("tapadoPor", app + " " + horaTexto(ahora())).apply();
+        Cubierta.abrir(a);
+    }
+
+    /** Por qué Android cerró la app las últimas veces. Existe desde Android 11; el proyecto compila con la API 23. */
+    private String cierres() {
+        if (Build.VERSION.SDK_INT < 30) return "";
+        StringBuilder r = new StringBuilder();
+        try {
+            Object m = cx.getSystemService(Context.ACTIVITY_SERVICE);
+            List<?> l = (List<?>) m.getClass().getMethod("getHistoricalProcessExitReasons", String.class, int.class, int.class).invoke(m, cx.getPackageName(), 0, 3);
+            for (Object x : l) {
+                String d = String.valueOf(x.getClass().getMethod("getDescription").invoke(x));
+                r.append("\ncierre ").append(horaTexto((Long) x.getClass().getMethod("getTimestamp").invoke(x))).append(" motivo=").append(x.getClass().getMethod("getReason").invoke(x))
+                        .append(' ').append(d.substring(0, Math.min(60, d.length())));
+            }
+        } catch (Exception e) { Log.w("TVTimer", "cierres", e); }
+        return r.toString();
     }
 
     private void avisar(Anfitrion a, long t, boolean yt) {

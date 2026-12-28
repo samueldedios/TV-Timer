@@ -131,6 +131,7 @@ public class Prueba {
             hh.duerme = new int[]{-1, -1}; hh.limites.put("a", new int[]{30, 30, 30, 30, 30, 90, 90}); ok(hh.semanal(null).size() == 1 && hh.semanal("a").size() == 2 && hh.semanal("a").get(1)[4] == 90, "horario de una app");
             ok(Equipo.breve(150).equals("2 h 30 min") && Equipo.breve(120).equals("2 h") && Equipo.breve(45).equals("45 min"), "duración breve");
         }
+        ok(!Equipo.recuperar(1999, 9999) && Equipo.recuperar(2000, 4000) && !Equipo.recuperar(9000, 3999), "recupera el bloqueo tapado, sin insistir de más");
         ok(Equipo.reposo(119999, 2) == 0 && Equipo.reposo(120000, 2) == 1 && Equipo.reposo(419999, 2) == 1 && Equipo.reposo(420000, 2) == 2 && Equipo.reposo(9999999, 0) == 0, "reposo de la pantalla: normal, tenue, negra, nunca");
         java.util.HashSet<Integer> zonas = new java.util.HashSet<Integer>(); boolean dentro = true; for (int i = 0; i < 60; i++) { float lx = Equipo.lugar(i, false), ly = Equipo.lugar(i, true); dentro &= lx >= 0 && lx < 1 && ly >= 0 && ly < 1; zonas.add((int) (lx * 4) * 4 + (int) (ly * 4)); } ok(dentro && zonas.size() == 16, "en una hora, la hora tenue pasa por toda la pantalla");
         for (final int tv : new int[]{0, 1, 2}) try {
