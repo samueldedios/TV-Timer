@@ -16,6 +16,7 @@ flowchart TD
     C --> A["AvisosEnPantalla"]
     C --> D["Datos<br/>SharedPreferences"]
     C -.->|"opcional"| E["Enlace → Cliente<br/>servidor de casa"]
+    C -.->|"opcional"| N["Panel → RedPanel<br/>TV Timer Server"]
     W["Web → Mando<br/>control web, con contraseña"] --> C
     C --> H["Historial, Capturas"]
     M["MainActivity y Pantalla*<br/>ajustes, con PIN"] --> R
@@ -72,7 +73,9 @@ Las marcadas con ● no usan Android y se prueban en la PC.
 | | `PantallaAdb`, `Cuadro` ● | La pantalla por la depuración local, reducida según llega |
 | | `Espejo`, `PedirPantalla` | Copia de la pantalla con el permiso de Android; solo copia mientras alguien mira |
 | | `assets/web/` | La página, sin bibliotecas |
-| **Servidor** | `Enlace`, `Cliente` ● | Cola de envíos y petición firmada |
+| **Servidores** | `Reporte` | Lo que se envía cada minuto y la cola de sucesos sin confirmar |
+| | `Enlace`, `Cliente` ● | Envío al servidor de medición, firmado con HMAC |
+| | `Panel`, `RedPanel` ● | Vínculo con TV Timer Server: código, PIN, firma ECDSA y certificado propio |
 
 ## Tipos de bloqueo
 

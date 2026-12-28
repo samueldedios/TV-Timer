@@ -109,6 +109,16 @@ final class PantallaWeb extends Pantalla {
         if (!Permisos.completa(act)) nota(v, t(R.string.w_directa), Ui.SUAVE);
         fila(
                         v,
+                        t(R.string.pn_titulo),
+                        new AlPulsar() {
+                            void pulsar() {
+                                act.pantallaPanel.panel();
+                            }
+                        })
+                .sub(t(R.string.pn_sub))
+                .valor(siNo(control.panel.vinculado()));
+        fila(
+                        v,
                         t(R.string.servidor),
                         new AlPulsar() {
                             void pulsar() {

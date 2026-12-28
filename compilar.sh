@@ -33,6 +33,9 @@ mkdir -p build/web
 javac -nowarn -encoding UTF-8 -cp "$JSON" -d build/web src/pe/homelab/tvtimer/{Motor,Reglas,Equipo,Intentos,Registro,Acceso,Web,Historial,Ordenes,Historico,Mandos,NombreRed}.java test/web/*.java
 java -cp "build/web:$JSON" pe.homelab.tvtimer.PruebaWeb
 python3 test/web/prueba_web.py "build/web:$JSON"
+mkdir -p build/panel
+javac -nowarn -encoding UTF-8 -cp "$JSON" -d build/panel $(find test/panel build/gen -name '*.java') src/pe/homelab/tvtimer/{Panel,RedPanel,Reporte,Cliente,Reglas,Motor,Equipo}.java
+java -cp "build/panel:$JSON" pe.homelab.tvtimer.PruebaPanel
 mkdir -p build/g
 javac -nowarn -encoding UTF-8 -cp "$JSON" -d build/g test/grafico/android/graphics/*.java src/pe/homelab/tvtimer/{Dibujo,Lottie}.java test/grafico/Previa.java
 java -Djava.awt.headless=true -cp "build/g:$JSON" pe.homelab.tvtimer.Previa res/raw

@@ -422,6 +422,17 @@ public class Prueba {
                 dib.length() == 841
                         && Integer.toHexString(dib.toString().hashCode()).equals("5baf4f7e"),
                 "código QR igual al que leyó un lector");
+        StringBuilder largo = new StringBuilder();
+        for (boolean[] fl :
+                Qr.crear("https://panel-de-la-familia.ejemplo.com.pe:18443/agregar#ABCDEFGH")) {
+            for (boolean x1 : fl) largo.append(x1 ? 1 : 0);
+        }
+        if (System.getenv("QR") != null) System.out.println("QR " + largo);
+        ok(
+                largo.length() == 37 * 37
+                        && Integer.toHexString(largo.toString().hashCode()).equals("63c0bb2e"),
+                "código QR largo igual al que leyó un lector: "
+                        + Integer.toHexString(largo.toString().hashCode()));
         {
             // Lunes 5 de enero de 1970, en hora UTC.
             long lu = 4 * Reglas.DIA;

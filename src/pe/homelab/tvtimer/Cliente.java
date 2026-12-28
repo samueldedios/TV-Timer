@@ -58,17 +58,21 @@ final class Cliente {
         return hex(m.doFinal(base.getBytes(StandardCharsets.UTF_8)));
     }
 
+    /** Todas las direcciones del servidor son de la red de la casa. */
+    static boolean local(URL u) throws IOException {
+        for (InetAddress a : InetAddress.getAllByName(u.getHost())) {
+            if (!a.isSiteLocalAddress() && !a.isLoopbackAddress() && !a.isLinkLocalAddress()) {
+                return false;
+            }
+        }
+        return true;
+    }
+
     /** Devuelve el código HTTP. HTTP sin cifrar solo se permite hacia la red local. */
     static int enviar(String url, String dispositivo, Key clave, byte[] cuerpo, long segundos)
             throws IOException, GeneralSecurityException {
         URL u = new URL(url.replaceAll("/+$", "") + RUTA);
-        if (!u.getProtocol().equals("https")) {
-            for (InetAddress a : InetAddress.getAllByName(u.getHost())) {
-                if (!a.isSiteLocalAddress() && !a.isLoopbackAddress() && !a.isLinkLocalAddress()) {
-                    throw new IOException(SOLO_LOCAL);
-                }
-            }
-        }
+        if (!u.getProtocol().equals("https") && !local(u)) throw new IOException(SOLO_LOCAL);
         HttpURLConnection c = (HttpURLConnection) u.openConnection();
         try {
             c.setConnectTimeout(5000);

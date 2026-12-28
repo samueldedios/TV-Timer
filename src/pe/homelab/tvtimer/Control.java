@@ -61,6 +61,7 @@ final class Control {
     final Datos datos;
     final Reglas reglas = new Reglas();
     final Enlace enlace;
+    final Panel panel;
     final PantallaBloqueo bloqueo = new PantallaBloqueo(this);
     final AvisosEnPantalla avisos = new AvisosEnPantalla(this);
     final Diagnostico diagnostico = new Diagnostico(this);
@@ -142,6 +143,7 @@ final class Control {
         cargarContenido();
         descontarInicio();
         enlace = new Enlace(c, this);
+        panel = new Panel(c, this);
         historial = new Historial(new File(c.getFilesDir(), "historial"));
         capturas = new Capturas(this);
         mando = new Mando(this);
@@ -441,7 +443,7 @@ final class Control {
             pasoLibre(a, t, yt, activo);
         }
         if (pasos % 10 == 0) guardar();
-        if (pasos % 60 == 0) enlace.enviar(app, tipo);
+        if (pasos % 60 == 0) informar();
         if (pasos % 30 == 0) mando.revisar();
         if (pasos % 5 == 0) mando.prepararVivo();
         anotarHistorial(t, activo);
@@ -497,7 +499,7 @@ final class Control {
         reglas.suspender(ahora(), min * Reglas.MIN);
         pendiente = false;
         avisoVuelve = false;
-        if (si) enlace.evento("extra", "manual", min);
+        if (si) suceso("extra", "manual", min);
         if (si) sinEncendido();
         guardar();
         if (si) retirarBloqueo();
@@ -527,7 +529,7 @@ final class Control {
     /** Tiempo extra para el bloqueo de ahora; ms menor que cero lo quita. */
     void conceder(int cual, long ms) {
         reglas.extra(cual, app, ms, ahora());
-        enlace.evento("extra", Reglas.MOTIVOS[cual], (int) (ms < 0 ? -1 : ms / Reglas.MIN));
+        suceso("extra", Reglas.MOTIVOS[cual], (int) (ms < 0 ? -1 : ms / Reglas.MIN));
         sinEncendido();
         guardar();
         retirarBloqueo();
@@ -542,6 +544,17 @@ final class Control {
                         bloqueo.quitarCapa();
                     }
                 });
+    }
+
+    /** A los servidores que el adulto haya configurado; sin ninguno, no hace nada. */
+    private void suceso(String tipo, String motivo, int minutos) {
+        enlace.evento(tipo, motivo, minutos);
+        panel.evento(tipo, motivo, minutos);
+    }
+
+    private void informar() {
+        enlace.enviar(app, tipo);
+        panel.enviar(app, tipo);
     }
 
     /** todo: el bloqueo cubre el TV entero, no una sola app. */
@@ -565,9 +578,9 @@ final class Control {
             bloqueo.mostrarCapa(a);
             guardar();
             // Volver de los ajustes no es un bloqueo nuevo.
-            if (!vioAjustes) enlace.evento("bloqueo", Reglas.MOTIVOS[tipo], 0);
+            if (!vioAjustes) suceso("bloqueo", Reglas.MOTIVOS[tipo], 0);
             vioAjustes = false;
-            enlace.enviar(app, tipo);
+            informar();
         }
         bloqueo.actualizar();
         bloqueo.descansar(a);
@@ -587,8 +600,8 @@ final class Control {
         if (bloqueo.capa != null) {
             bloqueo.quitarCapa();
             guardar();
-            enlace.evento("libre", Reglas.MOTIVOS[bloqueo.tipoCapa], 0);
-            enlace.enviar(app, tipo);
+            suceso("libre", Reglas.MOTIVOS[bloqueo.tipoCapa], 0);
+            informar();
         }
         if (activo) avisar(a, t, yt);
         avisos.cronometro(a, reglas.queda(t, app, yt), yt, activo);

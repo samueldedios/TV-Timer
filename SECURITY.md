@@ -30,6 +30,10 @@ TV Timer está hecha para que un niño con el control remoto no se salte la regl
 | La vista en vivo no se guarda y necesita un permiso que se da en el TV | Por la depuración local, aceptada una vez, o con el aviso de Android. **Dar permisos con un botón** guarda también el permiso de Android (`PROJECT_MEDIA`), así que sigue funcionando si luego apagas la depuración. Se retira con `adb shell appops set pe.homelab.tvtimer PROJECT_MEDIA default` |
 | La página del registro usa un código al azar, solo atiende la red local y se cierra sola | Evita que quede abierta |
 | Los envíos al servidor van firmados con HMAC-SHA256 | La clave nunca viaja. Sin HTTPS, el contenido sí se puede leer en la red |
+| El vínculo con TV Timer Server usa una clave ECDSA creada en el TV, que no sale de él | El servidor solo guarda la parte pública: quien copie su base de datos no puede hacerse pasar por el TV |
+| Vincular pide un código, comparar un número y el PIN | Nadie agrega el TV a su cuenta sin un adulto delante |
+| Con un certificado propio, el TV muestra su huella y desde ahí solo acepta ese o uno de una autoridad conocida | Hay que compararla con la del panel: es lo que descarta a un intermediario en la red |
+| El panel solo recibe datos | No existe una orden que pueda enviar al TV |
 | La edición directa no declara Accesibilidad, notificaciones ni administrador | Menos permisos. Las pruebas automáticas lo comprueban en cada cambio |
 
 ## Lo que el control web no resuelve

@@ -50,6 +50,7 @@ public class MainActivity extends Activity {
     PantallaAcerca pantallaAcerca;
     PantallaServidor pantallaServidor;
     PantallaWeb pantallaWeb;
+    PantallaPanel pantallaPanel;
     Reglas reglas;
     int modo;
     private String nuevo;
@@ -93,6 +94,7 @@ public class MainActivity extends Activity {
         pantallaMenu = new PantallaMenu(this);
         pantallaServidor = new PantallaServidor(this);
         pantallaWeb = new PantallaWeb(this);
+        pantallaPanel = new PantallaPanel(this);
         pantallaTiempos = new PantallaTiempos(this);
         pantallaPermisos = new PantallaPermisos(this);
         pantallaGuia = new PantallaGuia(this);
@@ -130,6 +132,7 @@ public class MainActivity extends Activity {
         // abiertos debajo.
         if (i.getBooleanExtra("pin", false) && control.datos.hayPin()) {
             fuera = 0;
+            trasPin = null;
             pedirPin(ENTRAR);
             visible = true;
             toque = SystemClock.elapsedRealtime();
@@ -229,6 +232,7 @@ public class MainActivity extends Activity {
     @Override
     protected void onStop() {
         if (actual == this) visible = false;
+        trasPin = null;
         pantallaAcerca.dejarDeCompartir();
         pantallaWeb.dejarDeVincular();
         super.onStop();
@@ -247,12 +251,35 @@ public class MainActivity extends Activity {
     public void onBackPressed() {
         if (modo == DENTRO && volver != null) {
             volver.run();
-        } else {
+        } else if (!seguirTrasPin(false)) {
             super.onBackPressed();
         }
     }
 
     // ---- PIN ----
+
+    /** Lo que espera a que se ingrese el PIN otra vez, ya dentro de los ajustes. */
+    private Runnable trasPin;
+
+    /** Pide el PIN antes de algo delicado. Atrás vuelve a la pantalla anterior. */
+    void conPin(Runnable r) {
+        trasPin = r;
+        pedirPin(ENTRAR);
+    }
+
+    private boolean seguirTrasPin(boolean correcto) {
+        Runnable r = trasPin;
+        trasPin = null;
+        if (r == null) return false;
+        modo = DENTRO;
+        dentro = true;
+        if (correcto) {
+            r.run();
+        } else {
+            pantallaPanel.panel();
+        }
+        return true;
+    }
 
     void pedirPin(int m) {
         modo = m;
@@ -487,12 +514,15 @@ public class MainActivity extends Activity {
     }
 
     void entrar() {
+        if (seguirTrasPin(true)) return;
         control.aceptarHora();
         modo = DENTRO;
         dentro = true;
         pantallaGuia.guia = control.datos.prefs.getInt("guia", 0);
         if (getIntent().hasExtra("servidor")) {
             pantallaServidor.servidor();
+        } else if (getIntent().hasExtra("panel")) {
+            pantallaPanel.panel();
         } else if (pantallaGuia.guia > 0 && !pantallaPermisos.verPrueba()) {
             pantallaGuia.guia(pantallaGuia.guia);
         } else if (pantallaGuia.guia == 0) {

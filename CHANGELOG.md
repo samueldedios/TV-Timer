@@ -2,6 +2,15 @@
 
 Son del 27 y 28 de diciembre de 2026 y son versiones de prueba. La **directa** se instala desde el TV; la **completa**, con `adb`.
 
+## 3.37
+
+- **Vincular con el panel:** en **Control web > Vincular con el panel**, el TV se une a tu [TV Timer Server](https://github.com/samueldedios/TV-Timer-Server). Muestra un código y un QR, se compara un número con el celular y se confirma con el PIN.
+- Envía cada minuto el tiempo por app y los bloqueos. No envía capturas ni títulos. El panel no puede dar órdenes al TV, y si se apaga, las reglas siguen igual.
+- Funciona con dominio o con la IP de casa. Con un certificado propio, muestra su huella para compararla con la del panel.
+- Se desvincula desde el TV o desde el panel. El envío a Prometheus y Home Assistant sigue aparte.
+
+APK: [completa](apk/TV-Timer-3.37.apk), [directa](apk/TV-Timer-3.37-directa.apk)
+
 ## 3.36
 
 - **Informe en PDF para los padres:** en la web, **Estadísticas > Informe en PDF**. Láminas con lo principal, el tiempo por día, las apps, las horas, la semana, los bloqueos y preguntas para conversar. Se arma en el navegador, sin enviar datos a ningún lado.
@@ -9,7 +18,7 @@ Son del 27 y 28 de diciembre de 2026 y son versiones de prueba. La **directa** s
 - **Histórico de 3 años:** el resumen de cada día se conserva cuando el detalle vence a los 31 días. Las estadísticas muestran también 90 días y 1 año.
 - **Apagar el TV** desde la web, también en la edición directa: queda en espera. Usa la depuración del propio TV. Antes solo la completa podía apagar la pantalla.
 
-APK: [completa](apk/TV-Timer-3.36.apk), [directa](apk/TV-Timer-3.36-directa.apk)
+APK: [completa](apk/anteriores/TV-Timer-3.36.apk), [directa](apk/anteriores/TV-Timer-3.36-directa.apk)
 
 ## 3.35
 

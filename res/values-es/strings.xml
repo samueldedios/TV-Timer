@@ -398,6 +398,7 @@
         <item>Con casco y rodilleras, ¡a patinar!</item>
     </string-array>
     <string-array name="ac_cambios">
+        <item>3.37|Vincular el TV con el panel TV Timer Server.</item>
         <item>3.36|Copia del historial e informe en PDF en la web. Apagar el TV desde la web.</item>
         <item>3.35|Reiniciar desde el TV el usuario y la contraseña de la web.</item>
         <item>3.34|Usuario propio y fijo para entrar al control web.</item>
@@ -487,4 +488,34 @@
     <string name="ol_sub">Borra el usuario y la contraseña de la web para crear otros.</string>
     <string name="ol_seguro">¿Seguro? Se cierran todas las sesiones. Pulsa OK otra vez.</string>
     <string name="ol_listo">Listo. Escanea el código y crea tu usuario y contraseña.</string>
+    <string name="pn_titulo">Vincular con el panel</string>
+    <string name="pn_sub">Mira el uso de este TV desde tu celular con TV Timer Server.</string>
+    <string name="pn_nota">Muestra el uso de este TV en tu propio TV Timer Server. Envía cada minuto el tiempo por app y los bloqueos. No envía capturas ni títulos, y el panel no puede dar órdenes al TV.</string>
+    <string name="pn_dir">Dirección del panel: 192.168.1.50</string>
+    <string name="pn_pedir">Mostrar el código</string>
+    <string name="pn_pedir_sub">Usa la misma dirección que escribes en el navegador</string>
+    <string name="pn_sin_servidor">¿Aún no tienes el servidor? Las instrucciones están en github.com/samueldedios/TV-Timer-Server</string>
+    <string name="pn_conectando">Conectando con el panel…</string>
+    <string name="pn_cancelar">Cancelar</string>
+    <string name="pn_pasos">1. En tu celular entra a %1$s\n2. Pulsa «Agregar TV».\n3. Escribe este código o apunta la cámara al QR.</string>
+    <string name="pn_vence">Vence en %1$s. Esta pantalla avanza sola.</string>
+    <string name="pn_confirma">¿Es tu cuenta?</string>
+    <string name="pn_confirma_nota">Compara con tu celular el número, el correo y el certificado si aparece. Si algo no coincide, cancela.</string>
+    <string name="pn_cert">Certificado: %1$s</string>
+    <string name="pn_si">Todo coincide: ingresar el PIN</string>
+    <string name="pn_listo">«%1$s» está vinculado con la cuenta %2$s\n%3$s</string>
+    <string name="pn_quitar">Desvincular este TV</string>
+    <string name="pn_quitar_sub">El panel deja de recibir datos y borra los de este TV</string>
+    <string name="pn_quitar_seguro">¿Seguro? Pulsa OK otra vez.</string>
+    <string name="pn_suspendida">la cuenta está suspendida</string>
+    <string name="pn_vencio">El código venció. Pide otro.</string>
+    <string name="pn_e_red">No se pudo conectar. Revisa la dirección y que el servidor esté encendido.</string>
+    <string name="pn_e_cert">El certificado del servidor no es válido. Revisa también la fecha y la hora del TV.</string>
+    <string name="pn_e_espera">Demasiados intentos. Espera unos minutos.</string>
+    <string name="pn_e_no">En esa dirección no responde un TV Timer Server.</string>
+    <string name="pn_e_clave">Este TV no pudo crear su clave. Reinícialo y prueba otra vez.</string>
+    <string name="pn_e_cuenta">El panel no aceptó el vínculo. Pide otro código.</string>
+    <string name="pn_e_max">La cuenta ya tiene el máximo de TV.</string>
+    <string name="pn_e_quitado">Este TV se desvinculó desde el panel.</string>
+    <string name="pn_sin_cifrar">Conexión sin cifrar: úsala solo dentro de tu casa.</string>
 </resources>

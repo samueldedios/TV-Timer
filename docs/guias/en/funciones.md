@@ -28,6 +28,7 @@
 - **Shorts and channels:** block Shorts, block channels, or allow only the ones you mark.
 - **English, Spanish and Portuguese:** follows the TV's language, or choose one under **Language**. Other languages fall back to English.
 - **Today at a glance:** time used, time left and pauses for each app.
+- **Your own panel to check the TV from anywhere:** link it to [TV Timer Server](https://github.com/samueldedios/TV-Timer-Server) with a code and your PIN. It only receives data.
 - **Optional home lab metrics:** your own API with Prometheus and Home Assistant. See [server](../../../servidor/README.md) (in Spanish).
 - The day resets at 4:00 (configurable). Changing the clock or the time zone does not reset the limits. When you travel, enter the PIN once to accept the new time.
 - A voluntary pause as long as the break also renews the YouTube session.

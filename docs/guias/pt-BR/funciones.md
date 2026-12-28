@@ -28,6 +28,7 @@
 - **Shorts e canais:** bloquear Shorts, bloquear canais ou permitir só os marcados.
 - **Português, espanhol e inglês:** segue o idioma da TV ou o que você escolher em **Idioma**. Outros idiomas usam o inglês.
 - **Resumo de hoje:** tempo usado, tempo restante e pausas de cada app.
+- **Painel próprio para ver a TV de fora de casa:** vincule ao [TV Timer Server](https://github.com/samueldedios/TV-Timer-Server) com um código e seu PIN. Ele só recebe dados.
 - **Medição opcional no seu home lab:** API própria com Prometheus e Home Assistant. Veja [servidor](../../../servidor/README.md) (em espanhol).
 - O dia reinicia às 4:00 (configurável). Mudar a hora ou o fuso horário não zera os limites. Ao viajar, entre uma vez com o PIN para aceitar a nova hora.
 - Uma pausa voluntária tão longa quanto o descanso também renova a sessão do YouTube.
