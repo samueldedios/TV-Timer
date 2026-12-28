@@ -8,7 +8,7 @@
 
 You set the rule once and the TV keeps it: it warns before time runs out, shows a "Come back in 2 hours" screen, and unlocks only with your PIN. For Android TV and Google TV. No account and no ads. Data stays on the TV unless you turn on sending to your own server.
 
-> Version 3.19, in testing. On a TCL with Google TV, installation, the lock and the dimmed screen have been seen working. Automatic startup has also worked on that TV, though not yet consistently confirmed. Other models are untested. The time rules have automated tests. What each version added: [CHANGELOG.md](CHANGELOG.md) (in Spanish).
+> Version 3.20, in testing. On a TCL with Google TV, installation, the lock and the dimmed screen have been seen working. Automatic startup also works on that TV and the lock stays on; a power cut is still untested. Other models are untested. The time rules have automated tests. What each version added: [CHANGELOG.md](CHANGELOG.md) (in Spanish).
 
 ## Screens for children
 
@@ -21,6 +21,16 @@ You set the rule once and the TV keeps it: it warns before time runs out, shows 
 | ![Final 10-second countdown](docs/img/en/n-final.gif)<br>Final 10-second countdown | ![Intro when the TV turns on](docs/img/en/n-intro.gif)<br>Intro when the TV turns on |
 | ![Timer over YouTube](docs/img/en/n-cronometro.png)<br>Timer over YouTube | ![Timer in the last 5 minutes](docs/img/en/n-cronometro-5.png)<br>Timer in the last 5 minutes |
 | ![Daytime, light theme](docs/img/en/n-claro.png)<br>Daytime, light theme | ![Nighttime, dark theme](docs/img/en/n-oscuro.png)<br>Nighttime, dark theme |
+
+## First-time setup
+
+After installation, the cat and the bear guide parents: a welcome, the PIN and four steps. You can leave and continue later, or repeat it from **Quick setup > Guided setup**.
+
+| | |
+|:---:|:---:|
+| ![Welcome](docs/img/en/guia-0.png)<br>Welcome | ![1. Profile](docs/img/en/guia-1.png)<br>1. Profile |
+| ![2. Permissions](docs/img/en/guia-2.png)<br>2. Permissions | ![3. YouTube and app times](docs/img/en/guia-3.png)<br>3. YouTube and app times |
+| ![4. Review and test](docs/img/en/guia-4.png)<br>4. Review and test |  |
 
 ## Screens for grown-ups
 
@@ -67,7 +77,7 @@ You set the rule once and the TV keeps it: it warns before time runs out, shows 
 
 ## Download
 
-| | [Direct](https://github.com/samueldedios/TV-Timer/raw/main/apk/TV-Timer-3.19-directa.apk) | [Full](https://github.com/samueldedios/TV-Timer/raw/main/apk/TV-Timer-3.19.apk) |
+| | [Direct](https://github.com/samueldedios/TV-Timer/raw/main/apk/TV-Timer-3.20-directa.apk) | [Full](https://github.com/samueldedios/TV-Timer/raw/main/apk/TV-Timer-3.20.apk) |
 |---|---|---|
 | Installation | On the TV, no computer | With a computer and `adb` |
 | Limits, bedtime, sessions, PIN and extra time | Yes | Yes |
@@ -86,7 +96,7 @@ The app used to be called Pausa TV. Since 3.0 it has a new identifier and signat
 
 ## Set up the direct edition
 
-1. On the TV, open `TV-Timer-3.19-directa.apk` with a file manager.
+1. On the TV, open `TV-Timer-3.20-directa.apk` with a file manager.
 2. Open TV Timer, create the PIN and go to **Permissions and PIN**.
 3. Turn on **Display over other apps** and **Usage access**. Also turn on **Keep running in the background** if your TV allows it. On Android 15 or later, if they are blocked, open Settings > Apps > TV Timer and choose **Allow restricted settings**; if the TV does not offer it, use `configurar-tv`. The menu should say "Protection is on".
    Or let the app do it: **Grant permissions with one button** grants all three and checks them.

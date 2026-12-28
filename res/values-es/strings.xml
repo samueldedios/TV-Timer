@@ -221,6 +221,48 @@
     <string name="rg_borrar">Borrar el registro</string>
     <string name="rg_vacio">Aún no hay nada anotado.</string>
     <string name="rg_lineas">Líneas agregadas: %1$s</string>
+    <string name="gu_paso">Paso %1$s de 4</string>
+    <string name="gu_r1">Perfil</string>
+    <string name="gu_r2">Permisos</string>
+    <string name="gu_r3">Tiempos</string>
+    <string name="gu_t0">¡Bienvenidos!</string>
+    <string name="gu_t1">Elige un perfil</string>
+    <string name="gu_t2">Da los permisos</string>
+    <string name="gu_t3">Pon los tiempos</string>
+    <string name="gu_t4">Revisa y prueba</string>
+    <string name="gu_d0">¡Hola! Te ayudamos a cuidar el tiempo de pantalla en casa. Son cuatro pasos cortos.</string>
+    <string name="gu_d1">Elige el ritmo que mejor va con tu familia. Puedes cambiarlo cuando quieras.</string>
+    <string name="gu_d2">Con tu permiso contamos el tiempo y avisamos en la pantalla. No guardamos qué videos se ven.</string>
+    <string name="gu_d3">Izquierda y derecha cambian el tiempo. Empieza por YouTube y por lo que más usan.</string>
+    <string name="gu_d4">¡Ya casi! Si algo dice Revisar, pulsa ese renglón y lo arreglamos juntos.</string>
+    <string name="gu_f0">Cuidar sus pantallas también es cuidar su infancia.</string>
+    <string name="gu_f1">Un límite puesto con cariño también es un abrazo.</string>
+    <string name="gu_f2">Tú pones la regla una vez. El TV la recuerda por ti.</string>
+    <string name="gu_f3">Cada rato sin pantalla es un rato para jugar juntos.</string>
+    <string name="gu_f4">Tus hijos recordarán con quién estaban, no qué vieron.</string>
+    <string name="gu_pin">Primero crearás un PIN que solo sepan los adultos.</string>
+    <string name="gu_empezar">Empezar</string>
+    <string name="gu_continuar">Continuar</string>
+    <string name="gu_mano">Pondrás cada tiempo en el paso 3.</string>
+    <string name="gu_a_mano">A mano</string>
+    <string name="gu_dar">Dar los permisos</string>
+    <string name="gu_dar_sub">Abre los que faltan, uno por uno. Vuelve con Atrás.</string>
+    <string name="gu_dar_tcl">Recomendado en este TV. Sin PC, y comprueba cada uno.</string>
+    <string name="gu_faltan">Faltan permisos: sin ellos no hay límites.</string>
+    <string name="gu_yt">YouTube: tiempo por sesión</string>
+    <string name="gu_pausa">YouTube: descanso</string>
+    <string name="gu_tv">Todo el TV, por día</string>
+    <string name="gu_apps">Apps con límite por día</string>
+    <string name="gu_todas">Ver todas las apps</string>
+    <string name="gu_revisar">Revisar</string>
+    <string name="gu_solo_si">Comprobado en este encendido.</string>
+    <string name="gu_solo_no">Se comprueba al apagar y encender el TV.</string>
+    <string name="gu_probar">Así verás lo mismo que tus hijos. Se quita solo.</string>
+    <string name="gu_terminar">Terminar</string>
+    <string name="gu_fin">Los límites empiezan a contar.</string>
+    <string name="gu_fin_falta">Los límites no funcionarán hasta dar los permisos.</string>
+    <string name="gu_repetir">Configuración guiada</string>
+    <string name="gu_repetir_sub">Los cuatro pasos, con el gato y la osita.</string>
     <string name="as_titulo">Dar permisos con un botón</string>
     <string name="as_menu_sub">Sin PC. Da los permisos y comprueba cada uno.</string>
     <string name="as_d">TV Timer se da los permisos por adb en este mismo TV y vuelve a leer cada uno.</string>
@@ -351,6 +393,7 @@
         <item>Con casco y rodilleras, ¡a patinar!</item>
     </string-array>
     <string-array name="ac_cambios">
+        <item>3.20|Configuración guiada en cuatro pasos, con el gato y la osita.</item>
         <item>3.19|Corregido: la app se cerraba a los 30 segundos de arrancar y se perdía el bloqueo.</item>
         <item>3.18|Código QR para leer el registro en el celular y mandarlo por WhatsApp o correo.</item>
         <item>3.17|Registro de errores dentro de la app, que también se lee en el celular.</item>

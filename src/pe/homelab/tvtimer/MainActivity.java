@@ -83,7 +83,7 @@ public class MainActivity extends Activity {
         if (modo == DENTRO && clave.equals("asistente") && (vuelve || dando)) {
             asistente();
             if (seguir && depura(Settings.Global.ADB_ENABLED)) trabajar(true);
-        } else if (vuelve && pedido > 0) activarInicio(); else if (vuelve) permisos(); else pedirPin(control.datos.hayPin() ? ENTRAR : CREAR);
+        } else if (vuelve && pedido > 0) activarInicio(); else if (vuelve) trasPermiso(); else if (control.datos.hayPin()) pedirPin(ENTRAR); else bienvenida();
     }
 
     @Override protected void onStop() { dejarDeCompartir(); super.onStop(); }
@@ -217,7 +217,7 @@ public class MainActivity extends Activity {
                 boolean primera = !control.datos.hayPin();
                 control.datos.ponerPin(s);
                 entrar();
-                if (primera) rapida(alMenu);
+                if (primera) guia(1);
             }
             else { pedirPin(CREAR); titulo.setText(t(R.string.pin_distintos)); }
             return;
@@ -228,11 +228,13 @@ public class MainActivity extends Activity {
         titulo.setText(falta > 0 ? t(pin.esReto() ? R.string.op_espera : R.string.pin_espera, Equipo.corto(falta * 1000L)) : t(pin.esReto() ? R.string.op_mal : R.string.pin_mal));
     }
 
-    private void entrar() { control.aceptarHora(); modo = DENTRO; if (getIntent().hasExtra("servidor")) servidor(); else menu(); }
+    private void entrar() { control.aceptarHora(); modo = DENTRO; guia = control.datos.p.getInt("guia", 0); if (getIntent().hasExtra("servidor")) servidor(); else if (guia > 0 && !verPrueba()) guia(guia); else if (guia == 0) menu(); }
 
     // ---- Piezas de pantalla ----
 
-    private final Runnable alMenu = new Runnable() { @Override public void run() { menu(); } };
+    private final Runnable alMenu = new Runnable() { @Override public void run() { if (guia > 0) guia(guia); else menu(); } };
+    /** Vuelve de un permiso: al paso 2 de la guía, si está en curso, o a la lista de permisos. */
+    private void trasPermiso() { if (guia > 0) guia(2); else permisos(); }
 
     /** Dos paneles: a la izquierda, dónde estás y qué hace; a la derecha, la lista. */
     private LinearLayout base(String id, String t, String desc, Runnable atras) {
@@ -409,24 +411,45 @@ public class MainActivity extends Activity {
     }
 
     /** Punto de partida en un solo paso. También es la segunda pantalla del primer uso. */
+    private static final int[] PERFILES = {R.string.perfil_1, R.string.perfil_2, R.string.perfil_3};
+    /** Sesión, descanso y hora de dormir (domingo a jueves, viernes y sábado), en minutos. */
+    private static final int[][] TIEMPOS = {{20, 180, 20 * 60, 21 * 60}, {30, 120, 20 * 60 + 30, 22 * 60}, {60, 60, 22 * 60, 23 * 60}};
+
+    private void aplicarPerfil(int i) {
+        int[] k = TIEMPOS[i];
+        r.ciclo = true;
+        r.motor.limite = k[0] * Motor.MIN;
+        r.motor.bloqueo = k[1] * Motor.MIN;
+        r.duerme = new int[]{k[2], k[3]};
+        control.datos.guardarConfig(r);
+    }
+
+    private String detallePerfil(int i) {
+        int[] k = TIEMPOS[i];
+        return t(R.string.perfil_d, dur(k[0] * Motor.MIN), dur(k[1] * Motor.MIN), reloj(k[2]), reloj(k[3]));
+    }
+
+    /** Perfil que coincide con los valores actuales, o -1 si se ajustaron a mano. */
+    private int perfil() {
+        for (int i = 0; i < 3; i++) {
+            int[] k = TIEMPOS[i];
+            if (r.ciclo && r.motor.limite == k[0] * Motor.MIN && r.motor.bloqueo == k[1] * Motor.MIN && r.duerme[0] == k[2] && r.duerme[1] == k[3]) return i;
+        }
+        return -1;
+    }
+
     private void rapida(final Runnable atras) {
         foco.put("rapida", 1);
         LinearLayout v = base("rapida", t(R.string.rapida), t(R.string.d_rapida), atras);
-        int[] n = {R.string.perfil_1, R.string.perfil_2, R.string.perfil_3};
-        // Sesión, descanso y hora de dormir (domingo a jueves, viernes y sábado), en minutos.
-        final int[][] x = {{20, 180, 20 * 60, 21 * 60}, {30, 120, 20 * 60 + 30, 22 * 60}, {60, 60, 22 * 60, 23 * 60}};
         for (int i = 0; i < 3; i++) {
-            final int[] k = x[i];
-            fila(v, t(n[i]), new Al() { void pulsar() {
-                r.ciclo = true;
-                r.motor.limite = k[0] * Motor.MIN;
-                r.motor.bloqueo = k[1] * Motor.MIN;
-                r.duerme = new int[]{k[2], k[3]};
-                control.datos.guardarConfig(r);
+            final int k = i;
+            fila(v, t(PERFILES[i]), new Al() { void pulsar() {
+                aplicarPerfil(k);
                 avisar(t(R.string.guardado));
                 if (Permisos.activa(MainActivity.this)) menu(); else permisos();
-            }}).sub(t(R.string.perfil_d, dur(k[0] * Motor.MIN), dur(k[1] * Motor.MIN), reloj(k[2]), reloj(k[3])));
+            }}).sub(detallePerfil(i));
         }
+        fila(v, t(R.string.gu_repetir), new Al() { void pulsar() { guia(1); } }).sub(t(R.string.gu_repetir_sub));
         fila(v, t(R.string.perfil_no), new Al() { void pulsar() { if (Permisos.activa(MainActivity.this)) menu(); else permisos(); } });
     }
 
@@ -770,6 +793,165 @@ public class MainActivity extends Activity {
         d.setTypeface(android.graphics.Typeface.MONOSPACE);
     }
 
+    // ---- Primera configuración ----
+
+    /** Paso en curso, de 1 a 4; 0 si no hay guía. Se guarda, para seguir donde quedó si se sale o se reinicia el TV. */
+    private int guia;
+    private static final int[] G_TITULO = {R.string.gu_t0, R.string.gu_t1, R.string.gu_t2, R.string.gu_t3, R.string.gu_t4}, G_DICE = {R.string.gu_d0, R.string.gu_d1, R.string.gu_d2, R.string.gu_d3, R.string.gu_d4},
+            G_FRASE = {R.string.gu_f0, R.string.gu_f1, R.string.gu_f2, R.string.gu_f3, R.string.gu_f4}, G_ESCENA = {R.raw.baile, R.raw.libro, R.raw.candado, R.raw.pelota, R.raw.patines};
+
+    /** Marco común: a la izquierda, el avance y los personajes que explican; a la derecha, la frase para los padres y las opciones. */
+    private LinearLayout pasoGuia(final int n) {
+        LinearLayout v = base("guia" + n, t(G_TITULO[n]), "", n < 2 ? null : new Runnable() { @Override public void run() { guia(n - 1); } });
+        lado.setPadding(dp(48), dp(32), dp(28), dp(16));
+        // base() deja al final la descripción, que aquí dicen los personajes.
+        lado.removeViewAt(lado.getChildCount() - 1);
+        if (n > 0) {
+            lado.addView(Ui.texto(this, t(R.string.gu_paso, String.valueOf(n)), 15, Ui.SUAVE, false), lado.indexOfChild(titulo));
+            LinearLayout av = new LinearLayout(this);
+            for (int i = 1; i <= 4; i++) {
+                View x = new View(this);
+                x.setBackground(Ui.caja(this, i <= n ? Ui.LUZ : Ui.CARRIL, 3));
+                LinearLayout.LayoutParams p = new LinearLayout.LayoutParams(0, dp(6), 1);
+                p.rightMargin = i < 4 ? dp(6) : 0;
+                av.addView(x, p);
+            }
+            LinearLayout.LayoutParams p = new LinearLayout.LayoutParams(-1, -2);
+            p.topMargin = dp(8);
+            lado.addView(av, lado.indexOfChild(titulo), p);
+        }
+        lado.addView(new View(this), new LinearLayout.LayoutParams(1, 0, 1));
+        TextView d = Ui.texto(this, t(G_DICE[n]), 16, Ui.TEXTO, false);
+        d.setTypeface(Ui.redonda(this));
+        d.setLineSpacing(dp(2), 1);
+        d.setPadding(dp(16), dp(12), dp(16), dp(12));
+        d.setBackground(Ui.caja(this, Ui.TARJETA, 16));
+        lado.addView(d);
+        lado.addView(new Ui.Pico(this), new LinearLayout.LayoutParams(-1, dp(12)));
+        lado.addView(new Ui.Escena(this, G_ESCENA[n]), new LinearLayout.LayoutParams(dp(254), dp(146)));
+        TextView f = Ui.texto(this, t(G_FRASE[n]), 19, Ui.ACENTO, false);
+        f.setTypeface(Ui.redonda(this));
+        f.setPadding(dp(4), 0, dp(4), dp(14));
+        v.addView(f);
+        return v;
+    }
+
+    /** Lo primero que se ve al instalar, antes de crear el PIN. */
+    private void bienvenida() {
+        // Sin PIN todavía no hay nada que proteger; así las flechas llegan a los botones.
+        modo = DENTRO;
+        LinearLayout v = pasoGuia(0);
+        for (int i = 1; i <= 4; i++) {
+            TextView x = Ui.texto(this, i + "   " + t(G_TITULO[i]), 20, Ui.TEXTO, true);
+            x.setPadding(dp(4), dp(7), 0, dp(7));
+            v.addView(x);
+        }
+        nota(v, t(R.string.gu_pin), Ui.SUAVE);
+        fila(v, t(R.string.gu_empezar), new Al() { void pulsar() { pedirPin(CREAR); } });
+    }
+
+    private void guia(int n) {
+        guia = n;
+        control.datos.p.edit().putInt("guia", n).apply();
+        if (n == 1) guiaPerfil(); else if (n == 2) guiaPermisos(); else if (n == 3) guiaTiempos(); else guiaResumen();
+    }
+
+    private void seguir(LinearLayout v, final int n, String sub) {
+        Ui.Fila f = fila(v, t(R.string.gu_continuar), new Al() { void pulsar() { guia(n); } }).valor("\u203a");
+        if (sub != null) f.sub(sub);
+    }
+
+    private void guiaPerfil() {
+        int p = perfil();
+        foco.put("guia1", p < 0 ? 1 : p);
+        LinearLayout v = pasoGuia(1);
+        for (int i = 0; i < 3; i++) {
+            final int k = i;
+            fila(v, t(PERFILES[i]), new Al() { void pulsar() { aplicarPerfil(k); guia(2); } }).sub(detallePerfil(i)).valor(p == i ? "\u2713" : "");
+        }
+        fila(v, t(R.string.perfil_no), new Al() { void pulsar() { guia(2); } }).sub(t(R.string.gu_mano));
+    }
+
+    private void guiaPermisos() {
+        final boolean completa = Permisos.completa(this), tcl = Permisos.restringe(this), acc = BloqueoService.instancia != null;
+        boolean sobre = Permisos.superponer(this), uso = Permisos.uso(this), fondo = Permisos.sinAhorro(this), listo = completa ? acc : sobre && uso;
+        foco.put("guia2", listo && (!tcl || autoListo()) ? (completa ? 5 : 4) : 0);
+        LinearLayout v = pasoGuia(2);
+        fila(v, t(tcl ? R.string.as_titulo : R.string.gu_dar), new Al() { void pulsar() { if (tcl) asistente(); else { pedido = 0; activarInicio(); } } }).sub(t(tcl ? R.string.gu_dar_tcl : R.string.gu_dar_sub));
+        if (completa) fila(v, t(R.string.p_acc), new Al() { void pulsar() { consentir(); } }).encendido(acc, siNo(acc));
+        permiso(v, t(completa ? R.string.p_sobre : R.string.p_sobre_ob), sobre, "android.settings.action.MANAGE_OVERLAY_PERMISSION");
+        permiso(v, t(completa ? R.string.p_uso : R.string.p_uso_ob), uso, Settings.ACTION_USAGE_ACCESS_SETTINGS);
+        permiso(v, t(R.string.p_bateria), fondo, "android.settings.IGNORE_BATTERY_OPTIMIZATION_SETTINGS");
+        seguir(v, 3, listo ? null : t(R.string.gu_faltan));
+        if (listo) Vigia.iniciar(this);
+    }
+
+    private static int otroLimite(int x, int paso) { return x < 0 ? (paso > 0 ? 15 : -1) : x <= 15 && paso < 0 ? -1 : Math.min(720, x + 15 * paso); }
+
+    private static boolean parejo(int[] d) { for (int x : d) if (x != d[0]) return false; return true; }
+
+    private void guiaTiempos() {
+        LinearLayout v = pasoGuia(3);
+        if (r.ciclo) {
+            ajuste(v, t(R.string.gu_yt), new Ui.Ajuste() {
+                @Override public String texto() { return dur(r.motor.limite); }
+                @Override public void mover(int k) { r.motor.limite = siguiente(SESION, (int) (r.motor.limite / Motor.MIN), k) * Motor.MIN; }
+            });
+            ajuste(v, t(R.string.gu_pausa), new Ui.Ajuste() {
+                @Override public String texto() { return dur(r.motor.bloqueo); }
+                @Override public void mover(int k) { r.motor.bloqueo = siguiente(DESCANSO, (int) (r.motor.bloqueo / Motor.MIN), k) * Motor.MIN; }
+            });
+        } else fila(v, t(R.string.yt_sesion), new Al() { void pulsar() { r.ciclo = true; control.datos.guardarConfig(r); guia(3); } }).encendido(false, siNo(false));
+        // Si cada día tiene su propio tiempo, se abre la pantalla completa para no perderlo.
+        if (parejo(r.tv)) ajuste(v, t(R.string.gu_tv), new Ui.Ajuste() {
+            @Override public String texto() { return limite(r.tv[0]); }
+            @Override public void mover(int k) { java.util.Arrays.fill(r.tv, otroLimite(r.tv[0], k)); }
+        });
+        else fila(v, t(R.string.gu_tv), new Al() { void pulsar() { semana(t(R.string.total_tv), null, 0, alMenu); } }).valor(t(R.string.horario_3));
+        seccion(v, t(R.string.gu_apps));
+        int n = 0;
+        for (final String p : new java.util.LinkedHashSet<String>(instaladas().values())) {
+            // YouTube y las que comparten su límite ya están arriba; los ajustes del TV se tratan aparte.
+            if (n == 4) break;
+            if (control.esYoutube(p) || p.contains("settings") || p.equals(getPackageName())) continue;
+            n++;
+            if (r.limites.containsKey(p) && !parejo(r.limites.get(p))) {
+                fila(v, control.nombre(p), new Al() { void pulsar() { semana(control.nombre(p), p, 0, alMenu); } }).icono(p).valor(t(R.string.horario_3));
+                continue;
+            }
+            fila(v, control.nombre(p), null).icono(p).ajuste(new Ui.Ajuste() {
+                @Override public String texto() { int[] l = r.limites.get(p); return limite(l == null ? -1 : l[0]); }
+                @Override public void mover(int k) {
+                    int[] l = r.limites.get(p);
+                    int x = otroLimite(l == null ? -1 : l[0], k);
+                    if (x < 0) r.limites.remove(p); else r.limites.put(p, new int[]{x, x, x, x, x, x, x});
+                    control.datos.guardarConfig(r);
+                }
+            });
+        }
+        fila(v, t(R.string.gu_todas), new Al() { void pulsar() { apps(); } });
+        seguir(v, 4, null);
+    }
+
+    private void guiaResumen() {
+        boolean listo = Permisos.activa(this), solo = control.inicio() == 1 || control.inicio() == 3;
+        int p = perfil(), n = r.limites.size();
+        foco.put("guia4", listo ? 4 : 1);
+        LinearLayout v = pasoGuia(4);
+        fila(v, t(R.string.gu_r1), new Al() { void pulsar() { guia(1); } }).sub(t(p < 0 ? R.string.gu_a_mano : PERFILES[p]) + (r.duerme[0] < 0 ? "" : " \u00b7 " + t(R.string.hora_dormir) + " " + reloj(r.duerme[0]))).encendido(true, t(R.string.listo));
+        fila(v, t(R.string.gu_r2), new Al() { void pulsar() { guia(2); } }).sub(t(listo ? R.string.activa : R.string.gu_faltan)).encendido(listo, t(listo ? R.string.listo : R.string.gu_revisar));
+        fila(v, t(R.string.gu_r3), new Al() { void pulsar() { guia(3); } }).sub((r.ciclo ? "YouTube " + Equipo.breve((int) (r.motor.limite / Motor.MIN)) + " \u00b7 " + t(R.string.descanso) + " " + Equipo.breve((int) (r.motor.bloqueo / Motor.MIN)) : "YouTube: " + t(R.string.sin_limite))
+                + (r.tv[0] < 0 ? "" : " \u00b7 TV " + Equipo.breve(r.tv[0])) + (n == 0 ? "" : " \u00b7 " + Idioma.n(this, R.plurals.con_limite, n, n))).encendido(true, t(R.string.listo));
+        fila(v, t(R.string.p_inicio), new Al() { void pulsar() { if (Permisos.restringe(MainActivity.this)) asistente(); else { pedido = 0; activarInicio(); } } }).sub(t(solo ? R.string.gu_solo_si : R.string.gu_solo_no)).encendido(solo, t(solo ? R.string.listo : R.string.sin_comprobar));
+        fila(v, t(R.string.probar), new Al() { void pulsar() { if (lista()) { r.motor.bloquear(Motor.MIN); control.guardar(); } } }).sub(t(R.string.gu_probar));
+        fila(v, t(R.string.gu_terminar), new Al() { void pulsar() {
+            guia = 0;
+            control.datos.p.edit().remove("guia").apply();
+            menu();
+        }}).sub(t(listo ? R.string.gu_fin : R.string.gu_fin_falta));
+        if (listo) Vigia.iniciar(this);
+    }
+
     // ---- Acerca de ----
 
     private final Runnable alAcerca = new Runnable() { @Override public void run() { acerca(); } };
@@ -887,7 +1069,7 @@ public class MainActivity extends Activity {
 
     /** Un botón da los permisos por la depuración de este mismo TV y vuelve a leer cada uno para comprobarlo. */
     private void asistente() {
-        LinearLayout v = base("asistente", t(R.string.as_titulo), t(R.string.as_d), new Runnable() { @Override public void run() { permisos(); } });
+        LinearLayout v = base("asistente", t(R.string.as_titulo), t(R.string.as_d), new Runnable() { @Override public void run() { trasPermiso(); } });
         for (int i = 0; i < 6; i++) {
             marcas[i] = Ui.texto(this, "", 16, Ui.TEXTO, false);
             marcas[i].setPadding(0, dp(i == 0 ? 18 : 5), 0, dp(5));
@@ -1080,7 +1262,7 @@ public class MainActivity extends Activity {
             control.datos.p.edit().putInt("probando", control.numero()).apply();
             avisoAuto = t(Permisos.restringe(this) ? R.string.au_listo_tcl : R.string.au_listo);
         }
-        permisos();
+        trasPermiso();
     }
 
     private void apagarInicio() {
@@ -1098,11 +1280,11 @@ public class MainActivity extends Activity {
     /** Aviso previo que pide Google Play a las apps que usan Accesibilidad sin ser ayudas técnicas. */
     private void consentir() {
         foco.put("consentir", 1);
-        LinearLayout v = base("consentir", t(R.string.acc_t), t(R.string.acc_1), new Runnable() { @Override public void run() { permisos(); } });
+        LinearLayout v = base("consentir", t(R.string.acc_t), t(R.string.acc_1), new Runnable() { @Override public void run() { trasPermiso(); } });
         nota(v, t(R.string.acc_2), Ui.TEXTO);
         nota(v, t(R.string.acc_3), Ui.SUAVE);
         fila(v, t(R.string.acc_si), new Al() { void pulsar() { abrir(new Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS)); } });
-        fila(v, t(R.string.acc_no), new Al() { void pulsar() { permisos(); } });
+        fila(v, t(R.string.acc_no), new Al() { void pulsar() { trasPermiso(); } });
     }
 
     private EditText campo(LinearLayout v, String pista, String valor, boolean secreto) {

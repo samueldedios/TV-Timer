@@ -113,10 +113,27 @@ def pantallas(carpeta):
         q = [fila(S[a], "", S[b], i == foco) for i, (a, b) in enumerate(f)]
         q.insert(1, f'<div class="a" style="font-size:16px;line-height:22px;padding:6px 4px 10px;white-space:pre-line">{men}</div>' if men else "")
         return paneles(S["as_titulo"], S["as_d"], "".join(q) + fila(S["as_ayuda"]), marcas(e))
-    return {
+    def guia(n, img, der):
+        av = "".join(f'<div style="flex:1;height:6px;border-radius:3px;background:{"#FFC857" if i <= n else "#2C4A5D"}"></div>' for i in range(1, 5))
+        cab = (f'<div class="g" style="font-size:15px">‹ &nbsp;TV Timer</div>' if n > 1 else "") + (f'<div class="g" style="font-size:15px">{x("gu_paso", str(n))}</div><div style="display:flex;gap:6px;margin-top:8px">{av}</div>' if n else "")
+        dib = base64.b64encode((SALIDA / img).read_bytes()).decode()
+        return (f'<style>@font-face{{font-family:N;src:url(data:font/ttf;base64,{NUNITO})}}</style><div class="p"><div class="l" style="padding:32px 28px 16px 48px;display:flex;flex-direction:column">{cab}<div class="h">{S[f"gu_t{n}"]}</div><div style="flex:1"></div>'
+                f'<div style="font:16px/1.4 N;background:#1A3141;border-radius:16px;padding:12px 16px">{S[f"gu_d{n}"]}</div><div style="margin-left:57px;border:12px solid transparent;border-top-color:#1A3141;border-bottom:0;width:0"></div><img style="width:254px;height:146px" src="data:image/png;base64,{dib}"></div>'
+                f'<div class="r"><div class="a" style="font:19px/1.35 N;padding:0 4px 14px">{S[f"gu_f{n}"]}</div>{der}</div></div>')
+    af = lambda l, c, n, v: fila(n, v).replace("<div><b>", f'<div style="flex:none!important;width:36px;margin-right:16px">{ico(l, c, 36)}</div><div style="flex:1"><b>', 1)
+    seg = lambda sub="", f=False: fila(S["gu_continuar"], "›", sub, f)
+    ok, det = S["listo"], lambda a, b, c, d: x("perfil_d", dur(a), dur(b), c, d)
+    G = {
+        "guia-0": guia(0, "g-baile.png", "".join(f'<div style="font-size:20px;font-weight:500;padding:7px 4px">{i} &nbsp; {S[f"gu_t{i}"]}</div>' for i in range(1, 5)) + f'<div class="g" style="font-size:16px;padding:6px 4px 10px">{S["gu_pin"]}</div>' + fila(S["gu_empezar"], f=True)),
+        "guia-1": guia(1, "g-libro.png", fila(S["perfil_1"], "", det(20, 180, "20:00", "21:00")) + fila(S["perfil_2"], "✓", det(30, 120, "20:30", "22:00"), True) + fila(S["perfil_3"], "", det(60, 60, "22:00", "23:00")) + fila(S["perfil_no"], "", S["gu_mano"])),
+        "guia-2": guia(2, "candado.png", fila(S["as_titulo"], "", S["gu_dar_tcl"], True) + fila(S["p_sobre_ob"], on, on=True) + fila(S["p_uso_ob"], off, on=False) + fila(S["p_bateria"], off, on=False) + seg(S["gu_faltan"])),
+        "guia-3": guia(3, "g-pelota.png", '<div style="align-self:stretch;height:440px;overflow:hidden">' + fila(S["gu_yt"], dur(30), f=True, ajuste=True) + fila(S["gu_pausa"], dur(120)) + fila(S["gu_tv"], dur(120)) + f'<div class="s">{S["gu_apps"]}</div>' + af("P", "#3E63DD", "Películas", dur(60)) + af("J", "#30A46C", "Juegos", dur(30)) + af("D", "#6E56CF", "Dibujos", S["sin_limite"]) + "</div>"),
+        "guia-4": guia(4, "g-patines.png", fila(S["gu_r1"], ok, S["perfil_2"] + " · " + S["hora_dormir"] + " 20:30", on=True) + fila(S["gu_r2"], ok, S["activa"], on=True) + fila(S["gu_r3"], ok, "YouTube 30 min · " + S["descanso"] + " 2 h · TV 2 h · " + pl("con_limite", 2), on=True) + fila(S["p_inicio"], S["sin_comprobar"], S["gu_solo_no"], on=False) + fila(S["probar"], "", S["gu_probar"], True) + fila(S["gu_terminar"], "", S["gu_fin"])),
+    }
+    return {**G,
         "permisos-tcl": paneles(S["permisos_pin"], S["d_permisos"], fila(S["au_titulo"], off, S["au_listo_tcl"], on=False) + fila(S["as_titulo"], "", S["as_menu_sub"], True) + fila(S["p_sobre_ob"], on, on=True) + fila(S["p_uso_ob"], on, on=True) + fila(S["reinicio_dia"], "04:00") + fila(S["cambiar_pin"])),
-        "acerca": paneles(S["ac_titulo"], S["lema"] + "\n\n" + x("ac_version", "3.19"), f'<style>@font-face{{font-family:N;src:url(data:font/ttf;base64,{NUNITO})}}</style><div style="display:flex;align-items:center;background:#1A3141;border-radius:14px;padding:14px 20px;margin-bottom:14px"><div style="font-size:40px;color:#E5484D;padding:0 18px 4px 0">♥</div><div style="font:21px/1.4 N">{S["ac_nota"]}</div></div>'
-                          + fila(S["ac_novedades"], "3.19", f=True) + fila(S["ac_dev"], S["ac_autor"]) + fila(S["ac_tec"]) + fila(S["ac_lic"], "GPL-3.0"), f'<img style="width:112px;margin-top:24px" src="data:image/png;base64,{LOGO}">'),
+        "acerca": paneles(S["ac_titulo"], S["lema"] + "\n\n" + x("ac_version", "3.20"), f'<style>@font-face{{font-family:N;src:url(data:font/ttf;base64,{NUNITO})}}</style><div style="display:flex;align-items:center;background:#1A3141;border-radius:14px;padding:14px 20px;margin-bottom:14px"><div style="font-size:40px;color:#E5484D;padding:0 18px 4px 0">♥</div><div style="font:21px/1.4 N">{S["ac_nota"]}</div></div>'
+                          + fila(S["ac_novedades"], "3.20", f=True) + fila(S["ac_dev"], S["ac_autor"]) + fila(S["ac_tec"]) + fila(S["ac_lic"], "GPL-3.0"), f'<img style="width:112px;margin-top:24px" src="data:image/png;base64,{LOGO}">'),
         "registro": paneles(S["rg_titulo"], S["rg_d"], '<div style="align-self:stretch;height:484px;overflow:hidden">' + fila(S["rg_tv"], "", S["rg_tv_sub"], True) + fila(S["rg_borrar"])
                             + "".join(f'<div style="font:13px/17px \'DejaVu Sans Mono\',monospace;padding:3px 4px;{"color:#FF9B85" if " ! " in l else ""}">{l}</div>' for l in REGISTRO) + "</div>",
                             f'<div style="font-size:15px;padding:12px 0 8px">{S["rg_celular"]}</div>{QR}<div class="g" style="font-size:15px;margin-top:6px">192.168.1.50:8090/4839</div>'),
@@ -132,7 +149,7 @@ def pantallas(carpeta):
         "menu": paneles("TV Timer", S["d_menu"], '<div class="c">' + ficha("hoy", S["f_hoy"], dur(65)) + ficha("unamas", S["una_mas_t"]) + ficha("bloquear", S["f_bloquear"])
                 + ficha("youtube", "YouTube", "30 / 120 min", True) + ficha("apps", S["f_apps"], pl("con_limite", 3)) + ficha("tv", S["f_tv"], dur(120))
                 + ficha("dormir", S["f_dormir"], "20:30 / 22:00") + ficha("rapida", S["rapida"]) + ficha("permisos", S["f_permisos"], S["listo"])
-                + ficha("idioma", S["idioma"], S["f_auto"]) + ficha("tema", S["tema"], S["tema_hora"]) + ficha("servidor", S["f_servidor"], off) + "</div>", lado + f'<div style="position:absolute;left:48px;width:254px;bottom:20px">{fila(S["ac_titulo"], "3.19")}</div>', False),
+                + ficha("idioma", S["idioma"], S["f_auto"]) + ficha("tema", S["tema"], S["tema_hora"]) + ficha("servidor", S["f_servidor"], off) + "</div>", lado + f'<div style="position:absolute;left:48px;width:254px;bottom:20px">{fila(S["ac_titulo"], "3.20")}</div>', False),
         "rapida": paneles(S["rapida"], S["d_rapida"], perfil(1, 20, 180, "20:00", "21:00") + perfil(2, 30, 120, "20:30", "22:00", True) + perfil(3, 60, 60, "22:00", "23:00") + fila(S["perfil_no"])),
         "youtube": paneles(S["yt_sesion"], S["ciclo_nota"] + "\n\n" + S["d_ajuste"], fila(S["yt_sesion"], on, on=True) + fila(S["sesion"], dur(30), f=True, ajuste=True) + fila(S["descanso"], dur(120)) + fila(S["probar"]) + fila(S["sesion_cero"])),
         "limites": paneles("YouTube", S["nota_app"] + "\n\n" + S["d_ajuste"], fila(S["lun_vie"], dur(60), f=True, ajuste=True) + fila(S["sab_dom"], dur(90)) + fila(S["horario"], S["horario_2"])),

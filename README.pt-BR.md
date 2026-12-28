@@ -8,7 +8,7 @@
 
 Você define a regra uma vez e a TV cumpre: avisa antes de acabar, mostra uma tela de "Volte em 2 horas" e só desbloqueia com o seu PIN. Para Android TV e Google TV. Sem conta e sem anúncios. Os dados ficam na TV, a menos que você ative o envio para o seu próprio servidor.
 
-> Versão 3.19, em testes. Em uma TCL com Google TV, a instalação, o bloqueio e a tela escurecida já foram vistos funcionando. O início automático também já funcionou nessa TV; falta confirmar que se mantém. Outros modelos não foram testados. As regras de tempo têm testes automáticos. O que cada versão trouxe: [CHANGELOG.md](CHANGELOG.md) (em espanhol).
+> Versão 3.20, em testes. Em uma TCL com Google TV, a instalação, o bloqueio e a tela escurecida já foram vistos funcionando. O início automático também funciona nessa TV e o bloqueio se mantém; falta testar uma queda de energia. Outros modelos não foram testados. As regras de tempo têm testes automáticos. O que cada versão trouxe: [CHANGELOG.md](CHANGELOG.md) (em espanhol).
 
 ## Telas para crianças
 
@@ -21,6 +21,16 @@ Você define a regra uma vez e a TV cumpre: avisa antes de acabar, mostra uma te
 | ![Contagem final de 10 segundos](docs/img/pt-BR/n-final.gif)<br>Contagem final de 10 segundos | ![Entrada ao ligar a TV](docs/img/pt-BR/n-intro.gif)<br>Entrada ao ligar a TV |
 | ![Cronômetro sobre o YouTube](docs/img/pt-BR/n-cronometro.png)<br>Cronômetro sobre o YouTube | ![Cronômetro nos últimos 5 minutos](docs/img/pt-BR/n-cronometro-5.png)<br>Cronômetro nos últimos 5 minutos |
 | ![De dia, tema claro](docs/img/pt-BR/n-claro.png)<br>De dia, tema claro | ![À noite, tema escuro](docs/img/pt-BR/n-oscuro.png)<br>À noite, tema escuro |
+
+## Primeira configuração
+
+Ao instalar, o gato e a ursinha guiam os pais: boas-vindas, PIN e quatro passos. Dá para sair e continuar depois, ou repetir em **Configuração rápida > Configuração guiada**.
+
+| | |
+|:---:|:---:|
+| ![Boas-vindas](docs/img/pt-BR/guia-0.png)<br>Boas-vindas | ![1. Perfil](docs/img/pt-BR/guia-1.png)<br>1. Perfil |
+| ![2. Permissões](docs/img/pt-BR/guia-2.png)<br>2. Permissões | ![3. Tempos do YouTube e dos apps](docs/img/pt-BR/guia-3.png)<br>3. Tempos do YouTube e dos apps |
+| ![4. Revisão e teste](docs/img/pt-BR/guia-4.png)<br>4. Revisão e teste |  |
 
 ## Telas para adultos
 
@@ -67,7 +77,7 @@ Você define a regra uma vez e a TV cumpre: avisa antes de acabar, mostra uma te
 
 ## Baixar
 
-| | [Direta](https://github.com/samueldedios/TV-Timer/raw/main/apk/TV-Timer-3.19-directa.apk) | [Completa](https://github.com/samueldedios/TV-Timer/raw/main/apk/TV-Timer-3.19.apk) |
+| | [Direta](https://github.com/samueldedios/TV-Timer/raw/main/apk/TV-Timer-3.20-directa.apk) | [Completa](https://github.com/samueldedios/TV-Timer/raw/main/apk/TV-Timer-3.20.apk) |
 |---|---|---|
 | Instalação | Na TV, sem computador | Com computador e `adb` |
 | Limites, hora de dormir, sessões, PIN e tempo extra | Sim | Sim |
@@ -86,7 +96,7 @@ O app se chamava Pausa TV. Desde a 3.0 ele tem outro identificador e outra assin
 
 ## Instalar a edição direta
 
-1. Na TV, abra `TV-Timer-3.19-directa.apk` com um gerenciador de arquivos.
+1. Na TV, abra `TV-Timer-3.20-directa.apk` com um gerenciador de arquivos.
 2. Abra o TV Timer, crie o PIN e entre em **Permissões e PIN**.
 3. Ative **Sobrepor a outros apps** e **Acesso ao uso**. Ative também **Continuar ativo em segundo plano** se a TV permitir. No Android 15 ou posterior, se aparecerem bloqueados, abra Configurações > Apps > TV Timer e escolha **Permitir configurações restritas**; se a TV não oferecer essa opção, use `configurar-tv`. O menu deve mostrar "Proteção ativa".
    Ou deixe o app fazer: **Dar permissões com um botão** dá as três e verifica.
