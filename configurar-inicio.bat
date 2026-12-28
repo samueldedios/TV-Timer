@@ -10,10 +10,12 @@ adb -s %1 shell appops set %P% GET_USAGE_STATS allow
 adb -s %1 shell pm grant %P% android.permission.POST_NOTIFICATIONS
 adb -s %1 shell appops set %P% AUTO_START allow
 adb -s %1 shell appops set %P% APP_AUTO_START allow
+adb -s %1 shell appops set %P% ASSOC_START allow
+adb -s %1 shell appops write-settings
 adb -s %1 shell dumpsys deviceidle whitelist +%P%
 echo Una de las dos ordenes puede dar error: el nombre cambia segun el modelo.
 echo Resultado (debe decir allow):
-adb -s %1 shell appops get %P% | findstr AUTO_START
+adb -s %1 shell appops get %P% | findstr "AUTO_START ASSOC_START"
 echo Ahora desenchufa el TV 10 segundos y comprueba si aparece TV Timer.
 echo Despues de reiniciar, esto muestra si el TV bloqueo el inicio:
 echo   adb -s %1 shell "logcat -d | grep TclAppBoot | grep tvtimer"

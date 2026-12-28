@@ -194,6 +194,8 @@
     <string name="adb_negado">O aviso da TV não foi aceito. Tente de novo.</string>
     <string name="adb_listo">Permissão dada. Agora desative a depuração, tire a TV da tomada por 10 segundos e confira.</string>
     <string name="adb_sin">Conectou, mas esta TV não tem essa permissão. As outras permissões foram dadas.</string>
+    <string name="adb_quitado">A TV retirou a permissão ao reiniciar. Ela foi dada de novo, mas pode se perder. Use o Início rápido ou o servidor em casa.</string>
+    <string name="adb_cambio">Antes: %1$s\nAgora: %2$s</string>
     <string name="hereda_yt">Usa o limite do YouTube e soma o tempo. Se você mudar, ele terá um próprio.</string>
     <string name="juntas_yt">Incluir SmartTube e TizenTube</string>
     <string name="juntas_yt_sub">Compartilham este limite e o tempo. Kids e Music ficam à parte.</string>

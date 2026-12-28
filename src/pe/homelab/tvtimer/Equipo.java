@@ -58,4 +58,15 @@ final class Equipo {
 
     /** App vacía que Android TV pone donde falta una pantalla de ajustes. */
     static boolean hueca(String p) { return p != null && p.endsWith("frameworkpackagestubs"); }
+
+    /** Lee "appops get": si el TV deja que la app se inicie sola. El nombre del permiso cambia según el modelo. */
+    static boolean iniciaSola(String ops) { return java.util.regex.Pattern.compile("(?m)^\\s*(APP_)?AUTO_START: allow").matcher(ops).find(); }
+
+    /** Resumen de esos permisos en una línea, para la pantalla y las fotos de diagnóstico. */
+    static String permisosInicio(String ops) {
+        java.util.regex.Matcher m = java.util.regex.Pattern.compile("(?m)^\\s*((?:APP_)?AUTO_START|ASSOC_START): (\\w+)").matcher(ops);
+        StringBuilder r = new StringBuilder();
+        while (m.find()) r.append(r.length() == 0 ? "" : ", ").append(m.group(1)).append(' ').append(m.group(2));
+        return r.length() == 0 ? "-" : r.toString();
+    }
 }

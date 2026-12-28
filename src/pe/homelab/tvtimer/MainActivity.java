@@ -764,11 +764,17 @@ public class MainActivity extends Activity {
                 a = control.adb();
                 a.conectar(5555, 60000);
                 String p = getPackageName();
+                String antes = a.orden("appops get " + p);
                 for (String c : new String[]{"appops set " + p + " SYSTEM_ALERT_WINDOW allow", "appops set " + p + " GET_USAGE_STATS allow", "appops set " + p + " AUTO_START allow",
-                        "appops set " + p + " APP_AUTO_START allow", "dumpsys deviceidle whitelist +" + p, "pm grant " + p + " android.permission.POST_NOTIFICATIONS"}) a.orden(c);
-                boolean dado = java.util.regex.Pattern.compile("AUTO_START: allow").matcher(a.orden("appops get " + p)).find();
+                        "appops set " + p + " APP_AUTO_START allow", "appops set " + p + " ASSOC_START allow", "dumpsys deviceidle whitelist +" + p, "pm grant " + p + " android.permission.POST_NOTIFICATIONS",
+                        // Guarda los permisos en disco ya; si no, desenchufar el TV puede perderlos.
+                        "appops write-settings"}) a.orden(c);
+                String ahora = a.orden("appops get " + p);
+                boolean dado = Equipo.iniciaSola(ahora), quitado = dado && !Equipo.iniciaSola(antes) && control.datos.p.getBoolean("inicioDado", false);
+                if (dado) control.datos.p.edit().putBoolean("inicioDado", true).apply();
                 String log = a.orden("logcat -d -t 4000 | grep TclAppBoot | grep tvtimer | tail -n 2");
-                s = t(dado ? R.string.adb_listo : R.string.adb_sin) + (log.length() == 0 ? "" : "\n" + log.substring(0, Math.min(400, log.length())));
+                s = t(quitado ? R.string.adb_quitado : dado ? R.string.adb_listo : R.string.adb_sin)
+                        + "\n" + getString(R.string.adb_cambio, Equipo.permisosInicio(antes), Equipo.permisosInicio(ahora)) + (log.length() == 0 ? "" : "\n" + log.substring(0, Math.min(400, log.length())));
             } catch (Adb.SinPermiso e) { s = t(R.string.adb_negado);
             } catch (Exception e) { android.util.Log.w("TVTimer", "adb", e); s = t(R.string.adb_cerrado) + "\n(" + e.getMessage() + ")";
             } finally { if (a != null) a.cerrar(); }
