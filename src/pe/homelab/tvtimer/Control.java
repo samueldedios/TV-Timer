@@ -260,6 +260,7 @@ final class Control {
         tipo = reglas.decidir(t, app, yt);
         if (tipo != Reglas.LIBRE) {
             quitarBanner();
+            quitarCronometro();
             if (capa != null && (dueno != a || tipoCapa != tipo)) quitarCapa();
             if (capa == null) { mostrarCapa(a); guardar(); enlace.evento("bloqueo", MOTIVOS[tipo], 0); enlace.enviar(app, tipo); }
             actualizar();
@@ -267,6 +268,7 @@ final class Control {
         } else {
             if (capa != null) { quitarCapa(); guardar(); enlace.evento("libre", MOTIVOS[tipoCapa], 0); enlace.enviar(app, tipo); }
             if (activo) avisar(a, t, yt);
+            cronometro(a, reglas.queda(t, app, yt), yt, activo);
             medios(a, yt);
         }
         if (n % 10 == 0) guardar();
@@ -370,6 +372,53 @@ final class Control {
         banner = t;
         duenoBanner = a;
         h.postDelayed(ocultarBanner, dura);
+    }
+
+    private Ui.Cronometro crono;
+    private Anfitrion duenoCrono;
+    private WindowManager.LayoutParams lugarCrono;
+    private String appCrono = "";
+    private long topeCrono;
+
+    int modoCrono() { return datos.p.getInt("cronometro", 1); }
+
+    /** Cuenta regresiva arriba a la derecha mientras se ve YouTube. No recibe teclas ni toques. */
+    private void cronometro(Anfitrion a, long falta, boolean yt, boolean activo) {
+        if (!Equipo.cronometro(modoCrono(), yt, activo, falta) || app.length() == 0 || app.equals(cx.getPackageName())) { quitarCronometro(); return; }
+        if (crono != null && (duenoCrono != a || !app.equals(appCrono))) quitarCronometro();
+        if (crono == null) {
+            Ui.Cronometro n = new Ui.Cronometro(Ui.tele(a.contexto()));
+            WindowManager.LayoutParams lp = new WindowManager.LayoutParams(-2, -2, a.tipoVentana(), WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE
+                    | WindowManager.LayoutParams.FLAG_NOT_TOUCHABLE | WindowManager.LayoutParams.FLAG_LAYOUT_IN_SCREEN | WindowManager.LayoutParams.FLAG_LAYOUT_NO_LIMITS, PixelFormat.TRANSLUCENT);
+            lp.gravity = Gravity.TOP | Gravity.RIGHT;
+            lp.x = dp(36);
+            lp.y = dp(24);
+            lp.setTitle("TV Timer cronometro");
+            appCrono = app;
+            topeCrono = yt && reglas.ciclo ? Math.max(reglas.motor.limite, falta) : falta;
+            n.poner(falta, topeCrono);
+            try { wm(a).addView(n, lp); } catch (RuntimeException e) { Log.e("TVTimer", "cronometro", e); return; }
+            crono = n;
+            duenoCrono = a;
+            lugarCrono = lp;
+            return;
+        }
+        // Si un adulto da más tiempo, el aro vuelve a empezar lleno.
+        topeCrono = Math.max(topeCrono, falta);
+        crono.poner(falta, topeCrono);
+        // Se mueve unos puntos cada minuto para no marcar la pantalla.
+        int x = dp(36 + (int) (SystemClock.elapsedRealtime() / 60000 % 4) * 3);
+        if (x != lugarCrono.x) {
+            lugarCrono.x = x;
+            try { wm(a).updateViewLayout(crono, lugarCrono); } catch (RuntimeException e) { Log.w("TVTimer", "cronometro", e); }
+        }
+    }
+
+    private void quitarCronometro() {
+        if (crono == null) return;
+        try { wm(duenoCrono).removeViewImmediate(crono); } catch (RuntimeException e) { Log.w("TVTimer", "cronometro", e); }
+        crono = null;
+        duenoCrono = null;
     }
 
     private Anfitrion duenoBanner;
@@ -536,6 +585,7 @@ final class Control {
     void soltar(Anfitrion a) {
         if (dueno == a) quitarCapa();
         if (duenoBanner == a) quitarBanner();
+        if (duenoCrono == a) quitarCronometro();
     }
 
     private String t(int id, Object... v) { return Idioma.t(cx, id, v); }

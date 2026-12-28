@@ -79,6 +79,21 @@ def aviso(i, final):
     return im
 
 
+def cronometro():
+    """Tres momentos del cronómetro sobre un video inventado."""
+    im = Image.new("RGBA", (960, 540)); d = ImageDraw.Draw(im)
+    for y in range(540): d.line([(0, y), (960, y)], fill=(70 + y // 6, 150 + y // 12, 205 - y // 10))
+    d.ellipse([-120, 330, 520, 900], fill="#5FAF6B"); d.ellipse([360, 370, 1100, 900], fill="#4C9A5B"); d.ellipse([640, 70, 740, 170], fill="#FFE08A")
+    for x, y in ((150, 110), (430, 70)): [d.ellipse([x + a, y + b, x + a + 90, y + b + 46], fill="#F2F8FB") for a, b in ((0, 12), (40, -8), (78, 12))]
+    e = ima("patines_020.png").resize((560, 322), Image.LANCZOS).crop((60, 30, 500, 306)); im.alpha_composite(e, (260, 232))
+    def pill(y, s, f, parte):
+        fondo, color = f; w = int(let(21).getlength("00:00")) + 57; x = 924 - w
+        c = Image.new("RGBA", im.size); q = ImageDraw.Draw(c); q.rounded_rectangle([x, y, 924, y + 41], 20, fill=fondo); im.alpha_composite(c)
+        a = Image.new("RGBA", im.size); ImageDraw.Draw(a).arc([x + 11, y + 10, x + 32, y + 31], 0, 360, fill=tuple(int(color[i:i + 2], 16) for i in (1, 3, 5)) + (64,), width=4); im.alpha_composite(a); q = ImageDraw.Draw(im); q.arc([x + 11, y + 10, x + 32, y + 31], -90, -90 + 360 * parte, fill=color, width=4)
+        q.text((x + 41 + int(let(21).getlength("00:00")) / 2, y + 20), s, font=let(21), fill=color, anchor="mm")
+    return im, pill
+
+
 def tex(k, *v):
     r = S[k]
     for i, y in enumerate(v, 1): r = r.replace(f"%{i}$s", y)
@@ -101,6 +116,8 @@ if __name__ == "__main__":
              "n-adulto": lambda i: bloqueo(i, "candado", S["k_adulto"], S["pide_adulto"]), "n-intro": None, "n-operacion": lambda i: bloqueo(i, "candado", S["k_hola"], S["k_encender_op"], "", False, "op"), "n-falta": lambda i: aviso(i, False), "n-final": lambda i: aviso(i, True),
              "n-extra": lambda i: bloqueo(i, "pelota", pausa(0), V, "1:23:42", True, "extra")}
         for q in A: bloqueo(0, "pelota", S["k_pausa"] + "\n" + q, V, "1", True); bloqueo(0, "pelota", q, V)  # comprueba que toda frase quepa
+        for nombre, s, f, parte in (("n-cronometro", "24:35", ((20, 34, 44, 179), "#F2F6F7"), .82), ("n-cronometro-5", "4:12", ((255, 200, 87, 230), "#0F2230"), .14), ("n-cronometro-1", "0:48", ((216, 35, 47, 240), "#FFFFFF"), .03)):
+            im, pill = cronometro(); pill(24, s, f, parte); im.convert("RGB").save(SAL / f"{nombre}.png")
         for n, f in E.items():
             if n == "n-intro":
                 pin = bloqueo(9, "candado", S["k_hola"], S["k_encender"], "", False, "pin")

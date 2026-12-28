@@ -8,7 +8,7 @@
 
 You set the rule once and the TV keeps it: it warns before time runs out, shows a "Come back in 2 hours" screen, and unlocks only with your PIN. For Android TV and Google TV. No account and no ads. Data stays on the TV unless you turn on sending to your own server.
 
-> Version 3.5, in testing. The time rules have automated tests, but the app has not yet been validated on a real TV.
+> Version 3.6, in testing. The time rules have automated tests, but the app has not yet been validated on a real TV.
 
 ## Screens for children
 
@@ -19,6 +19,7 @@ You set the rule once and the TV keeps it: it warns before time runs out, shows 
 | ![Read a story](docs/img/en/n-libro.gif)<br>Read a story | ![Dance](docs/img/en/n-baile.gif)<br>Dance |
 | ![Bedtime](docs/img/en/n-dormir.gif)<br>Bedtime | ![Ask a grown-up for help](docs/img/en/n-adulto.png)<br>Ask a grown-up for help |
 | ![Final 10-second countdown](docs/img/en/n-final.gif)<br>Final 10-second countdown | ![Intro when the TV turns on](docs/img/en/n-intro.gif)<br>Intro when the TV turns on |
+| ![Timer over YouTube](docs/img/en/n-cronometro.png)<br>Timer over YouTube | ![Timer in the last 5 minutes](docs/img/en/n-cronometro-5.png)<br>Timer in the last 5 minutes |
 
 ## Screens for grown-ups
 
@@ -36,6 +37,7 @@ You set the rule once and the TV keeps it: it warns before time runs out, shows 
 
 - **Screens for children:** a cat and a little bear invite them to play, paint, ride bikes, skate, read, dance or sleep, with 10 rotating phrases. The time and date are shown too. There are 10 original Lottie animations, in `animaciones/` (JSON) and `res/raw/` (dotLottie).
 - **Quick setup:** three ready profiles: Strict, Balanced and Flexible.
+- **On-screen timer:** while YouTube is on, the time left shows at the top right. It turns yellow at 5 minutes and red in the last one. It can also show in every app, or be turned off.
 - **PIN or math problem:** choose it in **Permissions and PIN > Grown-up access**. PIN for everything, math to unlock and PIN for the settings, or math only. There are two levels: a multiplication, like YouTube Kids, or an equation for people over 12. Each mistake changes the problem, and after three there is a wait.
 - **PIN at power-on:** the TV starts locked until a grown-up enters the PIN. Ask always, only after a restart, or never. After a restart, the screen appears once Android finishes loading apps, not before.
 - **SmartTube and TizenTube included:** the YouTube limit also applies to them and they share the same time. YouTube Kids and Music are separate in the daily limit.
@@ -57,7 +59,7 @@ You set the rule once and the TV keeps it: it warns before time runs out, shows 
 
 ## Download
 
-| | [Direct](https://github.com/samueldedios/TV-Timer/raw/main/apk/TV-Timer-3.5-directa.apk) | [Full](https://github.com/samueldedios/TV-Timer/raw/main/apk/TV-Timer-3.5.apk) |
+| | [Direct](https://github.com/samueldedios/TV-Timer/raw/main/apk/TV-Timer-3.6-directa.apk) | [Full](https://github.com/samueldedios/TV-Timer/raw/main/apk/TV-Timer-3.6.apk) |
 |---|---|---|
 | Installation | On the TV, no computer | With a computer and `adb` |
 | Limits, bedtime, sessions, PIN and extra time | Yes | Yes |
@@ -75,7 +77,7 @@ The app used to be called Pausa TV. Since 3.0 it has a new identifier and signat
 
 ## Set up the direct edition
 
-1. On the TV, open `TV-Timer-3.5-directa.apk` with a file manager.
+1. On the TV, open `TV-Timer-3.6-directa.apk` with a file manager.
 2. Open TV Timer, create the PIN and go to **Permissions and PIN**.
 3. Turn on **Display over other apps** and **Usage access**. Also turn on **Keep running in the background** if your TV allows it. On Android 15 or later, if they are blocked, open Settings > Apps > TV Timer and choose **Allow restricted settings**; if the TV does not offer it, use `configurar-tv`. The menu should say "Protection is on".
 4. Test it with **YouTube: session and break > Test a 1-minute lock**.

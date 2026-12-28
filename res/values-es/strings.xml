@@ -218,6 +218,10 @@
     <string name="op_espera">Demasiados errores. Espera %1$d s</string>
     <string name="k_padres_op">Adultos: OK para la operación</string>
     <string name="k_encender_op">Resuelve para usar el TV</string>
+    <string name="crono">Cronómetro en pantalla</string>
+    <string name="crono_0">No mostrar</string>
+    <string name="crono_1">En YouTube</string>
+    <string name="crono_2">En todas las apps</string>
     <plurals name="con_limite">
         <item quantity="one">%d con límite</item>
         <item quantity="other">%d con límite</item>

@@ -603,6 +603,10 @@ public class MainActivity extends Activity {
             @Override public String texto() { return dur(r.motor.bloqueo); }
             @Override public void mover(int k) { r.motor.bloqueo = siguiente(DESCANSO, (int) (r.motor.bloqueo / Motor.MIN), k) * Motor.MIN; }
         });
+        ajuste(v, t(R.string.crono), new Ui.Ajuste() {
+            @Override public String texto() { return t(new int[]{R.string.crono_0, R.string.crono_1, R.string.crono_2}[control.modoCrono()]); }
+            @Override public void mover(int k) { control.datos.p.edit().putInt("cronometro", Math.max(0, Math.min(2, control.modoCrono() + k))).apply(); }
+        });
         fila(v, t(R.string.probar), new Al() { void pulsar() { if (lista()) { r.motor.bloquear(Motor.MIN); control.guardar(); } } });
         fila(v, t(R.string.sesion_cero), new Al() { void pulsar() { r.motor.liberar(); control.guardar(); avisar(t(R.string.listo)); } });
     }
