@@ -64,6 +64,9 @@ echo Lista: 3.5
 gh release view v3.6 -R %R% >nul 2>&1 && (gh release upload v3.6 apk\anteriores\TV-Timer-3.6-directa.apk apk\anteriores\TV-Timer-3.6-directa.apk.sha256 apk\anteriores\TV-Timer-3.6.apk apk\anteriores\TV-Timer-3.6.apk.sha256 -R %R% --clobber) || gh release create v3.6 apk\anteriores\TV-Timer-3.6-directa.apk apk\anteriores\TV-Timer-3.6-directa.apk.sha256 apk\anteriores\TV-Timer-3.6.apk apk\anteriores\TV-Timer-3.6.apk.sha256 -R %R% --target 8afcff24222c1ff61baade0b0a3db79675096dec --title "TV Timer 3.6" --notes-file versiones\3.6.md --latest=false
 if errorlevel 1 exit /b 1
 echo Lista: 3.6
-gh release view v3.7 -R %R% >nul 2>&1 && (gh release upload v3.7 apk\TV-Timer-3.7-directa.apk apk\TV-Timer-3.7-directa.apk.sha256 apk\TV-Timer-3.7.apk apk\TV-Timer-3.7.apk.sha256 -R %R% --clobber) || gh release create v3.7 apk\TV-Timer-3.7-directa.apk apk\TV-Timer-3.7-directa.apk.sha256 apk\TV-Timer-3.7.apk apk\TV-Timer-3.7.apk.sha256 -R %R% --target 69ba9ee2a0b4cdf8c5000e21050a3a89fca530f4 --title "TV Timer 3.7" --notes-file versiones\3.7.md --latest=true
+gh release view v3.7 -R %R% >nul 2>&1 && (gh release upload v3.7 apk\anteriores\TV-Timer-3.7-directa.apk apk\anteriores\TV-Timer-3.7-directa.apk.sha256 apk\anteriores\TV-Timer-3.7.apk apk\anteriores\TV-Timer-3.7.apk.sha256 -R %R% --clobber) || gh release create v3.7 apk\anteriores\TV-Timer-3.7-directa.apk apk\anteriores\TV-Timer-3.7-directa.apk.sha256 apk\anteriores\TV-Timer-3.7.apk apk\anteriores\TV-Timer-3.7.apk.sha256 -R %R% --target 69ba9ee2a0b4cdf8c5000e21050a3a89fca530f4 --title "TV Timer 3.7" --notes-file versiones\3.7.md --latest=false
 if errorlevel 1 exit /b 1
 echo Lista: 3.7
+gh release view v3.8 -R %R% >nul 2>&1 && (gh release upload v3.8 apk\TV-Timer-3.8-directa.apk apk\TV-Timer-3.8-directa.apk.sha256 apk\TV-Timer-3.8.apk apk\TV-Timer-3.8.apk.sha256 -R %R% --clobber) || gh release create v3.8 apk\TV-Timer-3.8-directa.apk apk\TV-Timer-3.8-directa.apk.sha256 apk\TV-Timer-3.8.apk apk\TV-Timer-3.8.apk.sha256 -R %R% --target be51627e0200a2e12a0e0a6e732892425fcbf943 --title "TV Timer 3.8" --notes-file versiones\3.8.md --latest=true
+if errorlevel 1 exit /b 1
+echo Lista: 3.8
