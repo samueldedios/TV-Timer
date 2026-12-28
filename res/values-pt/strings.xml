@@ -398,6 +398,7 @@
         <item>Capacete e joelheiras: vamos patinar!</item>
     </string-array>
     <string-array name="ac_cambios">
+        <item>3.36|Cópia do histórico e relatório em PDF na web. Desligar a TV pela web.</item>
         <item>3.35|Redefinir pela TV o usuário e a senha da web.</item>
         <item>3.34|Usuário próprio e fixo para entrar no controle web.</item>
         <item>3.33|Botão Suspender no bloqueio, com o tempo que você escolher. Nome fixo da TV para abrir o controle web.</item>

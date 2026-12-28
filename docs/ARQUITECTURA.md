@@ -67,6 +67,7 @@ Las marcadas con ● no usan Android y se prueban en la PC.
 | | `Mandos`, `Ordenes` ● | Rutas con sesión, y cada orden comprobada antes de tocar las reglas |
 | | `Mando` | Lo une con el TV y pasa las órdenes al hilo principal |
 | | `Historial` ● | 31 días de uso y bloqueos, un archivo por día |
+| | `Historico` ● | Resumen de cada día durante 3 años; lo que se exporta e importa |
 | | `Capturas` | Miniaturas del historial y vista en vivo, por Accesibilidad, `PantallaAdb` o `Espejo` |
 | | `PantallaAdb`, `Cuadro` ● | La pantalla por la depuración local, reducida según llega |
 | | `Espejo`, `PedirPantalla` | Copia de la pantalla con el permiso de Android; solo copia mientras alguien mira |

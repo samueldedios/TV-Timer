@@ -398,6 +398,7 @@
         <item>Con casco y rodilleras, ¡a patinar!</item>
     </string-array>
     <string-array name="ac_cambios">
+        <item>3.36|Copia del historial e informe en PDF en la web. Apagar el TV desde la web.</item>
         <item>3.35|Reiniciar desde el TV el usuario y la contraseña de la web.</item>
         <item>3.34|Usuario propio y fijo para entrar al control web.</item>
         <item>3.33|Botón Suspender en el bloqueo, con el tiempo que elijas. Nombre fijo del TV para abrir el control web.</item>

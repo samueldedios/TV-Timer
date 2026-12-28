@@ -452,7 +452,13 @@ final class Control {
         return mirado > 0 && SystemClock.elapsedRealtime() - mirado < 15000;
     }
 
+    private long archivado = Long.MIN_VALUE;
+
     private void anotarHistorial(long t, boolean activo) {
+        if (archivado != reglas.dia) {
+            archivado = reglas.dia;
+            mando.archivar(archivado, reglas.zona);
+        }
         if (!activo || (tipo == Reglas.LIBRE && !esApp(app))) {
             historial.cortar();
         } else if (tipo == Reglas.LIBRE) {

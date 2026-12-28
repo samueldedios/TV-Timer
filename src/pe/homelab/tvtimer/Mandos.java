@@ -19,6 +19,9 @@ final class Mandos {
 
         /** Reinicia el TV. Espera la conexión, así que nunca desde el hilo principal. */
         Web.Respuesta reiniciar();
+
+        /** Deja el TV en espera, como el botón de apagado del control. También espera. */
+        Web.Respuesta apagar();
     }
 
     private Mandos() {}
@@ -35,8 +38,12 @@ final class Mandos {
             throws JSONException, IOException, InterruptedException {
         if (escribe) {
             if (ruta.equals("reiniciar")) return i.reiniciar();
-            if (!ruta.equals("orden")) return null;
+            if (ruta.equals("apagar")) return i.apagar();
+            if (!ruta.equals("orden") && !ruta.equals("importar")) return null;
             try {
+                if (ruta.equals("importar")) {
+                    return Web.Respuesta.json(200, o.importar(cuerpo, h, r.dia, r.zona).toString());
+                }
                 o.aplicar(cuerpo);
                 return Web.Respuesta.json(200, "{}");
             } catch (Ordenes.Mal e) {
@@ -52,11 +59,19 @@ final class Mandos {
         }
         if (ruta.equals("estadisticas")) {
             String d = Web.Peticion.parametro(consulta, "dias");
-            if (!d.matches("[1-9]\\d?") || Integer.parseInt(d) > Historial.DIAS) {
+            // Cuántos días antes de hoy termina, para comparar con el periodo anterior.
+            String a = Web.Peticion.parametro(consulta, "antes");
+            if (!d.matches("[1-9]\\d{0,2}") || !a.matches("\\d{0,3}")) {
                 return Web.Respuesta.error(400, "valor");
             }
+            long fin = r.dia - (a.length() == 0 ? 0 : Integer.parseInt(a));
             return Web.Respuesta.json(
-                    200, o.estadisticas(h, r.dia, Integer.parseInt(d), r.zona).toString());
+                    200, o.estadisticas(h, fin, Integer.parseInt(d), r.zona).toString());
+        }
+        if (ruta.equals("exportar")) {
+            Web.Respuesta x = Web.Respuesta.json(200, o.exportar(h, r.dia, r.zona).toString());
+            x.archivo = "historial-" + o.archivo() + ".json";
+            return x;
         }
         if (ruta.equals("vivo")) return i.pantalla();
         if (ruta.equals("captura")) {

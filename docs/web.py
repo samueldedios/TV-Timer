@@ -1,5 +1,5 @@
 """Capturas del control web para los README, con el servidor de la app y un TV simulado (test/web/Demo.java).
-Antes: ./compilar.sh. Necesita: pip install playwright pillow; playwright install chromium"""
+Antes: ./compilar.sh. Necesita: poppler-utils; pip install playwright pillow; playwright install chromium"""
 import pathlib, shutil, subprocess, tempfile
 from PIL import Image, ImageDraw
 from playwright.sync_api import sync_playwright
@@ -46,6 +46,10 @@ for idioma, sufijo in (("es-PE", "es"), ("en-US", "en"), ("pt-BR", "pt-BR")):
         juntar([dir_ / f"{i}.png" for i in (1, 2, 3, 4)], SALIDA / sufijo / "web-celular.png")
         q = n.new_context(viewport={"width": 1280, "height": 800}, locale=idioma, color_scheme="dark", storage_state=c.storage_state()).new_page()
         q.goto(url + "#estadisticas"); q.wait_for_selector(".elige"); q.locator(".elige button").nth(1).click(); q.wait_for_timeout(600)
+        with q.expect_download() as baja: q.locator(".elige + .boton").click()
+        baja.value.save_as(dir_ / "i.pdf")
+        subprocess.run(["pdftoppm", "-r", "60", "-l", "3", "-png", dir_ / "i.pdf", dir_ / "i"], check=True)
+        juntar(sorted(dir_.glob("i-*.png")), SALIDA / sufijo / "informe.png", 20)
         q.locator(".grafico g[tabindex]").nth(20).hover(); q.screenshot(path=SALIDA / sufijo / "web-pc.png")
         n.close()
     demo.kill(); shutil.rmtree(dir_)
