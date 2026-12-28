@@ -273,7 +273,9 @@ function pintarAhora(v) {
     el('section', {}, el('div.tele', {}, vidrio), sala, mando),
     el('section', {}, el('h2', {}, t('hoy')),
       el('p', {}, s.limiteTv >= 0 ? t('hoy_total', t('de_limite', dur(s.usadoTv), dur(s.limiteTv * MIN + s.extraTv))) : t('hoy_total', dur(s.usadoTv))),
-      apps.length ? el('ul.apps', {}, apps.slice(0, 8).map(x => filaApp(x, x.limite > 0 ? x.ms / (x.limite * MIN) : x.ms / mayor))) : el('p.chico', {}, t('nada_hoy')))));
+      apps.length ? el('ul.apps', {}, apps.slice(0, 8).map(x => filaApp(x, x.limite > 0 ? x.ms / (x.limite * MIN) : x.ms / mayor))) : s.vistoTv < MIN && el('p.chico', {}, t('nada_hoy')),
+      s.vistoTv - s.usadoTv >= MIN && el('p.chico', {}, t('cero_visto', dur(s.vistoTv))),
+      el('button.boton', {onclick: () => confirmar(t('cero'), t('cero_d'), () => ordenar({que: 'ponerEnCero'}, t('cero_listo')))}, t('cero')))));
 }
 
 // La pantalla del TV, cuadro a cuadro. Solo se pide con la página a la vista: el TV no copia si nadie mira.

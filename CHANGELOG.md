@@ -2,6 +2,14 @@
 
 Son del 27 y 28 de diciembre de 2026 y son versiones de prueba. La **directa** se instala desde el TV; la **completa**, con `adb`.
 
+## 3.30
+
+- **Poner el contador en cero:** botón en el TV, en **Hoy**, y en el control web, en **Ahora**. El día vuelve a tener su tiempo completo y se quita el bloqueo si era por el tiempo de hoy. Pide confirmar.
+- El historial y las estadísticas se conservan, también las del servidor de casa, que sigue recibiendo el total real del día.
+- No cambia la sesión ni el descanso de YouTube.
+
+APK: [completa](apk/TV-Timer-3.30.apk), [directa](apk/TV-Timer-3.30-directa.apk)
+
 ## 3.29
 
 - **La vista en vivo ya no muestra el aviso de grabación de Android.** En la edición directa, la imagen sale por la depuración del propio TV, con el permiso que se acepta una sola vez en **Dar permisos con un botón**. Si ese permiso falta, la app no muestra ningún aviso: la web dice cómo darlo.
@@ -9,7 +17,7 @@ Son del 27 y 28 de diciembre de 2026 y son versiones de prueba. La **directa** s
 - Las capturas por minuto usan la misma vía.
 - En **Historial**, un botón activa las capturas ahí mismo, en lugar de un texto que mandaba a Reglas.
 
-APK: [completa](apk/TV-Timer-3.29.apk), [directa](apk/TV-Timer-3.29-directa.apk)
+APK: [completa](apk/anteriores/TV-Timer-3.29.apk), [directa](apk/anteriores/TV-Timer-3.29-directa.apk)
 
 ## 3.28
 

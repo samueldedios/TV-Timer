@@ -2,6 +2,7 @@
 // Copyright (C) 2026 Samuel Dedios
 package pe.homelab.tvtimer;
 
+import android.os.SystemClock;
 import android.view.View;
 import android.widget.LinearLayout;
 
@@ -18,6 +19,8 @@ final class PantallaTiempos extends Pantalla {
     PantallaTiempos(MainActivity act) {
         super(act);
     }
+
+    private long ceroPedido;
 
     void hoy() {
         final Runnable aqui =
@@ -79,6 +82,30 @@ final class PantallaTiempos extends Pantalla {
                     reglas.pausas.get(p));
         }
         if (orden.isEmpty()) nota(v, t(R.string.sin_uso), Ui.SUAVE);
+        ponerCero(v);
+    }
+
+    /** Pide pulsar dos veces: un toque sin querer daría el día entero otra vez. */
+    private void ponerCero(LinearLayout v) {
+        final boolean seguro = ceroPedido > 0 && SystemClock.elapsedRealtime() - ceroPedido < 8000;
+        String dice = t(seguro ? R.string.cero_seguro : R.string.cero_sub);
+        if (!seguro && reglas.previoTv >= Reglas.MIN) {
+            dice += " " + t(R.string.cero_visto, dur(reglas.vistoTv()));
+        }
+        fila(
+                        v,
+                        t(R.string.cero),
+                        new AlPulsar() {
+                            void pulsar() {
+                                ceroPedido = seguro ? 0 : SystemClock.elapsedRealtime();
+                                if (seguro) {
+                                    control.ponerEnCero();
+                                    avisar(t(R.string.cero_listo));
+                                }
+                                hoy();
+                            }
+                        })
+                .sub(dice);
     }
 
     private void uso(Ui.Fila f, long usado, int lim, long bono, Integer pausas) {

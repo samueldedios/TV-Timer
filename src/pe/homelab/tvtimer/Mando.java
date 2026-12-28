@@ -373,6 +373,11 @@ final class Mando implements Web.Fuente, Ordenes.Aparato, Mandos.Imagenes {
     }
 
     @Override
+    public void ponerEnCero() {
+        control.ponerEnCero();
+    }
+
+    @Override
     public void borrarHistorial() {
         Registro.nota("control web: se borra el historial");
         control.historial.borrar();

@@ -206,6 +206,7 @@ final class Enlace {
         long t = control.ahora();
         JSONArray apps = new JSONArray();
         HashSet<String> ps = new HashSet<String>(r.usado.keySet());
+        ps.addAll(r.previo.keySet());
         ps.addAll(r.limites.keySet());
         for (String k : ps) {
             Integer z = r.pausas.get(k);
@@ -213,7 +214,7 @@ final class Enlace {
                     new JSONObject()
                             .put("paquete", k)
                             .put("nombre", control.nombre(k))
-                            .put("usado_s", Reglas.de(r.usado, k) / 1000)
+                            .put("usado_s", r.vistoApp(k) / 1000)
                             .put("limite_s", limite(r.limiteApp(t, k)))
                             .put("pausas", z == null ? 0 : z));
         }
@@ -237,7 +238,7 @@ final class Enlace {
                 .put(
                         "tv",
                         new JSONObject()
-                                .put("usado_s", r.usadoTv / 1000)
+                                .put("usado_s", r.vistoTv() / 1000)
                                 .put("limite_s", limite(r.tv[r.hoy(t)])))
                 .put(
                         "ciclo",
