@@ -331,6 +331,11 @@ final class Control {
 
     private void bloquearEncendido() {
         if (!datos.hayPin() || !Permisos.configurada(contexto, datos)) return;
+        if (reglas.suspendida(ahora())) {
+            pendiente = false;
+            Registro.nota("encendido: la protección está suspendida");
+            return;
+        }
         // Apagar y prender no reemplaza lo que ya estaba en curso: se conserva su pantalla, su
         // cuenta y desde cuándo.
         if (reglas.manual && !encendido) {
@@ -410,6 +415,7 @@ final class Control {
                 pendiente = false;
             }
         }
+        revisarSuspension(a, t);
         tipo = reglas.decidir(t, app, yt);
         if (tipo != Reglas.LIBRE && enAjustes()) {
             // Los ajustes piden su propio PIN. El tiempo de bloqueo sigue corriendo.
@@ -463,10 +469,47 @@ final class Control {
     void bloquear() {
         reglas.unaMas = 0;
         reglas.manual = true;
+        reglas.suspendido = 0;
         finAjustes();
         sinEncendido();
         guardar();
     }
+
+    /** Cuánto dura una suspensión, en minutos. */
+    int suspension() {
+        return datos.prefs.getInt("suspension", 180);
+    }
+
+    void ponerSuspension(int min) {
+        datos.prefs.edit().putInt("suspension", min).apply();
+    }
+
+    /** Un adulto deja el TV sin bloqueos por el tiempo elegido, o los devuelve antes. */
+    void suspender(boolean si) {
+        int min = si ? suspension() : 0;
+        Registro.nota(si ? "protección suspendida, " + min + " min" : "termina la suspensión");
+        reglas.suspender(ahora(), min * Reglas.MIN);
+        pendiente = false;
+        avisoVuelve = false;
+        if (si) enlace.evento("extra", "manual", min);
+        if (si) sinEncendido();
+        guardar();
+        if (si) retirarBloqueo();
+    }
+
+    /** Avisa cinco minutos antes de que vuelvan las reglas, y al volver. */
+    private void revisarSuspension(Anfitrion a, long t) {
+        if (reglas.suspendido == 0) return;
+        if (t >= reglas.suspendido) {
+            suspender(false);
+            avisos.mostrarBanner(a, t(R.string.su_volvio));
+        } else if (!avisoVuelve && reglas.suspendido - t <= 5 * Reglas.MIN) {
+            avisoVuelve = true;
+            avisos.mostrarBanner(a, t(R.string.su_vuelve));
+        }
+    }
+
+    private boolean avisoVuelve;
 
     /** El contador de hoy en cero; el historial y las estadísticas no cambian. */
     void ponerEnCero() {
@@ -481,7 +524,11 @@ final class Control {
         enlace.evento("extra", Reglas.MOTIVOS[cual], (int) (ms < 0 ? -1 : ms / Reglas.MIN));
         sinEncendido();
         guardar();
-        // Fuera del despacho de la tecla, para no retirar la vista que la procesa.
+        retirarBloqueo();
+    }
+
+    /** Fuera del despacho de la tecla, para no retirar la vista que la procesa. */
+    private void retirarBloqueo() {
         principal.post(
                 new Runnable() {
                     @Override
@@ -650,7 +697,12 @@ final class Control {
                 reglas.pausas.put(p, k == null ? 1 : k + 1);
             }
             if (p.equals(app)) leerContenido(c, e);
-            if (yt && esYoutube(p) && e == PlaybackState.STATE_PLAYING) revisar(a, c);
+            if (yt
+                    && esYoutube(p)
+                    && e == PlaybackState.STATE_PLAYING
+                    && !reglas.suspendida(ahora())) {
+                revisar(a, c);
+            }
         }
     }
 

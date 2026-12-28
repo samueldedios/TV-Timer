@@ -18,6 +18,9 @@ final class Reglas {
 
     static final long MIN = 60000L, HORA = 60 * MIN, DIA = 24 * HORA, INF = Long.MAX_VALUE / 4;
 
+    /** Una suspensión más larga que esto no vale: el reloj del TV aún no tiene la hora. */
+    static final long MAX_SUSPENSION = 12 * HORA;
+
     // Configuración. Límites en minutos: -1 sin límite, 0 bloqueada.
     final Motor motor = new Motor();
     boolean ciclo = true;
@@ -40,6 +43,9 @@ final class Reglas {
     long previoTv;
     final Map<String, Integer> pausas = new HashMap<String, Integer>();
     long usadoTv, bonoTv, dia, unaMas, permisoSueno, permisoManip, zona;
+
+    /** Hasta cuándo un adulto suspendió la protección; 0 si no lo hizo. */
+    long suspendido;
 
     /** sinUso: la edición directa perdió "Acceso a uso" y ya no sabe qué app está en pantalla. */
     boolean manual, manipulado, sinUso;
@@ -169,18 +175,41 @@ final class Reglas {
             if (unaMas <= 0) {
                 unaMas = 0;
                 manual = true;
+                suspendido = 0;
             }
         }
-        boolean cuenta = activo && decidir(pared, app, youtube) == LIBRE;
-        motor.tick(pared, elapsed, zona - reinicio * HORA, ciclo && cuenta && youtube);
-        if (cuenta) {
-            long x = Math.min(delta, 5000);
+        boolean cuenta = activo && decidir(pared, app, youtube) == LIBRE,
+                aparte = suspendida(pared);
+        motor.tick(pared, elapsed, zona - reinicio * HORA, ciclo && cuenta && youtube && !aparte);
+        if (!cuenta) return;
+        long x = Math.min(delta, 5000);
+        if (aparte) {
+            // Lo que se ve con la protección suspendida va a las estadísticas, no a los límites.
+            previoTv += x;
+            if (app.length() > 0) previo.put(app, de(previo, app) + x);
+        } else {
             usadoTv += x;
             if (app.length() > 0) usado.put(app, de(usado, app) + x);
         }
     }
 
+    boolean suspendida(long pared) {
+        return pared < suspendido && suspendido - pared <= MAX_SUSPENSION + HORA;
+    }
+
+    /** Sin bloqueos durante un tiempo; al terminar, vuelven las reglas. ms = 0 la termina ya. */
+    void suspender(long pared, long ms) {
+        suspendido = ms > 0 ? pared + Math.min(ms, MAX_SUSPENSION) : 0;
+        if (ms <= 0) return;
+        manual = false;
+        unaMas = 0;
+    }
+
     int decidir(long pared, String app, boolean youtube) {
+        if (suspendida(pared)) {
+            hasta = 0;
+            return LIBRE;
+        }
         hasta = -1;
         if (manual) return MANUAL;
         if (motor.restante > 0) {
@@ -232,6 +261,7 @@ final class Reglas {
      * contar el de un adulto. LIBRE si no hay ninguno.
      */
     int vigente(long pared) {
+        if (suspendida(pared)) return LIBRE;
         if (motor.restante > 0) return CICLO;
         if (finSueno(pared) > 0 && pared >= permisoSueno) return SUENO;
         int t = tv[hoy(pared)];
@@ -290,6 +320,7 @@ final class Reglas {
     long queda(long pared, String app, boolean youtube) {
         long q = INF;
         if (unaMas > 0) q = unaMas;
+        if (suspendida(pared)) return q;
         if (ciclo && youtube) q = Math.min(q, motor.limite - motor.usado);
         int t = tv[hoy(pared)], l = limiteApp(pared, app);
         if (t >= 0) q = Math.min(q, t * MIN + bonoTv - usadoTv);

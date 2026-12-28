@@ -8,7 +8,7 @@
 
 Tú pones la regla una vez y el TV la cumple: avisa antes de terminar, muestra una pantalla de "Vuelve en 2 horas" y solo se desbloquea con tu PIN. Para Android TV y Google TV. Sin cuenta y sin anuncios. Los datos se quedan en el TV, salvo que actives el envío a tu propio servidor.
 
-> Versión 3.32, en pruebas. En un TCL con Google TV se ha visto funcionar la instalación, el bloqueo y la pantalla atenuada. El inicio automático también funciona en ese TV y el bloqueo se mantiene; falta probar un corte de luz. No se han probado otros modelos. Las reglas de tiempo tienen pruebas automáticas. Qué trajo cada versión: [CHANGELOG.md](CHANGELOG.md).
+> Versión 3.33, en pruebas. En un TCL con Google TV se ha visto funcionar la instalación, el bloqueo y la pantalla atenuada. El inicio automático también funciona en ese TV y el bloqueo se mantiene; falta probar un corte de luz. No se han probado otros modelos. Las reglas de tiempo tienen pruebas automáticas. Qué trajo cada versión: [CHANGELOG.md](CHANGELOG.md).
 
 ## Pantallas para niños
 
@@ -59,7 +59,9 @@ Se maneja desde el celular o la PC, sin tocar el TV y sin instalar nada: la pág
 
 1. En el TV, entra a **Control web** y actívalo. Viene apagado.
 2. Escanea el código QR con el celular, en la misma red, y crea una contraseña de 8 caracteres o más.
-3. Guarda la dirección, como `http://192.168.1.50:8787`. Para que no cambie, reserva la IP del TV en tu router.
+3. Ponle nombre al TV en **Control web > Nombre del TV**, por ejemplo «TV Sala». Desde entonces lo abres con `http://tv-sala.local:8787`, aunque cambie la IP. Guarda esa dirección en favoritos: la sesión dura 30 días y se renueva con el uso.
+
+**Si el nombre no abre**, usa la IP que muestra el TV. Pasa en celulares con un Android antiguo, o si el celular y el TV están en redes separadas. También puedes crear el nombre en tu router; en MikroTik: `/ip dns static add name=tv-sala.lan address=192.168.1.50`, con la IP del TV reservada. La app acepta los finales `.local`, `.lan` y `.home.arpa`.
 
 - **Ahora:** la pantalla del TV **en vivo**, qué se está viendo y cuánto queda. Bloquear, desbloquear, dar 15, 30 o 60 minutos, o poner «un programa más». **Poner el contador en cero** devuelve el tiempo completo del día sin borrar estadísticas; también está en el TV, en **Hoy**. También **reiniciar el TV**: usa la depuración del propio TV, así que la Depuración USB debe quedar activada, con el permiso que se acepta en **Dar permisos con un botón**.
 - **Estadísticas:** tiempo por día, por app y por hora, de 7 o 31 días.
@@ -93,6 +95,7 @@ Se maneja desde el celular o la PC, sin tocar el TV y sin instalar nada: la pág
 - **Un programa más:** cuenta de 5 minutos a 2 horas y luego se bloquea.
 - **Bloquear el TV ahora**, hasta ingresar el PIN.
 - **Tiempo extra** de 15, 30 o 60 minutos desde la pantalla de bloqueo, con PIN.
+- **Suspender la protección:** un botón en la pantalla de bloqueo, con PIN, deja el TV sin límites ni bloqueos por 3 horas. El tiempo se cambia en **Permisos y PIN** o en la web, de 15 minutos a 12 horas. Lo que se vea sale en las estadísticas, pero no gasta el tiempo del día. Avisa 5 minutos antes de volver, y se puede reanudar antes. Si apagas y prendes el TV mientras tanto, sigue suspendida y no pide PIN.
 - **Avisos** a los 5 minutos y a 1 minuto.
 - **Shorts y canales:** bloquear Shorts, bloquear canales o permitir solo los marcados.
 - **Español, inglés y portugués:** usa el idioma del TV o el que elijas en **Idioma**. Con otros idiomas aparece en inglés.
@@ -104,7 +107,7 @@ Se maneja desde el celular o la PC, sin tocar el TV y sin instalar nada: la pág
 
 ## Descargar
 
-| | [Directa](https://github.com/samueldedios/TV-Timer/raw/main/apk/TV-Timer-3.32-directa.apk) | [Completa](https://github.com/samueldedios/TV-Timer/raw/main/apk/TV-Timer-3.32.apk) |
+| | [Directa](https://github.com/samueldedios/TV-Timer/raw/main/apk/TV-Timer-3.33-directa.apk) | [Completa](https://github.com/samueldedios/TV-Timer/raw/main/apk/TV-Timer-3.33.apk) |
 |---|---|---|
 | Instalación | En el TV, sin PC | Con una PC y `adb` |
 | Límites, dormir, sesiones, PIN y tiempo extra | Sí | Sí |
@@ -123,7 +126,7 @@ La app se llamaba Pausa TV. Desde la 3.0 tiene otro identificador y otra firma, 
 
 ## Instalar la edición directa
 
-1. En el TV, abre `TV-Timer-3.32-directa.apk` con un administrador de archivos.
+1. En el TV, abre `TV-Timer-3.33-directa.apk` con un administrador de archivos.
 2. Abre TV Timer, crea el PIN y entra a **Permisos y PIN**.
 3. Activa **Mostrar sobre otras apps** y **Acceso a uso**. Activa también **Seguir activa en segundo plano** si tu TV lo permite. En Android 15 o posterior, si salen bloqueados, abre Ajustes > Apps > TV Timer y elige **Permitir ajustes restringidos**; si el TV no ofrece esa opción, usa `configurar-tv`. El menú debe decir "Protección activa".
    O deja que la app lo haga: **Dar permisos con un botón** da los tres y los comprueba.

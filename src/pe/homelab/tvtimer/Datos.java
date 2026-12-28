@@ -47,6 +47,7 @@ final class Datos {
         r.unaMas = prefs.getLong("unaMas", 0);
         r.permisoSueno = prefs.getLong("permisoSueno", 0);
         r.permisoManip = prefs.getLong("permisoManip", 0);
+        r.suspendido = prefs.getLong("suspendido", 0);
         r.manual = prefs.getBoolean("manual", false);
         try {
             JSONObject u = json("apps"), b = json("bonos"), z = json("pausas"), v = json("previo");
@@ -88,6 +89,7 @@ final class Datos {
                 .putLong("unaMas", r.unaMas)
                 .putLong("permisoSueno", r.permisoSueno)
                 .putLong("permisoManip", r.permisoManip)
+                .putLong("suspendido", r.suspendido)
                 .putBoolean("manual", r.manual)
                 .putString("apps", new JSONObject(r.usado).toString())
                 .putString("bonos", new JSONObject(r.bono).toString())

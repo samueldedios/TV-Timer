@@ -136,6 +136,7 @@ final class PantallaPermisos extends Pantalla {
                             })
                     .encendido(admin, siNo(admin));
         }
+        ponerSuspension(v);
         ajuste(
                 v,
                 t(R.string.reinicio_dia),
@@ -407,6 +408,48 @@ final class PantallaPermisos extends Pantalla {
      * Un botón da los permisos por la depuración de este mismo TV y vuelve a leer cada uno para
      * comprobarlo.
      */
+    private static final int[] SUSPENSIONES = {15, 30, 60, 90, 120, 180, 240, 300, 360, 480, 720};
+
+    /** Suspender o reanudar ahora, y cuánto dura; el mismo tiempo que usa el botón del bloqueo. */
+    private void ponerSuspension(LinearLayout v) {
+        final boolean si = reglas.suspendida(control.ahora());
+        fila(
+                        v,
+                        t(R.string.su_titulo),
+                        new AlPulsar() {
+                            void pulsar() {
+                                if (!si && !lista()) return;
+                                control.suspender(!si);
+                                permisos();
+                            }
+                        })
+                .sub(
+                        si
+                                ? t(R.string.su_hasta, control.horaTexto(reglas.suspendido))
+                                : t(R.string.su_sub))
+                .encendido(si, siNo(si));
+        ajuste(
+                v,
+                t(R.string.su_dura),
+                new Ui.Ajuste() {
+                    @Override
+                    public String texto() {
+                        return Equipo.breve(control.suspension());
+                    }
+
+                    @Override
+                    public void mover(int p) {
+                        int i = 0;
+                        while (i < SUSPENSIONES.length - 1
+                                && SUSPENSIONES[i] < control.suspension()) {
+                            i++;
+                        }
+                        i = Math.max(0, Math.min(SUSPENSIONES.length - 1, i + p));
+                        control.ponerSuspension(SUSPENSIONES[i]);
+                    }
+                });
+    }
+
     /** Resumen de los permisos: si cambia, hay que redibujar. También queda en el registro. */
     String firma() {
         return "sobre="

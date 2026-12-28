@@ -43,6 +43,12 @@ final class Web {
         long reloj();
 
         String idioma();
+
+        /** Cómo se llama este TV. */
+        String nombreTv();
+
+        /** Ese nombre en la red, sin ".local". */
+        String nombreRed();
     }
 
     static final class Respuesta {
@@ -174,8 +180,9 @@ final class Web {
 
     private Respuesta responder(Peticion q) throws Exception {
         // Una página ajena podría apuntar su propio nombre a la dirección del TV y leerlo desde el
-        // navegador de casa; entrando por el número eso no se puede.
-        if (!q.porNumero()) return Respuesta.error(421, "direccion");
+        // navegador de casa. Entrando por el número o por el nombre de este TV, no.
+        if (!q.porNumero() && !q.porNombre(fuente.nombreRed()))
+            return Respuesta.error(421, "direccion");
         boolean escribe = q.metodo.equals("POST");
         if (!escribe && !q.metodo.equals("GET")) return Respuesta.error(405, "metodo");
         if (!q.ruta.startsWith("/api/")) return pagina(escribe, q.ruta);
@@ -195,7 +202,11 @@ final class Web {
                             + acceso.configurado()
                             + ",\"idioma\":\""
                             + fuente.idioma()
-                            + "\"}");
+                            + "\",\"nombre\":\""
+                            + fuente.nombreTv()
+                            + "\",\"red\":\""
+                            + fuente.nombreRed()
+                            + ".local\"}");
         }
         if (escribe && ruta.equals("reto")) {
             return Respuesta.json(
@@ -209,7 +220,14 @@ final class Web {
                             + "}");
         }
         if (escribe && (ruta.equals("entrar") || ruta.equals("crear"))) return entrar(q, ruta, t);
+        if (escribe && ruta.equals("usar-pase")) {
+            String s = acceso.usarPase(q.campo("pase"), t);
+            return s == null ? Respuesta.error(403, "pase") : conSesion(s);
+        }
         if (!dentro) return Respuesta.error(401, "sesion");
+        if (escribe && ruta.equals("pase")) {
+            return Respuesta.json(200, "{\"pase\":\"" + acceso.pase(t) + "\"}");
+        }
         if (escribe && ruta.equals("salir")) {
             acceso.cerrar(sesion);
             return conCookie(Respuesta.json(200, "{}"), "", 0);
@@ -241,9 +259,7 @@ final class Web {
                             t);
         }
         Registro.nota("control web: " + ruta + (s == null ? " fallido" : " correcto"));
-        if (s != null) {
-            return conCookie(Respuesta.json(200, "{}"), s, (int) (Acceso.DURA_SESION / 1000));
-        }
+        if (s != null) return conSesion(s);
         espera = acceso.espera(q.ip, t);
         return espera > 0
                 ? espera(espera)
@@ -252,6 +268,10 @@ final class Web {
 
     private static Respuesta espera(int segundos) {
         return Respuesta.json(429, "{\"error\":\"espera\",\"segundos\":" + segundos + "}");
+    }
+
+    private static Respuesta conSesion(String s) {
+        return conCookie(Respuesta.json(200, "{}"), s, (int) (Acceso.DURA_SESION / 1000));
     }
 
     private static Respuesta conCookie(Respuesta r, String valor, int dura) {
@@ -354,6 +374,11 @@ final class Web {
             return h != null
                     && h.matches(
                             "(\\d{1,3}(\\.\\d{1,3}){3}|\\[[0-9a-fA-F:.]+\\]|localhost)(:\\d+)?");
+        }
+
+        boolean porNombre(String nombre) {
+            String h = cabecera("host");
+            return h != null && NombreRed.esPropio(h, nombre);
         }
 
         /** Los navegadores mandan Origin en cada escritura; otros programas pueden no hacerlo. */

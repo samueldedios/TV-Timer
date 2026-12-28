@@ -341,10 +341,17 @@ public class MainActivity extends Activity {
 
     /** Resumen del día en el panel izquierdo: estado, TV, YouTube y hora de dormir. */
     void datosLado() {
-        boolean ok = Permisos.activa(this);
+        boolean ok = Permisos.activa(this), suspendida = ok && reglas.suspendida(control.ahora());
         TextView e =
-                Ui.texto(this, t(ok ? R.string.activa : R.string.inactiva), 15, Ui.TINTA, true);
-        e.setBackground(Ui.caja(this, ok ? Ui.BIEN : Ui.FALLA, 14));
+                Ui.texto(
+                        this,
+                        suspendida
+                                ? t(R.string.su_estado, control.horaTexto(reglas.suspendido))
+                                : t(ok ? R.string.activa : R.string.inactiva),
+                        15,
+                        Ui.TINTA,
+                        true);
+        e.setBackground(Ui.caja(this, suspendida ? Ui.LUZ : ok ? Ui.BIEN : Ui.FALLA, 14));
         e.setPadding(dp(14), dp(5), dp(14), dp(5));
         LinearLayout.LayoutParams p = new LinearLayout.LayoutParams(-2, -2);
         p.topMargin = dp(16);

@@ -93,7 +93,7 @@ def bloqueo(i, esc, globo, falta, men, tiempo="", barra=False, abajo="boton", ti
             d.text((x + w / 2, y + 17), a, font=let(15), fill=ACE if h else SUA, anchor="mm"); d.text((x + w / 2, y + 41), b, font=let(18), fill=TXT, anchor="mm"); x += w + 8
         y += 72
     if abajo == "boton":
-        w = let(17).getlength(S["k_padres"]) + 48; x = 480 - (w + 66) / 2; boton(d, x, y, w, 51, S["k_padres"], 17, "#C62F33", "#8A1C20", "#FFFFFF"); boton(d, x + w + 10, y, 56, 51, "", 17)
+        su = tex("su_boton", "3 h"); ws = let(17).getlength(su) + 44; w = let(17).getlength(S["k_padres"]) + 48; x = 480 - (w + ws + 76) / 2; boton(d, x, y, w, 51, S["k_padres"], 17, "#C62F33", "#8A1C20", "#FFFFFF"); boton(d, x + w + 10, y, ws, 51, su, 17); w += ws + 10; boton(d, x + w + 10, y, 56, 51, "", 17)
         import re
         g = Image.new("L", (240, 240)); q = ImageDraw.Draw(g); z = lambda a, b: (a * 10, b * 10)
         ruta = ET.parse(RAIZ / "res/drawable/i_ajustes.xml").getroot().find("path").get("{http://schemas.android.com/apk/res/android}pathData")
@@ -110,8 +110,9 @@ def bloqueo(i, esc, globo, falta, men, tiempo="", barra=False, abajo="boton", ti
             x = 336 + n * 72; d.rounded_rectangle([x, y, x + 60, y + 72], 10, fill=LUZ if n == 2 else CAS, outline=("#FFFFFF" if FON == "#14222C" else "#D99A2B") if n == 2 else CAS2, width=2); d.text((x + 30, y + 35), s, font=let(34), fill=TIN if n == 2 else TXT, anchor="mm")
         d.text((480, y + 94), S["ayuda_pin"], font=let(17), fill=TXT, anchor="mm")
     else:
-        x = 222
-        for n, (s, w) in enumerate((("+15 min", 116), ("+30 min", 116), ("+60 min", 116), (S["quitar_bloqueo"], 190))):
+        bs = [(s, let(20).getlength(s) + 40) for s in ("+15 min", "+30 min", "+60 min", S["quitar_bloqueo"], tex("su_boton", "3 h"))]
+        x = 480 - (sum(w for _, w in bs) + 48) / 2
+        for n, (s, w) in enumerate(bs):
             boton(d, x, y, w, 56, s, 20, *((LUZ, "#D99A2B", TIN) if n == 1 else ())); x += w + 12
         d.text((480, y + 78), S["elige"], font=let(17), fill=TXT, anchor="mm")
     return im

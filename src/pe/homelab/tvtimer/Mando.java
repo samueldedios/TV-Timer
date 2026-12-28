@@ -2,14 +2,17 @@
 // Copyright (C) 2026 Samuel Dedios
 package pe.homelab.tvtimer;
 
+import android.content.Context;
 import android.content.SharedPreferences;
 import android.graphics.Bitmap;
+import android.net.wifi.WifiManager;
 import android.os.SystemClock;
 import android.provider.Settings;
 
 import java.io.ByteArrayOutputStream;
 import java.io.IOException;
 import java.io.InputStream;
+import java.net.InetAddress;
 import java.util.Collection;
 import java.util.concurrent.Callable;
 import java.util.concurrent.FutureTask;
@@ -25,7 +28,9 @@ final class Mando implements Web.Fuente, Ordenes.Aparato, Mandos.Imagenes {
     private final Ordenes ordenes;
     final Acceso acceso;
     private Web web;
-    private String fallo = "";
+    private String fallo = "", falloNombre = "";
+    private volatile NombreRed red;
+    private WifiManager.MulticastLock antena;
     private final AtomicBoolean reiniciando = new AtomicBoolean();
 
     Mando(final Control control) {
@@ -63,6 +68,11 @@ final class Mando implements Web.Fuente, Ordenes.Aparato, Mandos.Imagenes {
 
     /** Deja el servidor como pide el ajuste. Se repite por si el puerto estaba ocupado. */
     void revisar() {
+        revisarServidor();
+        revisarNombre();
+    }
+
+    private void revisarServidor() {
         if (activo() == abierto()) return;
         if (!activo()) {
             web.cerrar();
@@ -79,6 +89,69 @@ final class Mando implements Web.Fuente, Ordenes.Aparato, Mandos.Imagenes {
             if (!fallo.equals(String.valueOf(e))) Registro.error("control web", e);
             fallo = String.valueOf(e);
         }
+    }
+
+    /** Publica el nombre mientras el control web esté abierto, y otra vez si cambia la red. */
+    private void revisarNombre() {
+        String ip = abierto() ? Compartir.ip() : null, base = NombreRed.enRed(nombreTv());
+        NombreRed r = red;
+        if (r != null && !r.fallo().equals(falloNombre)) {
+            falloNombre = r.fallo();
+            if (falloNombre.length() > 0) Registro.problema("nombre en la red: " + falloNombre);
+        }
+        if (r == null ? ip == null : r.vale(base, ip)) return;
+        if (r != null) r.cerrar();
+        red = null;
+        antena(ip != null);
+        if (ip == null) return;
+        try {
+            red = new NombreRed(base, InetAddress.getByName(ip));
+        } catch (IOException e) {
+            Registro.error("nombre en la red", e);
+        }
+    }
+
+    /** Sin esto, muchos equipos con wifi no entregan a las apps lo que va para todos. */
+    private void antena(boolean si) {
+        try {
+            if (antena == null) {
+                WifiManager w =
+                        (WifiManager) control.contexto.getSystemService(Context.WIFI_SERVICE);
+                if (w == null) return;
+                antena = w.createMulticastLock("tvtimer");
+                antena.setReferenceCounted(false);
+            }
+            if (si) {
+                antena.acquire();
+            } else {
+                antena.release();
+            }
+        } catch (RuntimeException e) {
+            Registro.error("wifi", e);
+        }
+    }
+
+    @Override
+    public String nombreTv() {
+        return control.datos.prefs.getString("nombreTv", NombreRed.INICIAL);
+    }
+
+    @Override
+    public String nombreRed() {
+        NombreRed r = red;
+        return r == null ? NombreRed.enRed(nombreTv()) : r.nombre();
+    }
+
+    String direccionFija() {
+        return nombreRed() + ".local:" + Web.PUERTO;
+    }
+
+    @Override
+    public void ponerNombre(String s) {
+        String n = NombreRed.limpiar(s);
+        Registro.nota("el TV se llama " + n);
+        control.datos.prefs.edit().putString("nombreTv", n).apply();
+        revisarNombre();
     }
 
     // ---- Lo que pide el servidor, desde sus hilos ----
@@ -380,6 +453,22 @@ final class Mando implements Web.Fuente, Ordenes.Aparato, Mandos.Imagenes {
     @Override
     public void ponerEnCero() {
         control.ponerEnCero();
+    }
+
+    @Override
+    public void suspender(boolean si) {
+        Registro.nota("control web: suspender o reanudar");
+        control.suspender(si);
+    }
+
+    @Override
+    public int suspension() {
+        return control.suspension();
+    }
+
+    @Override
+    public void ponerSuspension(int min) {
+        control.ponerSuspension(min);
     }
 
     @Override

@@ -23,14 +23,14 @@ aapt package -f -m -J build/gen -M AndroidManifest.xml -S res -I "$F"
 javac -nowarn -encoding UTF-8 -source 8 -target 8 -bootclasspath "$J" -d build/cls $(find src build/gen -name '*.java')
 
 # 2. Pruebas: reglas, idiomas, cliente adb y animaciones. Corren en la PC, sin Android
-javac -nowarn -encoding UTF-8 -d build/t src/pe/homelab/tvtimer/{Motor,Pin,Intentos,Reglas,Reloj,Contenido,Equipo,Reto,Ayudante,Registro,Compartir,Qr,Adb,Cuadro}.java test/Prueba.java
+javac -nowarn -encoding UTF-8 -d build/t src/pe/homelab/tvtimer/{Motor,Pin,Intentos,Reglas,Reloj,Contenido,Equipo,Reto,Ayudante,Registro,Compartir,Qr,Adb,Cuadro,NombreRed,Web,Acceso}.java test/Prueba.java
 java -cp build/t pe.homelab.tvtimer.Prueba
 python3 test/idiomas.py
 mkdir -p build/adb
 javac -nowarn -encoding UTF-8 -d build/adb src/pe/homelab/tvtimer/{Adb,Ayudante}.java test/adb/PruebaAdb.java
 python3 test/adb/prueba_adb.py
 mkdir -p build/web
-javac -nowarn -encoding UTF-8 -cp "$JSON" -d build/web src/pe/homelab/tvtimer/{Motor,Reglas,Equipo,Intentos,Registro,Acceso,Web,Historial,Ordenes,Mandos}.java test/web/*.java
+javac -nowarn -encoding UTF-8 -cp "$JSON" -d build/web src/pe/homelab/tvtimer/{Motor,Reglas,Equipo,Intentos,Registro,Acceso,Web,Historial,Ordenes,Mandos,NombreRed}.java test/web/*.java
 java -cp "build/web:$JSON" pe.homelab.tvtimer.PruebaWeb
 python3 test/web/prueba_web.py "build/web:$JSON"
 mkdir -p build/g

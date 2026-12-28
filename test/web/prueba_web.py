@@ -113,6 +113,26 @@ c = pide("/api/orden", {"que": "ponerEnCero"}, s1)[0]
 b = json.loads(pide("/api/estado", galleta=s1)[2])
 ok(c == 200 and a["usadoTv"] > 0 and b["usadoTv"] == 0 and b["apps"] == [] and b["vistoTv"] == a["usadoTv"], "contador del dia en cero")
 ok(pide("/api/estadisticas?dias=31", galleta=s1)[2] == sa, "las estadisticas no cambian al ponerlo en cero")
+# Suspender la protección
+est = lambda g=None: json.loads(pide("/api/estado", galleta=g or s1)[2])
+pide("/api/orden", {"que": "bloquear"}, s1)
+c = pide("/api/orden", {"que": "suspender", "activo": True}, s1)[0]
+b = est()
+ok(c == 200 and b["bloqueo"] == "ninguno" and b["suspendida"] - b["ahora"] == 180 * 60000, "suspender quita el bloqueo por 3 horas")
+pide("/api/orden", {"que": "suspender", "activo": False}, s1)
+ok(est()["suspendida"] == 0 and pide("/api/orden", {"que": "suspender", "activo": 1}, s1)[0] == 400, "reanudar, y valor raro")
+ok([pide("/api/orden", {"que": "ajustes", "suspension": x}, s1)[0] for x in (45, 0, 721, "60")] == [200, 400, 400, 400] and est()["suspension"] == 45, "suspender: el tiempo se configura")
+# Nombre del TV
+ses = json.loads(pide("/api/sesion")[2])
+ok(ses["nombre"] == "TV Sala" and ses["red"] == "tv-sala.local", "nombre: se ve al entrar")
+ok(all(pide("/api/estado", galleta=s1, host=x)[0] == 200 for x in ["tv-sala.local", "TV-Sala.local:8787", "tv-sala.lan"]), "nombre: abre por la direccion fija")
+ok(all(pide("/api/estado", galleta=s1, host=x)[0] == 421 for x in ["tv-sala.com", "tv-sala.local.malo.example", "otra.local", "xtv-sala.local"]), "nombre: otro nombre se rechaza")
+ok(pide("/api/orden", {"que": "ajustes", "nombre": 'TV "Niños" <b>\\'}, s1)[0] == 200 and json.loads(pide("/api/sesion")[2])["red"] == "tv-ninos-b.local", "nombre: se limpia lo que no es letra ni numero")
+ok(pide("/api/pase", {})[0] == 401, "pase: exige sesion")
+z = json.loads(pide("/api/pase", {}, s1)[2])
+c, cab, _ = pide("/api/usar-pase", z)
+ok(c == 200 and pide("/api/estado", galleta=galleta(cab))[0] == 200 and pide("/api/usar-pase", z)[0] == 403, "pase: abre sesion una sola vez")
+ok(pide("/api/usar-pase", {"pase": "0" * 64})[0] == 403, "pase: uno inventado no sirve")
 # Reinicio
 ok(pide("/api/reiniciar", {})[0] == 401 and pide("/api/reiniciar", {}, s1, marca=False)[0] == 403 and pide("/api/reiniciar", galleta=s1)[0] == 404, "reiniciar: exige sesion, cabecera y POST")
 ok(json.loads(pide("/api/reiniciar", {}, s1)[2])["error"] == "sin_adb", "reiniciar: avisa si la depuracion esta apagada")

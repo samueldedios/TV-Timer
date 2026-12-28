@@ -46,7 +46,12 @@ final class PantallaBloqueo {
         return Idioma.t(control.contexto, id, v);
     }
 
-    private static final long[] EXTRA = {15 * Reglas.MIN, 30 * Reglas.MIN, 60 * Reglas.MIN, -1};
+    /** Además de tiempo extra: quitar el bloqueo y suspender la protección. */
+    private static final long QUITAR = -1, SUSPENDER = -2;
+
+    private static final long[] EXTRA = {
+        15 * Reglas.MIN, 30 * Reglas.MIN, 60 * Reglas.MIN, QUITAR, SUSPENDER
+    };
     Anfitrion dueno;
     FrameLayout capa;
     private TextView mensaje, tiempo, ayuda, falta, tituloHorario;
@@ -87,7 +92,16 @@ final class PantallaBloqueo {
      */
     private ImageView engranaje;
 
-    private boolean enEngranaje;
+    private TextView suspender;
+
+    /** Qué botón del pie está elegido. */
+    private static final int ADULTOS = 0, SUSPENSION = 1, ENGRANAJE = 2;
+
+    private int sitio;
+
+    /** El PIN que se pide es para suspender la protección, no para elegir tiempo extra. */
+    private boolean paraSuspender;
+
     Ui.Intro intro;
 
     /**
@@ -167,14 +181,11 @@ final class PantallaBloqueo {
                             return true;
                         }
                         if (e.getAction() == MotionEvent.ACTION_UP) {
-                            Rect q = new Rect();
-                            if (engranaje.getVisibility() == VISIBLE
-                                    && engranaje.getGlobalVisibleRect(q)
-                                    && q.contains((int) e.getX(), (int) e.getY())) {
-                                control.abrirAjustes();
-                            } else {
-                                pulsar(KeyEvent.KEYCODE_DPAD_CENTER);
-                            }
+                            sitio =
+                                    toca(engranaje, e)
+                                            ? ENGRANAJE
+                                            : toca(suspender, e) ? SUSPENSION : ADULTOS;
+                            pulsar(KeyEvent.KEYCODE_DPAD_CENTER);
                         }
                         return true;
                     }
@@ -192,6 +203,18 @@ final class PantallaBloqueo {
         f.setFocusable(true);
         f.setFocusableInTouchMode(true);
         return f;
+    }
+
+    private static boolean toca(View v, MotionEvent e) {
+        Rect q = new Rect();
+        return v.getVisibility() == View.VISIBLE
+                && v.getGlobalVisibleRect(q)
+                && q.contains((int) e.getX(), (int) e.getY());
+    }
+
+    /** "Suspender 3 h", con el tiempo elegido en los ajustes. */
+    private String textoSuspender() {
+        return t(R.string.su_boton, Equipo.breve(control.suspension()));
     }
 
     /** Marca, lema, fecha y hora. */
@@ -328,9 +351,12 @@ final class PantallaBloqueo {
             final int cual = i;
             long x = EXTRA[i];
             TextView o = texto(c, opciones, 20, Ui.TEXTO);
-            o.setText(x < 0 ? t(R.string.quitar_bloqueo) : "+" + x / Reglas.MIN + " min");
+            o.setText(
+                    x == SUSPENDER
+                            ? textoSuspender()
+                            : x < 0 ? t(R.string.quitar_bloqueo) : "+" + x / Reglas.MIN + " min");
             o.setTypeface(Ui.redonda(c));
-            o.setPadding(control.dp(22), control.dp(12), control.dp(22), control.dp(16));
+            o.setPadding(control.dp(20), control.dp(12), control.dp(20), control.dp(16));
             ((LinearLayout.LayoutParams) o.getLayoutParams())
                     .setMargins(control.dp(6), 0, control.dp(6), 0);
             o.setFocusable(false);
@@ -346,12 +372,16 @@ final class PantallaBloqueo {
         v.addView(opciones);
     }
 
-    /** El botón de los padres y el engranaje. */
+    /** El botón de los padres, el de suspender y el engranaje. */
     private void ponerPie(Context c, LinearLayout v) {
         LinearLayout pie = new LinearLayout(c);
         pie.setGravity(Gravity.CENTER_VERTICAL);
         v.addView(pie, new LinearLayout.LayoutParams(-2, -2));
         ayuda = texto(c, pie, 17, Ui.TEXTO);
+        suspender = texto(c, pie, 17, Ui.TEXTO);
+        suspender.setText(textoSuspender());
+        suspender.setTypeface(Ui.redonda(c));
+        ((LinearLayout.LayoutParams) suspender.getLayoutParams()).leftMargin = control.dp(10);
         engranaje = new ImageView(c);
         engranaje.setImageResource(R.drawable.i_ajustes);
         engranaje.setContentDescription(t(R.string.ajustes));
@@ -359,7 +389,8 @@ final class PantallaBloqueo {
                 new LinearLayout.LayoutParams(control.dp(56), control.dp(51));
         pg.leftMargin = control.dp(10);
         pie.addView(engranaje, pg);
-        enEngranaje = false;
+        sitio = ADULTOS;
+        paraSuspender = false;
         ayuda.setTypeface(Ui.redonda(c));
     }
 
@@ -833,16 +864,19 @@ final class PantallaBloqueo {
             ayuda.setText(t(R.string.elige));
         } else if (p) {
             ayuda.setText(
-                    (pinMal ? t(pin.esReto() ? R.string.op_mal : R.string.pin_mal) + ". " : "")
+                    (paraSuspender ? textoSuspender() + ". " : "")
+                            + (pinMal
+                                    ? t(pin.esReto() ? R.string.op_mal : R.string.pin_mal) + ". "
+                                    : "")
                             + t(pin.esReto() ? R.string.ayuda_op : R.string.ayuda_pin));
         } else {
             ayuda.setText(
                     t(pin.esReto() ? R.string.k_padres_op : R.string.k_padres)
                             + (soloApp() ? "  \u00b7  " + t(R.string.ir_inicio) : ""));
         }
-        // Nada abierto y el foco no está en el engranaje: OK pedirá el PIN.
+        // Nada abierto y el foco no está en otro botón: OK pedirá el PIN.
         boolean espera = control.intentos.espera(e) > 0,
-                elegido = !p && !o && !espera && !enEngranaje;
+                elegido = !p && !o && !espera && sitio == ADULTOS;
         ayuda.setBackground(
                 p || o
                         ? null
@@ -853,6 +887,14 @@ final class PantallaBloqueo {
         ayuda.setPadding(
                 control.dp(24), control.dp(12), control.dp(24), control.dp(p || o ? 12 : 16));
         engranaje.setVisibility(p || o || espera ? View.GONE : View.VISIBLE);
+        suspender.setVisibility(engranaje.getVisibility());
+        boolean enEngranaje = sitio == ENGRANAJE, enSuspender = sitio == SUSPENSION;
+        suspender.setBackground(
+                enSuspender
+                        ? Ui.boton(control.contextoTele, Ui.LUZ, 0xFFD99A2B)
+                        : Ui.boton(control.contextoTele, Ui.BOTON, Ui.BOTON2));
+        suspender.setTextColor(enSuspender ? Ui.TINTA : Ui.TEXTO);
+        suspender.setPadding(control.dp(22), control.dp(12), control.dp(22), control.dp(16));
         engranaje.setBackground(
                 enEngranaje
                         ? Ui.boton(control.contextoTele, Ui.LUZ, 0xFFD99A2B)
@@ -938,23 +980,29 @@ final class PantallaBloqueo {
         } else if (k == KeyEvent.KEYCODE_BACK) {
             opciones.setVisibility(View.GONE);
         } else if (PinVista.esOk(k)) {
-            conceder(EXTRA[opcion]);
+            if (EXTRA[opcion] == SUSPENDER) {
+                control.suspender(true);
+            } else {
+                conceder(EXTRA[opcion]);
+            }
             return false;
         }
         return true;
     }
 
-    /** Nada abierto: el botón de los padres y el engranaje. */
+    /** Nada abierto: los tres botones del pie. */
     private boolean teclaInicio(int k) {
         if (k == KeyEvent.KEYCODE_DPAD_RIGHT || k == KeyEvent.KEYCODE_DPAD_LEFT) {
-            enEngranaje = k == KeyEvent.KEYCODE_DPAD_RIGHT;
+            int x = k == KeyEvent.KEYCODE_DPAD_RIGHT ? 1 : -1;
+            sitio = Math.max(ADULTOS, Math.min(ENGRANAJE, sitio + x));
         } else if (k == KeyEvent.KEYCODE_MENU
                 || k == KeyEvent.KEYCODE_SETTINGS
-                || (enEngranaje && PinVista.esOk(k))) {
+                || (sitio == ENGRANAJE && PinVista.esOk(k))) {
             control.abrirAjustes();
             return false;
         } else if (PinVista.esOk(k)) {
             pinMal = false;
+            paraSuspender = sitio == SUSPENSION;
             pin.limpiar();
             pin.setVisibility(View.VISIBLE);
         }
@@ -967,8 +1015,14 @@ final class PantallaBloqueo {
             pin.setVisibility(View.GONE);
         } else if (pin.tecla(k)) {
             pinMal = !control.probar(pin);
+            if (!pinMal && paraSuspender) {
+                pin.setVisibility(View.GONE);
+                control.suspender(true);
+                return false;
+            }
             if (!pinMal) {
-                opcion = control.encendido ? EXTRA.length - 1 : 0;
+                // Al encender, lo normal es querer usar el TV: viene elegido quitar el bloqueo.
+                opcion = control.encendido ? 3 : 0;
                 pin.setVisibility(View.GONE);
                 opciones.setVisibility(View.VISIBLE);
             } else {

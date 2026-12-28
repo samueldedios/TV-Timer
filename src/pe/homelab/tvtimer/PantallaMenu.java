@@ -43,6 +43,18 @@ final class PantallaMenu extends Pantalla {
                             })
                     .sub(t(R.string.completar_sub));
         }
+        if (ok && reglas.suspendida(control.ahora())) {
+            fila(
+                            v,
+                            t(R.string.su_reanudar),
+                            new AlPulsar() {
+                                void pulsar() {
+                                    control.suspender(false);
+                                    menu();
+                                }
+                            })
+                    .sub(t(R.string.su_hasta, control.horaTexto(reglas.suspendido)));
+        }
         renglon = null;
         ficha(
                 v,

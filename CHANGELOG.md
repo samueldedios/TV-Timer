@@ -2,13 +2,23 @@
 
 Son del 27 y 28 de diciembre de 2026 y son versiones de prueba. La **directa** se instala desde el TV; la **completa**, con `adb`.
 
+## 3.33
+
+- **Suspender la protección:** botón en la pantalla de bloqueo, con PIN. El TV queda sin límites ni bloqueos por 3 horas y después las reglas vuelven solas, con un aviso 5 minutos antes. El tiempo se elige en **Permisos y PIN** o en la web, de 15 minutos a 12 horas. También se suspende y se reanuda desde ahí.
+- Lo que se ve con la protección suspendida sale en las estadísticas, pero no gasta el tiempo del día ni la sesión de YouTube.
+- **Nombre del TV:** una dirección fija para el control web, como `http://tv-sala.local:8787`, que sirve aunque cambie la IP. Se pone en el TV o en la web, y se ve al entrar.
+- La web pasa de la IP a la dirección fija sin pedir otra vez la contraseña.
+- Permiso nuevo: `CHANGE_WIFI_MULTICAST_STATE`, para responder por ese nombre en la red. Android lo da solo.
+
+APK: [completa](apk/TV-Timer-3.33.apk), [directa](apk/TV-Timer-3.33-directa.apk)
+
 ## 3.32
 
 - **Los permisos dicen al momento si están listos o faltan.** En Google TV los ajustes se abren en un panel al costado y la app no se enteraba al volver: las tarjetas seguían en «!». Ahora se comprueban al volver y cada segundo, también si se dan por `adb`.
 - Cada tarjeta de la guía lo dice con palabras (**Listo**, **Falta** o **Por comprobar**) y arriba se ve cuántos van de 4.
 - Cada cambio de permisos queda en el registro.
 
-APK: [completa](apk/TV-Timer-3.32.apk), [directa](apk/TV-Timer-3.32-directa.apk)
+APK: [completa](apk/anteriores/TV-Timer-3.32.apk), [directa](apk/anteriores/TV-Timer-3.32-directa.apk)
 
 ## 3.31
 

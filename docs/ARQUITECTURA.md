@@ -63,6 +63,7 @@ Las marcadas con ● no usan Android y se prueban en la PC.
 | | `Diagnostico`, `Sonido` | Cierres de la app, avisos de arranque y parlantes |
 | **Control web** | `Web` ● | Servidor HTTP mínimo en el puerto 8787 |
 | | `Acceso` ● | Contraseña, código del TV, sesiones e intentos |
+| `NombreRed` | Nombre fijo del TV en la red (mDNS, RFC 6762) |
 | | `Mandos`, `Ordenes` ● | Rutas con sesión, y cada orden comprobada antes de tocar las reglas |
 | | `Mando` | Lo une con el TV y pasa las órdenes al hilo principal |
 | | `Historial` ● | 31 días de uso y bloqueos, un archivo por día |

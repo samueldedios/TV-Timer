@@ -18,7 +18,10 @@ TV Timer está hecha para que un niño con el control remoto no se salte la regl
 | La contraseña del control web nunca viaja ni se guarda | El navegador demuestra que la sabe con el esquema de SCRAM (RFC 5802, PBKDF2 de 20 000 vueltas). El TV guarda un resumen que no sirve para entrar |
 | Tres contraseñas equivocadas desde un equipo lo hacen esperar 5 minutos | Impide probar muchas |
 | La contraseña se crea con un código del TV, detrás del PIN, de un solo uso y 10 minutos | Solo un adulto con acceso al TV puede ponerla o cambiarla |
-| Se exige la dirección IP, el mismo origen y una cabecera propia | Una página web ajena no puede dar órdenes al TV a través de tu navegador |
+| Se exige la dirección IP o el nombre de este TV, el mismo origen y una cabecera propia | Una página web ajena no puede dar órdenes al TV a través de tu navegador |
+| El nombre del TV solo se anuncia en la red de casa, con el control web activo | Usa mDNS (RFC 6762). Publica el nombre y la IP, nada más. Los finales aceptados (`.local`, `.lan`, `.home.arpa`) no se pueden registrar en internet, así que una página ajena no puede usarlos para llegar al TV |
+| Para pasar de la IP al nombre sin repetir la contraseña se usa un pase de un solo uso y un minuto | Solo lo pide quien ya entró |
+| **Suspender la protección** pide el PIN, con los mismos tres intentos, y dura 12 horas como máximo | Nadie la deja apagada por olvido |
 | Las capturas y la vista en vivo vienen apagadas y el TV avisa a quien lo ve | Nadie debería ser visto o grabado sin saberlo |
 | **Reiniciar el TV** desde la web exige la depuración activada; la vista en vivo puede usarla | Android no permite que una app lo haga sola. Dejarla activada tiene un costo: otro equipo de tu red puede pedir conexión, aunque el TV pregunta antes de aceptar. Si no usas ese botón, apágala |
 | La vista en vivo no se guarda y necesita un permiso que se da en el TV | Por la depuración local, aceptada una vez, o con el aviso de Android. **Dar permisos con un botón** guarda también el permiso de Android (`PROJECT_MEDIA`), así que sigue funcionando si luego apagas la depuración. Se retira con `adb shell appops set pe.homelab.tvtimer PROJECT_MEDIA default` |

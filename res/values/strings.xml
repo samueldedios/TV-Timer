@@ -398,6 +398,7 @@
         <item>Helmet and knee pads on, let\'s skate!</item>
     </string-array>
     <string-array name="ac_cambios">
+        <item>3.33|Suspend button on the lock screen, for as long as you choose. Fixed TV name to open the web control.</item>
         <item>3.32|Permissions show right away whether they are ready or missing.</item>
         <item>3.31|Time counts only app use, not the TV being on.</item>
         <item>3.30|Button to reset the daily counter, keeping statistics.</item>
@@ -457,4 +458,23 @@
     <string name="gu_listo">✓ Ready</string>
     <string name="gu_falta">Missing</string>
     <string name="gu_ver">To be checked</string>
+    <string name="su_boton">Suspend %1$s</string>
+    <string name="su_titulo">Suspend protection</string>
+    <string name="su_sub">No limits or locks for a while. Then they come back on their own.</string>
+    <string name="su_hasta">Suspended until %1$s. Viewing does not use up today\'s time.</string>
+    <string name="su_dura">How long it lasts</string>
+    <string name="su_reanudar">Resume protection</string>
+    <string name="su_estado">Suspended until %1$s</string>
+    <string name="su_vuelve">Protection returns in 5 minutes</string>
+    <string name="su_volvio">Protection is on again</string>
+    <string name="nt_titulo">TV name</string>
+    <string name="nt_sub">Fixed address: %1$s</string>
+    <string name="nt_nota">Use this name to open the web control on your network, even if the TV\'s IP changes. Type it or pick one.</string>
+    <string name="nt_elige">Pick one</string>
+    <string-array name="nt_ideas">
+        <item>TV Living Room</item>
+        <item>TV Bedroom</item>
+        <item>TV Kids</item>
+        <item>TV Kitchen</item>
+    </string-array>
 </resources>
