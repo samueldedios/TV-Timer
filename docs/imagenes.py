@@ -80,6 +80,8 @@ def pantallas(carpeta):
     def perfil(n, a, b, c, d, f=False): return fila(S[f"perfil_{n}"], sub=x("perfil_d", dur(a), dur(b), c, d), f=f)
     lado = f'<div class="pill">{S["activa"]}</div><div class="m">{S["usado_hoy"]}</div><div class="n">{dur(65)}</div>{barra(.54)}<div class="m">{S["sesion_yt"]}</div><div class="n">{x("r_quedan", dur(10))}</div>{barra(.67)}'
     on, off = S["activado"], S["desactivado"]
+    IDEA = {"values-es": "TV Sala", "values": "TV Bedroom", "values-pt": "TV Sala"}[carpeta]
+    fija = IDEA.lower().replace(" ", "-") + ".local:8787"
     fecha = {"values-es": "Domingo 27 de diciembre de 2026", "values": "Sunday, December 27, 2026", "values-pt": "Domingo, 27 de dezembro de 2026"}[carpeta]
     lado = lado.replace(S["usado_hoy"], S["usado_hoy"] + " · " + x("r_quedan", dur(55)), 1) + f'<div class="m">{S["hora_dormir"]}</div><div class="n">20:30</div>'
     celda = lambda s, a=False: f'<div style="width:60px;height:72px;margin:0 6px;border-radius:10px;box-sizing:border-box;border:2px solid {"#fff" if a else "#3A5568"};background:{"#FFC857" if a else "#1B3242"};color:{"#0F2230" if a else "#fff"};font-size:34px;display:flex;align-items:center;justify-content:center">{s}</div>'
@@ -165,10 +167,10 @@ def pantallas(carpeta):
     }
     return {**G,
         "permisos-tcl": paneles(S["permisos_pin"], S["d_permisos"], fila(S["au_titulo"], off, S["au_listo_tcl"], on=False) + fila(S["as_titulo"], "", S["as_menu_sub"], True) + fila(S["p_sobre_ob"], on, on=True) + fila(S["p_uso_ob"], on, on=True) + fila(S["reinicio_dia"], "04:00") + fila(S["cambiar_pin"])),
-        "acerca": paneles(S["ac_titulo"], S["lema"] + "\n\n" + x("ac_version", "3.32"), f'<style>@font-face{{font-family:N;src:url(data:font/ttf;base64,{NUNITO})}}</style><div style="display:flex;align-items:center;background:#1A3141;border-radius:14px;padding:14px 20px;margin-bottom:14px"><div style="font-size:40px;color:#E5484D;padding:0 18px 4px 0">♥</div><div style="font:21px/1.4 N">{S["ac_nota"]}</div></div>'
-                          + fila(S["ac_novedades"], "3.32", f=True) + fila(S["ac_dev"], S["ac_autor"]) + fila(S["ac_tec"]) + fila(S["ac_lic"], "GPL-3.0"), f'<img style="width:112px;margin-top:24px" src="data:image/png;base64,{LOGO}">'),
-        "web": paneles(S["w_titulo"], S["w_nota"], '<div style="align-self:stretch;height:484px;overflow:hidden">' + fila(S["w_activar"], on, S["w_activar_sub"], True, on=True) + fila(S["w_codigo"], "", S["w_codigo_sub"]) + fila(S["w_cerrar"], "2", S["w_cerrar_sub"]) + fila(S["v_titulo"], on, S["v_sub"], on=True) + fila(S["w_capturas"], on, S["w_capturas_sub"], on=True) + "</div>",
-                      f'<div style="margin-top:10px">{QR_WEB}</div><div style="font-size:17px;margin-top:8px">192.168.1.50:8787</div><div style="font-size:17px;color:#FFC857">{x("w_el_codigo", "K7M2PXQ4")}</div>'),
+        "acerca": paneles(S["ac_titulo"], S["lema"] + "\n\n" + x("ac_version", "3.33"), f'<style>@font-face{{font-family:N;src:url(data:font/ttf;base64,{NUNITO})}}</style><div style="display:flex;align-items:center;background:#1A3141;border-radius:14px;padding:14px 20px;margin-bottom:14px"><div style="font-size:40px;color:#E5484D;padding:0 18px 4px 0">♥</div><div style="font:21px/1.4 N">{S["ac_nota"]}</div></div>'
+                          + fila(S["ac_novedades"], "3.33", f=True) + fila(S["ac_dev"], S["ac_autor"]) + fila(S["ac_tec"]) + fila(S["ac_lic"], "GPL-3.0"), f'<img style="width:112px;margin-top:24px" src="data:image/png;base64,{LOGO}">'),
+        "web": paneles(S["w_titulo"], S["w_nota"], '<div style="align-self:stretch;height:484px;overflow:hidden">' + fila(S["w_activar"], on, S["w_activar_sub"], True, on=True) + fila(S["w_codigo"], "", S["w_codigo_sub"]) + fila(S["w_cerrar"], "2", S["w_cerrar_sub"]) + fila(S["nt_titulo"], IDEA, x("nt_sub", fija)) + fila(S["v_titulo"], on, S["v_sub"], on=True) + fila(S["w_capturas"], on, S["w_capturas_sub"], on=True) + "</div>",
+                      f'<div style="margin-top:10px">{QR_WEB}</div><div style="font-size:15px;font-weight:500;margin-top:8px">{fija}</div><div class="g" style="font-size:15px">192.168.1.50:8787</div><div style="font-size:17px;color:#FFC857">{x("w_el_codigo", "K7M2PXQ4")}</div>'),
         "registro": paneles(S["rg_titulo"], S["rg_d"], '<div style="align-self:stretch;height:484px;overflow:hidden">' + fila(S["rg_tv"], "", S["rg_tv_sub"], True) + fila(S["rg_borrar"])
                             + "".join(f'<div style="font:13px/17px \'DejaVu Sans Mono\',monospace;padding:3px 4px;{"color:#FF9B85" if " ! " in l else ""}">{l}</div>' for l in REGISTRO) + "</div>",
                             f'<div style="font-size:15px;padding:12px 0 8px">{S["rg_celular"]}</div>{QR}<div class="g" style="font-size:15px;margin-top:6px">192.168.1.50:8090/4839</div>'),
@@ -191,7 +193,7 @@ def pantallas(carpeta):
         "dormir": paneles(S["hora_dormir"], S["d_dormir"] + "\n\n" + S["d_ajuste"], f'<div class="s" style="margin-top:0">{S["noche_lun_jue"]}</div>' + fila(S["se_apaga"], "20:30", f=True, ajuste=True) + fila(S["abre"], "07:00")
                           + f'<div class="s">{S["noche_vie"]}</div>' + fila(S["se_apaga"], "22:00") + fila(S["abre"], "08:00")),
         "hoy": paneles(S["hoy"], S["d_hoy"] + "\n" + x("reinicia", "04:00"), uso("TV", 65, 55, f=True) + uso("Netflix", 45, 15, 1) + uso("YouTube", 20, 40, 2)),
-        "permisos": paneles(S["permisos_pin"], S["d_permisos"], fila(S["au_titulo"], on, S["au_libre"], True, on=True) + fila(S["as_titulo"], "", S["as_menu_sub"]) + fila(S["p_sobre_ob"], on, on=True) + fila(S["p_uso_ob"], on, on=True) + fila(S["reinicio_dia"], "04:00") + fila(S["cambiar_pin"]))}
+        "permisos": paneles(S["permisos_pin"], S["d_permisos"], fila(S["au_titulo"], on, S["au_libre"], True, on=True) + fila(S["as_titulo"], "", S["as_menu_sub"]) + fila(S["p_sobre_ob"], on, on=True) + fila(S["p_uso_ob"], on, on=True) + fila(S["su_titulo"], off, S["su_sub"], on=False) + fila(S["su_dura"], "3 h"))}
 
 
 LEMAS = {i: ET.parse(SALIDA.parents[1] / f"res/{c}/strings.xml").getroot().find("string[@name='lema']").text for i, c in (("es", "values-es"), ("en", "values"), ("pt-BR", "values-pt"))}

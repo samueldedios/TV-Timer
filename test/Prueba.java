@@ -11,6 +11,34 @@ public class Prueba {
 
     static final long T = 1798000000000L;
 
+    static void nombreEnRed() {
+        ok(
+                NombreRed.enRed("TV Niños").equals("tv-ninos")
+                        && NombreRed.enRed("  Sala  2 ").equals("sala-2")
+                        && NombreRed.enRed("2").equals("tv-2")
+                        && NombreRed.enRed("\u4e2d").equals("tv")
+                        && NombreRed.limpiar("a\"<b>\\n").equals("abn")
+                        && NombreRed.limpiar("  ").equals(NombreRed.INICIAL),
+                "nombre: de lo escrito a la direccion");
+        byte[] ip = {(byte) 192, (byte) 168, 1, 50}, q = NombreRed.pregunta("tv-sala");
+        byte[] a = NombreRed.responder(q, q.length, "tv-sala", ip, false);
+        ok(
+                java.util.Arrays.equals(NombreRed.direccion(a, a.length, "tv-sala"), ip)
+                        && NombreRed.direccion(a, a.length, "otra") == null
+                        && NombreRed.responder(q, q.length, "otra", ip, false) == null
+                        && NombreRed.responder(a, a.length, "tv-sala", ip, false) == null,
+                "nombre: responde solo por el suyo");
+        java.util.Random z = new java.util.Random(3);
+        for (int i = 0; i < 200000; i++) {
+            byte[] b = (i % 2 == 0 ? q : a).clone();
+            for (int k = z.nextInt(6); k >= 0; k--) b[z.nextInt(b.length)] = (byte) z.nextInt(256);
+            int n = z.nextInt(b.length + 1);
+            NombreRed.responder(b, n, "tv-sala", ip, z.nextBoolean());
+            NombreRed.direccion(b, n, "tv-sala");
+        }
+        ok(true, "nombre: 200000 paquetes dañados no lo tumban");
+    }
+
     public static void main(String[] a) {
         long M = Motor.MIN;
         Motor m = new Motor();
@@ -760,6 +788,37 @@ public class Prueba {
         r.usadoTv = 60 * M;
         r.descontar("tv.inicio");
         ok(r.usadoTv == 20 * M && r.usado.size() == 1, "uso: se descuenta lo sumado de mas");
+        r = nueva();
+        r.tv = new int[] {60, 60, 60, 60, 60, 60, 60};
+        r.usadoTv = 60 * M;
+        r.manual = true;
+        r.suspender(lunes(15), 3 * Reglas.HORA);
+        ok(
+                r.decidir(lunes(15), "a", true) == Reglas.LIBRE
+                        && r.vigente(lunes(15)) == Reglas.LIBRE
+                        && r.queda(lunes(15), "a", true) == Reglas.INF,
+                "suspender: nada bloquea");
+        r.dia = r.diaDe(lunes(15));
+        r.tick(lunes(15), 1000, "a", true, true);
+        r.tick(lunes(15) + 1000, 2000, "a", true, true);
+        ok(
+                r.usadoTv == 60 * M && r.vistoTv() == 60 * M + 1000 && r.motor.usado == 0,
+                "suspender: se ve en las estadisticas y no gasta el tiempo");
+        ok(
+                r.decidir(lunes(15) + 3 * Reglas.HORA, "a", true) == Reglas.TV && !r.manual,
+                "suspender: al terminar vuelven las reglas");
+        ok(
+                r.decidir(lunes(15) - Reglas.DIA, "a", false) != Reglas.LIBRE,
+                "suspender: un reloj sin hora no la alarga");
+        r.suspender(lunes(15), 0);
+        ok(r.decidir(lunes(15), "a", true) == Reglas.TV, "suspender: se puede reanudar antes");
+        r.suspender(lunes(15), 3 * Reglas.HORA);
+        r.unaMas = 500;
+        r.tick(lunes(15) + 3000, 4000, "a", true, false);
+        ok(
+                r.decidir(lunes(15) + 3000, "a", false) == Reglas.MANUAL,
+                "suspender: un programa mas manda");
+        nombreEnRed();
         for (int conColor = 0; conColor < 2; conColor++) {
             // 960 x 542: cada bloque de 2 x 2 tiene un color; la mitad inferior es azul.
             java.nio.ByteBuffer bb =

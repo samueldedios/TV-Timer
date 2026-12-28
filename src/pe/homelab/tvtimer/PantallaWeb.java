@@ -3,6 +3,7 @@
 package pe.homelab.tvtimer;
 
 import android.content.Intent;
+import android.widget.EditText;
 import android.widget.LinearLayout;
 import android.widget.TextView;
 
@@ -62,6 +63,16 @@ final class PantallaWeb extends Pantalla {
                     .sub(t(R.string.w_cerrar_sub))
                     .valor(String.valueOf(n));
         }
+        fila(
+                        v,
+                        t(R.string.nt_titulo),
+                        new AlPulsar() {
+                            void pulsar() {
+                                nombre();
+                            }
+                        })
+                .sub(t(R.string.nt_sub, x.direccionFija()))
+                .valor(x.nombreTv());
         ponerVivo(v, x);
         final boolean cap = control.datos.prefs.getBoolean("capturas", false);
         if (x.puedeCapturas()) {
@@ -110,12 +121,57 @@ final class PantallaWeb extends Pantalla {
         LinearLayout.LayoutParams p = new LinearLayout.LayoutParams(dp(170), dp(170));
         p.topMargin = dp(10);
         act.lado.addView(new Ui.CodigoQr(act, "http://" + u + "/#" + codigo), p);
-        TextView d = Ui.texto(act, u, 17, Ui.TEXTO, true),
+        TextView f = Ui.texto(act, x.direccionFija(), 15, Ui.TEXTO, true);
+        f.setPadding(0, dp(8), 0, 0);
+        act.lado.addView(f);
+        TextView d = Ui.texto(act, u, 15, Ui.SUAVE, false),
                 c = Ui.texto(act, "", 17, Ui.ACENTO, true);
         c.setText(t(R.string.w_el_codigo, codigo));
-        d.setPadding(0, dp(8), 0, 0);
+        c.setPadding(0, dp(4), 0, 0);
         act.lado.addView(d);
         act.lado.addView(c);
+    }
+
+    /** Nombre fijo del TV: se escribe o se elige uno de la lista. */
+    private void nombre() {
+        LinearLayout v =
+                base(
+                        "nombre",
+                        t(R.string.nt_titulo),
+                        t(R.string.nt_nota),
+                        new Runnable() {
+                            @Override
+                            public void run() {
+                                web();
+                            }
+                        });
+        final EditText e = campo(v, t(R.string.nt_titulo), control.mando.nombreTv(), false);
+        fila(
+                v,
+                t(R.string.guardar),
+                new AlPulsar() {
+                    void pulsar() {
+                        guardarNombre(e.getText().toString());
+                    }
+                });
+        seccion(v, t(R.string.nt_elige));
+        for (final String s : act.getResources().getStringArray(R.array.nt_ideas)) {
+            fila(
+                            v,
+                            s,
+                            new AlPulsar() {
+                                void pulsar() {
+                                    guardarNombre(s);
+                                }
+                            })
+                    .sub(NombreRed.enRed(s) + ".local");
+        }
+    }
+
+    private void guardarNombre(String s) {
+        control.mando.ponerNombre(s);
+        avisar(t(R.string.guardado));
+        web();
     }
 
     private void permitir() {

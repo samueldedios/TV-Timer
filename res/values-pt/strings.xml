@@ -398,6 +398,7 @@
         <item>Capacete e joelheiras: vamos patinar!</item>
     </string-array>
     <string-array name="ac_cambios">
+        <item>3.33|Botão Suspender no bloqueio, com o tempo que você escolher. Nome fixo da TV para abrir o controle web.</item>
         <item>3.32|As permissões mostram na hora se estão prontas ou faltam.</item>
         <item>3.31|O tempo conta só o uso de apps, não a TV ligada.</item>
         <item>3.30|Botão para zerar o contador do dia, sem perder estatísticas.</item>
@@ -457,4 +458,23 @@
     <string name="gu_listo">✓ Pronto</string>
     <string name="gu_falta">Falta</string>
     <string name="gu_ver">A verificar</string>
+    <string name="su_boton">Suspender %1$s</string>
+    <string name="su_titulo">Suspender a proteção</string>
+    <string name="su_sub">A TV fica sem limites nem bloqueios por um tempo. Depois eles voltam sozinhos.</string>
+    <string name="su_hasta">Suspensa até as %1$s. O que for visto não gasta o tempo do dia.</string>
+    <string name="su_dura">Quanto dura a suspensão</string>
+    <string name="su_reanudar">Retomar a proteção</string>
+    <string name="su_estado">Suspensa até as %1$s</string>
+    <string name="su_vuelve">A proteção volta em 5 minutos</string>
+    <string name="su_volvio">A proteção está ativa de novo</string>
+    <string name="nt_titulo">Nome da TV</string>
+    <string name="nt_sub">Endereço fixo: %1$s</string>
+    <string name="nt_nota">Com este nome você abre o controle web na sua rede, mesmo que o IP da TV mude. Escreva ou escolha um.</string>
+    <string name="nt_elige">Escolha um</string>
+    <string-array name="nt_ideas">
+        <item>TV Sala</item>
+        <item>TV Quarto</item>
+        <item>TV Crianças</item>
+        <item>TV Cozinha</item>
+    </string-array>
 </resources>

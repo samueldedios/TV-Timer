@@ -33,6 +33,7 @@ final class Acceso {
     static final int VUELTAS = 20000, MAX_SESIONES = 10, LARGO_CODIGO = 8;
     static final long DURA_RETO = 2 * 60000L,
             DURA_CODIGO = 10 * 60000L,
+            DURA_PASE = 60000L,
             DURA_SESION = 30L * 24 * 3600000L;
 
     /** Sin 0, 1, O ni I, que se confunden al copiarlos del TV. */
@@ -41,6 +42,7 @@ final class Acceso {
     private final Almacen almacen;
     private final SecureRandom azar = new SecureRandom();
     private final Map<String, Long> retos = new LinkedHashMap<String, Long>();
+    private final Map<String, Long> pases = new LinkedHashMap<String, Long>();
     private final Map<String, Intentos> visitas = new HashMap<String, Intentos>();
 
     /** Resumen de cada sesión y cuándo vence. */
@@ -150,6 +152,25 @@ final class Acceso {
         return abrir(t);
     }
 
+    /**
+     * Permiso de un solo uso para pasar de la dirección con números a la del nombre: el navegador
+     * no comparte la sesión entre las dos. Solo se da a quien ya entró.
+     */
+    synchronized String pase(long t) {
+        limpiar(pases, t);
+        while (pases.size() >= MAX_SESIONES) quitarPrimero(pases);
+        byte[] b = new byte[32];
+        azar.nextBytes(b);
+        String s = hex(b);
+        pases.put(hex(sha(texto(s))), t + DURA_PASE);
+        return s;
+    }
+
+    synchronized String usarPase(String pase, long t) {
+        Long v = pases.remove(hex(sha(texto(pase))));
+        return v != null && t < v ? abrir(t) : null;
+    }
+
     synchronized boolean valida(String sesion, long t) {
         if (sesion == null) return false;
         String k = hex(sha(texto(sesion)));
@@ -174,6 +195,7 @@ final class Acceso {
 
     synchronized void cerrarTodas() {
         sesiones.clear();
+        pases.clear();
         guardar();
     }
 

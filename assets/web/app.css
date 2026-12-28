@@ -190,3 +190,8 @@ p.mal:empty { display: none; }
   .vidrio .grande { font-size: 58px; }
 }
 @media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
+
+/* Nombre del TV y suspensión */
+.oculto{position:absolute;width:1px;height:1px;opacity:0;pointer-events:none}
+.direccion{overflow-wrap:anywhere;user-select:all}
+.suspendida{font-weight:700}

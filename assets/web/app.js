@@ -6,7 +6,7 @@
 'use strict';
 
 const MIN = 60000, HORA = 60 * MIN, DIA = 24 * HORA;
-let T = TEXTOS.es, IDIOMA = 'es', pestana = 'ahora', estado = null, reloj = 0, rango = 7, diaVisto = null;
+let T = TEXTOS.es, IDIOMA = 'es', pestana = 'ahora', estado = null, reloj = 0, rango = 7, diaVisto = null, aparato = {nombre: 'TV Timer', red: ''};
 
 // ---- Piezas ----
 
@@ -135,8 +135,10 @@ function entrada(crear, codigo) {
       boton.textContent = t(crear ? 'guardar_clave' : 'entrar');
     }
   }
+  // El navegador guarda la contraseña con el nombre de este TV.
+  const usuario = el('input', {type: 'text', autocomplete: 'username', valor: aparato.nombre, readonly: true, tabindex: '-1', 'aria-hidden': 'true', class: 'oculto'});
   document.getElementById('raiz').replaceChildren(el('main.entrada', {}, el('form', {onsubmit: enviar, novalidate: true},
-    el('img', {src: 'icono.png', alt: ''}), el('h1', {}, t(crear ? 'crea' : 'entra')),
+    el('img', {src: 'icono.png', alt: ''}), el('h1', {}, t(crear ? 'crea' : 'entra', aparato.nombre)), usuario,
     crear && el('p.chico', {}, t('donde_codigo')),
     crear && el('label', {}, t('codigo'), cod),
     el('label', {}, t(crear ? 'nueva' : 'contrasena'), clave),
@@ -152,7 +154,7 @@ const PESTANAS = {ahora: verAhora, estadisticas: verEstadisticas, historial: ver
 
 function marco() {
   document.getElementById('raiz').replaceChildren(
-    el('div.app', {}, el('header.cabeza', {}, el('img', {src: 'icono.png', alt: ''}), el('span', {}, 'TV Timer'), el('small', {id: 'version'})), el('main', {id: 'vista'})),
+    el('div.app', {}, el('header.cabeza', {}, el('img', {src: 'icono.png', alt: ''}), el('span', {}, aparato.nombre), el('small', {id: 'version'})), el('main', {id: 'vista'})),
     el('nav', {}, Object.keys(PESTANAS).map(k => el('button', {onclick: () => ir(k), 'data-k': k}, icono(k), t(k)))));
 }
 
@@ -243,7 +245,8 @@ function pintarAhora(v) {
   else if (libre) {
     sala.append(el('h1', {}, s.app ? s.titulo || t('viendo', s.nombre) : t('inicio_tv')));
     if (s.titulo) sala.append(el('p', {}, [s.canal, s.nombre].filter(Boolean).join(', ')));
-    sala.append(s.unaMas > 0 ? bajando('p', 'quedan_programa', s.unaMas) : s.queda === null ? el('p', {}, t('sin_limite_ahora')) : bajando('p', 'quedan', s.queda));
+    if (s.suspendida) sala.append(el('p.suspendida', {}, t('suspendida', hora(s.suspendida))));
+    else sala.append(s.unaMas > 0 ? bajando('p', 'quedan_programa', s.unaMas) : s.queda === null ? el('p', {}, t('sin_limite_ahora')) : bajando('p', 'quedan', s.queda));
   } else {
     const d = Math.floor((s.abre + s.zona) / DIA);
     sala.append(el('h1', {}, soloApp ? t('app_bloqueada', s.nombre) : t('bloqueado')),
@@ -252,7 +255,10 @@ function pintarAhora(v) {
 
   const mando = el('div.mando');
   const orden = (o, k) => ev => ordenar(o, t(k), ev.currentTarget);
-  if (libre) {
+  if (s.suspendida) {
+    mando.append(el('button.boton.fuerte', {onclick: orden({que: 'suspender', activo: false}, 'h_reanudada')}, t('reanudar')),
+      el('button.boton', {onclick: orden({que: 'bloquear'}, 'h_bloqueado')}, t('bloquear')));
+  } else if (libre) {
     mando.append(el('button.boton.fuerte', {onclick: orden({que: 'bloquear'}, 'h_bloqueado')}, icono('candado'), t('bloquear')));
     if (s.unaMas > 0) mando.append(el('button.boton', {onclick: orden({que: 'unaMas', min: 0}, 'h_cancelado')}, t('cancelar')));
     else {
@@ -264,6 +270,7 @@ function pintarAhora(v) {
     mando.append(el('button.boton.fuerte', {onclick: orden({que: 'conceder', min: -1}, 'h_quitado')}, t('quitar')),
       el('div.fila', {}, [15, 30, 60].map(x => el('button.boton', {onclick: orden({que: 'conceder', min: x}, 'h_dado')}, t('dar', dur(x * MIN))))));
   }
+  if (!s.suspendida) mando.append(el('button.boton', {onclick: () => confirmar(t('suspender', dur(s.suspension * MIN)), t('suspender_d'), () => ordenar({que: 'suspender', activo: true}, t('h_suspendida')))}, t('suspender', dur(s.suspension * MIN))));
   mando.append(el('div.fila', {}, s.enUso && s.capturas && libre && el('button.boton', {onclick: orden({que: 'capturar'}, 'h_captura')}, t('capturar')),
     s.enUso && s.completa && el('button.boton', {onclick: orden({que: 'apagar'}, 'h_apagado')}, t('apagar')),
     el('button.boton', {onclick: () => confirmar(t('reiniciar'), t('reiniciar_d'), reiniciar)}, t('reiniciar'))));
@@ -498,7 +505,18 @@ async function verReglas(v) {
   }
   pintar();
 
+  const nombre = el('input', {type: 'text', maxlength: 30, required: true, autocomplete: 'off', valor: a.nombre}), dura = minutos([15, 30, 60, 90, 120, 180, 240, 300, 360, 480, 720], a.suspension);
+  const guardarNombre = async b => {
+    if (!nombre.value.trim() || !await guardar({nombre: nombre.value}, b)) return;
+    await conocer();
+    document.querySelector('.cabeza span').textContent = aparato.nombre;
+    ir('reglas');
+  };
+
   v.replaceChildren(
+    el('section', {}, el('h2', {}, t('r_nombre')), el('p.chico', {}, t('r_nombre_d')), el('label.campo', {}, el('span', {}, t('nombre')), nombre),
+      el('p', {}, t('fija'), ' ', el('b.direccion', {}, direccion())), el('div.fila', {}, el('button.boton', {onclick: ev => guardarNombre(ev.currentTarget)}, t('guardar')), !porNombre() && el('button.boton', {onclick: pasar}, t('abrir_fija')))),
+    el('section', {}, el('h2', {}, t('r_suspender')), el('p.chico', {}, t('suspender_d')), el('label.campo', {}, el('span', {}, t('dura')), dura), boton(() => ({suspension: +dura.value}))),
     el('section', {}, el('h2', {}, t('r_tv')), el('p.chico', {}, t('r_tv_d')), tv.caja, boton(() => ({tv: tv.valor()}))),
     el('section', {}, el('h2', {}, t('r_youtube')), llave(t('activo'), t('r_youtube_d'), a.ciclo, n => guardar({ciclo: n})), el('label.campo', {}, el('span', {}, t('sesion')), ses), el('label.campo', {}, el('span', {}, t('descanso')), des), boton(() => ({sesion: +ses.value, descanso: +des.value}))),
     el('section', {}, el('h2', {}, t('r_dormir')), el('p.chico', {}, t('dormir_d')), noches.map(x => x.caja), boton(() => ({duerme: noches.map(x => x.duerme()), despierta: noches.map(x => x.despierta())}))),
@@ -524,6 +542,26 @@ function confirmar(titulo, texto, accion) {
   d.showModal();
 }
 
+// ---- El nombre del TV ----
+
+const direccion = () => 'http://' + aparato.red + (location.port ? ':' + location.port : '');
+const porNombre = () => location.hostname === aparato.red;
+
+async function conocer() {
+  const s = await pedir('sesion');
+  aparato = {nombre: s.nombre, red: s.red};
+  document.title = s.nombre;
+  return s;
+}
+
+/** Abre la dirección fija ya con la sesión: el navegador no la comparte entre las dos. */
+async function pasar() {
+  try {
+    const r = await pedir('pase', {});
+    location.href = direccion() + '/#pase-' + r.pase;
+  } catch (e) { avisar(mensaje(e)); }
+}
+
 async function reiniciar() {
   await pedir('reiniciar', {});
   avisar(t('h_reiniciado'));
@@ -538,9 +576,12 @@ async function reiniciar() {
   elegir((navigator.language || '').slice(0, 2));
   // El código va tras el #, que el navegador no envía ni guarda en el TV.
   const codigo = /^#([A-HJ-NP-Z2-9]{8})$/.exec(location.hash);
-  if (codigo) history.replaceState(null, '', '/');
+  const pase = /^#pase-([0-9a-f]{64})$/.exec(location.hash);
+  if (codigo || pase) history.replaceState(null, '', '/');
   try {
-    const s = await pedir('sesion');
+    // Si el pase venció, se entra con la contraseña.
+    if (pase) await pedir('usar-pase', {pase: pase[1]}).catch(e => { if (e.clave === 'red') throw e; });
+    const s = await conocer();
     if (codigo) entrada(true, codigo[1]); else if (s.dentro) await empezar(); else entrada(!s.creada);
   } catch (e) {
     if (e.clave !== 'red') throw e;

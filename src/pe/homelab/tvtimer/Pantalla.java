@@ -3,7 +3,9 @@
 package pe.homelab.tvtimer;
 
 import android.content.Intent;
+import android.text.InputType;
 import android.view.View;
+import android.widget.EditText;
 import android.widget.LinearLayout;
 import android.widget.TextView;
 
@@ -91,5 +93,26 @@ abstract class Pantalla {
 
     final void abrir(Intent i) {
         act.abrir(i);
+    }
+
+    /** Un cuadro para escribir. */
+    final EditText campo(LinearLayout v, String pista, String valor, boolean secreto) {
+        EditText e = new EditText(act);
+        e.setHint(pista);
+        e.setText(valor);
+        e.setSingleLine(true);
+        e.setTextSize(17);
+        e.setTextColor(Ui.TEXTO);
+        e.setHintTextColor(Ui.SUAVE);
+        e.setBackground(Ui.campo(act));
+        e.setPadding(dp(20), dp(12), dp(20), dp(12));
+        e.setInputType(
+                secreto
+                        ? InputType.TYPE_CLASS_TEXT | InputType.TYPE_TEXT_VARIATION_PASSWORD
+                        : InputType.TYPE_CLASS_TEXT | InputType.TYPE_TEXT_VARIATION_URI);
+        LinearLayout.LayoutParams p = new LinearLayout.LayoutParams(-1, -2);
+        p.bottomMargin = dp(8);
+        v.addView(e, p);
+        return e;
     }
 }
