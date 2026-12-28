@@ -1,0 +1,93 @@
+# Historial de versiones
+
+Todas son del 27 de diciembre de 2026 y son versiones de prueba. La **directa** se instala desde el TV; la **completa**, con `adb`.
+
+## 3.0
+
+- La app pasa a llamarse TV Timer en todo el proyecto, con identificador `pe.homelab.tvtimer` y firma nueva. **No se instala encima de la 2.x:** desinstala Pausa TV primero.
+- La pantalla del PIN muestra hora, fecha, uso del día, sesión de YouTube, hora de dormir y las tres apps más usadas.
+- Casilla activa del PIN en amarillo, legible con brillo alto.
+- Servidor: variables `TVTIMER_`, métricas `tvtimer_` y servicio `tv-timer`. Hay que crear de nuevo el `.env`.
+
+APK: [completa](apk/TV-Timer-3.0.apk), [directa](apk/TV-Timer-3.0-directa.apk)
+
+## 2.14
+
+- El nombre visible cambia a TV Timer.
+
+APK: [completa](apk/anteriores/TV-Timer-2.14.apk), [directa](apk/anteriores/TV-Timer-2.14-directa.apk)
+
+## 2.13
+
+- Candado rojo en el ícono y el banner.
+
+APK: [completa](apk/anteriores/PausaTV-2.13.apk), [directa](apk/anteriores/PausaTV-2.13-directa.apk)
+
+## 2.12
+
+- Candado violeta con borde blanco.
+
+APK: [completa](apk/anteriores/PausaTV-2.12.apk), [directa](apk/anteriores/PausaTV-2.12-directa.apk)
+
+## 2.11
+
+- El gato y la osita sostienen un candado con reloj.
+
+APK: [completa](apk/anteriores/PausaTV-2.11.apk), [directa](apk/anteriores/PausaTV-2.11-directa.apk)
+
+## 2.10
+
+- Ícono adaptable, versión de un solo color y banner del TV en tres resoluciones.
+
+APK: [completa](apk/anteriores/PausaTV-2.10.apk), [directa](apk/anteriores/PausaTV-2.10-directa.apk)
+
+## 2.9
+
+- Detecta si el TV impide que la app se inicie sola y guía para permitirlo en los TCL.
+- Scripts `configurar-inicio`.
+
+APK: [completa](apk/anteriores/PausaTV-2.9.apk), [directa](apk/anteriores/PausaTV-2.9-directa.apk)
+
+## 2.8
+
+- Animaciones de pintar, bicicleta y patines, con 10 frases.
+- Hora y fecha en la pantalla de bloqueo.
+- Corrige el botón que ocupaba todo el ancho.
+
+APK: [completa](apk/anteriores/PausaTV-2.8.apk), [directa](apk/anteriores/PausaTV-2.8-directa.apk)
+
+## 2.7
+
+- Pide el PIN al encender el TV: siempre, solo al reiniciar o nunca.
+
+APK: [completa](apk/anteriores/PausaTV-2.7.apk), [directa](apk/anteriores/PausaTV-2.7-directa.apk)
+
+## 2.6
+
+- Pantallas para niños con el gato y la osita, e interfaz nueva.
+- 13 correcciones de la revisión independiente.
+
+APK: [completa](apk/anteriores/PausaTV-2.6.apk), [directa](apk/anteriores/PausaTV-2.6-directa.apk)
+
+## 2.3
+
+- Edición directa, que se instala sin PC.
+
+APK: [completa](apk/anteriores/PausaTV-2.3.apk), [directa](apk/anteriores/PausaTV-2.3-directa.apk)
+
+## 2.2
+
+- Español, inglés y portugués, automático o a elección.
+
+APK: [completa](apk/anteriores/PausaTV-2.2.apk)
+
+## 2.1
+
+- Compatible con Android 16 (API 36).
+- API de mediciones para el home lab.
+
+APK: [completa](apk/anteriores/PausaTV-2.1.apk)
+
+## 2.0
+
+- Primera versión: límites por app y por día, hora de dormir, PIN y bloqueo a pantalla completa.
