@@ -40,6 +40,13 @@ final class Ordenes {
 
         boolean sinShorts();
 
+        /** Estado de la vista en vivo; ver {@link Mando#vivo}. */
+        String vivo();
+
+        void ponerVivo(boolean x);
+
+        boolean puedeCapturas();
+
         String version();
 
         /** Título y canal de lo que suena, y la última captura; vacíos si no se sabe. */
@@ -114,6 +121,7 @@ final class Ordenes {
                 .put("completa", tv.completa())
                 .put("protegido", tv.protegido())
                 .put("capturas", tv.capturas())
+                .put("vivo", tv.vivo())
                 .put("enUso", tv.enUso())
                 .put("app", app)
                 .put("nombre", app.length() == 0 ? "" : tv.nombre(app))
@@ -151,6 +159,8 @@ final class Ordenes {
                 .put("completa", tv.completa())
                 .put("sinShorts", tv.sinShorts())
                 .put("capturas", tv.capturas())
+                .put("puedeCapturas", tv.puedeCapturas())
+                .put("vivo", !tv.vivo().equals("no"))
                 .put("apps", apps);
     }
 
@@ -176,6 +186,8 @@ final class Ordenes {
                 ajustar(o);
             } else if (que.equals("capturar")) {
                 if (!tv.capturas() || !tv.capturar()) throw new Mal("sin_captura");
+            } else if (que.equals("vivo")) {
+                tv.ponerVivo(o.getBoolean("activo"));
             } else if (que.equals("apagar")) {
                 if (!tv.completa() || !tv.apagar()) throw new Mal("sin_apagar");
             } else if (que.equals("borrarHistorial")) {
@@ -235,7 +247,8 @@ final class Ordenes {
         boolean ciclo = o.has("ciclo") ? o.getBoolean("ciclo") : reglas.ciclo;
         Boolean shorts = o.has("sinShorts") ? (Boolean) o.getBoolean("sinShorts") : null,
                 capturas = o.has("capturas") ? (Boolean) o.getBoolean("capturas") : null;
-        if ((shorts != null || capturas != null) && !tv.completa()) throw new Mal("completa");
+        if (shorts != null && !tv.completa()) throw new Mal("completa");
+        if (capturas != null && capturas && !tv.puedeCapturas()) throw new Mal("sin_vivo");
 
         if (tvN != null) reglas.tv = tvN;
         reglas.duerme = d;

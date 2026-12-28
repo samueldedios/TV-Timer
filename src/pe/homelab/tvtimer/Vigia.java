@@ -249,24 +249,23 @@ public class Vigia extends Service implements Anfitrion {
     }
 
     private Notification aviso() {
+        return aviso(this, falta ? R.string.permiso_quitado : R.string.control_activo);
+    }
+
+    static Notification aviso(Context c, int texto) {
         Notification.Builder b =
-                new Notification.Builder(this)
+                new Notification.Builder(c)
                         .setSmallIcon(R.drawable.icono_aviso)
                         .setContentTitle("TV Timer")
-                        .setContentText(
-                                Idioma.t(
-                                        this,
-                                        falta
-                                                ? R.string.permiso_quitado
-                                                : R.string.control_activo));
+                        .setContentText(Idioma.t(c, texto));
         if (Build.VERSION.SDK_INT >= 26) {
             try {
-                Class<?> c = Class.forName("android.app.NotificationChannel");
+                Class<?> tipo = Class.forName("android.app.NotificationChannel");
                 Object canal =
-                        c.getConstructor(String.class, CharSequence.class, int.class)
-                                .newInstance("control", Idioma.t(this, R.string.canal_aviso), 2);
-                Object nm = getSystemService(NOTIFICATION_SERVICE);
-                nm.getClass().getMethod("createNotificationChannel", c).invoke(nm, canal);
+                        tipo.getConstructor(String.class, CharSequence.class, int.class)
+                                .newInstance("control", Idioma.t(c, R.string.canal_aviso), 2);
+                Object nm = c.getSystemService(NOTIFICATION_SERVICE);
+                nm.getClass().getMethod("createNotificationChannel", tipo).invoke(nm, canal);
                 b.getClass().getMethod("setChannelId", String.class).invoke(b, "control");
             } catch (Exception e) {
                 Log.e("TVTimer", "canal", e);

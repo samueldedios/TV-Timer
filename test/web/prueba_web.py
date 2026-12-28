@@ -66,7 +66,7 @@ def prueba(clave):
 
 
 # Sin sesión
-privadas = ["estado", "ajustes", "historial?dia=1", "estadisticas?dias=7", "captura?id=1", "icono?app=a"]
+privadas = ["estado", "ajustes", "historial?dia=1", "estadisticas?dias=7", "captura?id=1", "icono?app=a", "vivo"]
 ok(all(pide("/api/" + x)[0] == 401 for x in privadas), "sin sesion no se lee nada")
 ok(pide("/api/orden", {"que": "bloquear"})[0] == 401, "sin sesion no se ordena nada")
 c, cab, b = pide("/")
@@ -107,6 +107,14 @@ ok(json.loads(pide(f"/api/historial?dia={e['dia']}", galleta=s1)[2])["tramos"], 
 ok(pide(f"/api/captura?id={e['foto']}", galleta=s1)[2][:2] == b"\xff\xd8" and pide("/api/icono?app=demo.cuentos", galleta=s1)[2][:4] == b"\x89PNG", "imagenes")
 ok(all(pide("/api/" + x, galleta=s1)[0] in (400, 404) for x in ["captura?id=../../x", "captura?id=", "icono?app=../x", "historial?dia=x", "historial", "estadisticas?dias=99", "estadisticas?dias=-1", "nada"]), "parametros raros")
 ok(all(pide("/api/orden", x, s1)[0] == 400 for x in ["{" * 5000, "[" * 9000, "{", "nada"]), "JSON roto o muy anidado")
+# Vista en vivo
+ok(json.loads(pide("/api/vivo", galleta=s1)[2])["error"] == "vivo_no", "en vivo: apagada al inicio")
+c = pide("/api/orden", {"que": "vivo", "activo": True}, s1)[0]
+r = pide("/api/vivo", galleta=s1)
+ok(c == 200 and r[2][:2] == b"\xff\xd8" and "no-store" in r[1], "en vivo: entrega la pantalla y no se guarda en el navegador")
+ok(pide("/api/orden", {"que": "vivo", "activo": "si"}, s1)[0] == 400, "en vivo: valor raro")
+manda("directa"); pide("/api/orden", {"que": "vivo", "activo": True}, s1)
+ok(json.loads(pide("/api/vivo", galleta=s1)[2])["error"] == "vivo_permiso", "en vivo: la directa espera el permiso del TV")
 # Peticiones hostiles
 ok(b" 400 " in crudo(b"GET / HTTP/1.1\r\nX: " + b"a" * 9000 + b"\r\n\r\n")[:20], "cabeceras enormes")
 ok(b" 400 " in crudo(f"POST /api/reto HTTP/1.1\r\nHost: 127.0.0.1\r\nContent-Length: 99999999\r\n\r\n".encode())[:20], "cuerpo enorme")

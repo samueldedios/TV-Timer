@@ -19,6 +19,11 @@ final class Ayudante {
     /** El permiso de inicio es propio de TCL y se llama distinto según el modelo. */
     private static final String[] INICIO = {"AUTO_START", "APP_AUTO_START"};
 
+    /** Para la vista en vivo: Android deja de preguntar en cada encendido. */
+    static void verPantalla(Consola c, String p) throws IOException {
+        c.orden("appops set " + p + " PROJECT_MEDIA allow");
+    }
+
     static void dar(Consola c, String p) throws IOException {
         for (String o :
                 new String[] {

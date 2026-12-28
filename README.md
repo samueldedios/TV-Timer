@@ -8,7 +8,7 @@
 
 Tú pones la regla una vez y el TV la cumple: avisa antes de terminar, muestra una pantalla de "Vuelve en 2 horas" y solo se desbloquea con tu PIN. Para Android TV y Google TV. Sin cuenta y sin anuncios. Los datos se quedan en el TV, salvo que actives el envío a tu propio servidor.
 
-> Versión 3.25, en pruebas. En un TCL con Google TV se ha visto funcionar la instalación, el bloqueo y la pantalla atenuada. El inicio automático también funciona en ese TV y el bloqueo se mantiene; falta probar un corte de luz. No se han probado otros modelos. Las reglas de tiempo tienen pruebas automáticas. Qué trajo cada versión: [CHANGELOG.md](CHANGELOG.md).
+> Versión 3.26, en pruebas. En un TCL con Google TV se ha visto funcionar la instalación, el bloqueo y la pantalla atenuada. El inicio automático también funciona en ese TV y el bloqueo se mantiene; falta probar un corte de luz. No se han probado otros modelos. Las reglas de tiempo tienen pruebas automáticas. Qué trajo cada versión: [CHANGELOG.md](CHANGELOG.md).
 
 ## Pantallas para niños
 
@@ -61,12 +61,14 @@ Se maneja desde el celular o la PC, sin tocar el TV y sin instalar nada: la pág
 2. Escanea el código QR con el celular, en la misma red, y crea una contraseña de 8 caracteres o más.
 3. Guarda la dirección, como `http://192.168.1.50:8787`. Para que no cambie, reserva la IP del TV en tu router.
 
-- **Ahora:** qué se está viendo y cuánto queda. Bloquear, desbloquear, dar 15, 30 o 60 minutos, o poner «un programa más».
+- **Ahora:** la pantalla del TV **en vivo**, qué se está viendo y cuánto queda. Bloquear, desbloquear, dar 15, 30 o 60 minutos, o poner «un programa más».
 - **Estadísticas:** tiempo por día, por app y por hora, de 7 o 31 días.
 - **Historial:** cada día en una línea de tiempo, con lo que se vio, a qué hora y los bloqueos. Se guarda 31 días en el TV, desde que instalas la 3.25.
 - **Reglas:** tiempo de TV, sesiones de YouTube, hora de dormir, límite por app y Shorts.
 
-**Títulos y capturas.** Son opcionales y vienen apagados. Guardan el título, el canal y una miniatura cada 5 minutos y en cada video nuevo, solo mientras una app reproduce algo. Al encender el TV, un aviso se lo dice a quien lo ve. Necesitan la **edición completa**; las capturas de pantalla, además, Android 11. Si el TV entrega el video en negro, se usa la carátula que publica la app. Para pasar de la directa a la completa sin perder tus ajustes, ejecuta `configurar-tv` encima.
+**En vivo.** Pulsa **Ver en vivo**: la imagen cambia cada segundo y medio, sin sonido, y no se guarda. El TV avisa a quien lo ve. En la edición directa, Android pide aceptarlo con el control remoto en cada encendido; para que no vuelva a preguntar, usa **Control web > No volver a preguntar**. La completa, con Android 11 o posterior, no lo necesita. Algunas apps, como las de películas, no dejan copiar su video y se ven en negro.
+
+**Títulos y capturas.** Son opcionales y vienen apagados. Guardan el título, el canal y una miniatura cada 5 minutos y en cada video nuevo, solo mientras una app reproduce algo. Al encender el TV, un aviso se lo dice a quien lo ve. Los títulos necesitan la **edición completa**; las capturas funcionan también en la directa con la vista en vivo activa. Si el TV entrega el video en negro, se usa la carátula que publica la app. Para pasar de la directa a la completa sin perder tus ajustes, ejecuta `configurar-tv` encima.
 
 **Fuera de casa** no responde, y no conviene abrir el puerto en el router. Entra con una VPN a tu red, como WireGuard. Con el TV desconectado de la red, la página tampoco responde. Más en [SECURITY.md](SECURITY.md).
 
@@ -101,7 +103,7 @@ Se maneja desde el celular o la PC, sin tocar el TV y sin instalar nada: la pág
 
 ## Descargar
 
-| | [Directa](https://github.com/samueldedios/TV-Timer/raw/main/apk/TV-Timer-3.25-directa.apk) | [Completa](https://github.com/samueldedios/TV-Timer/raw/main/apk/TV-Timer-3.25.apk) |
+| | [Directa](https://github.com/samueldedios/TV-Timer/raw/main/apk/TV-Timer-3.26-directa.apk) | [Completa](https://github.com/samueldedios/TV-Timer/raw/main/apk/TV-Timer-3.26.apk) |
 |---|---|---|
 | Instalación | En el TV, sin PC | Con una PC y `adb` |
 | Límites, dormir, sesiones, PIN y tiempo extra | Sí | Sí |
@@ -120,7 +122,7 @@ La app se llamaba Pausa TV. Desde la 3.0 tiene otro identificador y otra firma, 
 
 ## Instalar la edición directa
 
-1. En el TV, abre `TV-Timer-3.25-directa.apk` con un administrador de archivos.
+1. En el TV, abre `TV-Timer-3.26-directa.apk` con un administrador de archivos.
 2. Abre TV Timer, crea el PIN y entra a **Permisos y PIN**.
 3. Activa **Mostrar sobre otras apps** y **Acceso a uso**. Activa también **Seguir activa en segundo plano** si tu TV lo permite. En Android 15 o posterior, si salen bloqueados, abre Ajustes > Apps > TV Timer y elige **Permitir ajustes restringidos**; si el TV no ofrece esa opción, usa `configurar-tv`. El menú debe decir "Protección activa".
    O deja que la app lo haga: **Dar permisos con un botón** da los tres y los comprueba.

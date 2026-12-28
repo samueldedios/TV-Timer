@@ -135,7 +135,7 @@ final class PruebaWeb {
                 "orden: avisa si faltan permisos");
         d.completa = false;
         ok(
-                "completa".equals(error(d, "{\"que\":\"ajustes\",\"capturas\":true}")),
-                "orden: capturas solo en la completa");
+                "sin_vivo".equals(error(d, "{\"que\":\"ajustes\",\"capturas\":true}")),
+                "orden: las capturas necesitan ver la pantalla");
     }
 }

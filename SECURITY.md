@@ -19,7 +19,8 @@ TV Timer está hecha para que un niño con el control remoto no se salte la regl
 | Tres contraseñas equivocadas desde un equipo lo hacen esperar 5 minutos | Impide probar muchas |
 | La contraseña se crea con un código del TV, detrás del PIN, de un solo uso y 10 minutos | Solo un adulto con acceso al TV puede ponerla o cambiarla |
 | Se exige la dirección IP, el mismo origen y una cabecera propia | Una página web ajena no puede dar órdenes al TV a través de tu navegador |
-| Las capturas vienen apagadas y el TV avisa a quien lo ve | Nadie debería ser grabado sin saberlo |
+| Las capturas y la vista en vivo vienen apagadas y el TV avisa a quien lo ve | Nadie debería ser visto o grabado sin saberlo |
+| La vista en vivo no se guarda, y en la edición directa exige aceptar el aviso de Android | «No volver a preguntar» da ese permiso por `adb` hasta desinstalar la app o ejecutar `adb shell appops set pe.homelab.tvtimer PROJECT_MEDIA default` |
 | La página del registro usa un código al azar, solo atiende la red local y se cierra sola | Evita que quede abierta |
 | Los envíos al servidor van firmados con HMAC-SHA256 | La clave nunca viaja. Sin HTTPS, el contenido sí se puede leer en la red |
 | La edición directa no declara Accesibilidad, notificaciones ni administrador | Menos permisos. Las pruebas automáticas lo comprueban en cada cambio |

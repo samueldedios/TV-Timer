@@ -95,6 +95,11 @@ final class Control {
     /** Ya se avisó en este encendido que se guardan capturas. */
     boolean avisoCapturas;
 
+    /** Última vez que alguien pidió la vista en vivo; se escribe desde los hilos del servidor. */
+    volatile long mirado;
+
+    private long avisoVivo;
+
     private int pasos;
     String app = "", appAviso = "";
     private long quedaba = Reglas.INF, contenidoHasta;
@@ -415,14 +420,23 @@ final class Control {
         if (pasos % 10 == 0) guardar();
         if (pasos % 60 == 0) enlace.enviar(app, tipo);
         if (pasos % 30 == 0) mando.revisar();
+        if (pasos % 5 == 0) mando.prepararVivo();
         anotarHistorial(t, activo);
+    }
+
+    /** Alguien tiene abierta la vista en vivo. */
+    boolean mirando() {
+        return mirado > 0 && SystemClock.elapsedRealtime() - mirado < 15000;
     }
 
     private void anotarHistorial(long t, boolean activo) {
         if (!activo || app.length() == 0 || app.equals(contexto.getPackageName())) {
             historial.cortar();
         } else if (tipo == Reglas.LIBRE) {
-            historial.anotar(reglas.dia, t, Historial.USO, app, titulo, canal);
+            // Los títulos solo se guardan si un adulto lo pidió.
+            boolean con = capturas.activas();
+            historial.anotar(
+                    reglas.dia, t, Historial.USO, app, con ? titulo : "", con ? canal : "");
         } else {
             historial.anotar(reglas.dia, t, Historial.BLOQUEO, Reglas.MOTIVOS[tipo], null, null);
         }
@@ -506,7 +520,12 @@ final class Control {
                 avisoCapturas = true;
                 avisos.mostrarBanner(a, t(R.string.w_aviso));
             }
-            capturas.mirar(titulo, caratula);
+            capturas.mirar(app + " " + titulo, caratula);
+        }
+        long e = SystemClock.elapsedRealtime();
+        if (mirando() && (avisoVivo == 0 || e - avisoVivo > 30 * Reglas.MIN)) {
+            avisoVivo = e;
+            avisos.mostrarBanner(a, t(R.string.v_aviso));
         }
     }
 
@@ -583,7 +602,11 @@ final class Control {
         canal = "";
         caratula = null;
         suena = false;
-        if (!Permisos.avisos(contexto)) return;
+        if (!Permisos.avisos(contexto)) {
+            // La edición directa no sabe el título, pero sí si algo suena.
+            suena = capturas.activas() && audio.isMusicActive();
+            return;
+        }
         List<MediaController> l;
         try {
             l = medios.getActiveSessions(new ComponentName(contexto, Avisos.class));
@@ -608,7 +631,7 @@ final class Control {
 
     /** Título, canal y carátula, solo si un adulto pidió guardarlos. */
     private void leerContenido(MediaController c, int e) {
-        if (!capturas.activas()) return;
+        if (!capturas.activas() && !mirando()) return;
         MediaMetadata m = c.getMetadata();
         if (m == null || (e != PlaybackState.STATE_PLAYING && e != PlaybackState.STATE_PAUSED))
             return;
