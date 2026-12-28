@@ -159,6 +159,9 @@ public class Prueba {
             vg.permisoSueno = lu + 22 * Reglas.HORA; ok(vg.vigente(lu + 21 * Reglas.HORA) == Reglas.LIBRE, "salvo que un adulto diera más tiempo");
             vg.tv = new int[]{60, 60, 60, 60, 60, 60, 60}; vg.usadoTv = Reglas.HORA; ok(vg.vigente(lu + 12 * Reglas.HORA) == Reglas.TV, "y el límite del día");
         }
+        ok(Equipo.siguenAjustes(false, false, false, false, 7999) && !Equipo.siguenAjustes(false, false, false, false, 8000), "engranaje: espera a que abran los ajustes");
+        ok(Equipo.siguenAjustes(true, true, false, false, 89999) && !Equipo.siguenAjustes(true, true, false, false, 90000) && Equipo.siguenAjustes(true, true, true, false, 299999) && !Equipo.siguenAjustes(true, true, true, false, 300000), "engranaje: el bloqueo vuelve si nadie toca nada");
+        ok(!Equipo.siguenAjustes(false, true, true, false, 0) && Equipo.siguenAjustes(false, true, true, true, 1000), "engranaje: al salir vuelve el bloqueo, salvo en una pantalla de permisos");
         ok(Equipo.reposo(119999, 2) == 0 && Equipo.reposo(120000, 2) == 1 && Equipo.reposo(419999, 2) == 1 && Equipo.reposo(420000, 2) == 2 && Equipo.reposo(9999999, 0) == 0, "reposo de la pantalla: normal, tenue, negra, nunca");
         java.util.HashSet<Integer> zonas = new java.util.HashSet<Integer>(); boolean dentro = true; for (int i = 0; i < 60; i++) { float lx = Equipo.lugar(i, false), ly = Equipo.lugar(i, true); dentro &= lx >= 0 && lx < 1 && ly >= 0 && ly < 1; zonas.add((int) (lx * 4) * 4 + (int) (ly * 4)); } ok(dentro && zonas.size() == 16, "en una hora, la hora tenue pasa por toda la pantalla");
         for (final int tv : new int[]{0, 1, 2}) try {

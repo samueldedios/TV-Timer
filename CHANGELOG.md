@@ -2,13 +2,20 @@
 
 Todas son del 27 de diciembre de 2026 y son versiones de prueba. La **directa** se instala desde el TV; la **completa**, con `adb`.
 
+## 3.23
+
+- **Engranaje en la pantalla de bloqueo** para entrar a los ajustes: derecha y OK, el botón Menú del control, o un toque. Siempre pide el PIN.
+- El bloqueo se aparta mientras se ven los ajustes y su tiempo sigue corriendo. Vuelve al salir, al apagar el TV, a los 90 segundos sin poner el PIN o a los 5 minutos sin tocar nada.
+
+APK: [completa](apk/TV-Timer-3.23.apk), [directa](apk/TV-Timer-3.23-directa.apk)
+
 ## 3.22
 
 - Al apagar y prender el TV se conserva el bloqueo en curso, con su cuenta y desde cuándo empezó: el descanso de YouTube, la hora de dormir, el límite del día o el de un adulto. Antes lo reemplazaba la pantalla del PIN.
 - Si ese bloqueo termina mientras el TV está apagado, al prenderlo se pide el PIN, como siempre.
 - Botón **Asistente** en el menú, para abrir la configuración en cuatro pasos.
 
-APK: [completa](apk/TV-Timer-3.22.apk), [directa](apk/TV-Timer-3.22-directa.apk)
+APK: [completa](apk/anteriores/TV-Timer-3.22.apk), [directa](apk/anteriores/TV-Timer-3.22-directa.apk)
 
 ## 3.21
 

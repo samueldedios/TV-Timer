@@ -98,6 +98,10 @@ final class Control {
     private boolean faltaIntro;
     /** Al apagarse había un bloqueo por tiempo. Si termina antes de prender el TV, entonces sí se pide el PIN. */
     private boolean pendiente;
+    /** El engranaje: ajustes abiertos desde un bloqueo. El bloqueo se aparta mientras se ven y vuelve al salir. */
+    private android.widget.ImageView engranaje;
+    private boolean enEngranaje, vioAjustes;
+    private long ajustesDesde;
     private Ui.Intro intro;
     /** Cubierta negra que cuida la pantalla en bloqueos largos, y la hora tenue que lleva encima. */
     private FrameLayout reposo;
@@ -333,6 +337,13 @@ final class Control {
             else if (energia.isInteractive()) pendiente = false;
         }
         tipo = reglas.decidir(t, app, yt);
+        if (tipo != Reglas.LIBRE && enAjustes()) {
+            // Los ajustes piden su propio PIN. El tiempo de bloqueo sigue corriendo.
+            if (MainActivity.visible && capa != null) quitarCapa();
+            if (MainActivity.visible) Cubierta.cerrar();
+            if (n % 10 == 0) guardar();
+            return;
+        }
         // El bloqueo de una sola app no la usa: taparía también el resto del TV.
         boolean todo = tipo != Reglas.LIBRE && tipo != Reglas.APP && !(tipo == Reglas.MANIPULADO && !reglas.sinUso);
         if (!todo) Cubierta.cerrar(); else if (Cubierta.actual != null) { faltaIntro = false; a = Cubierta.actual; }
@@ -342,7 +353,14 @@ final class Control {
             if (capa != null && (dueno != a || tipoCapa != tipo)) quitarCapa();
             // Al pasar de día a noche se redibuja, si nadie está escribiendo.
             if (capa != null && intro == null && fase == 0 && capaClara != (claro() && tipo != Reglas.SUENO) && pin.pin.pos == 0 && opciones.getVisibility() != View.VISIBLE) quitarCapa();
-            if (capa == null) { mostrarCapa(a); guardar(); enlace.evento("bloqueo", MOTIVOS[tipo], 0); enlace.enviar(app, tipo); }
+            if (capa == null) {
+                mostrarCapa(a);
+                guardar();
+                // Volver de los ajustes no es un bloqueo nuevo.
+                if (!vioAjustes) enlace.evento("bloqueo", MOTIVOS[tipo], 0);
+                vioAjustes = false;
+                enlace.enviar(app, tipo);
+            }
             actualizar();
             descansar(a);
             if (todo) vigilar(a);
@@ -378,6 +396,31 @@ final class Control {
         datos.p.edit().putInt("tapado", datos.p.getInt("tapado", 0) + 1).putString("tapadoPor", app + " " + horaTexto(ahora())).apply();
         Cubierta.abrir(a);
     }
+
+    private void abrirAjustes() {
+        Registro.nota("se abren los ajustes desde el bloqueo");
+        ajustesDesde = SystemClock.elapsedRealtime();
+        vioAjustes = false;
+        // El bloqueo no se aparta hasta que la pantalla del PIN esté puesta.
+        MainActivity.visible = false;
+        try {
+            // "pin" obliga a pedirlo aunque los ajustes hubieran quedado abiertos debajo del bloqueo.
+            dueno.contexto().startActivity(new Intent(dueno.contexto(), MainActivity.class).putExtra("pin", true)
+                    .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TOP | Intent.FLAG_ACTIVITY_SINGLE_TOP));
+        } catch (RuntimeException e) { ajustesDesde = 0; Registro.error("no se pudieron abrir los ajustes", e); }
+    }
+
+    /** El bloqueo se aparta solo mientras se ven los ajustes, y no si nadie los toca. */
+    private boolean enAjustes() {
+        if (ajustesDesde == 0) return false;
+        long e = SystemClock.elapsedRealtime(), quietos = e - Math.max(ajustesDesde, MainActivity.toque);
+        if (MainActivity.visible) vioAjustes = true;
+        boolean sigue = energia.isInteractive() && Equipo.siguenAjustes(MainActivity.visible, vioAjustes, MainActivity.dentro, MainActivity.enAndroid(), quietos);
+        if (!sigue) { finAjustes(); MainActivity.cerrar(); }
+        return sigue;
+    }
+
+    void finAjustes() { if (ajustesDesde > 0) Registro.nota("vuelve el bloqueo tras los ajustes"); ajustesDesde = 0; }
 
     private void avisar(Anfitrion a, long t, boolean yt) {
         long q = reglas.queda(t, app, yt);
@@ -581,7 +624,10 @@ final class Control {
                 if (intro != null) { intro.terminar(); return true; }
                 if (fase > 0) { if (e.getAction() == android.view.MotionEvent.ACTION_UP) despertar(); return true; }
                 if (pin.getVisibility() == VISIBLE || opciones.getVisibility() == VISIBLE) return super.dispatchTouchEvent(e) || true;
-                if (e.getAction() == android.view.MotionEvent.ACTION_UP) pulsar(KeyEvent.KEYCODE_DPAD_CENTER);
+                if (e.getAction() == android.view.MotionEvent.ACTION_UP) {
+                    android.graphics.Rect q = new android.graphics.Rect();
+                    if (engranaje.getVisibility() == VISIBLE && engranaje.getGlobalVisibleRect(q) && q.contains((int) e.getX(), (int) e.getY())) abrirAjustes(); else pulsar(KeyEvent.KEYCODE_DPAD_CENTER);
+                }
                 return true;
             }
             @Override public boolean dispatchGenericMotionEvent(android.view.MotionEvent e) {
@@ -689,7 +735,17 @@ final class Control {
             o.setOnClickListener(new View.OnClickListener() { @Override public void onClick(View v) { opcion = cual; pulsar(KeyEvent.KEYCODE_DPAD_CENTER); } });
         }
         v.addView(opciones);
-        ayuda = texto(c, v, 17, Ui.TEXTO);
+        LinearLayout pie = new LinearLayout(c);
+        pie.setGravity(Gravity.CENTER_VERTICAL);
+        v.addView(pie, new LinearLayout.LayoutParams(-2, -2));
+        ayuda = texto(c, pie, 17, Ui.TEXTO);
+        engranaje = new android.widget.ImageView(c);
+        engranaje.setImageResource(R.drawable.i_ajustes);
+        engranaje.setContentDescription(t(R.string.ajustes));
+        LinearLayout.LayoutParams pg = new LinearLayout.LayoutParams(dp(56), dp(51));
+        pg.leftMargin = dp(10);
+        pie.addView(engranaje, pg);
+        enEngranaje = false;
         ayuda.setTypeface(Ui.redonda(c));
         f.addView(v, new FrameLayout.LayoutParams(-1, -1));
         if (faltaIntro && encendido && Ui.Intro.permitida(c)) {
@@ -978,6 +1034,10 @@ final class Control {
         else ayuda.setText(t(pin.esReto() ? R.string.k_padres_op : R.string.k_padres) + (soloApp() ? "  \u00b7  " + t(R.string.ir_inicio) : ""));
         ayuda.setBackground(p || o ? null : Ui.boton(tele, Ui.BOTON, Ui.BOTON2));
         ayuda.setPadding(dp(24), dp(12), dp(24), dp(p || o ? 12 : 16));
+        engranaje.setVisibility(p || o || intentos.espera(e) > 0 ? View.GONE : View.VISIBLE);
+        engranaje.setBackground(enEngranaje ? Ui.boton(tele, Ui.LUZ, 0xFFD99A2B) : Ui.boton(tele, Ui.BOTON, Ui.BOTON2));
+        engranaje.setPadding(dp(13), dp(10), dp(13), dp(14));
+        engranaje.setColorFilter(enEngranaje ? Ui.TINTA : Ui.TEXTO);
         for (int i = 0; i < EXTRA.length; i++) {
             TextView x = (TextView) opciones.getChildAt(i);
             x.setBackground(i == opcion ? Ui.boton(tele, Ui.LUZ, 0xFFD99A2B) : Ui.boton(tele, Ui.BOTON, Ui.BOTON2));
@@ -1018,7 +1078,9 @@ final class Control {
             else if (k == KeyEvent.KEYCODE_BACK) opciones.setVisibility(View.GONE);
             else if (PinVista.esOk(k)) { conceder(EXTRA[opcion]); return true; }
         } else if (!p) {
-            if (PinVista.esOk(k)) { pinMal = false; pin.limpiar(); pin.setVisibility(View.VISIBLE); }
+            if (k == KeyEvent.KEYCODE_DPAD_RIGHT || k == KeyEvent.KEYCODE_DPAD_LEFT) enEngranaje = k == KeyEvent.KEYCODE_DPAD_RIGHT;
+            else if (k == KeyEvent.KEYCODE_MENU || k == KeyEvent.KEYCODE_SETTINGS || (enEngranaje && PinVista.esOk(k))) { abrirAjustes(); return true; }
+            else if (PinVista.esOk(k)) { pinMal = false; pin.limpiar(); pin.setVisibility(View.VISIBLE); }
         } else if (k == KeyEvent.KEYCODE_BACK) {
             pin.setVisibility(View.GONE);
         } else if (pin.tecla(k)) {

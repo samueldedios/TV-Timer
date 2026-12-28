@@ -69,14 +69,33 @@ public class MainActivity extends Activity {
         super.onCreate(b);
         control = Control.de(this);
         r = control.reglas;
+        actual = this;
         control.hito("mano");
         Vigia.iniciar(this);
     }
 
-    @Override protected void onNewIntent(Intent i) { super.onNewIntent(i); setIntent(i); }
+    /** Estado que mira el bloqueo cuando los ajustes se abrieron desde su engranaje. */
+    static boolean visible, dentro;
+    static long toque;
+    private static MainActivity actual;
+
+    static boolean enAndroid() { return actual != null && actual.fuera > 0; }
+    static void cerrar() { if (actual != null) actual.finish(); }
+
+    @Override public void onUserInteraction() { super.onUserInteraction(); toque = SystemClock.elapsedRealtime(); }
+
+    @Override protected void onNewIntent(Intent i) {
+        super.onNewIntent(i);
+        setIntent(i);
+        // Desde el engranaje del bloqueo se pide el PIN siempre, aunque los ajustes ya estuvieran abiertos debajo.
+        if (i.getBooleanExtra("pin", false) && control.datos.hayPin()) { fuera = 0; pedirPin(ENTRAR); visible = true; toque = SystemClock.elapsedRealtime(); }
+    }
 
     @Override protected void onStart() {
         super.onStart();
+        actual = this;
+        visible = true;
+        toque = SystemClock.elapsedRealtime();
         // Al volver de los ajustes de Android que abrió la propia app no se pide otra vez el PIN.
         boolean vuelve = modo == DENTRO && fuera > 0 && SystemClock.elapsedRealtime() - fuera < 180000;
         fuera = 0;
@@ -86,7 +105,9 @@ public class MainActivity extends Activity {
         } else if (vuelve && pedido > 0) activarInicio(); else if (vuelve) trasPermiso(); else if (control.datos.hayPin()) pedirPin(ENTRAR); else bienvenida();
     }
 
-    @Override protected void onStop() { dejarDeCompartir(); super.onStop(); }
+    @Override protected void onStop() { if (actual == this) visible = false; dejarDeCompartir(); super.onStop(); }
+
+    @Override protected void onDestroy() { if (actual == this) { actual = null; dentro = false; } super.onDestroy(); }
 
     @Override public void onBackPressed() {
         if (modo == DENTRO && volver != null) volver.run(); else super.onBackPressed();
@@ -96,6 +117,7 @@ public class MainActivity extends Activity {
 
     private void pedirPin(int m) {
         modo = m;
+        dentro = false;
         final int op = m == ENTRAR ? control.reto(true) : -1;
         final int ingresa = op < 0 ? R.string.pin_ingresa : R.string.op_ingresa;
         LinearLayout v = base("pin", t(m == ENTRAR ? ingresa : m == CREAR ? R.string.pin_crea : R.string.pin_repite), t(op < 0 ? R.string.d_pin : R.string.d_op), null);
@@ -228,7 +250,7 @@ public class MainActivity extends Activity {
         titulo.setText(falta > 0 ? t(pin.esReto() ? R.string.op_espera : R.string.pin_espera, Equipo.corto(falta * 1000L)) : t(pin.esReto() ? R.string.op_mal : R.string.pin_mal));
     }
 
-    private void entrar() { control.aceptarHora(); modo = DENTRO; guia = control.datos.p.getInt("guia", 0); if (getIntent().hasExtra("servidor")) servidor(); else if (guia > 0 && !verPrueba()) guia(guia); else if (guia == 0) menu(); }
+    private void entrar() { control.aceptarHora(); modo = DENTRO; dentro = true; guia = control.datos.p.getInt("guia", 0); if (getIntent().hasExtra("servidor")) servidor(); else if (guia > 0 && !verPrueba()) guia(guia); else if (guia == 0) menu(); }
 
     // ---- Piezas de pantalla ----
 
@@ -368,6 +390,7 @@ public class MainActivity extends Activity {
             if (!lista()) return;
             r.unaMas = 0;
             r.manual = true;
+            control.finAjustes();
             control.sinEncendido();
             control.guardar();
         }});
@@ -679,7 +702,7 @@ public class MainActivity extends Activity {
             @Override public String texto() { return t(new int[]{R.string.crono_0, R.string.crono_1, R.string.crono_2}[control.modoCrono()]); }
             @Override public void mover(int k) { control.datos.p.edit().putInt("cronometro", Math.max(0, Math.min(2, control.modoCrono() + k))).apply(); }
         });
-        fila(v, t(R.string.probar), new Al() { void pulsar() { if (lista()) { r.motor.bloquear(Motor.MIN); control.guardar(); } } });
+        fila(v, t(R.string.probar), new Al() { void pulsar() { if (lista()) { control.finAjustes(); r.motor.bloquear(Motor.MIN); control.guardar(); } } });
         fila(v, t(R.string.sesion_cero), new Al() { void pulsar() { r.motor.liberar(); control.guardar(); avisar(t(R.string.listo)); } });
     }
 
@@ -1064,7 +1087,7 @@ public class MainActivity extends Activity {
             v.addView(x);
             v.addView(new Guia.Dia(this, g[2], g[3]), new LinearLayout.LayoutParams(dp(850), dp(48)));
         }
-        botonGuia(t(R.string.gu_probar), listo, new Al() { void pulsar() { if (lista()) { foco.put("guia4", 5); r.motor.bloquear(Motor.MIN); control.guardar(); } } });
+        botonGuia(t(R.string.gu_probar), listo, new Al() { void pulsar() { if (lista()) { foco.put("guia4", 5); control.finAjustes(); r.motor.bloquear(Motor.MIN); control.guardar(); } } });
         botonGuia(t(R.string.gu_terminar), false, new Al() { void pulsar() {
             salirGuia();
         }});
