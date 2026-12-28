@@ -48,7 +48,7 @@ public class PruebaAdb {
             return;
         }
         try {
-            c.conectar(Integer.parseInt(a[0]), 1500);
+            c.conectar(Integer.parseInt(a[0]), 6000);
             System.out.println(c.orden("appops get x"));
             System.out.println(c.orden("largo").length());
             c.cerrar();

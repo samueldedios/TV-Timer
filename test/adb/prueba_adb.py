@@ -45,7 +45,7 @@ class TV(threading.Thread):
                 b = base64.b64decode(d.split(b" ")[0]); w, inv = struct.unpack("<2I", b[:8]); n = int.from_bytes(b[8:264], "little"); rr = int.from_bytes(b[264:520], "little"); e = N(b[520:524])
                 assert (len(b), w, e) == (524, 64, 65537) and d.endswith(b"\0") and (inv * n + 1) % 2**32 == 0 and rr == pow(2, 4096, n)
                 if not self.acepta:
-                    import time; time.sleep(2.5); return
+                    import time; time.sleep(7); return
                 self.claves.append(rsa.RSAPublicNumbers(e, n).public_key()); break
         self.manda(c, b"CNXN", 0x01000000, 4096, b"device::")
         while True:
@@ -62,7 +62,9 @@ def corre(puerto, clave, *mas): return subprocess.run(["java", "-cp", R / "build
 
 with tempfile.TemporaryDirectory() as t:
     k = t + "/clave"; tv = TV()
-    for _ in range(2): assert corre(tv.puerto, k) == ["AUTO_START: allow", "20000"], corre(tv.puerto, k)
+    for _ in range(2):
+        r = corre(tv.puerto, k)
+        assert r == ["AUTO_START: allow", "20000"], r
     assert tv.pedidos == 1, "la segunda vez no debe volver a preguntar"
     assert corre(tv.puerto, k, "ver") == [f"imagen {262144 * 32}"] and tv.pedidos == 1, "la pantalla llega entera"
     otro = TV()
