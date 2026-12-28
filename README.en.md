@@ -8,7 +8,7 @@
 
 You set the rule once and the TV keeps it: it warns before time runs out, shows a "Come back in 2 hours" screen, and unlocks only with your PIN. For Android TV and Google TV. No account and no ads. Data stays on the TV unless you turn on sending to your own server.
 
-> Version 3.15, in testing. The time rules have automated tests, but the app has not yet been validated on a real TV.
+> Version 3.15, in testing. On a TCL with Google TV, installation, the lock and the dimmed screen have been seen working. Automatic startup on that TV is still unconfirmed, and other models are untested. The time rules have automated tests. What each version added: [CHANGELOG.md](CHANGELOG.md) (in Spanish).
 
 ## Screens for children
 
@@ -33,7 +33,7 @@ You set the rule once and the TV keeps it: it warns before time runs out, shows 
 | ![Math problem instead of the PIN](docs/img/en/n-operacion.png)<br>Math problem instead of the PIN | ![PIN or math](docs/img/en/acceso.png)<br>PIN or math |
 | ![Dimmed screen during a long lock](docs/img/en/n-reposo.png)<br>Dimmed screen during a long lock | ![Daily time is over, with the weekly schedule](docs/img/en/n-limite.png)<br>Daily time is over, with the weekly schedule |
 | ![Daytime, light theme](docs/img/en/menu-claro.png)<br>Daytime, light theme | ![Daytime, light theme](docs/img/en/apps-claro.png)<br>Daytime, light theme |
-| ![One-button permissions, checked one by one](docs/img/en/asistente.png)<br>One-button permissions, checked one by one | |
+| ![One-button permissions, checked one by one](docs/img/en/asistente.png)<br>One-button permissions, checked one by one | ![About, with what’s new and the license](docs/img/en/acerca.png)<br>About, with what’s new and the license |
 
 <sub>The animations and drawings come from the app's code; the other screens are recreations with sample data. They are not captures from a TV.</sub>
 

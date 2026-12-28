@@ -8,7 +8,7 @@
 
 Tú pones la regla una vez y el TV la cumple: avisa antes de terminar, muestra una pantalla de "Vuelve en 2 horas" y solo se desbloquea con tu PIN. Para Android TV y Google TV. Sin cuenta y sin anuncios. Los datos se quedan en el TV, salvo que actives el envío a tu propio servidor.
 
-> Versión 3.15, en pruebas. Las reglas de tiempo tienen pruebas automáticas; aún no se ha validado en un TV real.
+> Versión 3.15, en pruebas. En un TCL con Google TV se ha visto funcionar la instalación, el bloqueo y la pantalla atenuada. Falta confirmar el inicio automático en ese TV y probar otros modelos. Las reglas de tiempo tienen pruebas automáticas. Qué trajo cada versión: [CHANGELOG.md](CHANGELOG.md).
 
 ## Pantallas para niños
 
@@ -33,7 +33,7 @@ Tú pones la regla una vez y el TV la cumple: avisa antes de terminar, muestra u
 | ![Operación en lugar del PIN](docs/img/es/n-operacion.png)<br>Operación en lugar del PIN | ![PIN u operación](docs/img/es/acceso.png)<br>PIN u operación |
 | ![Pantalla atenuada en un bloqueo largo](docs/img/es/n-reposo.png)<br>Pantalla atenuada en un bloqueo largo | ![Fin del tiempo del día, con el horario de la semana](docs/img/es/n-limite.png)<br>Fin del tiempo del día, con el horario de la semana |
 | ![De día, tema claro](docs/img/es/menu-claro.png)<br>De día, tema claro | ![De día, tema claro](docs/img/es/apps-claro.png)<br>De día, tema claro |
-| ![Permisos con un botón, comprobados uno por uno](docs/img/es/asistente.png)<br>Permisos con un botón, comprobados uno por uno | |
+| ![Permisos con un botón, comprobados uno por uno](docs/img/es/asistente.png)<br>Permisos con un botón, comprobados uno por uno | ![Acerca de, con novedades y licencia](docs/img/es/acerca.png)<br>Acerca de, con novedades y licencia |
 
 <sub>Las animaciones y el dibujo salen del código de la app; las demás pantallas son recreaciones con datos de ejemplo. No son capturas de un TV.</sub>
 
