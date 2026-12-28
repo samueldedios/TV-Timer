@@ -10,6 +10,12 @@ import java.util.Map;
 /** Todas las reglas de bloqueo, sin dependencias de Android. Días: 0 = lunes ... 6 = domingo. */
 final class Reglas {
     static final int LIBRE = 0, MANUAL = 1, CICLO = 2, SUENO = 3, TV = 4, APP = 5, MANIPULADO = 6;
+
+    /** Nombre de cada tipo de bloqueo en los datos que salen de la app. */
+    static final String[] MOTIVOS = {
+        "ninguno", "manual", "ciclo", "dormir", "total_tv", "app", "permiso"
+    };
+
     static final long MIN = 60000L, HORA = 60 * MIN, DIA = 24 * HORA, INF = Long.MAX_VALUE / 4;
 
     // Configuración. Límites en minutos: -1 sin límite, 0 bloqueada.

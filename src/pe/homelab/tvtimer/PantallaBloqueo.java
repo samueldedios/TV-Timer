@@ -403,7 +403,7 @@ final class PantallaBloqueo {
         puesta = SystemClock.elapsedRealtime();
         Registro.nota(
                 "aparece el bloqueo: "
-                        + Control.MOTIVOS[control.tipo]
+                        + Reglas.MOTIVOS[control.tipo]
                         + ", en "
                         + a.getClass().getSimpleName()
                         + (control.encendido ? ", por encendido" : ""));
@@ -641,9 +641,9 @@ final class PantallaBloqueo {
         if (capa == null) return;
         Registro.nota(
                 "se retira el bloqueo: "
-                        + Control.MOTIVOS[tipoCapa]
+                        + Reglas.MOTIVOS[tipoCapa]
                         + ", ahora toca "
-                        + Control.MOTIVOS[control.tipo]);
+                        + Reglas.MOTIVOS[control.tipo]);
         try {
             control.wm(dueno).removeViewImmediate(capa);
         } catch (RuntimeException e) {
@@ -973,24 +973,22 @@ final class PantallaBloqueo {
     }
 
     private void conceder(long ms) {
-        long t = control.ahora();
         // Se vuelve a decidir para que "hasta" corresponda al bloqueo visible.
-        if (control.reglas.decidir(t, control.app, Control.esYoutube(control.app)) == tipoCapa) {
-            control.reglas.extra(tipoCapa, control.app, ms, t);
+        int ahora =
+                control.reglas.decidir(
+                        control.ahora(), control.app, Control.esYoutube(control.app));
+        if (ahora == tipoCapa) {
+            control.conceder(tipoCapa, ms);
+        } else {
+            control.sinEncendido();
+            control.principal.post(
+                    new Runnable() {
+                        @Override
+                        public void run() {
+                            quitarCapa();
+                        }
+                    });
         }
-        control.enlace.evento(
-                "extra", Control.MOTIVOS[tipoCapa], (int) (ms < 0 ? -1 : ms / Reglas.MIN));
-        control.encendido = false;
-        control.datos.prefs.edit().putBoolean("encendido", false).apply();
-        control.guardar();
-        // Fuera del despacho de la tecla, para no retirar la vista que la procesa.
-        control.principal.post(
-                new Runnable() {
-                    @Override
-                    public void run() {
-                        quitarCapa();
-                    }
-                });
     }
 
     String estadoCapa() {

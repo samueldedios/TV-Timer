@@ -16,6 +16,8 @@ flowchart TD
     C --> A["AvisosEnPantalla"]
     C --> D["Datos<br/>SharedPreferences"]
     C -.->|"opcional"| E["Enlace → Cliente<br/>servidor de casa"]
+    W["Web → Mando<br/>control web, con contraseña"] --> C
+    C --> H["Historial, Capturas"]
     M["MainActivity y Pantalla*<br/>ajustes, con PIN"] --> R
     M --> C
 ```
@@ -51,7 +53,7 @@ Las marcadas con ● no usan Android y se prueban en la PC.
 | | `Avisos`, `Admin` | Exigidos por Android para medios y para dificultar la desinstalación. Solo en la completa |
 | **Arranque** | `Temprano`, `Arranque`, `Repaso`, `Iniciar` | Aviso temprano, aviso normal, repaso cada 15 minutos y apertura desde fuera |
 | **Ajustes** | `MainActivity` | PIN, foco, botón Atrás y piezas comunes |
-| | `Pantalla` y `Pantalla*` | Un grupo de pantallas por clase: menú, tiempos, permisos, guía, servidor, acerca |
+| | `Pantalla` y `Pantalla*` | Un grupo de pantallas por clase: menú, tiempos, permisos, guía, control web, servidor, acerca |
 | **Dibujo** | `Ui`, `Guia`, `PinVista` | Colores, renglones, tarjetas y casillas |
 | | `Lottie`, `Dibujo` | Animaciones, con reproductor propio |
 | | `Qr` ● | Código QR |
@@ -59,6 +61,13 @@ Las marcadas con ● no usan Android y se prueban en la PC.
 | **Permisos por adb** | `Adb`, `Ayudante` ● | Cliente mínimo contra `127.0.0.1` y las órdenes que da |
 | **Diagnóstico** | `Registro`, `Compartir` ● | Registro en un archivo y página para verlo en el celular |
 | | `Diagnostico`, `Sonido` | Cierres de la app, avisos de arranque y parlantes |
+| **Control web** | `Web` ● | Servidor HTTP mínimo en el puerto 8787 |
+| | `Acceso` ● | Contraseña, código del TV, sesiones e intentos |
+| | `Mandos`, `Ordenes` ● | Rutas con sesión, y cada orden comprobada antes de tocar las reglas |
+| | `Mando` | Lo une con el TV y pasa las órdenes al hilo principal |
+| | `Historial` ● | 31 días de uso y bloqueos, un archivo por día |
+| | `Capturas` | Miniaturas, en la edición completa |
+| | `assets/web/` | La página, sin bibliotecas |
 | **Servidor** | `Enlace`, `Cliente` ● | Cola de envíos y petición firmada |
 
 ## Tipos de bloqueo
@@ -74,7 +83,7 @@ Las marcadas con ● no usan Android y se prueban en la PC.
 
 ## Hilos
 
-`Control`, las reglas y todas las vistas se usan **solo desde el hilo principal**, y por eso no llevan bloqueos. Trabajan aparte `Enlace` (red), `Adb`, `Compartir` y la carga de íconos en `Ui.Iconos`; devuelven el resultado al hilo principal. `Registro` se llama desde cualquiera y está sincronizado.
+`Control`, las reglas y todas las vistas se usan **solo desde el hilo principal**, y por eso no llevan bloqueos. Trabajan aparte `Web` (4 hilos), `Capturas`, `Enlace` (red), `Adb`, `Compartir` y la carga de íconos en `Ui.Iconos`; devuelven el resultado al hilo principal. `Registro` se llama desde cualquiera y está sincronizado.
 
 ## Lo que no se nota al leer
 

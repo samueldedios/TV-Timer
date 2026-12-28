@@ -14,9 +14,19 @@ TV Timer está hecha para que un niño con el control remoto no se salte la regl
 | Tres errores bloquean 5 minutos, y la espera sobrevive a un reinicio | Impide probar todas las combinaciones con el control |
 | `allowBackup="false"` | El PIN y los límites no salen en una copia de seguridad |
 | La clave de la depuración local se crea en el TV y no sale de él | Es la que usa **Dar permisos con un botón**, que solo se conecta a `127.0.0.1`. Al terminar conviene apagar la depuración |
+| El control web viene apagado y solo atiende a la red de casa | Nadie de fuera llega, salvo que abras el puerto. No lo hagas: usa una VPN |
+| La contraseña del control web nunca viaja ni se guarda | El navegador demuestra que la sabe con el esquema de SCRAM (RFC 5802, PBKDF2 de 20 000 vueltas). El TV guarda un resumen que no sirve para entrar |
+| Tres contraseñas equivocadas desde un equipo lo hacen esperar 5 minutos | Impide probar muchas |
+| La contraseña se crea con un código del TV, detrás del PIN, de un solo uso y 10 minutos | Solo un adulto con acceso al TV puede ponerla o cambiarla |
+| Se exige la dirección IP, el mismo origen y una cabecera propia | Una página web ajena no puede dar órdenes al TV a través de tu navegador |
+| Las capturas vienen apagadas y el TV avisa a quien lo ve | Nadie debería ser grabado sin saberlo |
 | La página del registro usa un código al azar, solo atiende la red local y se cierra sola | Evita que quede abierta |
 | Los envíos al servidor van firmados con HMAC-SHA256 | La clave nunca viaja. Sin HTTPS, el contenido sí se puede leer en la red |
 | La edición directa no declara Accesibilidad, notificaciones ni administrador | Menos permisos. Las pruebas automáticas lo comprueban en cada cambio |
+
+## Lo que el control web no resuelve
+
+Dentro de casa no hay HTTPS: ninguna autoridad da certificados para una IP privada, y uno propio obligaría a aceptar una advertencia. Por eso, alguien que ya esté dentro de tu red y espíe el tráfico **no obtiene la contraseña, pero sí podría ver los datos o copiar una sesión abierta**. Si te preocupa, pon el TV en una red aparte, o entra por una VPN o un proxy con HTTPS que llame al TV por su IP. **Cerrar en todos los equipos** anula las sesiones.
 
 ## Clave de firma
 

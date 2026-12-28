@@ -2,6 +2,20 @@
 
 Son del 27 y 28 de diciembre de 2026 y son versiones de prueba. La **directa** se instala desde el TV; la **completa**, con `adb`.
 
+## 3.25
+
+- **Control web** desde el celular o la PC, dentro de tu red y con contraseña. La página la sirve la propia app. Se activa en el menú, en **Control web**, y se vincula con un código QR.
+- **Ahora:** qué se ve y cuánto queda; bloquear, desbloquear, dar tiempo, «un programa más» y, en la edición completa, apagar la pantalla.
+- **Estadísticas** de 7 o 31 días: por día, por app y por hora.
+- **Historial de 31 días** con las apps, sus horas y los bloqueos. Se guarda solo en el TV y empieza al instalar esta versión.
+- **Títulos y capturas en miniatura,** opcionales y apagados al inicio. Al encender el TV se avisa a quien lo ve. Necesitan la edición completa y, para la imagen de la pantalla, Android 11.
+- **Reglas** desde la web: tiempo de TV, sesiones, hora de dormir, límites por app y Shorts.
+- «Mi servidor» pasa a estar dentro de **Control web**.
+
+La página y el servidor se probaron en una PC con un navegador y un TV simulado. En un TV real falta comprobar todo, sobre todo si el equipo entrega la imagen de los videos.
+
+APK: [completa](apk/TV-Timer-3.25.apk), [directa](apk/TV-Timer-3.25-directa.apk)
+
 ## 3.24
 
 Revisión del código para que otros programadores puedan leerlo y mejorarlo. No cambia el uso de la app.
@@ -16,7 +30,7 @@ Revisión del código para que otros programadores puedan leerlo y mejorarlo. No
 
 Mover y formatear el código se comprobó comparando el resultado con el anterior. No se ha probado en un TV.
 
-APK: [completa](apk/TV-Timer-3.24.apk), [directa](apk/TV-Timer-3.24-directa.apk)
+APK: [completa](apk/anteriores/TV-Timer-3.24.apk), [directa](apk/anteriores/TV-Timer-3.24-directa.apk)
 
 ## 3.23
 

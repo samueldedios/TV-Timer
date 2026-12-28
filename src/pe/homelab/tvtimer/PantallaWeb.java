@@ -1,0 +1,119 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
+// Copyright (C) 2026 Samuel Dedios
+package pe.homelab.tvtimer;
+
+import android.widget.LinearLayout;
+import android.widget.TextView;
+
+/** Encender el control web y vincular un celular con el código QR. */
+final class PantallaWeb extends Pantalla {
+    private String codigo;
+
+    PantallaWeb(MainActivity act) {
+        super(act);
+    }
+
+    /** El código deja de valer al salir de esta pantalla. */
+    void dejarDeVincular() {
+        if (codigo != null) control.mando.acceso.quitarCodigo();
+        codigo = null;
+    }
+
+    void web() {
+        final Mando x = control.mando;
+        x.revisar();
+        LinearLayout v = base("web", t(R.string.w_titulo), t(R.string.w_nota), act.alMenu);
+        String ip = Compartir.ip();
+        if (x.activo()) ponerEnlace(x, ip);
+        fila(
+                        v,
+                        t(R.string.w_activar),
+                        new AlPulsar() {
+                            void pulsar() {
+                                dejarDeVincular();
+                                x.activar(!x.activo());
+                                web();
+                            }
+                        })
+                .sub(t(R.string.w_activar_sub))
+                .encendido(x.activo(), siNo(x.activo()));
+        if (x.activo()) {
+            fila(
+                            v,
+                            t(R.string.w_codigo),
+                            new AlPulsar() {
+                                void pulsar() {
+                                    dejarDeVincular();
+                                    web();
+                                }
+                            })
+                    .sub(t(R.string.w_codigo_sub));
+            int n = x.acceso.abiertas(x.reloj());
+            fila(
+                            v,
+                            t(R.string.w_cerrar),
+                            new AlPulsar() {
+                                void pulsar() {
+                                    x.acceso.cerrarTodas();
+                                    web();
+                                }
+                            })
+                    .sub(t(R.string.w_cerrar_sub))
+                    .valor(String.valueOf(n));
+        }
+        final boolean cap = control.datos.prefs.getBoolean("capturas", false);
+        if (Permisos.completa(act)) {
+            fila(
+                            v,
+                            t(R.string.w_capturas),
+                            new AlPulsar() {
+                                void pulsar() {
+                                    x.ponerCapturas(!cap);
+                                    web();
+                                }
+                            })
+                    .sub(t(R.string.w_capturas_sub))
+                    .encendido(cap, siNo(cap));
+        } else {
+            nota(v, t(R.string.w_directa), Ui.SUAVE);
+        }
+        fila(
+                        v,
+                        t(R.string.servidor),
+                        new AlPulsar() {
+                            void pulsar() {
+                                act.pantallaServidor.servidor();
+                            }
+                        })
+                .sub(t(R.string.w_servidor_sub))
+                .valor(siNo(control.enlace.activo()));
+    }
+
+    private void ponerEnlace(Mando x, String ip) {
+        if (ip == null || !x.abierto()) {
+            TextView n =
+                    Ui.texto(
+                            act,
+                            t(ip == null ? R.string.w_sinred : R.string.w_ocupado),
+                            15,
+                            Ui.ALERTA,
+                            false);
+            n.setPadding(0, dp(12), 0, 0);
+            act.lado.addView(n);
+            return;
+        }
+        if (codigo == null || !x.acceso.hayCodigo(x.reloj())) {
+            codigo = x.acceso.nuevoCodigo(x.reloj());
+        }
+        String u = ip + ":" + Web.PUERTO;
+        LinearLayout.LayoutParams p = new LinearLayout.LayoutParams(dp(170), dp(170));
+        p.topMargin = dp(10);
+        act.lado.addView(new Ui.CodigoQr(act, "http://" + u + "/#" + codigo), p);
+        TextView d = Ui.texto(act, u, 17, Ui.TEXTO, true),
+                c = Ui.texto(act, "", 17, Ui.ACENTO, true);
+        c.setText(t(R.string.w_el_codigo, codigo));
+        d.setPadding(0, dp(8), 0, 0);
+        act.lado.addView(d);
+        act.lado.addView(c);
+    }
+}

@@ -2,7 +2,7 @@
 <resources>
     <string name="app">TV Timer</string>
     <string name="lema">App para controlar o uso de telas das crianças</string>
-    <string name="descripcion">Detecta qual app está na tela para medir o tempo e mostra a tela de bloqueio ao atingir o limite. Os dados ficam na TV, a menos que você ative o envio para o seu próprio servidor.</string>
+    <string name="descripcion">Detecta qual app está na tela para medir o tempo e mostra a tela de bloqueio ao atingir o limite. Os dados ficam na TV, a menos que você ative o envio para o seu próprio servidor. Se um adulto ativar, guarda na TV miniaturas dos vídeos assistidos.</string>
     <string name="dur_y">%1$s e %2$s</string>
     <string name="fin_youtube">Acabou o tempo de YouTube</string>
     <string name="vuelve_hoy">Volte hoje às %1$s</string>
@@ -150,7 +150,6 @@
     <string name="f_tv">Tempo de TV</string>
     <string name="f_dormir">Dormir</string>
     <string name="f_permisos">Permissões e PIN</string>
-    <string name="f_servidor">Meu servidor</string>
     <string name="f_auto">Automático</string>
     <string name="f_falta">Falta ativar</string>
     <string name="k_pausa">Hora de uma pausa!</string>
@@ -397,6 +396,7 @@
         <item>Capacete e joelheiras: vamos patinar!</item>
     </string-array>
     <string-array name="ac_cambios">
+        <item>3.25|Controle web pelo celular: bloquear, dar tempo, estatísticas e histórico de um mês.</item>
         <item>3.24|Código reorganizado e com guias para outros programadores. O uso não muda.</item>
         <item>3.23|Engrenagem na tela de bloqueio para abrir os ajustes com o PIN.</item>
         <item>3.22|Ao desligar e ligar a TV, a pausa em curso continua. Botão do assistente no menu.</item>
@@ -416,4 +416,20 @@
         <item>3.7|Tema claro e escuro, conforme a hora.</item>
         <item>3.6|Cronômetro na tela enquanto se assiste ao YouTube.</item>
     </string-array>
+    <string name="w_titulo">Controle web</string>
+    <string name="w_nota">Bloqueie, dê tempo e veja um mês de histórico pelo celular ou PC, com senha.</string>
+    <string name="w_activar">Ativar</string>
+    <string name="w_activar_sub">Só responde dentro da sua rede.</string>
+    <string name="w_codigo">Código novo</string>
+    <string name="w_codigo_sub">Escaneie para criar ou trocar a senha. Vale 10 minutos.</string>
+    <string name="w_cerrar">Encerrar sessões</string>
+    <string name="w_cerrar_sub">Os aparelhos que entraram vão precisar da senha.</string>
+    <string name="w_capturas">Guardar títulos e capturas</string>
+    <string name="w_capturas_sub">Miniaturas dos vídeos, 31 dias, só nesta TV. Quem assiste é avisado.</string>
+    <string name="w_directa">O histórico guarda apps e tempos. Títulos e capturas precisam da edição completa.</string>
+    <string name="w_servidor_sub">Avançado: envia medições ao Prometheus ou Home Assistant.</string>
+    <string name="w_sinred">Conecte a TV à sua rede para usar o controle web.</string>
+    <string name="w_ocupado">Outro app usa a porta 8787. Vai tentar de novo sozinho.</string>
+    <string name="w_el_codigo">Código: %1$s</string>
+    <string name="w_aviso">Esta TV guarda títulos e capturas para os pais</string>
 </resources>

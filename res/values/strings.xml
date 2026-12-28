@@ -2,7 +2,7 @@
 <resources>
     <string name="app">TV Timer</string>
     <string name="lema">App to manage children’s screen time</string>
-    <string name="descripcion">Detects which app is on screen to measure its time, and shows the lock screen when the limit is reached. Data stays on the TV unless you turn on sending to your own server.</string>
+    <string name="descripcion">Detects which app is on screen to measure its time, and shows the lock screen when the limit is reached. Data stays on the TV unless you turn on sending to your own server. If an adult turns it on, it saves thumbnails of the videos watched on the TV.</string>
     <string name="dur_y">%1$s and %2$s</string>
     <string name="fin_youtube">YouTube time is up</string>
     <string name="vuelve_hoy">Come back today at %1$s</string>
@@ -150,7 +150,6 @@
     <string name="f_tv">TV time</string>
     <string name="f_dormir">Bedtime</string>
     <string name="f_permisos">Permissions, PIN</string>
-    <string name="f_servidor">My server</string>
     <string name="f_auto">Automatic</string>
     <string name="f_falta">Not set up</string>
     <string name="k_pausa">Time for a break!</string>
@@ -397,6 +396,7 @@
         <item>Helmet and knee pads on, let\'s skate!</item>
     </string-array>
     <string-array name="ac_cambios">
+        <item>3.25|Web control from your phone: lock, give time, statistics and a month of history.</item>
         <item>3.24|Code reorganized, with guides for other developers. Nothing changes in use.</item>
         <item>3.23|Gear on the lock screen to open the settings with the PIN.</item>
         <item>3.22|Turning the TV off and on keeps the current break. Setup assistant button in the menu.</item>
@@ -416,4 +416,20 @@
         <item>3.7|Light and dark theme, by time of day.</item>
         <item>3.6|On-screen timer while watching YouTube.</item>
     </string-array>
+    <string name="w_titulo">Web control</string>
+    <string name="w_nota">Lock, give time and see a month of history from a phone or PC, with a password.</string>
+    <string name="w_activar">Turn on</string>
+    <string name="w_activar_sub">It only answers inside your network.</string>
+    <string name="w_codigo">New code</string>
+    <string name="w_codigo_sub">Scan it to create or change the password. Valid for 10 minutes.</string>
+    <string name="w_cerrar">Close sessions</string>
+    <string name="w_cerrar_sub">Signed-in devices will need the password again.</string>
+    <string name="w_capturas">Save titles and captures</string>
+    <string name="w_capturas_sub">Video thumbnails, 31 days, only on this TV. Viewers are told.</string>
+    <string name="w_directa">History keeps apps and times. Titles and captures need the full edition.</string>
+    <string name="w_servidor_sub">Advanced: sends metrics to Prometheus or Home Assistant.</string>
+    <string name="w_sinred">Connect the TV to your network to use web control.</string>
+    <string name="w_ocupado">Another app is using port 8787. It will retry by itself.</string>
+    <string name="w_el_codigo">Code: %1$s</string>
+    <string name="w_aviso">This TV saves titles and captures for the parents</string>
 </resources>

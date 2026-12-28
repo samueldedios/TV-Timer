@@ -8,6 +8,8 @@ import android.content.Context;
 import android.content.Intent;
 import android.content.IntentFilter;
 import android.content.pm.PackageManager;
+import android.content.pm.ResolveInfo;
+import android.graphics.Bitmap;
 import android.media.AudioManager;
 import android.media.MediaMetadata;
 import android.media.session.MediaController;
@@ -23,6 +25,7 @@ import android.view.KeyEvent;
 import android.view.View;
 import android.view.WindowManager;
 
+import java.io.File;
 import java.math.BigInteger;
 import java.security.GeneralSecurityException;
 import java.security.KeyPair;
@@ -31,6 +34,7 @@ import java.security.interfaces.RSAPrivateKey;
 import java.security.interfaces.RSAPublicKey;
 import java.security.spec.RSAKeyGenParameterSpec;
 import java.text.SimpleDateFormat;
+import java.util.ArrayList;
 import java.util.Date;
 import java.util.HashMap;
 import java.util.HashSet;
@@ -39,6 +43,7 @@ import java.util.Locale;
 import java.util.Map;
 import java.util.Set;
 import java.util.TimeZone;
+import java.util.TreeMap;
 
 /**
  * Une las reglas con el TV: cada segundo mira qué app se ve, cuenta el tiempo y decide si avisar o
@@ -53,16 +58,15 @@ final class Control {
         return unico;
     }
 
-    static final String[] MOTIVOS = {
-        "ninguno", "manual", "ciclo", "dormir", "total_tv", "app", "permiso"
-    };
-
     final Datos datos;
     final Reglas reglas = new Reglas();
     final Enlace enlace;
     final PantallaBloqueo bloqueo = new PantallaBloqueo(this);
     final AvisosEnPantalla avisos = new AvisosEnPantalla(this);
     final Diagnostico diagnostico = new Diagnostico(this);
+    final Historial historial;
+    final Capturas capturas;
+    final Mando mando;
     private final Reloj reloj = new Reloj();
     final Context contexto;
 
@@ -79,6 +83,17 @@ final class Control {
     boolean sinShorts;
     int modoCanales;
     Set<String> canales, vistos;
+
+    /** Lo que suena en la app visible; solo se llena si las capturas están activas. */
+    String titulo = "", canal = "";
+
+    Bitmap caratula;
+
+    /** La app visible está reproduciendo algo. */
+    boolean suena;
+
+    /** Ya se avisó en este encendido que se guardan capturas. */
+    boolean avisoCapturas;
 
     private int pasos;
     String app = "", appAviso = "";
@@ -116,6 +131,9 @@ final class Control {
         datos.cargar(reglas);
         cargarContenido();
         enlace = new Enlace(c, this);
+        historial = new Historial(new File(c.getFilesDir(), "historial"));
+        capturas = new Capturas(this);
+        mando = new Mando(this);
         long t = ahora();
         reglas.motor.reanudar(t, SystemClock.elapsedRealtime());
         intentos.fallos = datos.prefs.getInt("fallosPin", 0);
@@ -144,6 +162,11 @@ final class Control {
                             bloquearEncendido();
                         }
                         if (apaga || prende) vioApagado = apaga;
+                        if (apaga) {
+                            historial.cortar();
+                            historial.guardar();
+                        }
+                        if (prende) avisoCapturas = false;
                         if (prende && bloqueo.intro != null) bloqueo.intro.invalidate();
                         if (prende || Intent.ACTION_DREAMING_STOPPED.equals(i.getAction())) {
                             bloqueo.despertar();
@@ -155,6 +178,7 @@ final class Control {
         long latido = datos.prefs.getLong("latido", -1), e = SystemClock.elapsedRealtime();
         if (Build.VERSION.SDK_INT >= 24) arranque();
         if (Reglas.trasCorte(alEncender(), latido, e)) bloquearEncendido();
+        mando.revisar();
     }
 
     /** La app se inició por el repaso o por la red, no por el aviso de encendido del TV. */
@@ -301,7 +325,7 @@ final class Control {
         int v = reglas.vigente(ahora());
         if (v != Reglas.LIBRE) {
             pendiente = true;
-            Registro.nota("encendido: sigue el bloqueo en curso, " + MOTIVOS[v]);
+            Registro.nota("encendido: sigue el bloqueo en curso, " + Reglas.MOTIVOS[v]);
             return;
         }
         pendiente = false;
@@ -390,10 +414,48 @@ final class Control {
         }
         if (pasos % 10 == 0) guardar();
         if (pasos % 60 == 0) enlace.enviar(app, tipo);
+        if (pasos % 30 == 0) mando.revisar();
+        anotarHistorial(t, activo);
+    }
+
+    private void anotarHistorial(long t, boolean activo) {
+        if (!activo || app.length() == 0 || app.equals(contexto.getPackageName())) {
+            historial.cortar();
+        } else if (tipo == Reglas.LIBRE) {
+            historial.anotar(reglas.dia, t, Historial.USO, app, titulo, canal);
+        } else {
+            historial.anotar(reglas.dia, t, Historial.BLOQUEO, Reglas.MOTIVOS[tipo], null, null);
+        }
+    }
+
+    /** Un adulto bloquea el TV hasta que se ponga el PIN o se quite desde el control web. */
+    void bloquear() {
+        reglas.unaMas = 0;
+        reglas.manual = true;
+        finAjustes();
+        sinEncendido();
+        guardar();
+    }
+
+    /** Tiempo extra para el bloqueo de ahora; ms menor que cero lo quita. */
+    void conceder(int cual, long ms) {
+        reglas.extra(cual, app, ms, ahora());
+        enlace.evento("extra", Reglas.MOTIVOS[cual], (int) (ms < 0 ? -1 : ms / Reglas.MIN));
+        sinEncendido();
+        guardar();
+        // Fuera del despacho de la tecla, para no retirar la vista que la procesa.
+        principal.post(
+                new Runnable() {
+                    @Override
+                    public void run() {
+                        bloqueo.quitarCapa();
+                    }
+                });
     }
 
     /** todo: el bloqueo cubre el TV entero, no una sola app. */
     private void pasoBloqueado(Anfitrion a, boolean todo) {
+        suena = false;
         avisos.quitarBanner();
         avisos.quitarCronometro();
         if (bloqueo.capa != null && (bloqueo.dueno != a || bloqueo.tipoCapa != tipo)) {
@@ -412,7 +474,7 @@ final class Control {
             bloqueo.mostrarCapa(a);
             guardar();
             // Volver de los ajustes no es un bloqueo nuevo.
-            if (!vioAjustes) enlace.evento("bloqueo", MOTIVOS[tipo], 0);
+            if (!vioAjustes) enlace.evento("bloqueo", Reglas.MOTIVOS[tipo], 0);
             vioAjustes = false;
             enlace.enviar(app, tipo);
         }
@@ -433,12 +495,19 @@ final class Control {
         if (bloqueo.capa != null) {
             bloqueo.quitarCapa();
             guardar();
-            enlace.evento("libre", MOTIVOS[bloqueo.tipoCapa], 0);
+            enlace.evento("libre", Reglas.MOTIVOS[bloqueo.tipoCapa], 0);
             enlace.enviar(app, tipo);
         }
         if (activo) avisar(a, t, yt);
         avisos.cronometro(a, reglas.queda(t, app, yt), yt, activo);
         medios(a, yt);
+        if (suena && capturas.activas()) {
+            if (!avisoCapturas) {
+                avisoCapturas = true;
+                avisos.mostrarBanner(a, t(R.string.w_aviso));
+            }
+            capturas.mirar(titulo, caratula);
+        }
     }
 
     void abrirAjustes() {
@@ -510,6 +579,10 @@ final class Control {
 
     /** Cuenta pausas y aplica las reglas de Shorts y canales. Necesita acceso a notificaciones. */
     private void medios(Anfitrion a, boolean yt) {
+        titulo = "";
+        canal = "";
+        caratula = null;
+        suena = false;
         if (!Permisos.avisos(contexto)) return;
         List<MediaController> l;
         try {
@@ -528,16 +601,38 @@ final class Control {
                 Integer k = reglas.pausas.get(p);
                 reglas.pausas.put(p, k == null ? 1 : k + 1);
             }
+            if (p.equals(app)) leerContenido(c, e);
             if (yt && esYoutube(p) && e == PlaybackState.STATE_PLAYING) revisar(a, c);
         }
+    }
+
+    /** Título, canal y carátula, solo si un adulto pidió guardarlos. */
+    private void leerContenido(MediaController c, int e) {
+        if (!capturas.activas()) return;
+        MediaMetadata m = c.getMetadata();
+        if (m == null || (e != PlaybackState.STATE_PLAYING && e != PlaybackState.STATE_PAUSED))
+            return;
+        String s = m.getString(MediaMetadata.METADATA_KEY_TITLE), q = canal(m);
+        if (s == null) s = m.getString(MediaMetadata.METADATA_KEY_DISPLAY_TITLE);
+        titulo = s == null ? "" : s.trim();
+        canal = q == null ? "" : q.trim();
+        caratula = m.getBitmap(MediaMetadata.METADATA_KEY_ART);
+        if (caratula == null) caratula = m.getBitmap(MediaMetadata.METADATA_KEY_ALBUM_ART);
+        if (caratula == null) caratula = m.getBitmap(MediaMetadata.METADATA_KEY_DISPLAY_ICON);
+        suena = e == PlaybackState.STATE_PLAYING;
+    }
+
+    private static String canal(MediaMetadata m) {
+        String c = m.getString(MediaMetadata.METADATA_KEY_ARTIST);
+        if (c == null) c = m.getString(MediaMetadata.METADATA_KEY_ALBUM_ARTIST);
+        if (c == null) c = m.getString(MediaMetadata.METADATA_KEY_DISPLAY_SUBTITLE);
+        return c;
     }
 
     private void revisar(Anfitrion a, MediaController c) {
         MediaMetadata m = c.getMetadata();
         if (m == null) return;
-        String canal = m.getString(MediaMetadata.METADATA_KEY_ARTIST);
-        if (canal == null) canal = m.getString(MediaMetadata.METADATA_KEY_ALBUM_ARTIST);
-        if (canal == null) canal = m.getString(MediaMetadata.METADATA_KEY_DISPLAY_SUBTITLE);
+        String canal = canal(m);
         if (canal != null
                 && canal.trim().length() > 0
                 && vistos.size() < 300
@@ -645,6 +740,44 @@ final class Control {
 
     String t(int id, Object... v) {
         return Idioma.t(contexto, id, v);
+    }
+
+    /** Etiqueta -> paquete, en orden alfabético. */
+    TreeMap<String, String> instaladas() {
+        TreeMap<String, String> m = new TreeMap<String, String>();
+        List<String> ps = new ArrayList<String>(reglas.limites.keySet());
+        for (String c :
+                new String[] {Intent.CATEGORY_LEANBACK_LAUNCHER, Intent.CATEGORY_LAUNCHER}) {
+            for (ResolveInfo i :
+                    contexto.getPackageManager()
+                            .queryIntentActivities(
+                                    new Intent(Intent.ACTION_MAIN).addCategory(c), 0)) {
+                ps.add(i.activityInfo.packageName);
+            }
+        }
+        for (String p :
+                new String[] {
+                    "com.android.tv.settings",
+                    "com.android.settings",
+                    "com.droidlogic.tv.settings",
+                    "com.xiaomi.mitv.settings",
+                    "com.amazon.tv.settings",
+                    "com.amazon.tv.settings.v2"
+                }) {
+            try {
+                contexto.getPackageManager().getApplicationInfo(p, 0);
+                ps.add(p);
+            } catch (PackageManager.NameNotFoundException e) {
+                /* no está */
+            }
+        }
+        for (String p : ps) reconocer(p);
+        for (String p : ps) {
+            if (!p.equals(contexto.getPackageName())) {
+                m.put(nombre(p).toLowerCase(Locale.ROOT) + " " + p, p);
+            }
+        }
+        return m;
     }
 
     String nombre(String p) {

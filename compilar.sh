@@ -29,6 +29,10 @@ python3 test/idiomas.py
 mkdir -p build/adb
 javac -nowarn -encoding UTF-8 -d build/adb src/pe/homelab/tvtimer/{Adb,Ayudante}.java test/adb/PruebaAdb.java
 python3 test/adb/prueba_adb.py
+mkdir -p build/web
+javac -nowarn -encoding UTF-8 -cp "$JSON" -d build/web src/pe/homelab/tvtimer/{Motor,Reglas,Equipo,Intentos,Registro,Acceso,Web,Historial,Ordenes,Mandos}.java test/web/*.java
+java -cp "build/web:$JSON" pe.homelab.tvtimer.PruebaWeb
+python3 test/web/prueba_web.py "build/web:$JSON"
 mkdir -p build/g
 javac -nowarn -encoding UTF-8 -cp "$JSON" -d build/g test/grafico/android/graphics/*.java src/pe/homelab/tvtimer/{Dibujo,Lottie}.java test/grafico/Previa.java
 java -Djava.awt.headless=true -cp "build/g:$JSON" pe.homelab.tvtimer.Previa res/raw

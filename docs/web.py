@@ -1,0 +1,49 @@
+"""Capturas del control web para los README, con el servidor de la app y un TV simulado (test/web/Demo.java).
+Antes: ./compilar.sh. Necesita: pip install playwright pillow; playwright install chromium"""
+import pathlib, shutil, subprocess, tempfile
+from PIL import Image, ImageDraw
+from playwright.sync_api import sync_playwright
+
+RAIZ = pathlib.Path(__file__).resolve().parents[1]
+SALIDA, CP = RAIZ / "docs/img", "build/web:/usr/share/java/json-android.jar"
+
+
+def juntar(rutas, destino, margen=36):
+    fotos = [Image.open(r).convert("RGB") for r in rutas]
+    lienzo = Image.new("RGB", (sum(f.width for f in fotos) + margen * (len(fotos) + 1), fotos[0].height + 2 * margen), "#C9D8E4")
+    x = margen
+    for f in fotos:
+        m = Image.new("L", (f.width * 2, f.height * 2)); ImageDraw.Draw(m).rounded_rectangle((0, 0, m.width - 1, m.height - 1), 56, 255)
+        lienzo.paste(f, (x, margen), m.resize(f.size, Image.LANCZOS)); x += f.width + margen
+    lienzo.save(destino)
+
+
+for idioma, sufijo in (("es-PE", "es"), ("en-US", "en"), ("pt-BR", "pt-BR")):
+    dir_ = pathlib.Path(tempfile.mkdtemp())
+    demo = subprocess.Popen(["java", "-Djava.awt.headless=true", "-cp", CP, "pe.homelab.tvtimer.Demo", str(dir_ / "h"), "0", "lleno", "fijo"],
+                            stdin=subprocess.PIPE, stdout=subprocess.PIPE, stderr=subprocess.DEVNULL, text=True, cwd=RAIZ)
+    puerto, codigo = demo.stdout.readline().split()
+    url = f"http://127.0.0.1:{puerto}/"
+
+    def manda(x):
+        demo.stdin.write(x + "\n"); demo.stdin.flush(); demo.stdout.readline()
+
+    with sync_playwright() as p:
+        n = p.chromium.launch()
+        c = n.new_context(viewport={"width": 390, "height": 820}, device_scale_factor=1.25, locale=idioma, color_scheme="light")
+        g = c.new_page()
+        g.goto(url + "#" + codigo)
+        for i in g.locator("input[type=password]").all(): i.fill("clave-de-ejemplo")
+        g.locator("button[type=submit]").click(); g.wait_for_selector(".tele"); g.wait_for_timeout(500)
+        g.screenshot(path=dir_ / "1.png")
+        manda("ciclo"); g.reload(); g.wait_for_selector(".tele"); g.wait_for_timeout(400); g.screenshot(path=dir_ / "2.png"); manda("libre")
+        for i, k in ((3, "historial"), (4, "reglas")):
+            g.locator(f"nav button[data-k={k}]").click(); g.wait_for_timeout(700)
+            if k == "historial": g.locator(".dias button").first.click(); g.wait_for_timeout(700)
+            g.screenshot(path=dir_ / f"{i}.png")
+        juntar([dir_ / f"{i}.png" for i in (1, 2, 3, 4)], SALIDA / sufijo / "web-celular.png")
+        q = n.new_context(viewport={"width": 1280, "height": 800}, locale=idioma, color_scheme="dark", storage_state=c.storage_state()).new_page()
+        q.goto(url + "#estadisticas"); q.wait_for_selector(".elige"); q.locator(".elige button").nth(1).click(); q.wait_for_timeout(600)
+        q.locator(".grafico g[tabindex]").nth(20).hover(); q.screenshot(path=SALIDA / sufijo / "web-pc.png")
+        n.close()
+    demo.kill(); shutil.rmtree(dir_)

@@ -586,8 +586,7 @@ final class PantallaGuia extends Pantalla {
                     });
             libres--;
         }
-        for (final String p :
-                new LinkedHashSet<String>(act.pantallaTiempos.instaladas().values())) {
+        for (final String p : new LinkedHashSet<String>(control.instaladas().values())) {
             if (libres == 0) break;
             // YouTube y las que comparten su límite ya están al inicio; los ajustes del TV se
             // tratan aparte.

@@ -1,0 +1,141 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
+// Copyright (C) 2026 Samuel Dedios
+package pe.homelab.tvtimer;
+
+import java.io.File;
+import java.net.InetAddress;
+import java.nio.file.Files;
+import java.util.Arrays;
+import java.util.List;
+
+/** Historial y órdenes del control web, sin red. */
+final class PruebaWeb {
+    static int n;
+
+    static void ok(boolean x, String s) {
+        if (!x) throw new AssertionError("FALLA " + s);
+        n++;
+        System.out.println("OK  " + s);
+    }
+
+    static String error(Demo d, String o) {
+        try {
+            d.ordenes.aplicar(o);
+            return null;
+        } catch (Ordenes.Mal e) {
+            return e.getMessage();
+        }
+    }
+
+    public static void main(String[] a) throws Exception {
+        File c = Files.createTempDirectory("tv").toFile();
+        historial(new File(c, "h"));
+        ordenes(new File(c, "o"));
+        ok(
+                Web.deCasa(InetAddress.getByName("192.168.1.5"))
+                        && Web.deCasa(InetAddress.getByName("10.0.0.9"))
+                        && !Web.deCasa(InetAddress.getByName("8.8.8.8"))
+                        && !Web.deCasa(InetAddress.getByName("172.32.0.1")),
+                "solo la red de casa");
+        System.out.println(n + " pruebas del control web correctas");
+    }
+
+    static void historial(File c) {
+        Historial h = new Historial(c);
+        long t = 1000000000000L;
+        for (int i = 0; i < 100; i++) h.anotar(5, t += 1000, 'u', "a", "uno", null);
+        h.foto("77");
+        for (int i = 0; i < 3; i++) h.anotar(5, t += 1000, 'u', "b", null, null);
+        for (int i = 0; i < 50; i++) h.anotar(5, t += 1000, 'u', "a", "dos\tcon\nraros", "canal");
+        List<Historial.Tramo> l = h.dia(5);
+        ok(
+                l.size() == 2 && l.get(0).dura() == 99000,
+                "historial: junta lo seguido y descarta lo breve");
+        ok(l.get(1).titulo.equals("dos con raros"), "historial: un titulo no rompe el archivo");
+        h.anotar(5, t += 120000, 'u', "a", "dos con raros", "canal");
+        h.anotar(5, t += 10000, 'u', "a", "dos con raros", "canal");
+        ok(h.dia(5).size() == 3, "historial: un apagado corta el tramo");
+        h.guardar();
+        List<Historial.Tramo> r = new Historial(c).dia(5);
+        ok(
+                r.size() == 3
+                        && r.get(0).fotos.equals(Arrays.asList("77"))
+                        && r.get(1).canal.equals("canal"),
+                "historial: se conserva al reiniciar");
+        h.anotar(5 + Historial.DIAS - 1, t, 'u', "a", null, null);
+        ok(h.dia(5).size() == 3, "historial: el dia 31 sigue");
+        h.anotar(5 + Historial.DIAS, t, 'u', "a", null, null);
+        ok(h.dia(5).isEmpty(), "historial: el dia 32 se borra");
+        long[] horas = new long[24];
+        Historial.Tramo x = new Historial.Tramo();
+        x.desde = 10 * Reglas.HORA + 50 * Reglas.MIN;
+        x.hasta = 12 * Reglas.HORA + 5 * Reglas.MIN;
+        Historial.porHora(Arrays.asList(x), -5 * Reglas.HORA, horas);
+        ok(
+                horas[5] == 10 * Reglas.MIN
+                        && horas[6] == Reglas.HORA
+                        && horas[7] == 5 * Reglas.MIN,
+                "historial: reparte entre las horas, en la zona del TV");
+        h.borrar();
+        ok(c.list().length == 0, "historial: borrar no deja archivos");
+    }
+
+    static void ordenes(File c) {
+        Demo d = new Demo(c, 1798497600000L + 22 * Reglas.HORA);
+        Reglas r = d.reglas;
+        ok(error(d, "{\"que\":\"bloquear\"}") == null && r.manual, "orden: bloquear");
+        ok(
+                "bloqueado".equals(error(d, "{\"que\":\"unaMas\",\"min\":30}")),
+                "orden: un programa mas exige estar libre");
+        ok(
+                error(d, "{\"que\":\"conceder\",\"min\":-1}") == null && !r.manual,
+                "orden: quitar el bloqueo");
+        ok("libre".equals(error(d, "{\"que\":\"conceder\",\"min\":15}")), "orden: nada que quitar");
+        r.motor.bloquear(Reglas.HORA);
+        ok(
+                error(d, "{\"que\":\"conceder\",\"min\":15}") == null
+                        && r.motor.restante == 0
+                        && r.motor.limite - r.motor.usado == 15 * Reglas.MIN,
+                "orden: 15 minutos en el descanso");
+        ok(
+                error(d, "{\"que\":\"unaMas\",\"min\":30}") == null && r.unaMas == 30 * Reglas.MIN,
+                "orden: un programa mas");
+        r.unaMas = 0;
+        ok(
+                error(d, "{\"que\":\"ajustes\",\"tv\":[60,60,60,60,60,90,-1],\"sesion\":20}")
+                                == null
+                        && r.tv[5] == 90
+                        && r.motor.limite == 20 * Reglas.MIN,
+                "orden: ajustes");
+        for (String m :
+                new String[] {
+                    "{\"que\":\"ajustes\",\"sesion\":45,\"tv\":[1,2,3]}",
+                    "{\"que\":\"ajustes\",\"sesion\":45,\"tv\":[60,60,60,60,60,60,1441]}",
+                    "{\"que\":\"ajustes\",\"sesion\":45,\"duerme\":[420,1200],\"despierta\":[420,480]}",
+                    "{\"que\":\"ajustes\",\"sesion\":45,\"app\":\"../x\",\"limite\":null}",
+                    "{\"que\":\"ajustes\",\"sesion\":\"45\"}",
+                    "{\"que\":\"ajustes\",\"sesion\":45.5}",
+                    "{\"que\":\"ajustes\",\"sesion\":0}",
+                    "{\"que\":\"otra\"}",
+                    "[]",
+                    ""
+                }) {
+            if (error(d, m) == null) throw new AssertionError("FALLA acepta " + m);
+        }
+        ok(
+                r.motor.limite == 20 * Reglas.MIN && r.tv[0] == 60,
+                "orden: un valor malo no cambia nada");
+        error(d, "{\"que\":\"ajustes\",\"app\":\"a.b\",\"limite\":[0,0,0,0,0,0,0]}");
+        boolean puesto = r.limites.containsKey("a.b");
+        error(d, "{\"que\":\"ajustes\",\"app\":\"a.b\",\"limite\":null}");
+        ok(puesto && !r.limites.containsKey("a.b"), "orden: poner y quitar el limite de una app");
+        d.sinPermisos = true;
+        ok(
+                "sin_permisos".equals(error(d, "{\"que\":\"bloquear\"}")),
+                "orden: avisa si faltan permisos");
+        d.completa = false;
+        ok(
+                "completa".equals(error(d, "{\"que\":\"ajustes\",\"capturas\":true}")),
+                "orden: capturas solo en la completa");
+    }
+}
