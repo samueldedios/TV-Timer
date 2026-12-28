@@ -8,7 +8,7 @@
 
 Tú pones la regla una vez y el TV la cumple: avisa antes de terminar, muestra una pantalla de "Vuelve en 2 horas" y solo se desbloquea con tu PIN. Para Android TV y Google TV. Sin cuenta y sin anuncios. Los datos se quedan en el TV, salvo que actives el envío a tu propio servidor.
 
-> Versión 3.14, en pruebas. Las reglas de tiempo tienen pruebas automáticas; aún no se ha validado en un TV real.
+> Versión 3.15, en pruebas. Las reglas de tiempo tienen pruebas automáticas; aún no se ha validado en un TV real.
 
 ## Pantallas para niños
 
@@ -66,7 +66,7 @@ Tú pones la regla una vez y el TV la cumple: avisa antes de terminar, muestra u
 
 ## Descargar
 
-| | [Directa](https://github.com/samueldedios/TV-Timer/raw/main/apk/TV-Timer-3.14-directa.apk) | [Completa](https://github.com/samueldedios/TV-Timer/raw/main/apk/TV-Timer-3.14.apk) |
+| | [Directa](https://github.com/samueldedios/TV-Timer/raw/main/apk/TV-Timer-3.15-directa.apk) | [Completa](https://github.com/samueldedios/TV-Timer/raw/main/apk/TV-Timer-3.15.apk) |
 |---|---|---|
 | Instalación | En el TV, sin PC | Con una PC y `adb` |
 | Límites, dormir, sesiones, PIN y tiempo extra | Sí | Sí |
@@ -85,7 +85,7 @@ La app se llamaba Pausa TV. Desde la 3.0 tiene otro identificador y otra firma, 
 
 ## Instalar la edición directa
 
-1. En el TV, abre `TV-Timer-3.14-directa.apk` con un administrador de archivos.
+1. En el TV, abre `TV-Timer-3.15-directa.apk` con un administrador de archivos.
 2. Abre TV Timer, crea el PIN y entra a **Permisos y PIN**.
 3. Activa **Mostrar sobre otras apps** y **Acceso a uso**. Activa también **Seguir activa en segundo plano** si tu TV lo permite. En Android 15 o posterior, si salen bloqueados, abre Ajustes > Apps > TV Timer y elige **Permitir ajustes restringidos**; si el TV no ofrece esa opción, usa `configurar-tv`. El menú debe decir "Protección activa".
    O deja que la app lo haga: **Dar permisos con un botón** da los tres y los comprueba.
@@ -172,6 +172,16 @@ La revisión independiente de la app está en [docs/REVISION.md](docs/REVISION.m
 
 `./compilar.sh` en Ubuntu ejecuta las pruebas y genera `TV-Timer.apk`. La primera vez crea `clave.jks`. Guárdala: sin ella no se puede actualizar una app instalada. No se sube al repositorio.
 
-## Licencias
+## Acerca de
+
+Desarrollado por **Samuel Dedios**, ingeniero de sistemas e informática, en Lima, Perú.
+
+> Con amor desde Perú para mis amados hijos Elias y Débora
+
+**Tecnologías:** Java y Android SDK sin bibliotecas externas, animaciones Lottie con reproductor propio, y un servidor opcional en Python con FastAPI, SQLite, Prometheus y Docker.
+
+## Licencia
+
+Copyright © 2026 Samuel Dedios. TV Timer es software libre, con la [GNU General Public License](LICENSE) versión 3 o posterior. Puedes usarlo, estudiarlo, compartirlo y modificarlo; si distribuyes una versión modificada, usa la misma licencia y entrega el código. Se ofrece sin garantía.
 
 La letra Nunito se incluye con la [SIL Open Font License](licencias/Nunito-OFL.txt).

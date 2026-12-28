@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
+// Copyright (C) 2026 Samuel Dedios
 package pe.homelab.tvtimer;
 
 /** Límite de intentos, común al PIN y a la operación, en los ajustes y en el bloqueo: tres errores, cinco minutos. */

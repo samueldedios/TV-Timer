@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
+// Copyright (C) 2026 Samuel Dedios
 package pe.homelab.tvtimer;
 
 /** Ingreso de un número de 4 cifras, o de 2 en las operaciones, con las flechas o con los números del control. */

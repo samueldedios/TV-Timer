@@ -1,3 +1,5 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
+# Copyright (C) 2026 Samuel Dedios
 """API de mediciones de TV Timer. Los TV escriben con firma HMAC; los paneles leen con un token."""
 import datetime as dt
 import hashlib

@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
+// Copyright (C) 2026 Samuel Dedios
 package pe.homelab.tvtimer;
 
 import android.app.Activity;
@@ -376,6 +378,11 @@ public class MainActivity extends Activity {
         ficha(v, R.drawable.i_tema, t(R.string.tema), t(new int[]{R.string.tema_hora, R.string.tema_claro, R.string.tema_oscuro}[control.tema()]), new Al() { void pulsar() { temas(); } });
         ficha(v, R.drawable.i_servidor, t(R.string.f_servidor), siNo(control.enlace.activo()), new Al() { void pulsar() { servidor(); } });
         while (renglon.getChildCount() < 3) renglon.addView(new View(this), hueco());
+        // Las 12 tarjetas llenan la pantalla: esta va abajo, en el panel izquierdo.
+        lado.addView(new View(this), new LinearLayout.LayoutParams(1, 0, 1));
+        Ui.Fila ac = new Ui.Fila(this, t(R.string.ac_titulo));
+        ac.setOnClickListener(new Al() { void pulsar() { acerca(); } });
+        lado.addView(ac.valor(control.version()), new LinearLayout.LayoutParams(-1, -2));
     }
 
     private LinearLayout renglon;
@@ -758,6 +765,52 @@ public class MainActivity extends Activity {
         TextView d = nota(v, control.diagnostico(), Ui.SUAVE);
         d.setTextSize(14);
         d.setTypeface(android.graphics.Typeface.MONOSPACE);
+    }
+
+    // ---- Acerca de ----
+
+    private final Runnable alAcerca = new Runnable() { @Override public void run() { acerca(); } };
+
+    private void acerca() {
+        LinearLayout v = base("acerca", t(R.string.ac_titulo), t(R.string.lema) + "\n\n" + t(R.string.ac_version, control.version()), alMenu);
+        android.widget.ImageView logo = new android.widget.ImageView(this);
+        logo.setImageResource(R.mipmap.icono);
+        LinearLayout.LayoutParams p = new LinearLayout.LayoutParams(dp(112), dp(112));
+        p.topMargin = dp(24);
+        lado.addView(logo, p);
+        LinearLayout n = new LinearLayout(this);
+        n.setGravity(Gravity.CENTER_VERTICAL);
+        n.setPadding(dp(20), dp(14), dp(20), dp(14));
+        n.setBackground(Ui.caja(this, Ui.TARJETA, 14));
+        TextView c = Ui.texto(this, "\u2665", 40, 0xFFE5484D, false);
+        c.setPadding(0, 0, dp(18), dp(4));
+        n.addView(c);
+        TextView nota = Ui.texto(this, t(R.string.ac_nota), 21, Ui.TEXTO, false);
+        nota.setTypeface(Ui.redonda(this));
+        nota.setLineSpacing(dp(3), 1);
+        n.addView(nota, new LinearLayout.LayoutParams(0, -2, 1));
+        LinearLayout.LayoutParams q = new LinearLayout.LayoutParams(-1, -2);
+        q.bottomMargin = dp(14);
+        v.addView(n, q);
+        fila(v, t(R.string.ac_novedades), new Al() { void pulsar() { novedades(); } }).valor(control.version());
+        fila(v, t(R.string.ac_dev), new Al() { void pulsar() { hoja("desarrollador", R.string.ac_dev, R.string.ac_dev_d); } }).valor(t(R.string.ac_autor));
+        fila(v, t(R.string.ac_tec), new Al() { void pulsar() { hoja("tecnologias", R.string.ac_tec, R.string.ac_tec_d); } });
+        fila(v, t(R.string.ac_lic), new Al() { void pulsar() { hoja("licencia", R.string.ac_lic, R.string.ac_lic_d); } }).valor("GPL-3.0");
+    }
+
+    private void hoja(String id, int nombre, int texto) {
+        LinearLayout v = base(id, t(nombre), t(R.string.ac_version, control.version()), alAcerca);
+        nota(v, t(texto), Ui.TEXTO).setTextSize(18);
+    }
+
+    /** Cada elemento es "versión|cambios". El primero debe ser la versión instalada; lo comprueba test/idiomas.py. */
+    private void novedades() {
+        LinearLayout v = base("novedades", t(R.string.ac_novedades), t(R.string.ac_todas), alAcerca);
+        for (String s : Idioma.de(this).getStringArray(R.array.ac_cambios)) {
+            int i = s.indexOf('|');
+            seccion(v, "TV Timer " + s.substring(0, i));
+            nota(v, s.substring(i + 1), Ui.TEXTO).setTextSize(17);
+        }
     }
 
     // ---- Asistente de permisos ----
