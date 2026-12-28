@@ -35,6 +35,7 @@ for idioma, sufijo in (("es-PE", "es"), ("en-US", "en"), ("pt-BR", "pt-BR")):
         g.goto(url + "#" + codigo)
         for i in g.locator("input[type=password]").all(): i.fill("clave-de-ejemplo")
         g.locator("button[type=submit]").click(); g.wait_for_selector(".tele"); g.wait_for_timeout(500)
+        g.locator(".vidrio .boton").click(); g.wait_for_selector(".directo"); g.wait_for_timeout(4500)
         g.screenshot(path=dir_ / "1.png")
         manda("ciclo"); g.reload(); g.wait_for_selector(".tele"); g.wait_for_timeout(400); g.screenshot(path=dir_ / "2.png"); manda("libre")
         for i, k in ((3, "historial"), (4, "reglas")):

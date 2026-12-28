@@ -35,6 +35,9 @@ final class Demo implements Web.Fuente, Ordenes.Aparato {
     final Map<String, String> nombres = new LinkedHashMap<String, String>();
     final Map<String, String> guardado = new HashMap<String, String>();
     boolean capturas = true, shorts, enUso = true, completa = true, sinPermisos;
+    String vivo = "no";
+    boolean negro;
+    int cuadros;
     String app = YT, ultima = "";
     final long inicio;
 
@@ -136,6 +139,8 @@ final class Demo implements Web.Fuente, Ordenes.Aparato {
             if (l.equals("codigo")) System.out.println(x.nuevoCodigo(d.reloj()));
             if (l.equals("directa")) d.completa = d.capturas = false;
             if (l.equals("apagado")) d.enUso = false;
+            if (l.equals("aceptar")) d.vivo = "si";
+            if (l.equals("negro")) d.negro = true;
             if (l.equals("ciclo")) d.reglas.motor.bloquear(83 * Reglas.MIN);
             if (l.equals("libre")) d.reglas.motor.liberar();
             if (!l.equals("codigo")) System.out.println("ok");
@@ -165,6 +170,16 @@ final class Demo implements Web.Fuente, Ordenes.Aparato {
 
                     public byte[] icono(String p) throws IOException {
                         return dibujo(p);
+                    }
+
+                    public Web.Respuesta pantalla() {
+                        if (!vivo.equals("si")) return Web.Respuesta.error(409, "vivo_" + vivo);
+                        if (negro) return Web.Respuesta.error(409, "vivo_negro");
+                        try {
+                            return new Web.Respuesta(200, "image/jpeg", escena(++cuadros / 3));
+                        } catch (IOException e) {
+                            return Web.Respuesta.error(503, "vivo_espera");
+                        }
                     }
                 });
     }
@@ -210,12 +225,24 @@ final class Demo implements Web.Fuente, Ordenes.Aparato {
         return capturas;
     }
 
+    public String vivo() {
+        return vivo;
+    }
+
+    public void ponerVivo(boolean x) {
+        vivo = !x ? "no" : completa ? "si" : "permiso";
+    }
+
+    public boolean puedeCapturas() {
+        return completa || vivo.equals("si");
+    }
+
     public boolean sinShorts() {
         return shorts;
     }
 
     public String version() {
-        return "3.25";
+        return "3.26";
     }
 
     public String[] contenido() {

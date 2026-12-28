@@ -284,7 +284,9 @@ final class Web {
         c.append("Content-Type: ").append(r.tipo).append("\r\n");
         c.append("Content-Length: ").append(r.datos.length).append("\r\n");
         c.append("Content-Security-Policy: default-src 'none'; script-src 'self'; style-src")
-                .append(" 'self'; img-src 'self'; font-src 'self'; connect-src 'self'; form-action")
+                .append(
+                        " 'self'; img-src 'self' blob:; font-src 'self'; connect-src 'self';"
+                                + " form-action")
                 .append(" 'none'; base-uri 'none'; frame-ancestors 'none'\r\n");
         c.append("X-Content-Type-Options: nosniff\r\nX-Frame-Options: DENY\r\n");
         c.append("Referrer-Policy: no-referrer\r\nCross-Origin-Resource-Policy: same-origin\r\n");

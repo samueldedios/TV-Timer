@@ -153,6 +153,8 @@ public class MainActivity extends Activity {
             }
         } else if (vuelve && pantallaPermisos.pedido > 0) {
             pantallaPermisos.activarInicio();
+        } else if (vuelve && clave.equals("web")) {
+            pantallaWeb.web();
         } else if (vuelve) {
             trasPermiso();
         } else if (control.datos.hayPin()) {
@@ -160,6 +162,12 @@ public class MainActivity extends Activity {
         } else {
             pantallaGuia.bienvenida();
         }
+    }
+
+    @Override
+    protected void onResume() {
+        super.onResume();
+        if (modo == DENTRO && clave.equals("web")) pantallaWeb.alVolver();
     }
 
     @Override

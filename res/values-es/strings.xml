@@ -396,6 +396,7 @@
         <item>Con casco y rodilleras, ¡a patinar!</item>
     </string-array>
     <string-array name="ac_cambios">
+        <item>3.26|La pantalla del TV en vivo en el control web, también en la edición directa.</item>
         <item>3.25|Control web desde el celular: bloquear, dar tiempo, estadísticas e historial de un mes.</item>
         <item>3.24|Código reordenado y con guías para otros programadores. No cambia el uso.</item>
         <item>3.23|Engranaje en la pantalla de bloqueo para entrar a los ajustes con el PIN.</item>
@@ -426,10 +427,18 @@
     <string name="w_cerrar_sub">Los equipos que entraron tendrán que poner la contraseña.</string>
     <string name="w_capturas">Guardar títulos y capturas</string>
     <string name="w_capturas_sub">Miniaturas de los videos, 31 días, solo en este TV. Se avisa a quien lo ve.</string>
-    <string name="w_directa">El historial guarda apps y tiempos. Los títulos y las capturas necesitan la edición completa.</string>
+    <string name="w_directa">Los títulos de los videos y bloquear Shorts necesitan la edición completa.</string>
     <string name="w_servidor_sub">Avanzado: envía mediciones a Prometheus o Home Assistant.</string>
     <string name="w_sinred">Conecta el TV a tu red para usar el control web.</string>
     <string name="w_ocupado">Otra app usa el puerto 8787. Se reintentará solo.</string>
     <string name="w_el_codigo">Código: %1$s</string>
     <string name="w_aviso">Este TV guarda títulos y capturas para los padres</string>
+    <string name="v_titulo">Ver la pantalla en vivo</string>
+    <string name="v_sub">Desde la web se ve lo que hay en el TV. No se guarda. Se avisa a quien lo ve.</string>
+    <string name="v_permitir">Permitir en este TV</string>
+    <string name="v_permitir_sub">Falta aceptar el aviso de Android. Lo pide en cada encendido.</string>
+    <string name="v_siempre">No volver a preguntar</string>
+    <string name="v_siempre_sub">Dar permisos con un botón también guarda este.</string>
+    <string name="v_aviso">Un adulto está viendo esta pantalla</string>
+    <string name="v_notificacion">Vista en vivo lista para el control web</string>
 </resources>

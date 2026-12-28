@@ -396,6 +396,7 @@
         <item>Helmet and knee pads on, let\'s skate!</item>
     </string-array>
     <string-array name="ac_cambios">
+        <item>3.26|The TV screen live in web control, also in the direct edition.</item>
         <item>3.25|Web control from your phone: lock, give time, statistics and a month of history.</item>
         <item>3.24|Code reorganized, with guides for other developers. Nothing changes in use.</item>
         <item>3.23|Gear on the lock screen to open the settings with the PIN.</item>
@@ -426,10 +427,18 @@
     <string name="w_cerrar_sub">Signed-in devices will need the password again.</string>
     <string name="w_capturas">Save titles and captures</string>
     <string name="w_capturas_sub">Video thumbnails, 31 days, only on this TV. Viewers are told.</string>
-    <string name="w_directa">History keeps apps and times. Titles and captures need the full edition.</string>
+    <string name="w_directa">Video titles and blocking Shorts need the full edition.</string>
     <string name="w_servidor_sub">Advanced: sends metrics to Prometheus or Home Assistant.</string>
     <string name="w_sinred">Connect the TV to your network to use web control.</string>
     <string name="w_ocupado">Another app is using port 8787. It will retry by itself.</string>
     <string name="w_el_codigo">Code: %1$s</string>
     <string name="w_aviso">This TV saves titles and captures for the parents</string>
+    <string name="v_titulo">View the screen live</string>
+    <string name="v_sub">The web page shows what is on the TV. It is not saved. Viewers are told.</string>
+    <string name="v_permitir">Allow on this TV</string>
+    <string name="v_permitir_sub">Android\'s notice still has to be accepted. It asks each time the TV turns on.</string>
+    <string name="v_siempre">Stop asking</string>
+    <string name="v_siempre_sub">Grant permissions with one button also saves this one.</string>
+    <string name="v_aviso">An adult is viewing this screen</string>
+    <string name="v_notificacion">Live view ready for web control</string>
 </resources>

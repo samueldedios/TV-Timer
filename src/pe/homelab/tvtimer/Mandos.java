@@ -13,6 +13,9 @@ final class Mandos {
         byte[] captura(String id) throws IOException;
 
         byte[] icono(String app) throws IOException;
+
+        /** La pantalla de ahora. */
+        Web.Respuesta pantalla() throws InterruptedException;
     }
 
     private Mandos() {}
@@ -26,7 +29,7 @@ final class Mandos {
             Historial h,
             Reglas r,
             Imagenes i)
-            throws JSONException, IOException {
+            throws JSONException, IOException, InterruptedException {
         if (escribe) {
             if (!ruta.equals("orden")) return null;
             try {
@@ -51,6 +54,7 @@ final class Mandos {
             return Web.Respuesta.json(
                     200, o.estadisticas(h, r.dia, Integer.parseInt(d), r.zona).toString());
         }
+        if (ruta.equals("vivo")) return i.pantalla();
         if (ruta.equals("captura")) {
             String id = Web.Peticion.parametro(consulta, "id");
             // Solo cifras: así nadie puede pedir otro archivo de la app.

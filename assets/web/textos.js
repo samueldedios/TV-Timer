@@ -33,7 +33,7 @@ es: {
   limite_hoy: 'límite de hoy', ver_mas: 'Ver todas',
   // Historial
   hoy_dia: 'Hoy, {0}', ayer: 'Ayer, {0}', anterior: 'Día anterior', siguiente: 'Día siguiente', vacio: 'Ese día no se vio TV.', bloqueo: 'Bloqueo', captura: 'Captura de las {0}', cerrar: 'Cerrar',
-  sin_capturas: 'Para ver títulos y capturas, actívalos en Reglas.', directa: 'Los títulos y las capturas necesitan la edición completa de la app.', total_dia: '{0} de TV en el día',
+  sin_capturas: 'Para ver capturas, actívalas en Reglas. Los títulos necesitan la edición completa.', directa: 'Los títulos de los videos y bloquear Shorts necesitan la edición completa de la app.', total_dia: '{0} de TV en el día',
   // Reglas
   r_tv: 'Tiempo de TV por día', r_tv_d: 'Suma todas las apps.', copiar: 'Poner el lunes en todos', guardar: 'Guardar', guardado: 'Guardado en el TV', sin_limite: 'Sin límite', sin: '—', bloqueada: 'Bloqueada',
   r_youtube: 'YouTube por sesiones', r_youtube_d: 'Al terminar la sesión, el TV descansa.', activo: 'Activo', sesion: 'Sesión', descanso: 'Descanso',
@@ -45,6 +45,7 @@ es: {
   // Errores de una orden
   e_libre: 'El TV ya no está bloqueado.', e_bloqueado: 'El TV está bloqueado. Quita antes el bloqueo.', e_sin_permisos: 'Faltan permisos en el TV.', e_valor: 'Ese valor no vale.', e_horas: 'La hora de dormir y la de despertar no pueden ser iguales.',
   e_sin_captura: 'No se puede capturar ahora.', e_sin_apagar: 'Este TV no permite apagar la pantalla.', e_completa: 'Solo en la edición completa.', e_otro: 'No se pudo. Prueba otra vez.',
+  en_vivo: 'En vivo', v_ver: 'Ver en vivo', v_d: 'Muestra en esta página lo que hay en el TV. No se guarda. El TV avisa a quien lo ve.', v_pedido: 'Pedido al TV', v_permiso: 'Falta aceptar en el TV el aviso de Android, con el control remoto.', v_otra: 'Mostrar el aviso otra vez', v_adb: 'Este TV no trae el aviso. En el TV: Control web, No volver a preguntar.', v_negro: 'Este TV no deja copiar este video.', v_cargando: 'Abriendo la vista en vivo…', e_sin_vivo: 'Activa primero Ver en vivo y acéptalo en el TV.',
 },
 en: {
   ahora: 'Now', estadisticas: 'Statistics', historial: 'History', reglas: 'Rules',
@@ -70,7 +71,7 @@ en: {
   tabla: 'View as table', dia: 'Day', tiempo: 'Time', bloqueos: 'Locks', hora: 'Hour', app: 'App', sin_datos: 'No data yet. History starts the day you installed this version.',
   limite_hoy: "today's limit", ver_mas: 'Show all',
   hoy_dia: 'Today, {0}', ayer: 'Yesterday, {0}', anterior: 'Previous day', siguiente: 'Next day', vacio: 'No TV was watched that day.', bloqueo: 'Lock', captura: 'Capture at {0}', cerrar: 'Close',
-  sin_capturas: 'To see titles and captures, turn them on in Rules.', directa: 'Titles and captures need the full edition of the app.', total_dia: '{0} of TV that day',
+  sin_capturas: 'To see captures, turn them on in Rules. Titles need the full edition.', directa: 'Video titles and blocking Shorts need the full edition of the app.', total_dia: '{0} of TV that day',
   r_tv: 'TV time per day', r_tv_d: 'Adds up every app.', copiar: 'Use Monday for every day', guardar: 'Save', guardado: 'Saved on the TV', sin_limite: 'No limit', sin: '—', bloqueada: 'Blocked',
   r_youtube: 'YouTube sessions', r_youtube_d: 'When a session ends, the TV takes a break.', activo: 'On', sesion: 'Session', descanso: 'Break',
   r_dormir: 'Bedtime', semana_noche: 'Sunday to Thursday', finde_noche: 'Friday and Saturday', de: 'From', a: 'Until',
@@ -80,6 +81,7 @@ en: {
   r_sesion: 'This page', salir: 'Sign out', salir_todas: 'Sign out everywhere', cambiar_clave: 'To change the password, open Web control on the TV.',
   e_libre: 'The TV is no longer locked.', e_bloqueado: 'The TV is locked. Unlock it first.', e_sin_permisos: 'Permissions are missing on the TV.', e_valor: 'That value is not valid.', e_horas: 'Bedtime and wake-up time cannot be the same.',
   e_sin_captura: 'Cannot capture right now.', e_sin_apagar: 'This TV does not allow turning the screen off.', e_completa: 'Full edition only.', e_otro: 'That did not work. Try again.',
+  en_vivo: 'Live', v_ver: 'View live', v_d: 'Shows on this page what is on the TV. It is not saved. The TV tells whoever is watching.', v_pedido: 'Asked the TV', v_permiso: "Android's notice still has to be accepted on the TV, with the remote.", v_otra: 'Show the notice again', v_adb: 'This TV does not have the notice. On the TV: Web control, Stop asking.', v_negro: 'This TV does not allow copying this video.', v_cargando: 'Opening the live view…', e_sin_vivo: 'Turn on View live first and accept it on the TV.',
 },
 pt: {
   ahora: 'Agora', estadisticas: 'Estatísticas', historial: 'Histórico', reglas: 'Regras',
@@ -105,7 +107,7 @@ pt: {
   tabla: 'Ver em tabela', dia: 'Dia', tiempo: 'Tempo', bloqueos: 'Bloqueios', hora: 'Hora', app: 'App', sin_datos: 'Ainda não há dados. O histórico começa no dia em que você instalou esta versão.',
   limite_hoy: 'limite de hoje', ver_mas: 'Ver todos',
   hoy_dia: 'Hoje, {0}', ayer: 'Ontem, {0}', anterior: 'Dia anterior', siguiente: 'Dia seguinte', vacio: 'Nesse dia não se assistiu TV.', bloqueo: 'Bloqueio', captura: 'Captura das {0}', cerrar: 'Fechar',
-  sin_capturas: 'Para ver títulos e capturas, ative em Regras.', directa: 'Títulos e capturas precisam da edição completa do app.', total_dia: '{0} de TV no dia',
+  sin_capturas: 'Para ver capturas, ative em Regras. Os títulos precisam da edição completa.', directa: 'Os títulos dos vídeos e bloquear Shorts precisam da edição completa do app.', total_dia: '{0} de TV no dia',
   r_tv: 'Tempo de TV por dia', r_tv_d: 'Soma todos os apps.', copiar: 'Usar a segunda em todos', guardar: 'Salvar', guardado: 'Salvo na TV', sin_limite: 'Sem limite', sin: '—', bloqueada: 'Bloqueado',
   r_youtube: 'YouTube por sessões', r_youtube_d: 'Ao terminar a sessão, a TV descansa.', activo: 'Ativo', sesion: 'Sessão', descanso: 'Pausa',
   r_dormir: 'Hora de dormir', semana_noche: 'Domingo a quinta', finde_noche: 'Sexta e sábado', de: 'De', a: 'Até',
@@ -115,6 +117,7 @@ pt: {
   r_sesion: 'Esta página', salir: 'Sair', salir_todas: 'Sair em todos os aparelhos', cambiar_clave: 'Para trocar a senha, abra o Controle web na TV.',
   e_libre: 'A TV já não está bloqueada.', e_bloqueado: 'A TV está bloqueada. Tire o bloqueio antes.', e_sin_permisos: 'Faltam permissões na TV.', e_valor: 'Esse valor não serve.', e_horas: 'A hora de dormir e a de acordar não podem ser iguais.',
   e_sin_captura: 'Não dá para capturar agora.', e_sin_apagar: 'Esta TV não permite desligar a tela.', e_completa: 'Só na edição completa.', e_otro: 'Não deu certo. Tente de novo.',
+  en_vivo: 'Ao vivo', v_ver: 'Ver ao vivo', v_d: 'Mostra nesta página o que está na TV. Não é guardado. A TV avisa quem assiste.', v_pedido: 'Pedido à TV', v_permiso: 'Falta aceitar na TV o aviso do Android, com o controle remoto.', v_otra: 'Mostrar o aviso de novo', v_adb: 'Esta TV não tem o aviso. Na TV: Controle web, Não perguntar mais.', v_negro: 'Esta TV não deixa copiar este vídeo.', v_cargando: 'Abrindo a visão ao vivo…', e_sin_vivo: 'Ative primeiro Ver ao vivo e aceite na TV.',
 },
 };
 if (typeof module !== 'undefined') module.exports = TEXTOS;

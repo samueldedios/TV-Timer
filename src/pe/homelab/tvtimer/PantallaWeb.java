@@ -2,6 +2,7 @@
 // Copyright (C) 2026 Samuel Dedios
 package pe.homelab.tvtimer;
 
+import android.content.Intent;
 import android.widget.LinearLayout;
 import android.widget.TextView;
 
@@ -61,8 +62,9 @@ final class PantallaWeb extends Pantalla {
                     .sub(t(R.string.w_cerrar_sub))
                     .valor(String.valueOf(n));
         }
+        ponerVivo(v, x);
         final boolean cap = control.datos.prefs.getBoolean("capturas", false);
-        if (Permisos.completa(act)) {
+        if (x.puedeCapturas()) {
             fila(
                             v,
                             t(R.string.w_capturas),
@@ -74,9 +76,8 @@ final class PantallaWeb extends Pantalla {
                             })
                     .sub(t(R.string.w_capturas_sub))
                     .encendido(cap, siNo(cap));
-        } else {
-            nota(v, t(R.string.w_directa), Ui.SUAVE);
         }
+        if (!Permisos.completa(act)) nota(v, t(R.string.w_directa), Ui.SUAVE);
         fila(
                         v,
                         t(R.string.servidor),
@@ -115,5 +116,60 @@ final class PantallaWeb extends Pantalla {
         d.setPadding(0, dp(8), 0, 0);
         act.lado.addView(d);
         act.lado.addView(c);
+    }
+
+    private void permitir() {
+        abrir(new Intent(act, PedirPantalla.class));
+    }
+
+    /** Al volver del aviso de Android: el servicio tarda un instante en quedar listo. */
+    void alVolver() {
+        act.lado.postDelayed(
+                new Runnable() {
+                    @Override
+                    public void run() {
+                        if (act.clave.equals("web") && control.mando.vivo().equals("si")) web();
+                    }
+                },
+                900);
+    }
+
+    private void ponerVivo(LinearLayout v, final Mando x) {
+        final String e = x.vivo();
+        final boolean si = !e.equals("no");
+        fila(
+                        v,
+                        t(R.string.v_titulo),
+                        new AlPulsar() {
+                            void pulsar() {
+                                x.guardarVivo(!si);
+                                web();
+                                if (x.vivo().equals("permiso")) permitir();
+                            }
+                        })
+                .sub(t(R.string.v_sub))
+                .encendido(si, siNo(si));
+        if (e.equals("permiso")) {
+            fila(
+                            v,
+                            t(R.string.v_permitir),
+                            new AlPulsar() {
+                                void pulsar() {
+                                    permitir();
+                                }
+                            })
+                    .sub(t(R.string.v_permitir_sub));
+        }
+        if (si && control.capturas.necesitaEspejo() && !Espejo.siempre(act)) {
+            fila(
+                            v,
+                            t(R.string.v_siempre),
+                            new AlPulsar() {
+                                void pulsar() {
+                                    act.pantallaPermisos.asistente();
+                                }
+                            })
+                    .sub(t(R.string.v_siempre_sub));
+        }
     }
 }

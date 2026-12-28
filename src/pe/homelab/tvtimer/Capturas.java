@@ -7,6 +7,7 @@ import android.graphics.Bitmap;
 import android.os.Build;
 import android.os.SystemClock;
 
+import java.io.ByteArrayOutputStream;
 import java.io.File;
 import java.io.FileInputStream;
 import java.io.FileOutputStream;
@@ -15,14 +16,17 @@ import java.lang.reflect.InvocationHandler;
 import java.lang.reflect.Method;
 import java.lang.reflect.Proxy;
 import java.util.Arrays;
+import java.util.concurrent.CountDownLatch;
 import java.util.concurrent.Executor;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
+import java.util.concurrent.TimeUnit;
+import java.util.concurrent.atomic.AtomicReference;
 
 /**
  * Miniaturas de lo que se ve, solo si un adulto las activa y solo mientras una app reproduce algo.
- * Necesita Accesibilidad (edición completa) y Android 11. Si el TV entrega la imagen en negro, como
- * pasa con video protegido, usa la carátula que publica la propia app.
+ * La imagen la da Accesibilidad (edición completa, Android 11) o {@link Espejo}. Si el TV entrega
+ * la imagen en negro, como pasa con video protegido, usa la carátula que publica la propia app.
  */
 final class Capturas {
     private static final int ANCHO = 480, ALTO = 270, OSCURO = 14;
@@ -31,6 +35,11 @@ final class Capturas {
     /** Un video nuevo se captura cuando ya empezó, no en la presentación. */
     private static final long ASENTAR = 20000;
 
+    /** Recibe la imagen de la pantalla, o null si no se pudo. */
+    interface Receptor {
+        void imagen(Bitmap b);
+    }
+
     private final Control control;
     private final File carpeta;
     private final ExecutorService hilo = Executors.newSingleThreadExecutor();
@@ -38,6 +47,8 @@ final class Capturas {
     private long cambio, tomada;
     private boolean faltaTitulo;
     String ultima = "";
+    private byte[] enVivo;
+    private long tomadaVivo;
 
     Capturas(Control control) {
         this.control = control;
@@ -46,7 +57,7 @@ final class Capturas {
 
     boolean activas() {
         return control.datos.prefs.getBoolean("capturas", false)
-                && Permisos.completa(control.contexto);
+                && (Permisos.completa(control.contexto) || Espejo.vivo());
     }
 
     /** Se llama cada segundo mientras algo suena en la app visible. */
@@ -63,15 +74,63 @@ final class Capturas {
         }
     }
 
-    /** Falso si este TV no puede. */
+    /** Pide una captura para el historial. Falso si este TV no puede. */
     boolean tomar(final Bitmap caratula) {
-        AccessibilityService s = BloqueoService.instancia;
-        if (s == null) return false;
+        if (!puede() && caratula == null) return false;
         tomada = SystemClock.elapsedRealtime();
         faltaTitulo = false;
-        if (Build.VERSION.SDK_INT < 30) {
-            guardar(caratula);
-            return caratula != null;
+        pedir(
+                new Receptor() {
+                    @Override
+                    public void imagen(Bitmap b) {
+                        guardar(b == null || negra(b) ? caratula : b);
+                    }
+                });
+        return true;
+    }
+
+    /** Hay de dónde sacar la imagen de la pantalla. */
+    boolean puede() {
+        return porAccesibilidad() || Espejo.vivo();
+    }
+
+    private static boolean porAccesibilidad() {
+        return Build.VERSION.SDK_INT >= 30 && BloqueoService.instancia != null;
+    }
+
+    /** Esta edición, en este Android, necesita el permiso para ver la pantalla. */
+    boolean necesitaEspejo() {
+        return Build.VERSION.SDK_INT < 30 || !Permisos.completa(control.contexto);
+    }
+
+    /**
+     * La pantalla de ahora en JPEG, para la vista en vivo. No se guarda en ningún lado. Vacío si el
+     * TV entrega la imagen en negro; null si no hay imagen. Espera, así que nunca desde el hilo
+     * principal.
+     */
+    synchronized byte[] vivo() throws InterruptedException {
+        // Android limita a una por segundo; dos personas mirando comparten la misma.
+        if (enVivo != null && SystemClock.elapsedRealtime() - tomadaVivo < 1000) return enVivo;
+        final AtomicReference<Bitmap> r = new AtomicReference<Bitmap>();
+        final CountDownLatch llego = new CountDownLatch(1);
+        pedir(
+                new Receptor() {
+                    @Override
+                    public void imagen(Bitmap b) {
+                        r.set(b);
+                        llego.countDown();
+                    }
+                });
+        if (!llego.await(4, TimeUnit.SECONDS) || r.get() == null) return null;
+        tomadaVivo = SystemClock.elapsedRealtime();
+        enVivo = negra(r.get()) ? new byte[0] : jpeg(r.get(), 60);
+        return enVivo;
+    }
+
+    private void pedir(final Receptor receptor) {
+        if (!porAccesibilidad()) {
+            if (!Espejo.pedir(receptor)) receptor.imagen(null);
+            return;
         }
         try {
             final Class<?> aviso =
@@ -85,11 +144,10 @@ final class Capturas {
                                 @Override
                                 public Object invoke(Object p, Method m, Object[] a) {
                                     if (m.getName().equals("onSuccess")) {
-                                        Bitmap b = imagen(a[0]);
-                                        guardar(b == null || negra(b) ? caratula : b);
+                                        receptor.imagen(imagen(a[0]));
                                     } else if (m.getName().equals("onFailure")) {
                                         Registro.nota("captura negada, motivo " + a[0]);
-                                        guardar(caratula);
+                                        receptor.imagen(null);
                                     } else if (m.getName().equals("hashCode")) {
                                         return System.identityHashCode(p);
                                     } else if (m.getName().equals("equals")) {
@@ -102,11 +160,10 @@ final class Capturas {
                             });
             AccessibilityService.class
                     .getMethod("takeScreenshot", int.class, Executor.class, aviso)
-                    .invoke(s, 0, hilo, respuesta);
-            return true;
+                    .invoke(BloqueoService.instancia, 0, hilo, respuesta);
         } catch (Exception e) {
             Registro.error("captura", e);
-            return false;
+            receptor.imagen(null);
         }
     }
 
@@ -159,19 +216,11 @@ final class Capturas {
     }
 
     private void escribir(Bitmap b) {
-        // Se ajusta sin deformar: una carátula puede ser cuadrada.
-        float e = Math.min((float) ANCHO / b.getWidth(), (float) ALTO / b.getHeight());
-        Bitmap m =
-                Bitmap.createScaledBitmap(
-                        b,
-                        Math.max(1, Math.round(b.getWidth() * e)),
-                        Math.max(1, Math.round(b.getHeight() * e)),
-                        true);
         final String id = String.valueOf(System.currentTimeMillis() / 1000);
         try {
             if (!carpeta.isDirectory() && !carpeta.mkdirs()) throw new IOException("sin carpeta");
             try (FileOutputStream o = new FileOutputStream(archivo(id))) {
-                m.compress(Bitmap.CompressFormat.JPEG, 72, o);
+                o.write(jpeg(b, 72));
             }
         } catch (IOException x) {
             Registro.error("guardar captura", x);
@@ -186,6 +235,20 @@ final class Capturas {
                         control.historial.foto(id);
                     }
                 });
+    }
+
+    private static byte[] jpeg(Bitmap b, int calidad) {
+        // Se ajusta sin deformar: una carátula puede ser cuadrada.
+        float e = Math.min((float) ANCHO / b.getWidth(), (float) ALTO / b.getHeight());
+        Bitmap m =
+                Bitmap.createScaledBitmap(
+                        b,
+                        Math.max(1, Math.round(b.getWidth() * e)),
+                        Math.max(1, Math.round(b.getHeight() * e)),
+                        true);
+        ByteArrayOutputStream o = new ByteArrayOutputStream();
+        m.compress(Bitmap.CompressFormat.JPEG, calidad, o);
+        return o.toByteArray();
     }
 
     /** Quita las de hace más de un mes y, si ocupan demasiado, las más viejas. */

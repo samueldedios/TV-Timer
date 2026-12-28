@@ -2,6 +2,17 @@
 
 Son del 27 y 28 de diciembre de 2026 y son versiones de prueba. La **directa** se instala desde el TV; la **completa**, con `adb`.
 
+## 3.26
+
+- **La pantalla del TV en vivo** en el control web: **Ver en vivo**, en la pestaña Ahora. Cambia cada segundo y medio, sin sonido, y no se guarda. Al tocarla se amplía. El TV avisa a quien lo ve.
+- Funciona también en la **edición directa**: Android pide aceptarlo en el TV. Con **No volver a preguntar** se da ese permiso una sola vez.
+- Con la vista en vivo activa, la edición directa también puede guardar **capturas** en el historial. Los títulos siguen necesitando la completa.
+- El TV solo copia su pantalla mientras alguien la mira.
+
+La página se probó con un TV simulado. Falta comprobar en un TV real el aviso de Android y si deja copiar el video de cada app.
+
+APK: [completa](apk/TV-Timer-3.26.apk), [directa](apk/TV-Timer-3.26-directa.apk)
+
 ## 3.25
 
 - **Control web** desde el celular o la PC, dentro de tu red y con contraseña. La página la sirve la propia app. Se activa en el menú, en **Control web**, y se vincula con un código QR.
@@ -14,7 +25,7 @@ Son del 27 y 28 de diciembre de 2026 y son versiones de prueba. La **directa** s
 
 La página y el servidor se probaron en una PC con un navegador y un TV simulado. En un TV real falta comprobar todo, sobre todo si el equipo entrega la imagen de los videos.
 
-APK: [completa](apk/TV-Timer-3.25.apk), [directa](apk/TV-Timer-3.25-directa.apk)
+APK: [completa](apk/anteriores/TV-Timer-3.25.apk), [directa](apk/anteriores/TV-Timer-3.25-directa.apk)
 
 ## 3.24
 

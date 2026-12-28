@@ -66,7 +66,8 @@ Las marcadas con ● no usan Android y se prueban en la PC.
 | | `Mandos`, `Ordenes` ● | Rutas con sesión, y cada orden comprobada antes de tocar las reglas |
 | | `Mando` | Lo une con el TV y pasa las órdenes al hilo principal |
 | | `Historial` ● | 31 días de uso y bloqueos, un archivo por día |
-| | `Capturas` | Miniaturas, en la edición completa |
+| | `Capturas` | Miniaturas del historial y vista en vivo, por Accesibilidad o por `Espejo` |
+| | `Espejo`, `PedirPantalla` | Copia de la pantalla con el permiso de Android; solo copia mientras alguien mira |
 | | `assets/web/` | La página, sin bibliotecas |
 | **Servidor** | `Enlace`, `Cliente` ● | Cola de envíos y petición firmada |
 

@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <manifest xmlns:android="http://schemas.android.com/apk/res/android"
-    package="pe.homelab.tvtimer" android:versionCode="42" android:versionName="3.25">
+    package="pe.homelab.tvtimer" android:versionCode="43" android:versionName="3.26">
     <uses-sdk android:minSdkVersion="21" android:targetSdkVersion="36" />
     <uses-permission android:name="android.permission.INTERNET" />
     <uses-permission android:name="android.permission.SYSTEM_ALERT_WINDOW" />
@@ -8,6 +8,7 @@
     <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE_SPECIAL_USE" />
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_MEDIA_PROJECTION" />
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
     <uses-feature android:name="android.software.leanback" android:required="false" />
     <uses-feature android:name="android.hardware.touchscreen" android:required="false" />
@@ -66,6 +67,10 @@
         <activity android:name=".Cubierta" android:exported="false" android:excludeFromRecents="true" android:taskAffinity=""
             android:launchMode="singleInstance" android:screenOrientation="landscape" android:theme="@android:style/Theme.Black.NoTitleBar.Fullscreen"
             android:configChanges="keyboard|keyboardHidden|navigation|orientation|screenSize|smallestScreenSize|screenLayout|density|fontScale|uiMode|locale|layoutDirection" />
+        <activity android:name=".PedirPantalla" android:exported="false" android:excludeFromRecents="true" android:taskAffinity=""
+            android:theme="@android:style/Theme.Translucent.NoTitleBar"
+            android:configChanges="keyboard|keyboardHidden|navigation|orientation|screenSize|smallestScreenSize|screenLayout|density|fontScale|uiMode|locale|layoutDirection" />
+        <service android:name=".Espejo" android:exported="false" android:foregroundServiceType="mediaProjection" />
         <service android:name=".Repaso" android:exported="false" android:permission="android.permission.BIND_JOB_SERVICE" />
         <!-- "dataSync" es un marcador: parche_manifiesto.py lo cambia por specialUse (API 34) al compilar -->
         <service android:name=".Vigia" android:exported="false" android:foregroundServiceType="dataSync">

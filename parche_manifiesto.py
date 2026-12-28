@@ -8,7 +8,7 @@ import struct
 import sys
 import zipfile
 
-ATRIBUTO, MARCADOR, SPECIAL_USE = 0x01010599, 0x1, 0x40000000
+ATRIBUTO, MARCADOR, SPECIAL_USE, MEDIA_PROJECTION = 0x01010599, 0x1, 0x40000000, 0x20
 
 
 def parchar(datos: bytes) -> bytes:
@@ -24,6 +24,8 @@ def parchar(datos: bytes) -> bytes:
                 a = pos + cab + ini + i * ancho
                 nombre = struct.unpack_from("<I", b, a + 4)[0]
                 if nombre < len(ids) and ids[nombre] == ATRIBUTO:
+                    if struct.unpack_from("<I", b, a + 16)[0] == MEDIA_PROJECTION:
+                        continue  # el espejo de la pantalla ya lleva su tipo
                     assert struct.unpack_from("<I", b, a + 16)[0] == MARCADOR, "marcador inesperado"
                     struct.pack_into("<I", b, a + 16, SPECIAL_USE)
                     cambios += 1

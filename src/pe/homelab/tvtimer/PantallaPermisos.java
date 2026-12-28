@@ -580,6 +580,8 @@ final class PantallaPermisos extends Pantalla {
                     String p = act.getPackageName(), antes = a.orden("appops get " + p);
                     int habia = Ayudante.inicio(a, p);
                     if (dar) {
+                        // Solo si se activó la vista en vivo: nadie da este permiso sin pedirlo.
+                        if (!control.mando.vivo().equals("no")) Ayudante.verPantalla(a, p);
                         Ayudante.dar(a, p);
                         SystemClock.sleep(700);
                     }

@@ -4,6 +4,7 @@ package pe.homelab.tvtimer;
 
 import android.content.SharedPreferences;
 import android.graphics.Bitmap;
+import android.os.SystemClock;
 
 import java.io.ByteArrayOutputStream;
 import java.io.IOException;
@@ -129,6 +130,69 @@ final class Mando implements Web.Fuente, Ordenes.Aparato, Mandos.Imagenes {
         return control.capturas.leer(id);
     }
 
+    /** "no", "si", "permiso" si falta aceptarlo en el TV, o "adb" si este TV no trae el aviso. */
+    @Override
+    public String vivo() {
+        if (!control.datos.prefs.getBoolean("vivo", false)) return "no";
+        if (!control.capturas.necesitaEspejo() || Espejo.vivo()) return "si";
+        return PedirPantalla.sinAviso && !Espejo.siempre(control.contexto) ? "adb" : "permiso";
+    }
+
+    @Override
+    public Web.Respuesta pantalla() throws InterruptedException {
+        String v = vivo();
+        if (v.equals("no")) return Web.Respuesta.error(409, "vivo_no");
+        if (!enUso() || control.tipo != Reglas.LIBRE) return Web.Respuesta.error(409, "vivo_nada");
+        if (!v.equals("si")) {
+            // Si ya se dio por adb, Android no pregunta y se abre solo.
+            if (Espejo.siempre(control.contexto) && PedirPantalla.toca()) pedirPantalla();
+            return Web.Respuesta.error(409, "vivo_" + v);
+        }
+        control.mirado = SystemClock.elapsedRealtime();
+        byte[] b = control.capturas.vivo();
+        if (b == null) return Web.Respuesta.error(503, "vivo_espera");
+        if (b.length == 0) return Web.Respuesta.error(409, "vivo_negro");
+        return new Web.Respuesta(200, "image/jpeg", b);
+    }
+
+    private void pedirPantalla() {
+        control.principal.post(
+                new Runnable() {
+                    @Override
+                    public void run() {
+                        PedirPantalla.abrir(control.contexto);
+                    }
+                });
+    }
+
+    /** Al encender, con el bloqueo puesto, abre el espejo sin interrumpir ningún video. */
+    void prepararVivo() {
+        if (activo()
+                && vivo().equals("permiso")
+                && control.bloqueo.capa != null
+                && Espejo.siempre(control.contexto)
+                && PedirPantalla.toca()) {
+            PedirPantalla.abrir(control.contexto);
+        }
+    }
+
+    @Override
+    public void ponerVivo(boolean x) {
+        guardarVivo(x);
+        if (x && control.capturas.necesitaEspejo() && !Espejo.vivo()) pedirPantalla();
+    }
+
+    void guardarVivo(boolean x) {
+        Registro.nota("vista en vivo " + (x ? "activada" : "apagada"));
+        control.datos.prefs.edit().putBoolean("vivo", x).apply();
+        if (!x) Espejo.parar(control.contexto);
+    }
+
+    @Override
+    public boolean puedeCapturas() {
+        return completa() || Espejo.vivo();
+    }
+
     @Override
     public byte[] icono(String app) {
         Bitmap b = Ui.Iconos.leer(control.contexto, app, 96);
@@ -194,7 +258,7 @@ final class Mando implements Web.Fuente, Ordenes.Aparato, Mandos.Imagenes {
     public String[] contenido() {
         return capturas()
                 ? new String[] {control.titulo, control.canal, control.capturas.ultima}
-                : new String[] {"", "", ""};
+                : new String[] {control.titulo, control.canal, ""};
     }
 
     @Override
