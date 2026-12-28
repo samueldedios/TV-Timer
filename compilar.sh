@@ -6,6 +6,7 @@
 # Variables opcionales:
 #   ALMACEN, CLAVE_ALMACEN, ALIAS   almacén de firma. Sin ellas usa clave.jks, y la crea si no existe.
 #   SIN_FIRMA=1   arma solo la edición directa, sin pruebas ni firma, para F-Droid: TV-Timer-directa-sin-firma.apk
+#   SDK_HERRAMIENTAS   carpeta build-tools del SDK de Android: usa su aapt, zipalign y d8 en vez de los de Ubuntu
 #   ANDROID_JAR, FRAMEWORK_RES, JSON_JAR   rutas de las herramientas, si no son las de Ubuntu.
 set -euo pipefail
 F=${FRAMEWORK_RES:-/usr/share/android-framework-res/framework-res.apk}
@@ -19,6 +20,8 @@ ALIAS=${ALIAS:-tvtimer}
 
 export LC_ALL=C.UTF-8 TZ=UTC
 SIN_FIRMA=${SIN_FIRMA:-}
+SDK_HERRAMIENTAS=${SDK_HERRAMIENTAS:-}
+PATH=${SDK_HERRAMIENTAS:+$SDK_HERRAMIENTAS:}$PATH
 
 rm -rf build; mkdir -p build/gen build/cls build/t
 [ -n "$SIN_FIRMA" ] || [ -f "$ALMACEN" ] || keytool -genkeypair -keystore "$ALMACEN" -storepass:env CLAVE_ALMACEN -keypass:env CLAVE_ALMACEN -alias "$ALIAS" -keyalg RSA -keysize 2048 -validity 10000 -dname "CN=TV Timer"
@@ -49,7 +52,11 @@ mkdir -p build/claro; java -Djava.awt.headless=true -cp "build/g:$JSON" pe.homel
 fi
 
 # 3. Las dos ediciones comparten el mismo código y cambian el manifiesto
-dalvik-exchange --dex --output=build/classes.dex build/cls
+if [ -n "$SDK_HERRAMIENTAS" ]; then
+  d8 --release --min-api 21 --lib "$J" --output build $(find build/cls -name '*.class' | sort)
+else
+  dalvik-exchange --dex --output=build/classes.dex build/cls
+fi
 
 # armar MANIFIESTO RECURSOS SALIDA
 armar() {

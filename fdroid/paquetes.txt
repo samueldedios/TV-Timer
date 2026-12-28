@@ -1,1 +1,0 @@
-aapt android-framework-res zipalign dalvik-exchange android-sdk-platform-23 default-jdk-headless python3

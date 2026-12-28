@@ -1,0 +1,31 @@
+Categories:
+  - Digital Wellbeing
+License: GPL-3.0-or-later
+AuthorName: Samuel Dedios
+SourceCode: https://github.com/samueldedios/TV-Timer
+IssueTracker: https://github.com/samueldedios/TV-Timer/issues
+Changelog: https://github.com/samueldedios/TV-Timer/blob/HEAD/CHANGELOG.md
+
+AutoName: TV Timer
+
+RepoType: git
+Repo: https://github.com/samueldedios/TV-Timer.git
+
+Builds:
+  - versionName: '3.37'
+    versionCode: 54
+    commit: d9ffb2e703944ab71e6f87f38b6490aa6ea577b2
+    output: TV-Timer-directa-sin-firma.apk
+    rm:
+      - apk
+      - servidor
+    prebuild: sdkmanager 'platforms;android-23' 'platforms;android-36' 'build-tools;36.0.0'
+    build:
+      - export SIN_FIRMA=1 SDK_HERRAMIENTAS=$$SDK$$/build-tools/36.0.0
+      - export ANDROID_JAR=$$SDK$$/platforms/android-23/android.jar FRAMEWORK_RES=$$SDK$$/platforms/android-36/android.jar
+      - ./compilar.sh
+
+AutoUpdateMode: Version
+UpdateCheckMode: Tags ^v[0-9.]+$
+CurrentVersion: '3.37'
+CurrentVersionCode: 54
