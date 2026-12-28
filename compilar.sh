@@ -9,11 +9,11 @@ rm -rf build; mkdir -p build/gen build/cls build/t
 [ -f clave.jks ] || keytool -genkeypair -keystore clave.jks -storepass tvtimer -keypass tvtimer -alias tvtimer -keyalg RSA -keysize 2048 -validity 10000 -dname "CN=TV Timer"
 aapt package -f -m -J build/gen -M AndroidManifest.xml -S res -I "$F"
 javac -nowarn -encoding UTF-8 -source 8 -target 8 -bootclasspath "$J" -d build/cls $(find src build/gen -name '*.java')
-javac -nowarn -encoding UTF-8 -d build/t src/pe/homelab/tvtimer/{Motor,Pin,Intentos,Reglas,Reloj,Contenido,Equipo,Reto}.java test/Prueba.java
+javac -nowarn -encoding UTF-8 -d build/t src/pe/homelab/tvtimer/{Motor,Pin,Intentos,Reglas,Reloj,Contenido,Equipo,Reto,Ayudante}.java test/Prueba.java
 java -cp build/t pe.homelab.tvtimer.Prueba
 python3 test/idiomas.py
 mkdir -p build/adb
-javac -nowarn -encoding UTF-8 -d build/adb src/pe/homelab/tvtimer/Adb.java test/adb/PruebaAdb.java
+javac -nowarn -encoding UTF-8 -d build/adb src/pe/homelab/tvtimer/{Adb,Ayudante}.java test/adb/PruebaAdb.java
 python3 test/adb/prueba_adb.py
 mkdir -p build/g
 javac -nowarn -encoding UTF-8 -cp "$JSON" -d build/g test/grafico/android/graphics/*.java src/pe/homelab/tvtimer/{Dibujo,Lottie}.java test/grafico/Previa.java

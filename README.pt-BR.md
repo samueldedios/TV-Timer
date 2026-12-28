@@ -8,7 +8,7 @@
 
 Você define a regra uma vez e a TV cumpre: avisa antes de acabar, mostra uma tela de "Volte em 2 horas" e só desbloqueia com o seu PIN. Para Android TV e Google TV. Sem conta e sem anúncios. Os dados ficam na TV, a menos que você ative o envio para o seu próprio servidor.
 
-> Versão 3.11, em testes. As regras de tempo têm testes automáticos, mas o app ainda não foi validado em uma TV real.
+> Versão 3.12, em testes. As regras de tempo têm testes automáticos, mas o app ainda não foi validado em uma TV real.
 
 ## Telas para crianças
 
@@ -33,6 +33,7 @@ Você define a regra uma vez e a TV cumpre: avisa antes de acabar, mostra uma te
 | ![Conta no lugar do PIN](docs/img/pt-BR/n-operacion.png)<br>Conta no lugar do PIN | ![PIN ou conta](docs/img/pt-BR/acceso.png)<br>PIN ou conta |
 | ![Tela escurecida em um bloqueio longo](docs/img/pt-BR/n-reposo.png)<br>Tela escurecida em um bloqueio longo | ![Fim do tempo do dia, com o horário da semana](docs/img/pt-BR/n-limite.png)<br>Fim do tempo do dia, com o horário da semana |
 | ![De dia, tema claro](docs/img/pt-BR/menu-claro.png)<br>De dia, tema claro | ![De dia, tema claro](docs/img/pt-BR/apps-claro.png)<br>De dia, tema claro |
+| ![Permissões com um botão, verificadas uma a uma](docs/img/pt-BR/asistente.png)<br>Permissões com um botão, verificadas uma a uma | |
 
 <sub>As animações e os desenhos vêm do código do app; as outras telas são recriações com dados de exemplo. Não são capturas de uma TV.</sub>
 
@@ -65,7 +66,7 @@ Você define a regra uma vez e a TV cumpre: avisa antes de acabar, mostra uma te
 
 ## Baixar
 
-| | [Direta](https://github.com/samueldedios/TV-Timer/raw/main/apk/TV-Timer-3.11-directa.apk) | [Completa](https://github.com/samueldedios/TV-Timer/raw/main/apk/TV-Timer-3.11.apk) |
+| | [Direta](https://github.com/samueldedios/TV-Timer/raw/main/apk/TV-Timer-3.12-directa.apk) | [Completa](https://github.com/samueldedios/TV-Timer/raw/main/apk/TV-Timer-3.12.apk) |
 |---|---|---|
 | Instalação | Na TV, sem computador | Com computador e `adb` |
 | Limites, hora de dormir, sessões, PIN e tempo extra | Sim | Sim |
@@ -84,9 +85,10 @@ O app se chamava Pausa TV. Desde a 3.0 ele tem outro identificador e outra assin
 
 ## Instalar a edição direta
 
-1. Na TV, abra `TV-Timer-3.11-directa.apk` com um gerenciador de arquivos.
+1. Na TV, abra `TV-Timer-3.12-directa.apk` com um gerenciador de arquivos.
 2. Abra o TV Timer, crie o PIN e entre em **Permissões e PIN**.
 3. Ative **Sobrepor a outros apps** e **Acesso ao uso**. Ative também **Continuar ativo em segundo plano** se a TV permitir. No Android 15 ou posterior, se aparecerem bloqueados, abra Configurações > Apps > TV Timer e escolha **Permitir configurações restritas**; se a TV não oferecer essa opção, use `configurar-tv`. O menu deve mostrar "Proteção ativa".
+   Ou deixe o app fazer: **Dar permissões com um botão** dá as três e verifica.
 4. Teste em **YouTube: sessão e pausa > Testar bloqueio de 1 minuto**.
 5. Coloque o app **Configurações** da TV em zero em **Apps**, para que ninguém retire as permissões.
 
@@ -96,7 +98,7 @@ As TVs TCL trazem o **Safety Guard**, que pode impedir que outros apps iniciem s
 
 1. **Quick start.** Na TV, ative **Configurações > Sistema > Energia > Quick start** (início rápido). A TV fica em espera ao desligar e o TV Timer bloqueia nesse momento, então a tela já está lá ao ligar. Gasta um pouco mais de energia em espera.
 2. **Safety Guard.** Abra **Permissões e PIN > Iniciar ao ligar a TV > Abrir Safety Guard**. Entre em **Permission Shield > Auto Launch Permission**, desligue **Auto Manager** e permita o TV Timer. É necessário após uma queda de energia e para a TV não fechar o app.
-3. **Se essa opção não aparecer, dê a permissão sem PC.** Na TV ative **Opções do desenvolvedor > Depuração USB**, volte a essa tela do TV Timer, pressione **Dar a permissão agora, sem PC** e escolha **Permitir sempre**. Depois desative a depuração. O app só se conecta a esta mesma TV. Você também pode executar `configurar-inicio` em um computador. Segundo outros usuários, em algumas TCL a permissão se mantém e em outras se perde ao reiniciar.
+3. **Se essa opção não aparecer, use o botão.** Em **Permissões e PIN > Dar permissões com um botão**, pressione **Dar e verificar permissões**. Se faltar a Depuração USB, ele leva você até ela e continua ao voltar; quando a TV perguntar, escolha **Permitir sempre**. O app dá as permissões por adb nesta mesma TV, lê cada uma de novo e marca ✓ ou ✗. Depois pressione **Reiniciar a TV e testar o início**: ao abrir o TV Timer de novo, você verá se ele iniciou sozinho. Por último, **Terminar e desligar a depuração**. Você também pode executar `configurar-inicio` em um computador. Segundo outros usuários, em algumas TCL a permissão se mantém e em outras se perde ao reiniciar ou faltar luz.
 4. **Servidor em casa.** Se a permissão se perder, um contêiner pode abrir o TV Timer quando a TV liga, sem `adb`. Veja [servidor/README.md](servidor/README.md#abrir-tv-timer-al-encender-el-tv) (em espanhol).
 
 Como reserva, o app também programa uma verificação a cada 15 minutos. **Permissões e PIN** mostra se o último reinício funcionou.
