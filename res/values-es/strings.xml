@@ -228,7 +228,7 @@
     <string name="gu_r4">Resumen</string>
     <string name="gu_d0">Te ayudamos a cuidar el tiempo de pantalla en casa. Son cuatro pasos cortos.</string>
     <string name="gu_d1">El aro es el tiempo de YouTube. Elige el ritmo que mejor va con tu familia.</string>
-    <string name="gu_d2">Así contamos el tiempo y avisamos en la pantalla. No guardamos qué videos se ven.</string>
+    <string name="gu_d2">Se marcan solos en cuanto los das. Listos: %1$d de 4.</string>
     <string name="gu_d3">Arriba y abajo cambian el tiempo. OK pasa a la siguiente.</string>
     <string name="gu_d4">¡Ya casi! Si ves una tarjeta con !, ábrela y lo arreglamos juntos.</string>
     <string name="gu_despues">%1$s de descanso</string>
@@ -398,6 +398,7 @@
         <item>Con casco y rodilleras, ¡a patinar!</item>
     </string-array>
     <string-array name="ac_cambios">
+        <item>3.32|Los permisos muestran al momento si están listos o faltan.</item>
         <item>3.31|El tiempo cuenta solo el uso de apps, no el TV encendido.</item>
         <item>3.30|Botón para poner en cero el contador del día, sin perder estadísticas.</item>
         <item>3.29|Vista en vivo sin el aviso de Android.</item>
@@ -453,4 +454,7 @@
     <string name="cero_seguro">¿Seguro? Pulsa OK otra vez.</string>
     <string name="cero_listo">Contador en cero</string>
     <string name="cero_visto">Visto hoy en total: %1$s.</string>
+    <string name="gu_listo">✓ Listo</string>
+    <string name="gu_falta">Falta</string>
+    <string name="gu_ver">Por comprobar</string>
 </resources>

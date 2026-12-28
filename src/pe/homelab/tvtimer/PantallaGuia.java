@@ -64,6 +64,9 @@ final class PantallaGuia extends Pantalla {
      * medio, las tarjetas, que se agregan a lo que devuelve; abajo, la frase para los padres y los
      * botones.
      */
+    /** Lo que dicen los personajes. */
+    private TextView dice;
+
     private LinearLayout pasoGuia(final int n) {
         Ui.tema(control.claro());
         act.volver =
@@ -135,8 +138,8 @@ final class PantallaGuia extends Pantalla {
         globo.setGravity(Gravity.CENTER_VERTICAL);
         globo.setPadding(dp(38), dp(12), dp(24), dp(12));
         act.titulo = Ui.texto(act, t(G_TITULO[n]), 30, Ui.ACENTO, false);
-        TextView d = Ui.texto(act, t(G_DICE[n]), 19, Ui.TEXTO, false);
-        for (TextView x : new TextView[] {act.titulo, d}) {
+        dice = Ui.texto(act, n == 2 ? "" : t(G_DICE[n]), 19, Ui.TEXTO, false);
+        for (TextView x : new TextView[] {act.titulo, dice}) {
             x.setTypeface(Ui.redonda(act));
             globo.addView(x);
         }
@@ -314,10 +317,14 @@ final class PantallaGuia extends Pantalla {
                 uso = Permisos.uso(act),
                 fondo = Permisos.sinAhorro(act),
                 solo = act.pantallaPermisos.autoListo(),
+                // Dado desde la PC no hay cómo saberlo sin preguntarle al TV.
+                sinVer = tcl && !solo && sobre && uso && control.alEncender() > 0,
                 listo = completa ? acc : sobre && uso,
                 todo = listo && sobre && uso && solo;
         act.foco.put("guia2", 4);
         LinearLayout v = pasoGuia(2);
+        int listos = (sobre ? 1 : 0) + (uso ? 1 : 0) + ((completa ? acc : fondo) ? 1 : 0);
+        dice.setText(t(R.string.gu_d2, listos + (solo ? 1 : 0)));
         final AlPulsar inicio =
                 new AlPulsar() {
                     void pulsar() {
@@ -334,7 +341,7 @@ final class PantallaGuia extends Pantalla {
                 R.drawable.i_tv,
                 R.string.as_sobre,
                 R.string.gu_p1,
-                sobre,
+                sobre ? 1 : 0,
                 "android.settings.action.MANAGE_OVERLAY_PERMISSION",
                 null);
         permisoGuia(
@@ -342,7 +349,7 @@ final class PantallaGuia extends Pantalla {
                 R.drawable.i_hoy,
                 R.string.as_uso,
                 R.string.gu_p2,
-                uso,
+                uso ? 1 : 0,
                 Settings.ACTION_USAGE_ACCESS_SETTINGS,
                 null);
         if (completa) {
@@ -351,7 +358,7 @@ final class PantallaGuia extends Pantalla {
                     R.drawable.i_permisos,
                     R.string.p_acc,
                     R.string.gu_p3,
-                    acc,
+                    acc ? 1 : 0,
                     null,
                     new AlPulsar() {
                         void pulsar() {
@@ -364,11 +371,18 @@ final class PantallaGuia extends Pantalla {
                     R.drawable.i_rapida,
                     R.string.as_fondo,
                     R.string.gu_p3,
-                    fondo,
+                    fondo ? 1 : 0,
                     "android.settings.IGNORE_BATTERY_OPTIMIZATION_SETTINGS",
                     null);
         }
-        permisoGuia(v, R.drawable.i_inicio, R.string.au_titulo, R.string.gu_p4, solo, null, inicio);
+        permisoGuia(
+                v,
+                R.drawable.i_inicio,
+                R.string.au_titulo,
+                R.string.gu_p4,
+                solo ? 1 : sinVer ? 2 : 0,
+                null,
+                inicio);
         if (todo) {
             botonGuia(
                     t(R.string.gu_continuar),
@@ -397,14 +411,14 @@ final class PantallaGuia extends Pantalla {
             int icono,
             int nombre,
             int para,
-            boolean ok,
+            int estado,
             final String accion,
             AlPulsar c) {
         Guia.Tarjeta x =
                 tarjeta(
                                 v,
                                 206,
-                                190,
+                                212,
                                 c != null
                                         ? c
                                         : new AlPulsar() {
@@ -421,10 +435,17 @@ final class PantallaGuia extends Pantalla {
                                                                                 : null));
                                             }
                                         })
-                        .anillo(new Guia.Anillo(act, icono).lleno(ok ? Ui.BIEN : Ui.LUZ), 66)
-                        .marca(ok ? 1 : 0);
+                        .anillo(
+                                new Guia.Anillo(act, icono).lleno(estado == 1 ? Ui.BIEN : Ui.LUZ),
+                                58);
         x.texto(t(nombre), 18, false);
         x.texto(t(para), 15, true);
+        x.estado(
+                t(
+                        estado == 1
+                                ? R.string.gu_listo
+                                : estado == 2 ? R.string.gu_ver : R.string.gu_falta),
+                estado == 1 ? Ui.BIEN : estado == 2 ? Ui.LUZ : Ui.FALLA);
     }
 
     private static int otroLimite(int x, int paso) {

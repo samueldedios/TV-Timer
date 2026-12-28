@@ -228,7 +228,7 @@
     <string name="gu_r4">Summary</string>
     <string name="gu_d0">We will help you look after screen time at home. It takes four short steps.</string>
     <string name="gu_d1">The ring is the YouTube time. Choose the pace that suits your family.</string>
-    <string name="gu_d2">This lets us count the time and show notices. We do not store which videos are watched.</string>
+    <string name="gu_d2">They update as soon as you grant them. Ready: %1$d of 4.</string>
     <string name="gu_d3">Up and down change the time. OK moves to the next one.</string>
     <string name="gu_d4">Almost there! If a card shows !, open it and we will fix it together.</string>
     <string name="gu_despues">%1$s break</string>
@@ -398,6 +398,7 @@
         <item>Helmet and knee pads on, let\'s skate!</item>
     </string-array>
     <string-array name="ac_cambios">
+        <item>3.32|Permissions show right away whether they are ready or missing.</item>
         <item>3.31|Time counts only app use, not the TV being on.</item>
         <item>3.30|Button to reset the daily counter, keeping statistics.</item>
         <item>3.29|Live view without the Android notice.</item>
@@ -453,4 +454,7 @@
     <string name="cero_seguro">Are you sure? Press OK again.</string>
     <string name="cero_listo">Counter at zero</string>
     <string name="cero_visto">Total watched today: %1$s.</string>
+    <string name="gu_listo">✓ Ready</string>
+    <string name="gu_falta">Missing</string>
+    <string name="gu_ver">To be checked</string>
 </resources>

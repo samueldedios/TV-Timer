@@ -407,6 +407,33 @@ final class PantallaPermisos extends Pantalla {
      * Un botón da los permisos por la depuración de este mismo TV y vuelve a leer cada uno para
      * comprobarlo.
      */
+    /** Resumen de los permisos: si cambia, hay que redibujar. También queda en el registro. */
+    String firma() {
+        return "sobre="
+                + (Permisos.superponer(act) ? 1 : 0)
+                + " uso="
+                + (Permisos.uso(act) ? 1 : 0)
+                + " fondo="
+                + (Permisos.sinAhorro(act) ? 1 : 0)
+                + " inicio="
+                + (autoListo() ? 1 : 0)
+                + (Permisos.completa(act)
+                        ? " accesibilidad="
+                                + (BloqueoService.instancia != null ? 1 : 0)
+                                + " avisos="
+                                + (Permisos.avisos(act) ? 1 : 0)
+                        : "");
+    }
+
+    void refrescar() {
+        if (act.clave.equals("permisos")) {
+            permisos();
+        } else if (act.clave.equals("asistente") && !dando) {
+            leerPasos();
+            pintarPasos();
+        }
+    }
+
     void asistente() {
         LinearLayout v =
                 base(

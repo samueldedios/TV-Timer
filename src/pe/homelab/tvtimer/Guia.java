@@ -245,6 +245,18 @@ final class Guia {
             return this;
         }
 
+        /** Cómo está, con palabras y no solo con color. */
+        void estado(String s, int color) {
+            Context c = getContext();
+            TextView t = Ui.texto(c, s, 15, Ui.TINTA, false);
+            t.setTypeface(Ui.redonda(c));
+            t.setBackground(Ui.caja(c, color, 11));
+            t.setPadding(dp(c, 12), dp(c, 1), dp(c, 12), dp(c, 1));
+            LayoutParams q = new LayoutParams(-2, -2);
+            q.topMargin = dp(c, 7);
+            addView(t, q);
+        }
+
         /** Esquina superior: 1 listo, 0 falta, 2 por comprobar. */
         Tarjeta marca(int m) {
             marca = m;

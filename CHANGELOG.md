@@ -2,12 +2,20 @@
 
 Son del 27 y 28 de diciembre de 2026 y son versiones de prueba. La **directa** se instala desde el TV; la **completa**, con `adb`.
 
+## 3.32
+
+- **Los permisos dicen al momento si están listos o faltan.** En Google TV los ajustes se abren en un panel al costado y la app no se enteraba al volver: las tarjetas seguían en «!». Ahora se comprueban al volver y cada segundo, también si se dan por `adb`.
+- Cada tarjeta de la guía lo dice con palabras (**Listo**, **Falta** o **Por comprobar**) y arriba se ve cuántos van de 4.
+- Cada cambio de permisos queda en el registro.
+
+APK: [completa](apk/TV-Timer-3.32.apk), [directa](apk/TV-Timer-3.32-directa.apk)
+
 ## 3.31
 
 - **El tiempo cuenta solo el uso de apps, no el TV encendido.** Antes el total sumaba también la pantalla de inicio y TV Timer.
 - Al actualizar se descuenta del día de hoy lo que se había sumado de más, y las estadísticas y el historial dejan fuera la pantalla de inicio, también en los días anteriores.
 
-APK: [completa](apk/TV-Timer-3.31.apk), [directa](apk/TV-Timer-3.31-directa.apk)
+APK: [completa](apk/anteriores/TV-Timer-3.31.apk), [directa](apk/anteriores/TV-Timer-3.31-directa.apk)
 
 ## 3.30
 
