@@ -83,7 +83,7 @@
     <string name="p_admin">Make uninstalling harder (optional)</string>
     <string name="reinicio_dia">The day resets at</string>
     <string name="cambiar_pin">Change PIN</string>
-    <string name="sin_pantalla">Open it in TV Settings > Apps > Special app access.</string>
+    <string name="sin_pantalla">Look for Special app access in the settings. If it is missing, grant the permission from a computer with configurar-inicio.</string>
     <string name="acc_t">Use of Accessibility</string>
     <string name="acc_1">TV Timer uses the Accessibility service to:</string>
     <string name="acc_2">• know which app is on screen and measure its time\n• show the lock screen\n• read remote control keys only during a lock, for the PIN</string>
@@ -182,6 +182,8 @@
     <string name="intentos_quedan">Attempts before a wait: %1$d</string>
     <string name="inicio_otra">Another way</string>
     <string name="inicio_alt">For an instant lock, turn on Settings > System > Power and energy > Quick start on the TV.\n\nIf none of this is enough, a home server can open TV Timer when the TV turns on: see the README.</string>
+    <string name="p_go">This device has little memory and Android does not allow displaying over other apps. Install the full edition.</string>
+    <string name="intro">Welcome animation</string>
     <plurals name="con_limite">
         <item quantity="one">%d with a limit</item>
         <item quantity="other">%d with limits</item>

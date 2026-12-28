@@ -23,6 +23,19 @@ final class Ui {
 
     static int dp(Context c, float x) { return Math.round(x * c.getResources().getDisplayMetrics().density); }
 
+    /** Configuración con la que esta pantalla mide 960 x 540 dp, sea cual sea la densidad que declare el equipo. */
+    static android.content.res.Configuration medida(Context c) {
+        android.util.DisplayMetrics m = new android.util.DisplayMetrics();
+        ((android.view.WindowManager) c.getSystemService(Context.WINDOW_SERVICE)).getDefaultDisplay().getRealMetrics(m);
+        android.content.res.Configuration f = new android.content.res.Configuration();
+        f.densityDpi = Equipo.densidad(m.widthPixels, m.heightPixels);
+        // Se respeta la letra grande del sistema hasta donde cabe.
+        f.fontScale = Math.max(.9f, Math.min(1.15f, c.getResources().getConfiguration().fontScale));
+        return f;
+    }
+
+    static Context tele(Context c) { return c.createConfigurationContext(medida(c)); }
+
     static GradientDrawable caja(Context c, int color, float radio) {
         GradientDrawable g = new GradientDrawable();
         g.setColor(color);
@@ -72,6 +85,9 @@ final class Ui {
         final float dp = getResources().getDisplayMetrics().density;
         final boolean animar;
         final long inicio = SystemClock.uptimeMillis();
+        private long previo;
+        private float ritmo = 33;
+        private boolean lento;
         Animada(Context c) {
             super(c);
             animar = Settings.Global.getFloat(c.getContentResolver(), Settings.Global.ANIMATOR_DURATION_SCALE, 1) > 0;
@@ -82,7 +98,11 @@ final class Ui {
             long t = SystemClock.uptimeMillis() - inicio;
             cuadro(k, animar ? t : 400);
             // 30 cuadros por segundo; 15 después de 2 minutos, para no calentar el TV en bloqueos largos.
-            if (animar && isShown()) postInvalidateDelayed(t < 120000 ? 33 : 66);
+            // Si el equipo no llega a 18 por segundo, baja a 10 y deja libre el procesador.
+            if (previo > 0 && t - previo < 1000) ritmo += (t - previo - ritmo) * .05f;
+            previo = t;
+            if (t < 120000 && ritmo > 55) lento = true;
+            if (animar && isShown()) postInvalidateDelayed(lento ? 100 : t < 120000 ? 33 : 66);
         }
         @Override protected void onWindowVisibilityChanged(int v) { super.onWindowVisibilityChanged(v); if (v == VISIBLE) invalidate(); }
     }
@@ -113,6 +133,42 @@ final class Ui {
             Lottie x = leidas.get(r);
             // Sin animaciones se muestra un cuadro con el dibujo ya completo.
             if (x != null) x.dibujar(k, getWidth() / x.ancho, animar ? t : 3600);
+        }
+    }
+
+    /** Entrada animada al encender. Cubre la pantalla de bloqueo, que ya está puesta debajo, y se va sola. */
+    static final class Intro extends View {
+        private static final long DURA = 3500, SALIDA = 350;
+        private final Lottie l;
+        private final android.os.PowerManager energia;
+        private final Runnable fin;
+        private long inicio;
+        private boolean lista;
+        Intro(Context c, android.os.PowerManager energia, Runnable fin) {
+            super(c);
+            this.energia = energia;
+            this.fin = fin;
+            l = lottie(c, R.raw.intro);
+        }
+        /** Con las animaciones del TV desactivadas no se muestra. */
+        static boolean permitida(Context c) { return Settings.Global.getFloat(c.getContentResolver(), Settings.Global.ANIMATOR_DURATION_SCALE, 1) > 0; }
+        void terminar() { if (!lista) { lista = true; post(fin); } }
+        @Override protected void onDraw(Canvas k) {
+            if (lista) return;
+            // Con el TV apagado espera: empieza cuando la pantalla se enciende.
+            if (!energia.isInteractive()) { k.drawColor(FONDO); inicio = 0; postInvalidateDelayed(500); return; }
+            long a = SystemClock.uptimeMillis();
+            if (inicio == 0) inicio = a + 300;
+            long t = Math.max(0, a - inicio);
+            if (l == null || t >= DURA) { terminar(); return; }
+            setAlpha(t < DURA - SALIDA ? 1 : (DURA - t) / (float) SALIDA);
+            k.drawColor(FONDO);
+            float e = Math.max(getWidth() / l.ancho, getHeight() / l.alto);
+            k.save();
+            k.translate((getWidth() - l.ancho * e) / 2, (getHeight() - l.alto * e) / 2);
+            l.dibujar(k, e, t);
+            k.restore();
+            postInvalidateDelayed(16);
         }
     }
 

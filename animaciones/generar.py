@@ -275,9 +275,73 @@ def reloj():
     return [capa("reloj", 1, cu)]
 
 
+def letra(ch, x, y, t, c):
+    """Una letra de la fuente de la app como trazado, con el origen en su base y centrada."""
+    from fontTools.ttLib import TTFont
+    from fontTools.pens.recordingPen import DecomposingRecordingPen
+    f = TTFont(AQUI.parent / "assets/nunito.ttf"); gs, n, e = f.getGlyphSet(), f.getBestCmap()[ord(ch)], t / f["head"].unitsPerEm
+    p = DecomposingRecordingPen(gs); gs[n].draw(p); an = gs[n].width * e
+    q = lambda a: ((a[0] * e - an / 2), -a[1] * e)
+    formas, pts = [], []
+    def cub(a, b, c_, d): pts[-1][4:6] = [b[0] - a[0], b[1] - a[1]]; pts.append([d[0], d[1], c_[0] - d[0], c_[1] - d[1], 0, 0])
+    for op, ar in p.value:
+        if op == "moveTo": pts = [[*q(ar[0]), 0, 0, 0, 0]]
+        elif op == "lineTo": pts.append([*q(ar[0]), 0, 0, 0, 0])
+        elif op == "curveTo": cub(pts[-1][:2], *map(q, ar))
+        elif op == "qCurveTo":
+            ar = [q(a) for a in ar]
+            for i, k in enumerate(ar[:-1]):
+                fin = ar[-1] if i == len(ar) - 2 else ((k[0] + ar[i + 1][0]) / 2, (k[1] + ar[i + 1][1]) / 2); a = pts[-1][:2]
+                cub(a, (a[0] + (k[0] - a[0]) * 2 / 3, a[1] + (k[1] - a[1]) * 2 / 3), (fin[0] + (k[0] - fin[0]) * 2 / 3, fin[1] + (k[1] - fin[1]) * 2 / 3), fin)
+        elif op == "closePath": formas.append(sh(*[tuple(round(v, 2) for v in z) for z in pts], cerrado=True))
+    return an, formas
+
+
+def intro():
+    """Entrada al encender, de 480 x 270. Todo ocurre en 96 cuadros (3,2 s); después queda quieta."""
+    def hasta(*k, **e): return anim(*k, (T, k[-1][1]), **e)
+    fondo = [g(el(0, 0, 100, 100), fl("#3A7EC9"), p=(240, 150), s=hasta((0, [0, 0]), (8, [0, 0]), (22, [250, 250]), (28, [236, 236])), n="circulo"),
+             g(el(0, 0, 100, 100), fl("#2C6CB5"), p=(240, 135), s=hasta((0, [0, 0]), (14, [580, 580])), n="fondo")]
+    pasto = g(el(240, 246, 420, 34), fl("#245A98"), o=hasta((0, 0), (12, 0), (20, 100)), n="piso")
+    def entra(quien, s, cas, bota, des):
+        # Llega patinando, frena, mira caer el candado, salta cuando se cierra y saluda.
+        x0, x1 = 240 + s * 330, 240 + s * 104
+        n = nino(0, 0, quien, casco=cas, patin=bota, desfase=des, giro=hasta((0, -s * 13), (24, -s * 13), (31, s * 9), (38, 0), (90, 0)),
+                 aplasta=hasta((0, [100, 100]), (26, [100, 100]), (31, [106, 93]), (37, [100, 100]), (47, [100, 100]), (51, [109, 89]), (57, [95, 107]), (64, [107, 91]), (70, [100, 100])),
+                 salto=hasta((0, [0, 0]), (50, [0, 0]), (57, [0, -26]), (64, [0, 0])),
+                 pierna_i=hasta((0, 24), (8, -14), (16, 24), (24, -6), (32, 0)), pierna_d=hasta((0, -20), (8, 16), (16, -20), (24, 6), (32, 0)),
+                 mira=hasta((0, [-s * 2.5, 0]), (32, [-s * 2.5, -1]), (38, [-s * 1.5, -4]), (48, [-s * 2.5, 1]), (60, [0, 0])),
+                 **{"brazo_i" if s > 0 else "brazo_d": hasta((0, s * 40), (28, s * 20), (36, s * 60), (48, s * 10), (57, s * 88), (66, s * 25)),
+                    "brazo_d" if s > 0 else "brazo_i": hasta((0, -s * 60), (28, -s * 20), (40, -s * 70), (50, -s * 10), (57, -s * 88), (66, -s * 55), (73, -s * 92), (80, -s * 55), (87, -s * 92), (94, -s * 75))})
+        return g(n, p=hasta((0, [x0, 224]), (30, [x1 - s * 6, 224]), (37, [x1, 224])), n="entra")
+    # Candado: cae, rebota, cierra el arco y su reloj da una vuelta.
+    marcas = [g(sh((0, -15), (0, -12)), st("#9DB4C2", 2.6), r=a) for a in (0, 90, 180, 270)]
+    agujas = g(g(sh((0, 0), (0, -11)), st(TINTA, 4), r=hasta((0, 0), (52, 0), (78, 360))), g(sh((0, 0), (8, 5)), st(TINTA, 4)), n="agujas")
+    cara = g(agujas, *marcas, g(el(0, 0, 40, 40), fl(BLANCO)), p=(0, 6))
+    cuerpo = g(cara, g(rc(0, 4, 66, 56, 16), fl("#D8232F")), g(rc(0, 8, 66, 56, 16), fl("#9E1420")), n="cuerpo")
+    arco = g(g(sh((-15, 0), (-15, -14, 0, 0, 0, -20), (15, -14, 0, -20, 0, 0), (15, 0)), st("#EAF1F6", 9)), a=(-15, 0), p=hasta((0, [-15, -30]), (46, [-15, -30]), (51, [-15, -20])), r=hasta((0, -24), (45, -24), (51, 0)), n="arco")
+    can = g(g(cuerpo, arco, s=(130, 130), a=(0, 36), p=(0, 36)), p=hasta((0, [240, -60]), (28, [240, -60]), (38, [240, 226]), (42, [240, 198]), (46, [240, 226])), a=(0, 36), s=hasta((0, [100, 100]), (37, [94, 108]), (39, [116, 84]), (43, [97, 104]), (47, [106, 94]), (50, [100, 100]), (52, [112, 88]), (58, [100, 100])), n="candado")
+    sombra = g(el(240, 229, 100, 9), fl("#1B4A80"), o=hasta((0, 0), (28, 0), (38, 100)), n="sombra")
+    chispas = []
+    for i in range(10):
+        q = math.radians(i * 36 + 18); c = (AMAR, "#FF7FA8", "#9BE3B0", BLANCO)[i % 4]
+        chispas.append(g(g(sh((0, -6), (1.8, -1.8), (6, 0), (1.8, 1.8), (0, 6), (-1.8, 1.8), (-6, 0), (-1.8, -1.8), cerrado=True), fl(c), st(c, 2)), p=hasta((0, [240, 180]), (50, [240, 180]), (68, [240 + 104 * math.cos(q), 172 + 74 * math.sin(q)])),
+                         s=hasta((0, [40, 40]), (50, [40, 40]), (60, [130, 130]), (72, [40, 40])), o=hasta((0, 0), (50, 0), (52, 100), (62, 100), (72, 0)), n="chispa"))
+    # Nombre: las letras saltan una tras otra.
+    t, x, letras, tam = "TV Timer", 0, [], 50
+    for ch in t:
+        if ch == " ": x += tam * .26; continue
+        an, f = letra(ch, 0, 0, tam, ""); letras.append((x + an / 2, f, BLANCO if len(letras) < 2 else AMAR)); x += an
+    nombre = []
+    for i, (lx, f, c) in enumerate(letras):
+        t0, X = 54 + i * 2, 240 - x / 2 + lx
+        nombre.append(g(*f, fl(c), p=hasta((0, [X, 96]), (t0, [X, 96]), (t0 + 7, [X, 56]), (t0 + 12, [X, 64])), s=hasta((0, [0, 0]), (t0, [0, 0]), (t0 + 7, [112, 112]), (t0 + 12, [100, 100])), n="letra"))
+    return [capa("nombre", 1, *nombre), capa("chispas", 2, *chispas), capa("candado", 3, can), capa("personajes", 4, entra("gato", -1, ("#5DC98A", "#3A9A65"), "#4D8DF0", 0), entra("osa", 1, ("#FFC857", "#E0A02E"), "#FF6F9F", 20)), capa("piso", 5, sombra, pasto), capa("fondo", 6, *fondo)]
+
+
 if __name__ == "__main__":
     RAW.mkdir(exist_ok=True)
-    for f, w, h in ((pelota, 400, 230), (libro, 400, 230), (baile, 400, 230), (pintar, 400, 230), (bicicleta, 400, 230), (patines, 400, 230), (dormir, 400, 230), (candado, 400, 230), (reloj, 200, 200)):
+    for f, w, h in ((pelota, 400, 230), (libro, 400, 230), (baile, 400, 230), (pintar, 400, 230), (bicicleta, 400, 230), (patines, 400, 230), (dormir, 400, 230), (candado, 400, 230), (reloj, 200, 200), (intro, 480, 270)):
         n = f.__name__
         d = json.dumps({"v": "5.7.4", "fr": 30, "ip": 0, "op": T, "w": w, "h": h, "nm": n, "ddd": 0, "assets": [], "layers": f(), "markers": [], "meta": {"g": "TV Timer", "a": "Samuel Dedios"}}, separators=(",", ":"))
         (AQUI / f"{n}.json").write_text(d)

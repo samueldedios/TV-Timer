@@ -2,6 +2,17 @@
 
 Todas son del 27 de diciembre de 2026 y son versiones de prueba. La **directa** se instala desde el TV; la **completa**, con `adb`.
 
+## 3.2
+
+- Entrada animada de 3 segundos al encender: el gato y la osita llegan patinando y cierran el candado. Se salta con cualquier botón y se puede desactivar.
+- Funciona desde Android 5.0 y se adapta al tamaño real de la pantalla en TV box.
+- Uso con mouse, puntero, pantalla táctil y mando de juego: el PIN muestra los números.
+- Reconoce YouTube de Fire TV y otras variantes.
+- Si el equipo no trae la pantalla de un permiso, abre la más cercana. `configurar-inicio` también da los permisos.
+- Baja el ritmo de las animaciones en equipos lentos.
+
+APK: [completa](apk/TV-Timer-3.2.apk), [directa](apk/TV-Timer-3.2-directa.apk)
+
 ## 3.1
 
 - Arranque más rápido: usa el primer aviso de Android al encender y, si el TV cerró la app, pide el PIN al volver.
@@ -9,7 +20,7 @@ Todas son del 27 de diciembre de 2026 y son versiones de prueba. La **directa** 
 - Repaso cada 15 minutos que se conserva al reiniciar, como respaldo.
 - Servidor: contenedor opcional que abre TV Timer cuando el TV se enciende, sin `adb`, y ejemplo para Home Assistant.
 
-APK: [completa](apk/TV-Timer-3.1.apk), [directa](apk/TV-Timer-3.1-directa.apk)
+APK: [completa](apk/anteriores/TV-Timer-3.1.apk), [directa](apk/anteriores/TV-Timer-3.1-directa.apk)
 
 ## 3.0
 

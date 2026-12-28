@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <manifest xmlns:android="http://schemas.android.com/apk/res/android"
-    package="pe.homelab.tvtimer" android:versionCode="18" android:versionName="3.1">
-    <uses-sdk android:minSdkVersion="22" android:targetSdkVersion="36" />
+    package="pe.homelab.tvtimer" android:versionCode="19" android:versionName="3.2">
+    <uses-sdk android:minSdkVersion="21" android:targetSdkVersion="36" />
     <uses-permission android:name="android.permission.INTERNET" />
     <uses-permission android:name="android.permission.SYSTEM_ALERT_WINDOW" />
     <uses-permission android:name="android.permission.PACKAGE_USAGE_STATS" />
@@ -11,6 +11,9 @@
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
     <uses-feature android:name="android.software.leanback" android:required="false" />
     <uses-feature android:name="android.hardware.touchscreen" android:required="false" />
+    <uses-feature android:name="android.hardware.faketouch" android:required="false" />
+    <uses-feature android:name="android.hardware.screen.landscape" android:required="false" />
+    <uses-feature android:name="android.hardware.wifi" android:required="false" />
     <queries>
         <intent>
             <action android:name="android.intent.action.MAIN" />
@@ -23,6 +26,12 @@
         <package android:name="com.android.tv.settings" />
         <package android:name="com.android.settings" />
         <package android:name="com.tcl.guard" />
+        <package android:name="com.droidlogic.tv.settings" />
+        <package android:name="com.xiaomi.mitv.settings" />
+        <package android:name="com.amazon.tv.settings" />
+        <package android:name="com.amazon.tv.settings.v2" />
+        <package android:name="com.android.frameworkpackagestubs" />
+        <package android:name="com.google.android.tv.frameworkpackagestubs" />
     </queries>
     <!-- enableOnBackInvokedCallback=false: con API 36 el sistema ya no entrega KEYCODE_BACK a la
          pantalla de bloqueo ni a los ajustes. Es la exclusión temporal documentada por Android. -->
@@ -31,7 +40,7 @@
         android:localeConfig="@xml/idiomas" android:networkSecurityConfig="@xml/red" android:enableOnBackInvokedCallback="false"
         android:theme="@android:style/Theme.Material.NoActionBar">
         <activity android:name=".MainActivity" android:exported="true" android:screenOrientation="landscape"
-            android:configChanges="keyboard|keyboardHidden|navigation|orientation|screenSize">
+            android:configChanges="keyboard|keyboardHidden|navigation|orientation|screenSize|smallestScreenSize|screenLayout|density|fontScale|uiMode">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
                 <category android:name="android.intent.category.LAUNCHER" />
@@ -72,6 +81,8 @@
         <receiver android:name=".Arranque" android:exported="false">
             <intent-filter android:priority="999">
                 <action android:name="android.intent.action.BOOT_COMPLETED" />
+                <action android:name="android.intent.action.QUICKBOOT_POWERON" />
+                <action android:name="com.htc.intent.action.QUICKBOOT_POWERON" />
                 <action android:name="android.intent.action.MY_PACKAGE_REPLACED" />
             </intent-filter>
         </receiver>

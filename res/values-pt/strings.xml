@@ -83,7 +83,7 @@
     <string name="p_admin">Dificultar a desinstalação (opcional)</string>
     <string name="reinicio_dia">O dia reinicia às</string>
     <string name="cambiar_pin">Alterar PIN</string>
-    <string name="sin_pantalla">Abra em Configurações da TV > Apps > Acesso especial a apps.</string>
+    <string name="sin_pantalla">Procure Acesso especial a apps nas configurações. Se não aparecer, dê a permissão por um computador com configurar-inicio.</string>
     <string name="acc_t">Uso da Acessibilidade</string>
     <string name="acc_1">O TV Timer usa o serviço de Acessibilidade para:</string>
     <string name="acc_2">• saber qual app está na tela e medir o tempo\n• mostrar a tela de bloqueio\n• ler as teclas do controle remoto só durante um bloqueio, para o PIN</string>
@@ -182,6 +182,8 @@
     <string name="intentos_quedan">Tentativas antes de uma espera: %1$d</string>
     <string name="inicio_otra">Por outra via</string>
     <string name="inicio_alt">Para o bloqueio aparecer na hora, ative na TV Configurações > Sistema > Energia > Início rápido (Quick start).\n\nSe nada disso bastar, um servidor em casa pode abrir o TV Timer ao ligar a TV: veja o README.</string>
+    <string name="p_go">Este aparelho tem pouca memória e o Android não permite sobrepor a outros apps. Instale a edição completa.</string>
+    <string name="intro">Animação de entrada</string>
     <plurals name="con_limite">
         <item quantity="one">%d com limite</item>
         <item quantity="other">%d com limite</item>
