@@ -63,8 +63,10 @@
     <string name="probar">Testar bloqueio de 1 minuto</string>
     <string name="sesion_cero">Zerar a sessão</string>
     <string name="listo">Pronto</string>
-    <string name="noches_semana">Noites de domingo a quinta</string>
-    <string name="noches_finde">Noites de sexta e sábado</string>
+    <string name="noche_lun_jue">Noites de segunda a quinta</string>
+    <string name="noche_vie">Noite de sexta</string>
+    <string name="noche_sab">Noite de sábado</string>
+    <string name="noche_dom">Noite de domingo</string>
     <string name="se_apaga">Bloqueia</string>
     <string name="abre">Abre</string>
     <string name="nunca">nunca</string>
@@ -396,6 +398,7 @@
         <item>Capacete e joelheiras: vamos patinar!</item>
     </string-array>
     <string-array name="ac_cambios">
+        <item>3.27|Uma captura por minuto no histórico. Botão do PIN em vermelho. Reiniciar a TV pela web. Hora de dormir por dia.</item>
         <item>3.26|A tela da TV ao vivo no controle web, também na edição direta.</item>
         <item>3.25|Controle web pelo celular: bloquear, dar tempo, estatísticas e histórico de um mês.</item>
         <item>3.24|Código reorganizado e com guias para outros programadores. O uso não muda.</item>
@@ -426,7 +429,7 @@
     <string name="w_cerrar">Encerrar sessões</string>
     <string name="w_cerrar_sub">Os aparelhos que entraram vão precisar da senha.</string>
     <string name="w_capturas">Guardar títulos e capturas</string>
-    <string name="w_capturas_sub">Miniaturas dos vídeos, 31 dias, só nesta TV. Quem assiste é avisado.</string>
+    <string name="w_capturas_sub">Uma miniatura por minuto, 31 dias, só nesta TV. Quem assiste é avisado.</string>
     <string name="w_directa">Os títulos dos vídeos e bloquear Shorts precisam da edição completa.</string>
     <string name="w_servidor_sub">Avançado: envia medições ao Prometheus ou Home Assistant.</string>
     <string name="w_sinred">Conecte a TV à sua rede para usar o controle web.</string>

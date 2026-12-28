@@ -2,6 +2,17 @@
 
 Son del 27 y 28 de diciembre de 2026 y son versiones de prueba. La **directa** se instala desde el TV; la **completa**, con `adb`.
 
+## 3.27
+
+- **Una captura por minuto** en el historial mientras se reproduce algo; antes, cada 5 minutos. Cada miniatura muestra su hora.
+- **Imágenes en WebP,** más ligeras que JPEG: las capturas, la vista en vivo y los íconos del control web. Las capturas JPEG anteriores se siguen viendo.
+- En la pantalla de bloqueo, el botón del PIN se ve en **rojo** cuando está seleccionado.
+- **Hora de dormir** con cuatro horarios: lunes a jueves, viernes, sábado y domingo. Los que ya tenías se conservan.
+- Botón **Reiniciar el TV** en el control web, con confirmación. Necesita la Depuración USB del TV activada.
+- Las capturas pueden ocupar hasta 150 MB, y al llegar ahí se borran las más antiguas. Con menos de 200 MB libres en el TV no se guardan.
+
+APK: [completa](apk/TV-Timer-3.27.apk), [directa](apk/TV-Timer-3.27-directa.apk)
+
 ## 3.26
 
 - **La pantalla del TV en vivo** en el control web: **Ver en vivo**, en la pestaña Ahora. Cambia cada segundo y medio, sin sonido, y no se guarda. Al tocarla se amplía. El TV avisa a quien lo ve.
@@ -11,7 +22,7 @@ Son del 27 y 28 de diciembre de 2026 y son versiones de prueba. La **directa** s
 
 La página se probó con un TV simulado. Falta comprobar en un TV real el aviso de Android y si deja copiar el video de cada app.
 
-APK: [completa](apk/TV-Timer-3.26.apk), [directa](apk/TV-Timer-3.26-directa.apk)
+APK: [completa](apk/anteriores/TV-Timer-3.26.apk), [directa](apk/anteriores/TV-Timer-3.26-directa.apk)
 
 ## 3.25
 

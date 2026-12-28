@@ -107,6 +107,11 @@ ok(json.loads(pide(f"/api/historial?dia={e['dia']}", galleta=s1)[2])["tramos"], 
 ok(pide(f"/api/captura?id={e['foto']}", galleta=s1)[2][:2] == b"\xff\xd8" and pide("/api/icono?app=demo.cuentos", galleta=s1)[2][:4] == b"\x89PNG", "imagenes")
 ok(all(pide("/api/" + x, galleta=s1)[0] in (400, 404) for x in ["captura?id=../../x", "captura?id=", "icono?app=../x", "historial?dia=x", "historial", "estadisticas?dias=99", "estadisticas?dias=-1", "nada"]), "parametros raros")
 ok(all(pide("/api/orden", x, s1)[0] == 400 for x in ["{" * 5000, "[" * 9000, "{", "nada"]), "JSON roto o muy anidado")
+# Reinicio
+ok(pide("/api/reiniciar", {})[0] == 401 and pide("/api/reiniciar", {}, s1, marca=False)[0] == 403 and pide("/api/reiniciar", galleta=s1)[0] == 404, "reiniciar: exige sesion, cabecera y POST")
+ok(json.loads(pide("/api/reiniciar", {}, s1)[2])["error"] == "sin_adb", "reiniciar: avisa si la depuracion esta apagada")
+manda("adb")
+ok(pide("/api/reiniciar", {}, s1)[0] == 200, "reiniciar")
 # Vista en vivo
 ok(json.loads(pide("/api/vivo", galleta=s1)[2])["error"] == "vivo_no", "en vivo: apagada al inicio")
 c = pide("/api/orden", {"que": "vivo", "activo": True}, s1)[0]

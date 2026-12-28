@@ -151,7 +151,7 @@ public class Prueba {
         ok(r.decidir(x[0], "c", false) == Reglas.LIBRE, "quitar bloqueo por hoy");
 
         r = nueva();
-        r.duerme = new int[] {20 * 60 + 30, 22 * 60};
+        r.duerme = Reglas.noches(new int[] {20 * 60 + 30, 22 * 60});
         ok(
                 r.decidir(lunes(20.4), "a", false) == Reglas.LIBRE
                         && r.queda(lunes(20.4), "a", false) == 6 * M,
@@ -236,7 +236,7 @@ public class Prueba {
         // Hallazgos de la revisión independiente
         r = nueva();
         r.tv = new int[] {30, 30, 30, 30, 30, 30, 30};
-        r.duerme = new int[] {20 * 60 + 30, 22 * 60};
+        r.duerme = Reglas.noches(new int[] {20 * 60 + 30, 22 * 60});
         r.usadoTv = 30 * M;
         r.dia = r.diaDe(lunes(18));
         ok(
@@ -271,8 +271,8 @@ public class Prueba {
             // Lunes 5 de enero de 1970, en hora UTC.
             long lun = 4 * Reglas.DIA;
             Reglas hh = new Reglas();
-            hh.duerme = new int[] {1230, 1320};
-            hh.despierta = new int[] {420, 480};
+            hh.duerme = Reglas.noches(new int[] {1230, 1320});
+            hh.despierta = Reglas.noches(new int[] {420, 480});
             hh.dia = hh.diaDe(lun + 12 * Reglas.HORA);
             hh.motor.restante = 2 * Reglas.HORA;
             ok(
@@ -297,7 +297,7 @@ public class Prueba {
                             && java.util.Arrays.equals(sm.get(2), new int[] {5, 5, 480, 1320, -1})
                             && java.util.Arrays.equals(sm.get(3), new int[] {6, 6, 480, 1230, -1}),
                     "horario semanal agrupado");
-            hh.duerme = new int[] {-1, -1};
+            hh.duerme = Reglas.noches(new int[] {-1, -1});
             hh.limites.put("a", new int[] {30, 30, 30, 30, 30, 90, 90});
             ok(
                     hh.semanal(null).size() == 1
@@ -408,7 +408,7 @@ public class Prueba {
                     vg.vigente(lu + 12 * Reglas.HORA) == Reglas.CICLO,
                     "apagar y prender conserva el descanso");
             vg.motor.restante = 0;
-            vg.duerme = new int[] {1230, 1320};
+            vg.duerme = Reglas.noches(new int[] {1230, 1320});
             ok(
                     vg.vigente(lu + 21 * Reglas.HORA) == Reglas.SUENO
                             && vg.vigente(lu + 12 * Reglas.HORA) == Reglas.LIBRE,
@@ -540,7 +540,7 @@ public class Prueba {
                         && Reglas.inicio(7, 8, 8, M) == 1,
                 "detecta si el TV impide el inicio automático");
         r = nueva();
-        r.duerme = new int[] {1230, 1320};
+        r.duerme = Reglas.noches(new int[] {1230, 1320});
         ok(
                 r.duermeHoy(lunes(10)) == 1230 && r.duermeHoy(lunes(10) + 4 * 24 * H) == 1320,
                 "hora de dormir de esta noche");
@@ -690,6 +690,26 @@ public class Prueba {
         r = nueva();
         r.limites.put(YT, new int[] {20, 20, 20, 20, 20, 20, 20});
         ok(r.queda(lunes(10), YT, true) == 20 * M, "cronometro: manda el limite mas cercano");
+        r = nueva();
+        r.duerme = new int[] {1200, 1290, 1320, 1230};
+        r.despierta = new int[] {420, 480, 540, 390};
+        long dd = 24 * H;
+        ok(
+                r.duermeHoy(lunes(12)) == 1200
+                        && r.duermeHoy(lunes(12) + 3 * dd) == 1200
+                        && r.duermeHoy(lunes(12) + 4 * dd) == 1290
+                        && r.duermeHoy(lunes(12) + 5 * dd) == 1320
+                        && r.duermeHoy(lunes(12) + 6 * dd) == 1230,
+                "dormir: viernes, sabado y domingo por separado");
+        ok(
+                r.finSueno(lunes(23) + 5 * dd) == lunes(9) + 6 * dd
+                        && r.finSueno(lunes(1) + 7 * dd) == lunes(6) + 7 * dd + 30 * M
+                        && r.semanal(null).size() == 5,
+                "dormir: cada noche abre a su hora la manana siguiente");
+        ok(
+                java.util.Arrays.equals(
+                        Reglas.noches(new int[] {1230, 1320}), new int[] {1230, 1320, 1320, 1230}),
+                "dormir: los dos horarios de antes se conservan");
         ok(
                 Equipo.esClaro(0, 360, 360, 1080)
                         && !Equipo.esClaro(0, 359, 360, 1080)

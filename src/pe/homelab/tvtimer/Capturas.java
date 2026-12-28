@@ -30,10 +30,12 @@ import java.util.concurrent.atomic.AtomicReference;
  */
 final class Capturas {
     private static final int ANCHO = 480, ALTO = 270, OSCURO = 14;
-    private static final long CADA = 5 * Reglas.MIN, TOPE = 60L << 20;
 
-    /** Un video nuevo se captura cuando ya empezó, no en la presentación. */
-    private static final long ASENTAR = 20000;
+    /** Una por minuto son unas 60 imágenes por hora de video, cerca de 1 MB. */
+    private static final long CADA = Reglas.MIN, TOPE = 150L << 20, LIBRE = 200L << 20;
+
+    /** Revisar la carpeta entera por cada captura sería mucho trabajo para el TV. */
+    private static final int REVISAR = 20;
 
     /** Recibe la imagen de la pantalla, o null si no se pudo. */
     interface Receptor {
@@ -43,9 +45,10 @@ final class Capturas {
     private final Control control;
     private final File carpeta;
     private final ExecutorService hilo = Executors.newSingleThreadExecutor();
-    private String titulo = "";
-    private long cambio, tomada;
-    private boolean faltaTitulo;
+    private long tomada;
+    private int guardadas;
+    private boolean sinEspacio;
+    private volatile boolean negada;
     String ultima = "";
     private byte[] enVivo;
     private long tomadaVivo;
@@ -61,24 +64,14 @@ final class Capturas {
     }
 
     /** Se llama cada segundo mientras algo suena en la app visible. */
-    void mirar(String nuevo, Bitmap caratula) {
-        long e = SystemClock.elapsedRealtime();
-        if (!titulo.equals(nuevo)) {
-            titulo = nuevo;
-            cambio = e;
-            faltaTitulo = true;
-        }
-        boolean toca = tomada == 0 || e - tomada >= CADA;
-        if (e - cambio >= ASENTAR && (toca || (faltaTitulo && e - tomada >= Reglas.MIN))) {
-            tomar(caratula);
-        }
+    void mirar(Bitmap caratula) {
+        if (tomada == 0 || SystemClock.elapsedRealtime() - tomada >= CADA) tomar(caratula);
     }
 
     /** Pide una captura para el historial. Falso si este TV no puede. */
     boolean tomar(final Bitmap caratula) {
         if (!puede() && caratula == null) return false;
         tomada = SystemClock.elapsedRealtime();
-        faltaTitulo = false;
         pedir(
                 new Receptor() {
                     @Override
@@ -104,7 +97,7 @@ final class Capturas {
     }
 
     /**
-     * La pantalla de ahora en JPEG, para la vista en vivo. No se guarda en ningún lado. Vacío si el
+     * La pantalla de ahora en WebP, para la vista en vivo. No se guarda en ningún lado. Vacío si el
      * TV entrega la imagen en negro; null si no hay imagen. Espera, así que nunca desde el hilo
      * principal.
      */
@@ -123,7 +116,7 @@ final class Capturas {
                 });
         if (!llego.await(4, TimeUnit.SECONDS) || r.get() == null) return null;
         tomadaVivo = SystemClock.elapsedRealtime();
-        enVivo = negra(r.get()) ? new byte[0] : jpeg(r.get(), 60);
+        enVivo = negra(r.get()) ? new byte[0] : webp(r.get(), 55);
         return enVivo;
     }
 
@@ -146,7 +139,10 @@ final class Capturas {
                                     if (m.getName().equals("onSuccess")) {
                                         receptor.imagen(imagen(a[0]));
                                     } else if (m.getName().equals("onFailure")) {
-                                        Registro.nota("captura negada, motivo " + a[0]);
+                                        // Una por minuto llenaría el registro: se anota la primera.
+                                        if (!negada)
+                                            Registro.nota("captura negada, motivo " + a[0]);
+                                        negada = true;
                                         receptor.imagen(null);
                                     } else if (m.getName().equals("hashCode")) {
                                         return System.identityHashCode(p);
@@ -219,14 +215,22 @@ final class Capturas {
         final String id = String.valueOf(System.currentTimeMillis() / 1000);
         try {
             if (!carpeta.isDirectory() && !carpeta.mkdirs()) throw new IOException("sin carpeta");
+            // Un TV lleno falla en todo: antes que eso, se deja de guardar.
+            boolean lleno = carpeta.getUsableSpace() < LIBRE;
+            if (lleno && !sinEspacio) Registro.problema("poco espacio: no se guardan capturas");
+            sinEspacio = lleno;
+            if (lleno) {
+                limpiar();
+                return;
+            }
             try (FileOutputStream o = new FileOutputStream(archivo(id))) {
-                o.write(jpeg(b, 72));
+                o.write(webp(b, 55));
             }
         } catch (IOException x) {
             Registro.error("guardar captura", x);
             return;
         }
-        limpiar();
+        if (guardadas++ % REVISAR == 0) limpiar();
         control.principal.post(
                 new Runnable() {
                     @Override
@@ -237,7 +241,11 @@ final class Capturas {
                 });
     }
 
-    private static byte[] jpeg(Bitmap b, int calidad) {
+    /**
+     * WebP ocupa bastante menos que JPEG con el mismo aspecto, y lo crean todos los Android que
+     * admite la app. AVIF ahorraría más, pero Android no trae cómo crearlo.
+     */
+    private static byte[] webp(Bitmap b, int calidad) {
         // Se ajusta sin deformar: una carátula puede ser cuadrada.
         float e = Math.min((float) ANCHO / b.getWidth(), (float) ALTO / b.getHeight());
         Bitmap m =
@@ -247,7 +255,7 @@ final class Capturas {
                         Math.max(1, Math.round(b.getHeight() * e)),
                         true);
         ByteArrayOutputStream o = new ByteArrayOutputStream();
-        m.compress(Bitmap.CompressFormat.JPEG, calidad, o);
+        m.compress(Bitmap.CompressFormat.WEBP, calidad, o);
         return o.toByteArray();
     }
 
@@ -259,7 +267,7 @@ final class Capturas {
         long total = 0, vence = System.currentTimeMillis() / 1000 - Historial.DIAS * 86400L;
         for (File f : l) total += f.length();
         for (File f : l) {
-            String n = f.getName().replace(".jpg", "");
+            String n = f.getName().replaceAll("\\.(webp|jpg)$", "");
             boolean vieja = !n.matches("\\d{1,12}") || Long.parseLong(n) < vence;
             if (!vieja && total <= TOPE) break;
             total -= f.length();
@@ -285,6 +293,8 @@ final class Capturas {
     /** id ya viene comprobado: solo cifras. */
     byte[] leer(String id) throws IOException {
         File f = archivo(id);
+        // Las de la 3.25 y la 3.26 se guardaron en JPEG.
+        if (!f.exists()) f = new File(carpeta, id + ".jpg");
         if (!f.exists()) return null;
         try (FileInputStream i = new FileInputStream(f)) {
             return Web.todo(i);
@@ -292,6 +302,6 @@ final class Capturas {
     }
 
     private File archivo(String id) {
-        return new File(carpeta, id + ".jpg");
+        return new File(carpeta, id + ".webp");
     }
 }

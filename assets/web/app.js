@@ -264,10 +264,9 @@ function pintarAhora(v) {
     mando.append(el('button.boton.fuerte', {onclick: orden({que: 'conceder', min: -1}, 'h_quitado')}, t('quitar')),
       el('div.fila', {}, [15, 30, 60].map(x => el('button.boton', {onclick: orden({que: 'conceder', min: x}, 'h_dado')}, t('dar', dur(x * MIN))))));
   }
-  if (s.enUso && (s.completa || (s.capturas && libre))) {
-    mando.append(el('div.fila', {}, s.capturas && libre && el('button.boton', {onclick: orden({que: 'capturar'}, 'h_captura')}, t('capturar')),
-      s.completa && el('button.boton', {onclick: orden({que: 'apagar'}, 'h_apagado')}, t('apagar'))));
-  }
+  mando.append(el('div.fila', {}, s.enUso && s.capturas && libre && el('button.boton', {onclick: orden({que: 'capturar'}, 'h_captura')}, t('capturar')),
+    s.enUso && s.completa && el('button.boton', {onclick: orden({que: 'apagar'}, 'h_apagado')}, t('apagar')),
+    el('button.boton', {onclick: () => confirmar(t('reiniciar'), t('reiniciar_d'), reiniciar)}, t('reiniciar'))));
 
   const apps = s.apps.sort((a, b) => b.ms - a.ms), mayor = Math.max(1, ...apps.map(x => x.ms));
   v.replaceChildren(!s.protegido && el('p.nota.mal', {role: 'alert'}, t('faltan_permisos')) || '', el('div.ancho', {},
@@ -422,7 +421,7 @@ function rato(x, nombres) {
   if (x.tipo === 'b') return el('li', {}, el('span.cuando.num', {}, hora(x.desde)), el('div.que.b', {}, el('div', {}, t('bloqueo') + ': ' + t('b_' + x.app)), el('span.dura.num', {}, dur(x.ms))));
   const n = nombres[x.app] || x.app;
   return el('li', {}, el('span.cuando.num', {}, hora(x.desde)), el('div.todo', {}, el('div.que', {}, deApp(x.app), el('div', {}, el('b', {}, x.titulo || n), x.titulo && el('br'), x.titulo && el('small', {}, [x.canal, n].filter(Boolean).join(', '))), el('span.dura.num', {}, dur(x.ms))),
-    x.fotos.length > 0 && el('div.fotos', {}, x.fotos.map(f => el('button', {'aria-label': t('captura', hora(f * 1000)), onclick: () => ampliar(f, x.titulo || n)}, foto('/api/captura?id=' + f, {loading: 'lazy'}))))));
+    x.fotos.length > 0 && el('div.fotos', {}, x.fotos.map(f => el('button', {'aria-label': t('captura', hora(f * 1000)), onclick: () => ampliar(f, x.titulo || n)}, foto('/api/captura?id=' + f, {loading: 'lazy'}), el('time.num', {}, hora(f * 1000)))))));
 }
 
 function ampliar(f, titulo) {
@@ -462,7 +461,7 @@ async function verReglas(v) {
   const minutos = (l, x) => el('select', {}, (l.includes(x) ? l : [...l, x].sort((p, q) => p - q)).map(m => el('option', {value: m, selected: m === x}, dur(m * MIN))));
   const tv = semana(a.tv, t('r_tv')), ses = minutos([5, 10, 15, 20, 30, 45, 60, 90, 120, 180], a.sesion), des = minutos([15, 30, 60, 90, 120, 180, 240, 360, 480], a.descanso);
 
-  const noches = ['semana_noche', 'finde_noche'].map((k, i) => {
+  const noches = ['n_semana', 'n_viernes', 'n_sabado', 'n_domingo'].map((k, i) => {
     const de = el('input', {type: 'time', 'aria-label': t(k) + ', ' + t('de'), valor: hm(a.duerme[i] < 0 ? 1260 : a.duerme[i])}), hasta = el('input', {type: 'time', 'aria-label': t(k) + ', ' + t('a'), valor: hm(a.despierta[i])});
     const horas = el('div.noche', {hidden: a.duerme[i] < 0}, el('label', {}, el('small', {}, t('de')), de), el('label', {}, el('small', {}, t('a')), hasta));
     const min = x => x.value ? +x.value.slice(0, 2) * 60 + +x.value.slice(3, 5) : 0;
@@ -495,21 +494,33 @@ async function verReglas(v) {
   v.replaceChildren(
     el('section', {}, el('h2', {}, t('r_tv')), el('p.chico', {}, t('r_tv_d')), tv.caja, boton(() => ({tv: tv.valor()}))),
     el('section', {}, el('h2', {}, t('r_youtube')), llave(t('activo'), t('r_youtube_d'), a.ciclo, n => guardar({ciclo: n})), el('label.campo', {}, el('span', {}, t('sesion')), ses), el('label.campo', {}, el('span', {}, t('descanso')), des), boton(() => ({sesion: +ses.value, descanso: +des.value}))),
-    el('section', {}, el('h2', {}, t('r_dormir')), noches.map(x => x.caja), boton(() => ({duerme: noches.map(x => x.duerme()), despierta: noches.map(x => x.despierta())}))),
+    el('section', {}, el('h2', {}, t('r_dormir')), el('p.chico', {}, t('dormir_d')), noches.map(x => x.caja), boton(() => ({duerme: noches.map(x => x.duerme()), despierta: noches.map(x => x.despierta())}))),
     el('section', {}, el('h2', {}, t('r_apps')), busca, lista),
     el('section', {}, el('h2', {}, t('r_contenido')),
       llave(t('v_ver'), t('v_d'), a.vivo, n => ordenar({que: 'vivo', activo: n}, t('guardado'))),
       llave(t('capturas'), t('capturas_d'), a.capturas, n => guardar({capturas: n})),
       a.completa ? llave(t('shorts'), '', a.sinShorts, n => guardar({sinShorts: n})) : el('p.chico', {}, t('directa')),
-      el('button.boton.rojo', {onclick: confirmarBorrado}, t('borrar'))),
+      el('button.boton.rojo', {onclick: () => confirmar(t('borrar'), t('borrar_d'), () => ordenar({que: 'borrarHistorial'}, t('borrado')))}, t('borrar'))),
     el('section', {}, el('h2', {}, t('r_sesion')), el('p.chico', {}, t('cambiar_clave')), el('div.fila', {}, ['salir', 'salir_todas'].map(k => el('button.boton', {onclick: async () => { try { await pedir(k.replace('_', '-'), {}); } catch (e) { avisar(mensaje(e)); return; } entrada(); }}, t(k))))));
   for (const b of v.querySelectorAll('section > .boton, .dentro + .boton')) b.style.marginTop = '10px';
 }
 
-function confirmarBorrado() {
-  const d = el('dialog', {'aria-label': t('borrar'), onclose: () => d.remove()}, el('h2', {}, t('borrar')), el('p', {}, t('borrar_d')), el('div.fila', {}, el('button.boton', {onclick: () => d.close()}, t('cancelar')), el('button.boton.rojo', {onclick: async ev => { if (await ordenar({que: 'borrarHistorial'}, t('borrado'), ev.currentTarget)) d.close(); }}, t('borrar'))));
+/** accion devuelve si salió bien; si no, la ventana queda abierta. */
+function confirmar(titulo, texto, accion) {
+  const d = el('dialog', {'aria-label': titulo, onclose: () => d.remove()}, el('h2', {}, titulo), el('p', {}, texto), el('p.mal', {role: 'alert'}), el('div.fila', {}, el('button.boton', {onclick: () => d.close()}, t('cancelar')), el('button.boton.rojo', {onclick: async ev => {
+    const b = ev.currentTarget;
+    b.disabled = true;
+    try { if (await accion()) d.close(); } catch (e) { d.querySelector('.mal').textContent = mensaje(e); }
+    b.disabled = false;
+  }}, titulo)));
   document.body.append(d);
   d.showModal();
+}
+
+async function reiniciar() {
+  await pedir('reiniciar', {});
+  avisar(t('h_reiniciado'));
+  return true;
 }
 
 // ---- Inicio ----

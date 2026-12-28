@@ -25,8 +25,11 @@ final class Reglas {
     int[] tv = {-1, -1, -1, -1, -1, -1, -1};
     int reinicio = 4;
 
-    /** [0] noches de domingo a jueves, [1] viernes y sábado; en minutos del día. */
-    int[] duerme = {-1, -1}, despierta = {7 * 60, 8 * 60};
+    /**
+     * Una hora por noche, en minutos del día; -1 si no hay: [0] de lunes a jueves, [1] viernes, [2]
+     * sábado, [3] domingo. despierta es la mañana siguiente a esa noche.
+     */
+    int[] duerme = {-1, -1, -1, -1}, despierta = {7 * 60, 8 * 60, 8 * 60, 7 * 60};
 
     // Estado
     final Map<String, Long> usado = new HashMap<String, Long>(), bono = new HashMap<String, Long>();
@@ -287,8 +290,15 @@ final class Reglas {
     }
 
     private static int noche(long d) {
-        int s = semana(d);
-        return s == 4 || s == 5 ? 1 : 0;
+        return Math.max(0, semana(d) - 3);
+    }
+
+    /**
+     * Hasta la 3.26 había dos grupos, de domingo a jueves y de viernes y sábado: se reparten entre
+     * los cuatro de ahora sin cambiar ningún horario.
+     */
+    static int[] noches(int[] v) {
+        return v.length == 2 ? new int[] {v[0], v[1], v[1], v[0]} : v;
     }
 
     private long finNoche(long d, int g) {

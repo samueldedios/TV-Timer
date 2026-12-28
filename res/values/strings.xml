@@ -63,8 +63,10 @@
     <string name="probar">Test a 1-minute lock</string>
     <string name="sesion_cero">Reset the session</string>
     <string name="listo">Done</string>
-    <string name="noches_semana">Sunday to Thursday nights</string>
-    <string name="noches_finde">Friday and Saturday nights</string>
+    <string name="noche_lun_jue">Monday to Thursday nights</string>
+    <string name="noche_vie">Friday night</string>
+    <string name="noche_sab">Saturday night</string>
+    <string name="noche_dom">Sunday night</string>
     <string name="se_apaga">Locks</string>
     <string name="abre">Opens</string>
     <string name="nunca">never</string>
@@ -396,6 +398,7 @@
         <item>Helmet and knee pads on, let\'s skate!</item>
     </string-array>
     <string-array name="ac_cambios">
+        <item>3.27|One capture per minute in the history. Red PIN button. Restart the TV from the web. Bedtime by day.</item>
         <item>3.26|The TV screen live in web control, also in the direct edition.</item>
         <item>3.25|Web control from your phone: lock, give time, statistics and a month of history.</item>
         <item>3.24|Code reorganized, with guides for other developers. Nothing changes in use.</item>
@@ -426,7 +429,7 @@
     <string name="w_cerrar">Close sessions</string>
     <string name="w_cerrar_sub">Signed-in devices will need the password again.</string>
     <string name="w_capturas">Save titles and captures</string>
-    <string name="w_capturas_sub">Video thumbnails, 31 days, only on this TV. Viewers are told.</string>
+    <string name="w_capturas_sub">One thumbnail per minute, 31 days, only on this TV. Viewers are told.</string>
     <string name="w_directa">Video titles and blocking Shorts need the full edition.</string>
     <string name="w_servidor_sub">Advanced: sends metrics to Prometheus or Home Assistant.</string>
     <string name="w_sinred">Connect the TV to your network to use web control.</string>

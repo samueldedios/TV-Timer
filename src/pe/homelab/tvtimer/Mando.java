@@ -5,6 +5,7 @@ package pe.homelab.tvtimer;
 import android.content.SharedPreferences;
 import android.graphics.Bitmap;
 import android.os.SystemClock;
+import android.provider.Settings;
 
 import java.io.ByteArrayOutputStream;
 import java.io.IOException;
@@ -13,6 +14,7 @@ import java.util.Collection;
 import java.util.concurrent.Callable;
 import java.util.concurrent.FutureTask;
 import java.util.concurrent.TimeUnit;
+import java.util.concurrent.atomic.AtomicBoolean;
 
 /**
  * El control web del lado del TV: enciende y apaga el servidor, y ejecuta sus órdenes. {@link Web}
@@ -24,6 +26,7 @@ final class Mando implements Web.Fuente, Ordenes.Aparato, Mandos.Imagenes {
     final Acceso acceso;
     private Web web;
     private String fallo = "";
+    private final AtomicBoolean reiniciando = new AtomicBoolean();
 
     Mando(final Control control) {
         this.control = control;
@@ -115,7 +118,8 @@ final class Mando implements Web.Fuente, Ordenes.Aparato, Mandos.Imagenes {
                     }
                 };
         // Leer un mes de historial o una imagen no debe detener la pantalla.
-        if (!escribe && !ruta.equals("estado") && !ruta.equals("ajustes")) return c.call();
+        boolean aparte = !escribe && !ruta.equals("estado") && !ruta.equals("ajustes");
+        if (aparte || ruta.equals("reiniciar")) return c.call();
         FutureTask<Web.Respuesta> f = new FutureTask<Web.Respuesta>(c);
         control.principal.post(f);
         try {
@@ -152,7 +156,63 @@ final class Mando implements Web.Fuente, Ordenes.Aparato, Mandos.Imagenes {
         byte[] b = control.capturas.vivo();
         if (b == null) return Web.Respuesta.error(503, "vivo_espera");
         if (b.length == 0) return Web.Respuesta.error(409, "vivo_negro");
-        return new Web.Respuesta(200, "image/jpeg", b);
+        return Mandos.imagen(b);
+    }
+
+    /**
+     * Android no deja que una app reinicie el equipo. Se hace por la depuración del propio TV, con
+     * la clave que un adulto ya aceptó en "Dar permisos con un botón".
+     */
+    @Override
+    public Web.Respuesta reiniciar() {
+        if (Settings.Global.getInt(
+                        control.contexto.getContentResolver(), Settings.Global.ADB_ENABLED, 0)
+                != 1) {
+            return Web.Respuesta.error(409, "sin_adb");
+        }
+        if (!reiniciando.compareAndSet(false, true)) return Web.Respuesta.json(200, "{}");
+        Adb a = null;
+        try {
+            a = control.adb();
+            a.conectar(5555, 15000);
+        } catch (Exception e) {
+            if (a != null) a.cerrar();
+            reiniciando.set(false);
+            Registro.error("control web: no se pudo reiniciar", e);
+            return Web.Respuesta.error(409, e instanceof Adb.SinPermiso ? "adb_negado" : "adb");
+        }
+        Registro.nota("control web: se reinicia el TV");
+        reiniciarPronto(a);
+        return Web.Respuesta.json(200, "{}");
+    }
+
+    /** Un momento después, para que la página alcance a recibir la respuesta. */
+    private void reiniciarPronto(final Adb a) {
+        control.principal.post(
+                new Runnable() {
+                    @Override
+                    public void run() {
+                        control.guardar();
+                        control.historial.guardar();
+                    }
+                });
+        new Thread("reinicio") {
+            @Override
+            public void run() {
+                SystemClock.sleep(1200);
+                try {
+                    a.orden("svc power reboot || reboot");
+                } catch (IOException e) {
+                    /* al reiniciarse, corta la conexión */
+                } finally {
+                    a.cerrar();
+                }
+                // Si en 20 segundos sigue encendido, se puede volver a pedir.
+                SystemClock.sleep(20000);
+                Registro.problema("el TV no se reinició");
+                reiniciando.set(false);
+            }
+        }.start();
     }
 
     private void pedirPantalla() {
@@ -198,7 +258,7 @@ final class Mando implements Web.Fuente, Ordenes.Aparato, Mandos.Imagenes {
         Bitmap b = Ui.Iconos.leer(control.contexto, app, 96);
         if (b == null) return null;
         ByteArrayOutputStream o = new ByteArrayOutputStream();
-        b.compress(Bitmap.CompressFormat.PNG, 100, o);
+        b.compress(Bitmap.CompressFormat.WEBP, 90, o);
         return o.toByteArray();
     }
 

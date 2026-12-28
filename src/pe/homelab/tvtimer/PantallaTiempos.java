@@ -435,10 +435,12 @@ final class PantallaTiempos extends Pantalla {
                         t(R.string.hora_dormir),
                         t(R.string.d_dormir) + "\n\n" + t(R.string.d_ajuste),
                         act.alMenu);
-        String[] g = {t(R.string.noches_semana), t(R.string.noches_finde)};
-        for (int i = 0; i < 2; i++) {
+        int[] g = {
+            R.string.noche_lun_jue, R.string.noche_vie, R.string.noche_sab, R.string.noche_dom
+        };
+        for (int i = 0; i < g.length; i++) {
             final int k = i;
-            seccion(v, g[i]);
+            seccion(v, t(g[i]));
             ajuste(
                     v,
                     t(R.string.se_apaga),

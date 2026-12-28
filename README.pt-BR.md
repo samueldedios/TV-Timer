@@ -8,7 +8,7 @@
 
 Você define a regra uma vez e a TV cumpre: avisa antes de acabar, mostra uma tela de "Volte em 2 horas" e só desbloqueia com o seu PIN. Para Android TV e Google TV. Sem conta e sem anúncios. Os dados ficam na TV, a menos que você ative o envio para o seu próprio servidor.
 
-> Versão 3.26, em testes. Em uma TCL com Google TV, a instalação, o bloqueio e a tela escurecida já foram vistos funcionando. O início automático também funciona nessa TV e o bloqueio se mantém; falta testar uma queda de energia. Outros modelos não foram testados. As regras de tempo têm testes automáticos. O que cada versão trouxe: [CHANGELOG.md](CHANGELOG.md) (em espanhol).
+> Versão 3.27, em testes. Em uma TCL com Google TV, a instalação, o bloqueio e a tela escurecida já foram vistos funcionando. O início automático também funciona nessa TV e o bloqueio se mantém; falta testar uma queda de energia. Outros modelos não foram testados. As regras de tempo têm testes automáticos. O que cada versão trouxe: [CHANGELOG.md](CHANGELOG.md) (em espanhol).
 
 ## Telas para crianças
 
@@ -61,14 +61,14 @@ Controle pelo celular ou PC, sem tocar na TV e sem instalar nada: a página é s
 2. Escaneie o código QR com o celular, na mesma rede, e crie uma senha de 8 caracteres ou mais.
 3. Guarde o endereço, como `http://192.168.1.50:8787`. Para que não mude, reserve o IP da TV no roteador.
 
-- **Agora:** a tela da TV **ao vivo**, o que está passando e quanto resta. Bloquear, desbloquear, dar 15, 30 ou 60 minutos, ou «mais um programa».
+- **Agora:** a tela da TV **ao vivo**, o que está passando e quanto resta. Bloquear, desbloquear, dar 15, 30 ou 60 minutos, ou «mais um programa». Também **reiniciar a TV**: usa a depuração da própria TV, então a Depuração USB precisa ficar ativada, com a permissão aceita em **Dar permissões com um botão**.
 - **Estatísticas:** tempo por dia, por app e por hora, de 7 ou 31 dias.
 - **Histórico:** cada dia em uma linha do tempo, com o que se viu, a que horas e os bloqueios. Fica na TV por 31 dias, desde que você instala a 3.25.
 - **Regras:** tempo de TV, sessões do YouTube, hora de dormir, limite por app e Shorts.
 
 **Ao vivo.** Toque em **Ver ao vivo**: a imagem muda a cada segundo e meio, sem som, e não é guardada. A TV avisa quem assiste. Na edição direta, o Android pede para aceitar com o controle remoto a cada vez que a TV liga; para não perguntar mais, use **Controle web > Não perguntar mais**. A completa, com Android 11 ou posterior, não precisa disso. Alguns apps, como os de filmes, não deixam copiar o vídeo e aparecem em preto.
 
-**Títulos e capturas.** São opcionais e vêm desligados. Guardam o título, o canal e uma miniatura a cada 5 minutos e em cada vídeo novo, só enquanto um app reproduz algo. Ao ligar a TV, um aviso informa quem assiste. Os títulos precisam da **edição completa**; as capturas também funcionam na direta com a visão ao vivo ativa. Se a TV entregar o vídeo em preto, usa-se a capa publicada pelo app. Para passar da direta à completa sem perder os ajustes, execute `configurar-tv` por cima.
+**Títulos e capturas.** São opcionais e vêm desligados. Guardam o título, o canal e uma miniatura WebP **por minuto**, só enquanto um app reproduz algo. Ocupam cerca de 1 MB por hora de vídeo e 150 MB no máximo: a partir daí, as mais antigas são apagadas. Se a TV tiver menos de 200 MB livres, não são guardadas. Ao ligar a TV, um aviso informa quem assiste. Os títulos precisam da **edição completa**; as capturas também funcionam na direta com a visão ao vivo ativa. Se a TV entregar o vídeo em preto, usa-se a capa publicada pelo app. Para passar da direta à completa sem perder os ajustes, execute `configurar-tv` por cima.
 
 **Fora de casa** não responde, e não convém abrir a porta no roteador. Entre por uma VPN na sua rede, como o WireGuard. Com a TV fora da rede, a página também não responde. Mais em [SECURITY.md](SECURITY.md).
 
@@ -88,7 +88,7 @@ Controle pelo celular ou PC, sem tocar na TV e sem instalar nada: a página é s
 - **YouTube em sessões:** 30 minutos de uso e 2 horas de pausa com a TV inteira bloqueada. Os dois tempos podem ser alterados.
 - **Limite diário por app**, de 15 em 15 minutos. Em zero, o app fica bloqueado. O horário pode ser igual todos os dias, dividido entre semana e fim de semana, ou diferente a cada dia.
 - **Tempo total de TV** por dia.
-- **Hora de dormir**, com horários separados para as noites de domingo a quinta e de sexta e sábado.
+- **Hora de dormir**, com horários separados para as noites de segunda a quinta, sexta, sábado e domingo.
 - **Mais um programa:** contagem de 5 minutos a 2 horas e depois a TV bloqueia.
 - **Bloquear a TV agora**, até digitar o PIN.
 - **Tempo extra** de 15, 30 ou 60 minutos na tela de bloqueio, com PIN.
@@ -103,7 +103,7 @@ Controle pelo celular ou PC, sem tocar na TV e sem instalar nada: a página é s
 
 ## Baixar
 
-| | [Direta](https://github.com/samueldedios/TV-Timer/raw/main/apk/TV-Timer-3.26-directa.apk) | [Completa](https://github.com/samueldedios/TV-Timer/raw/main/apk/TV-Timer-3.26.apk) |
+| | [Direta](https://github.com/samueldedios/TV-Timer/raw/main/apk/TV-Timer-3.27-directa.apk) | [Completa](https://github.com/samueldedios/TV-Timer/raw/main/apk/TV-Timer-3.27.apk) |
 |---|---|---|
 | Instalação | Na TV, sem computador | Com computador e `adb` |
 | Limites, hora de dormir, sessões, PIN e tempo extra | Sim | Sim |
@@ -122,7 +122,7 @@ O app se chamava Pausa TV. Desde a 3.0 ele tem outro identificador e outra assin
 
 ## Instalar a edição direta
 
-1. Na TV, abra `TV-Timer-3.26-directa.apk` com um gerenciador de arquivos.
+1. Na TV, abra `TV-Timer-3.27-directa.apk` com um gerenciador de arquivos.
 2. Abra o TV Timer, crie o PIN e entre em **Permissões e PIN**.
 3. Ative **Sobrepor a outros apps** e **Acesso ao uso**. Ative também **Continuar ativo em segundo plano** se a TV permitir. No Android 15 ou posterior, se aparecerem bloqueados, abra Configurações > Apps > TV Timer e escolha **Permitir configurações restritas**; se a TV não oferecer essa opção, use `configurar-tv`. O menu deve mostrar "Proteção ativa".
    Ou deixe o app fazer: **Dar permissões com um botão** dá as três e verifica.

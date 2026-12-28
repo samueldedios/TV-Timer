@@ -120,13 +120,7 @@ final class PantallaMenu extends Pantalla {
                 v,
                 R.drawable.i_dormir,
                 t(R.string.f_dormir),
-                reglas.duerme[0] < 0 && reglas.duerme[1] < 0
-                        ? t(R.string.desactivado)
-                        : (reglas.duerme[0] < 0 ? "–" : MainActivity.reloj(reglas.duerme[0]))
-                                + " / "
-                                + (reglas.duerme[1] < 0
-                                        ? "–"
-                                        : MainActivity.reloj(reglas.duerme[1])),
+                noche(),
                 new AlPulsar() {
                     void pulsar() {
                         act.pantallaTiempos.dormir();
@@ -251,12 +245,21 @@ final class PantallaMenu extends Pantalla {
         {20, 180, 20 * 60, 21 * 60}, {30, 120, 20 * 60 + 30, 22 * 60}, {60, 60, 22 * 60, 23 * 60}
     };
 
+    /** A qué hora se duerme hoy. */
+    private String noche() {
+        boolean alguna = false;
+        for (int x : reglas.duerme) alguna |= x >= 0;
+        if (!alguna) return t(R.string.desactivado);
+        int x = reglas.duermeHoy(control.ahora());
+        return t(R.string.h_hoy, x < 0 ? t(R.string.nunca) : MainActivity.reloj(x));
+    }
+
     void aplicarPerfil(int i) {
         int[] k = TIEMPOS[i];
         reglas.ciclo = true;
         reglas.motor.limite = k[0] * Motor.MIN;
         reglas.motor.bloqueo = k[1] * Motor.MIN;
-        reglas.duerme = new int[] {k[2], k[3]};
+        reglas.duerme = Reglas.noches(new int[] {k[2], k[3]});
         control.datos.guardarConfig(reglas);
     }
 
@@ -277,8 +280,7 @@ final class PantallaMenu extends Pantalla {
             if (reglas.ciclo
                     && reglas.motor.limite == k[0] * Motor.MIN
                     && reglas.motor.bloqueo == k[1] * Motor.MIN
-                    && reglas.duerme[0] == k[2]
-                    && reglas.duerme[1] == k[3]) {
+                    && Arrays.equals(reglas.duerme, Reglas.noches(new int[] {k[2], k[3]}))) {
                 return i;
             }
         }

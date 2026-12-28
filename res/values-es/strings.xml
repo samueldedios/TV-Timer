@@ -63,8 +63,10 @@
     <string name="probar">Probar bloqueo de 1 minuto</string>
     <string name="sesion_cero">Poner la sesión en cero</string>
     <string name="listo">Listo</string>
-    <string name="noches_semana">Noches de domingo a jueves</string>
-    <string name="noches_finde">Noches de viernes y sábado</string>
+    <string name="noche_lun_jue">Noches de lunes a jueves</string>
+    <string name="noche_vie">Noche del viernes</string>
+    <string name="noche_sab">Noche del sábado</string>
+    <string name="noche_dom">Noche del domingo</string>
     <string name="se_apaga">Se bloquea</string>
     <string name="abre">Abre</string>
     <string name="nunca">nunca</string>
@@ -396,6 +398,7 @@
         <item>Con casco y rodilleras, ¡a patinar!</item>
     </string-array>
     <string-array name="ac_cambios">
+        <item>3.27|Una captura por minuto en el historial. Botón del PIN en rojo. Reiniciar el TV desde la web. Hora de dormir por día.</item>
         <item>3.26|La pantalla del TV en vivo en el control web, también en la edición directa.</item>
         <item>3.25|Control web desde el celular: bloquear, dar tiempo, estadísticas e historial de un mes.</item>
         <item>3.24|Código reordenado y con guías para otros programadores. No cambia el uso.</item>
@@ -426,7 +429,7 @@
     <string name="w_cerrar">Cerrar sesiones</string>
     <string name="w_cerrar_sub">Los equipos que entraron tendrán que poner la contraseña.</string>
     <string name="w_capturas">Guardar títulos y capturas</string>
-    <string name="w_capturas_sub">Miniaturas de los videos, 31 días, solo en este TV. Se avisa a quien lo ve.</string>
+    <string name="w_capturas_sub">Una miniatura por minuto, 31 días, solo en este TV. Se avisa a quien lo ve.</string>
     <string name="w_directa">Los títulos de los videos y bloquear Shorts necesitan la edición completa.</string>
     <string name="w_servidor_sub">Avanzado: envía mediciones a Prometheus o Home Assistant.</string>
     <string name="w_sinred">Conecta el TV a tu red para usar el control web.</string>
