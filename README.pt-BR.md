@@ -29,7 +29,7 @@
 
 ## Por que existe
 
-Certa madrugada encontrei meu filho de seis anos dormindo em frente à televisão. Ele tinha pegado o controle no meu quarto sem ninguém perceber, e a irmãzinha de cinco já o estava imitando. Sou pai e engenheiro, então fiz o que sei fazer: programei o TV Timer, e com a ajuda da IA terminamos o projeto. Não é para tirar a tela deles, mas para que aprendam com ela e, quando ela se apagar, nos sobre tempo para brincar, ler e ficar juntos.
+Certa madrugada encontrei meu filho de seis anos dormindo em frente à televisão. Ele tinha pegado o controle no meu quarto sem ninguém perceber, e a irmãzinha de cinco já o estava imitando. Sou pai e engenheiro, então fiz o que sei fazer: programei o TV Timer. Não é para tirar a tela deles, mas para que aprendam com ela e, quando ela se apagar, nos sobre tempo para brincar, ler e ficar juntos.
 
 Que melhor maneira de compartilhar meu trabalho do que com código aberto, algo que me apaixona. Se ajudar você, [deixe uma estrela](https://github.com/samueldedios/TV-Timer) ⭐ e [colabore com suas contribuições](CONTRIBUTING.md).
 
