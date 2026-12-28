@@ -2,6 +2,15 @@
 
 Son del 27 y 28 de diciembre de 2026 y son versiones de prueba. La **directa** se instala desde el TV; la **completa**, con `adb`.
 
+## 3.28
+
+- **Corregido: YouTube podía seguir sonando detrás del bloqueo.** La app solo le pedía que se pausara, y algunos TV ignoran esa orden. Ahora, segundo y medio después de bloquear, pone una pantalla propia delante, y Android detiene el video.
+- Si aun así algo suena a los 6 segundos, el TV queda sin sonido hasta desbloquear. Después el volumen vuelve solo, aunque la app se haya cerrado en medio.
+- Vale para el descanso, el límite de una app, la hora de dormir y el bloqueo de un adulto. También se revisa al encender el TV.
+- Al redibujar el bloqueo ya no se suelta el audio, lo que podía reanudar el video.
+
+APK: [completa](apk/TV-Timer-3.28.apk), [directa](apk/TV-Timer-3.28-directa.apk)
+
 ## 3.27
 
 - **Una captura por minuto** en el historial mientras se reproduce algo; antes, cada 5 minutos. Cada miniatura muestra su hora.
@@ -11,7 +20,7 @@ Son del 27 y 28 de diciembre de 2026 y son versiones de prueba. La **directa** s
 - Botón **Reiniciar el TV** en el control web, con confirmación. Necesita la Depuración USB del TV activada.
 - Las capturas pueden ocupar hasta 150 MB, y al llegar ahí se borran las más antiguas. Con menos de 200 MB libres en el TV no se guardan.
 
-APK: [completa](apk/TV-Timer-3.27.apk), [directa](apk/TV-Timer-3.27-directa.apk)
+APK: [completa](apk/anteriores/TV-Timer-3.27.apk), [directa](apk/anteriores/TV-Timer-3.27-directa.apk)
 
 ## 3.26
 

@@ -100,7 +100,7 @@ final class PantallaBloqueo {
     int fase;
     long quieto;
 
-    private final AudioManager.OnAudioFocusChangeListener foco =
+    final AudioManager.OnAudioFocusChangeListener foco =
             new AudioManager.OnAudioFocusChangeListener() {
                 @Override
                 public void onAudioFocusChange(int c) {}
@@ -655,7 +655,6 @@ final class PantallaBloqueo {
         reposo = null;
         fase = 0;
         Ui.tema(control.claro());
-        control.audio.abandonAudioFocus(foco);
     }
 
     private String reapertura(long t, boolean abre) {
@@ -1058,6 +1057,6 @@ final class PantallaBloqueo {
                 .putInt("tapado", control.datos.prefs.getInt("tapado", 0) + 1)
                 .putString("tapadoPor", control.app + " " + control.horaTexto(control.ahora()))
                 .apply();
-        Cubierta.abrir(a);
+        control.tapar(a);
     }
 }

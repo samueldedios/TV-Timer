@@ -398,6 +398,7 @@
         <item>Helmet and knee pads on, let\'s skate!</item>
     </string-array>
     <string-array name="ac_cambios">
+        <item>3.28|Fixed: YouTube could keep playing sound behind the lock.</item>
         <item>3.27|One capture per minute in the history. Red PIN button. Restart the TV from the web. Bedtime by day.</item>
         <item>3.26|The TV screen live in web control, also in the direct edition.</item>
         <item>3.25|Web control from your phone: lock, give time, statistics and a month of history.</item>

@@ -8,7 +8,7 @@
 
 Você define a regra uma vez e a TV cumpre: avisa antes de acabar, mostra uma tela de "Volte em 2 horas" e só desbloqueia com o seu PIN. Para Android TV e Google TV. Sem conta e sem anúncios. Os dados ficam na TV, a menos que você ative o envio para o seu próprio servidor.
 
-> Versão 3.27, em testes. Em uma TCL com Google TV, a instalação, o bloqueio e a tela escurecida já foram vistos funcionando. O início automático também funciona nessa TV e o bloqueio se mantém; falta testar uma queda de energia. Outros modelos não foram testados. As regras de tempo têm testes automáticos. O que cada versão trouxe: [CHANGELOG.md](CHANGELOG.md) (em espanhol).
+> Versão 3.28, em testes. Em uma TCL com Google TV, a instalação, o bloqueio e a tela escurecida já foram vistos funcionando. O início automático também funciona nessa TV e o bloqueio se mantém; falta testar uma queda de energia. Outros modelos não foram testados. As regras de tempo têm testes automáticos. O que cada versão trouxe: [CHANGELOG.md](CHANGELOG.md) (em espanhol).
 
 ## Telas para crianças
 
@@ -78,6 +78,7 @@ Controle pelo celular ou PC, sem tocar na TV e sem instalar nada: a página é s
 - **Configuração rápida:** três perfis prontos: Rígido, Equilibrado e Flexível.
 - **Temas claro e escuro:** mudam conforme a hora, claro das 6:00 às 18:00. Dá para ajustar as horas ou fixar um em **Aparência**. A tela de dormir é sempre escura.
 - **Informações no bloqueio:** contagem até desbloquear, a hora de voltar, o motivo e o horário permitido da semana, com o dia de hoje destacado. Sem horários definidos, mostra o que foi visto hoje.
+- **Sem som atrás do bloqueio:** ao bloquear, o app de vídeo é pausado e parado. Se algo continuar tocando, a TV fica sem som, que volta ao desbloquear.
 - **Cuida da tela:** após 2 minutos sem tocar no controle, o bloqueio fica preto com a hora fraca, que muda de lugar a cada minuto. Depois de mais 5 minutos fica preto total, e a edição completa põe a TV em espera (Android 9 ou posterior). Qualquer botão acende a tela. O tempo é ajustado em **Aparência**.
 - **Cronômetro na tela:** enquanto o YouTube está aberto, o tempo restante aparece no canto superior direito. Fica amarelo aos 5 minutos e vermelho no último. Também pode aparecer em todos os apps ou ser desativado.
 - **Registro de erros:** em **Sobre > Registro de erros** aparece o que o app fez, quando um alto-falante se conectou, se algo cobriu o bloqueio e por que a TV fechou o app. O código QR dessa tela abre o registro no celular, na mesma rede, para copiar, baixar ou enviar por WhatsApp ou e-mail. Não guarda o PIN nem quais vídeos são vistos. Anota qual app estava aberto durante um bloqueio. Os textos estão em espanhol.
@@ -103,7 +104,7 @@ Controle pelo celular ou PC, sem tocar na TV e sem instalar nada: a página é s
 
 ## Baixar
 
-| | [Direta](https://github.com/samueldedios/TV-Timer/raw/main/apk/TV-Timer-3.27-directa.apk) | [Completa](https://github.com/samueldedios/TV-Timer/raw/main/apk/TV-Timer-3.27.apk) |
+| | [Direta](https://github.com/samueldedios/TV-Timer/raw/main/apk/TV-Timer-3.28-directa.apk) | [Completa](https://github.com/samueldedios/TV-Timer/raw/main/apk/TV-Timer-3.28.apk) |
 |---|---|---|
 | Instalação | Na TV, sem computador | Com computador e `adb` |
 | Limites, hora de dormir, sessões, PIN e tempo extra | Sim | Sim |
@@ -122,7 +123,7 @@ O app se chamava Pausa TV. Desde a 3.0 ele tem outro identificador e outra assin
 
 ## Instalar a edição direta
 
-1. Na TV, abra `TV-Timer-3.27-directa.apk` com um gerenciador de arquivos.
+1. Na TV, abra `TV-Timer-3.28-directa.apk` com um gerenciador de arquivos.
 2. Abra o TV Timer, crie o PIN e entre em **Permissões e PIN**.
 3. Ative **Sobrepor a outros apps** e **Acesso ao uso**. Ative também **Continuar ativo em segundo plano** se a TV permitir. No Android 15 ou posterior, se aparecerem bloqueados, abra Configurações > Apps > TV Timer e escolha **Permitir configurações restritas**; se a TV não oferecer essa opção, use `configurar-tv`. O menu deve mostrar "Proteção ativa".
    Ou deixe o app fazer: **Dar permissões com um botão** dá as três e verifica.
