@@ -5,14 +5,16 @@ public class Previa {
     static final String[] N = {"pelota", "libro", "baile", "pintar", "bicicleta", "patines", "dormir", "candado", "reloj", "intro"};
     static BufferedImage cuadro(int w, int h, Consumer<android.graphics.Canvas> f) { BufferedImage b = new BufferedImage(w, h, BufferedImage.TYPE_INT_ARGB); Graphics2D g = b.createGraphics(); f.accept(new android.graphics.Canvas(g)); g.dispose(); return b; }
     /** Diferencia media por canal entre dos imágenes. */
-    static double dif(BufferedImage a, BufferedImage b) { long s = 0; int n = a.getWidth() * a.getHeight(); for (int i = 0; i < n; i++) { int x = a.getRGB(i % a.getWidth(), i / a.getWidth()), y = b.getRGB(i % a.getWidth(), i / a.getWidth()); for (int c = 0; c < 32; c += 8) s += Math.abs((x >> c & 255) - (y >> c & 255)); } return s / 4.0 / n; }
+    static double dif(BufferedImage a, BufferedImage b) { long s = 0; int n = a.getWidth() * a.getHeight(); for (int i = 0; i < n; i++) { int x = a.getRGB(i % a.getWidth(), i / a.getWidth()), y = b.getRGB(i % a.getWidth(), i / a.getWidth()); int ax = x >>> 24, ay = y >>> 24; for (int c = 0; c < 24; c += 8) s += Math.abs((x >> c & 255) * ax - (y >> c & 255) * ay) / 255; s += Math.abs(ax - ay); } return s / 4.0 / n; }
     public static void main(String[] a) throws Exception {
         Dibujo d = new Dibujo();
+        final boolean cl = a.length > 3; Dibujo.claro = cl;
         if (a.length > 2) android.graphics.Canvas.fuente = Font.createFont(Font.TRUETYPE_FONT, new File(a[2]));
         for (String n : N) {
             Lottie l; try (InputStream i = new FileInputStream(a[0] + "/" + n + ".lottie")) { l = Lottie.abrir(i); }
             int w = (int) l.ancho, h = (int) l.alto;
             if (l.duracion() != Dibujo.BUCLE) throw new AssertionError(n + ": duración");
+            Lottie.claro = cl && !n.equals("dormir") && !n.equals("intro") && !n.equals("reloj");
             // El último cuadro debe parecerse al primero tanto como dos cuadros seguidos cualesquiera.
             double corte = dif(cuadro(w, h, c -> l.dibujar(c, 1, 4767)), cuadro(w, h, c -> l.dibujar(c, 1, 0)));
             if (corte > 3 && !n.equals("intro")) throw new AssertionError(n + ": el bucle salta " + corte);

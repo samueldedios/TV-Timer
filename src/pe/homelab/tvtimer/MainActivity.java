@@ -134,7 +134,7 @@ public class MainActivity extends Activity {
     private void datosLado() {
         boolean ok = Permisos.activa(this);
         TextView e = Ui.texto(this, t(ok ? R.string.activa : R.string.inactiva), 15, Ui.TINTA, true);
-        e.setBackground(Ui.caja(this, ok ? Ui.BIEN : Ui.ALERTA, 14));
+        e.setBackground(Ui.caja(this, ok ? Ui.BIEN : Ui.FALLA, 14));
         e.setPadding(dp(14), dp(5), dp(14), dp(5));
         LinearLayout.LayoutParams p = new LinearLayout.LayoutParams(-2, -2);
         p.topMargin = dp(16);
@@ -176,7 +176,7 @@ public class MainActivity extends Activity {
             n.setSingleLine(true);
             n.setEllipsize(android.text.TextUtils.TruncateAt.END);
             c.addView(n);
-            TextView d = Ui.texto(this, dur(Reglas.de(r.usado, s)), 14, Ui.LUZ, false);
+            TextView d = Ui.texto(this, dur(Reglas.de(r.usado, s)), 14, Ui.ACENTO, false);
             d.setSingleLine(true);
             d.setEllipsize(android.text.TextUtils.TruncateAt.END);
             c.addView(d);
@@ -229,6 +229,7 @@ public class MainActivity extends Activity {
 
     /** Dos paneles: a la izquierda, dónde estás y qué hace; a la derecha, la lista. */
     private LinearLayout base(String id, String t, String desc, Runnable atras) {
+        Ui.tema(control.claro());
         volver = atras;
         clave = id;
         cuenta = 0;
@@ -240,7 +241,7 @@ public class MainActivity extends Activity {
         lado.setPadding(dp(48), dp(44), dp(28), dp(28));
         raiz.addView(lado, new LinearLayout.LayoutParams(dp(330), -1));
         if (atras != null) lado.addView(Ui.texto(this, "\u2039  TV Timer", 15, Ui.SUAVE, false));
-        titulo = Ui.texto(this, t, 30, Ui.LUZ, true);
+        titulo = Ui.texto(this, t, 30, Ui.ACENTO, true);
         titulo.setPadding(0, dp(6), 0, dp(10));
         lado.addView(titulo);
         TextView d = Ui.texto(this, desc, 16, Ui.SUAVE, false);
@@ -274,7 +275,7 @@ public class MainActivity extends Activity {
     }
 
     private void seccion(LinearLayout v, String s) {
-        TextView t = Ui.texto(this, s, 15, Ui.LUZ, true);
+        TextView t = Ui.texto(this, s, 15, Ui.ACENTO, true);
         t.setPadding(dp(4), cuenta == 0 ? 0 : dp(12), 0, dp(6));
         v.addView(t);
     }
@@ -368,6 +369,7 @@ public class MainActivity extends Activity {
         ficha(v, R.drawable.i_permisos, t(R.string.f_permisos), ok ? t(R.string.listo) : t(R.string.f_falta), new Al() { void pulsar() { permisos(); } });
         int i = Math.max(0, java.util.Arrays.asList(Idioma.CODIGOS).indexOf(Idioma.elegido(this)));
         ficha(v, R.drawable.i_idioma, t(R.string.idioma), i == 0 ? t(R.string.f_auto) : Idioma.NOMBRES[i], new Al() { void pulsar() { idiomas(); } });
+        ficha(v, R.drawable.i_tema, t(R.string.tema), t(new int[]{R.string.tema_hora, R.string.tema_claro, R.string.tema_oscuro}[control.tema()]), new Al() { void pulsar() { temas(); } });
         ficha(v, R.drawable.i_servidor, t(R.string.f_servidor), siNo(control.enlace.activo()), new Al() { void pulsar() { servidor(); } });
         while (renglon.getChildCount() < 3) renglon.addView(new View(this), hueco());
     }
@@ -412,6 +414,26 @@ public class MainActivity extends Activity {
             }}).sub(t(R.string.perfil_d, dur(k[0] * Motor.MIN), dur(k[1] * Motor.MIN), reloj(k[2]), reloj(k[3])));
         }
         fila(v, t(R.string.perfil_no), new Al() { void pulsar() { if (Permisos.activa(MainActivity.this)) menu(); else permisos(); } });
+    }
+
+    private void temas() {
+        LinearLayout v = base("temas", t(R.string.tema), t(R.string.d_tema), alMenu);
+        final int[] n = {R.string.tema_hora, R.string.tema_claro, R.string.tema_oscuro};
+        for (int i = 0; i < 3; i++) {
+            final int k = i;
+            fila(v, t(n[i]), new Al() { void pulsar() { control.datos.p.edit().putInt("tema", k).apply(); temas(); } }).valor(control.tema() == i ? "\u2713" : "");
+        }
+        if (control.tema() != 0) return;
+        hora(v, R.string.claro_desde, "claroDesde", control.temaDesde());
+        hora(v, R.string.oscuro_desde, "oscuroDesde", control.temaHasta());
+    }
+
+    private void hora(LinearLayout v, int nombre, final String k, final int inicial) {
+        ajuste(v, t(nombre), new Ui.Ajuste() {
+            private int m = inicial;
+            @Override public String texto() { return reloj(m); }
+            @Override public void mover(int p) { m = (m + 30 * p + 1440) % 1440; control.datos.p.edit().putInt(k, m).apply(); }
+        });
     }
 
     private void idiomas() {
@@ -543,7 +565,7 @@ public class MainActivity extends Activity {
             lado.addView(Ui.Iconos.crear(this, p), 1, q);
             medidor(t(R.string.usada_hoy), dur(r.usadoApp(p)), -1);
         }
-        if (hereda) nota(v, t(R.string.hereda_yt), Ui.LUZ);
+        if (hereda) nota(v, t(R.string.hereda_yt), Ui.ACENTO);
         if (f == 1) dia(v, t(R.string.cada_dia), p, s, 0, 6);
         else if (f == 2) { dia(v, t(R.string.lun_vie), p, s, 0, 4); dia(v, t(R.string.sab_dom), p, s, 5, 6); }
         else for (int i = 0; i < 7; i++) dia(v, Idioma.de(this).getStringArray(R.array.dias)[i], p, s, i, i);
@@ -721,7 +743,7 @@ public class MainActivity extends Activity {
         final Ui.Fila f = fila(v, t(R.string.inicio_sinpc), new Al() { void pulsar() { sinPc(res[0]); } });
         f.sub(t(R.string.inicio_sinpc_sub));
         fila(v, t(R.string.inicio_desa), new Al() { void pulsar() { abrir(new Intent(Settings.ACTION_APPLICATION_DEVELOPMENT_SETTINGS)); } }).sub(t(R.string.inicio_desa_sub));
-        res[0] = nota(v, "", Ui.LUZ);
+        res[0] = nota(v, "", Ui.ACENTO);
         nota(v, t(R.string.inicio_prueba) + "\n\n" + t(R.string.inicio_alt), Ui.SUAVE);
         TextView d = nota(v, control.diagnostico(), Ui.SUAVE);
         d.setTextSize(14);
@@ -821,7 +843,7 @@ public class MainActivity extends Activity {
         }}).encendido(x.activo(), siNo(x.activo()));
         Intent i = getIntent();
         String u = i.getStringExtra("servidor"), d = i.getStringExtra("dispositivo"), k = i.getStringExtra("clave");
-        if (u != null) nota(v, t(R.string.srv_adb), Ui.LUZ);
+        if (u != null) nota(v, t(R.string.srv_adb), Ui.ACENTO);
         final EditText url = campo(v, t(R.string.srv_url), u != null ? u : x.url(), false);
         final EditText dis = campo(v, t(R.string.srv_nombre), d != null ? d : x.dispositivo(), false);
         final EditText cla = campo(v, x.listo() ? t(R.string.srv_clave_ok) : t(R.string.srv_clave), k != null ? k : "", true);

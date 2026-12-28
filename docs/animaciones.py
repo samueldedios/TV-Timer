@@ -2,18 +2,31 @@
 import pathlib, subprocess, sys, tempfile
 import xml.etree.ElementTree as ET
 from PIL import Image, ImageDraw, ImageFont
-C, RAIZ = pathlib.Path(sys.argv[1]), pathlib.Path(__file__).parents[1]
+RAIZ = pathlib.Path(__file__).parents[1]
 let = lambda n: ImageFont.truetype(str(RAIZ / "assets/nunito.ttf"), n)
-LUZ, TXT, SUA, TIN = "#FFC857", "#F2F6F7", "#B9CCD8", "#0F2230"
+LUZ, TIN = "#FFC857", "#0F2230"
+CLARO = pathlib.Path(sys.argv[2]) if len(sys.argv) > 2 else None  # cuadros con el tema claro
+
+
+def tema(claro):
+    """Mismos colores que Ui.tema."""
+    global HORA, FON, TXT, SUA, ACE, BOT, BOT2, CAS, CAS2, C
+    HORA = "10:29" if claro else "18:29"
+    FON, TXT, SUA, ACE, BOT, BOT2, CAS, CAS2 = ("#EEF5FB", "#14222C", "#465B69", "#1F5FA8", "#FFFFFF", "#B7CADA", "#FFFFFF", "#9DB4C6") if claro else ("#14222C", "#F2F6F7", "#B9CCD8", LUZ, "#22394A", "#0D171E", "#1B3242", "#3A5568")
+    C = CLARO if claro else pathlib.Path(sys.argv[1])
+
+
+tema(False)
 FECHA = {"es": "Domingo 27 de diciembre de 2026", "en": "Sunday, December 27, 2026", "pt-BR": "Domingo, 27 de dezembro de 2026"}
 ima = lambda n: Image.open(C / n).convert("RGBA")
 
 
-def lienzo(fondo="#14222C"):
-    im = Image.new("RGBA", (960, 540), fondo); return im, ImageDraw.Draw(im)
+def lienzo(fondo=None):
+    im = Image.new("RGBA", (960, 540), fondo or FON); return im, ImageDraw.Draw(im)
 
 
-def boton(d, x, y, w, h, s, n, c="#22394A", b="#0D171E", t=TXT):
+def boton(d, x, y, w, h, s, n, c=None, b=None, t=None):
+    c, b, t = c or BOT, b or BOT2, t or TXT
     d.rounded_rectangle([x, y, x + w, y + h], 16, fill=b); d.rounded_rectangle([x, y, x + w, y + h - 4], 16, fill=c); d.text((x + w / 2, y + h / 2 - 2), s, font=let(n), fill=t, anchor="mm")
 
 
@@ -34,9 +47,9 @@ def bloqueo(i, esc, globo, men, tiempo="", barra=False, abajo="boton"):
     lado = hg + 53 + (22 if barra else 0) + 47
     alto = max(253, lado)
     y = (540 - 60 - alto - 18 - {"boton": 51, "pin": 119, "op": 165, "extra": 103}[abajo]) // 2
-    ah, af = let(44).getlength("18:29") + 16, let(21).getlength(S["_fecha"]) + 16
+    ah, af = let(44).getlength(HORA) + 16, let(21).getlength(S["_fecha"]) + 16
     x = 480 - (ah + af) / 2
-    d.text((x + 8, y + 30), "18:29", font=let(44), fill=TXT, anchor="lm"); d.text((x + ah + 8, y + 33), S["_fecha"], font=let(21), fill=SUA, anchor="lm")
+    d.text((x + 8, y + 30), HORA, font=let(44), fill=TXT, anchor="lm"); d.text((x + ah + 8, y + 33), S["_fecha"], font=let(21), fill=SUA, anchor="lm")
     y += 60
     im.alpha_composite(ima(f"{esc}_{i:03}.png").resize((440, 253), Image.LANCZOS), (54, y + (alto - 253) // 2))
     c = y + (alto - lado) // 2
@@ -44,19 +57,19 @@ def bloqueo(i, esc, globo, men, tiempo="", barra=False, abajo="boton"):
     lin = [l for q in globo.split("\n") for l in partir(q, 28, 342)]
     assert len(lin) <= (3 if tiempo else 2), lin
     for n, l in enumerate(lin): d.text((542, c + hg / 2 + (n - (len(lin) - 1) / 2) * 38), l, font=let(28), fill=TXT, anchor="lm")
-    d.text((520, c + hg + 27), men, font=let(24 if let(24).getlength(men) < 390 else 21), fill=LUZ, anchor="lm")
+    d.text((520, c + hg + 27), men, font=let(24 if let(24).getlength(men) < 390 else 21), fill=ACE, anchor="lm")
     if barra: im.alpha_composite(ima(f"b_{i:03}.png"), (520, c + hg + 53))
     d.text((520, c + hg + (98 if barra else 76)), tiempo, font=let(20), fill=SUA, anchor="lm")
     y += alto + 18
     if abajo == "boton": w = let(17).getlength(S["k_padres"]) + 48; boton(d, 480 - w / 2, y, w, 51, S["k_padres"], 17)
     elif abajo == "op":
-        d.text((480, y + 18), "7x − 12 = 4x + 72", font=let(32), fill=LUZ, anchor="mm"); y += 46
+        d.text((480, y + 18), "7x − 12 = 4x + 72", font=let(32), fill=ACE, anchor="mm"); y += 46
         for n, s in enumerate(("2", "8")):
-            x = 408 + n * 72; d.rounded_rectangle([x, y, x + 60, y + 72], 10, fill=LUZ if n == 1 else "#1B3242", outline="#FFFFFF" if n == 1 else "#3A5568", width=2); d.text((x + 30, y + 35), s, font=let(34), fill=TIN if n == 1 else TXT, anchor="mm")
+            x = 408 + n * 72; d.rounded_rectangle([x, y, x + 60, y + 72], 10, fill=LUZ if n == 1 else CAS, outline=("#FFFFFF" if FON == "#14222C" else "#D99A2B") if n == 1 else CAS2, width=2); d.text((x + 30, y + 35), s, font=let(34), fill=TIN if n == 1 else TXT, anchor="mm")
         d.text((480, y + 94), S["ayuda_op"], font=let(17), fill=TXT, anchor="mm")
     elif abajo == "pin":
         for n, s in enumerate(("•", "•", "4", "")):
-            x = 336 + n * 72; d.rounded_rectangle([x, y, x + 60, y + 72], 10, fill=LUZ if n == 2 else "#1B3242", outline="#FFFFFF" if n == 2 else "#3A5568", width=2); d.text((x + 30, y + 35), s, font=let(34), fill=TIN if n == 2 else TXT, anchor="mm")
+            x = 336 + n * 72; d.rounded_rectangle([x, y, x + 60, y + 72], 10, fill=LUZ if n == 2 else CAS, outline=("#FFFFFF" if FON == "#14222C" else "#D99A2B") if n == 2 else CAS2, width=2); d.text((x + 30, y + 35), s, font=let(34), fill=TIN if n == 2 else TXT, anchor="mm")
         d.text((480, y + 94), S["ayuda_pin"], font=let(17), fill=TXT, anchor="mm")
     else:
         x = 222
@@ -118,6 +131,12 @@ if __name__ == "__main__":
         for q in A: bloqueo(0, "pelota", S["k_pausa"] + "\n" + q, V, "1", True); bloqueo(0, "pelota", q, V)  # comprueba que toda frase quepa
         for nombre, s, f, parte in (("n-cronometro", "24:35", ((20, 34, 44, 179), "#F2F6F7"), .82), ("n-cronometro-5", "4:12", ((255, 200, 87, 230), "#0F2230"), .14), ("n-cronometro-1", "0:48", ((216, 35, 47, 240), "#FFFFFF"), .03)):
             im, pill = cronometro(); pill(24, s, f, parte); im.convert("RGB").save(SAL / f"{nombre}.png")
+        if CLARO:
+            tema(True)
+            bloqueo(15, "pelota", pausa(0), V, "1:23:52", True).convert("RGB").save(SAL / "n-claro.png")
+            bloqueo(20, "patines", A[3], S["k_encender"], "", False, "pin").convert("RGB").save(SAL / "n-claro-pin.png")
+            tema(False)
+            bloqueo(15, "pelota", pausa(0), V, "1:23:52", True).convert("RGB").save(SAL / "n-oscuro.png")
         for n, f in E.items():
             if n == "n-intro":
                 pin = bloqueo(9, "candado", S["k_hola"], S["k_encender"], "", False, "pin")

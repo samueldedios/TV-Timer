@@ -33,6 +33,12 @@ final class Equipo {
         return s.contains("tizentube") || s.contains("smarttube") || s.equals("youtube") || s.startsWith("youtuberevanced") || s.startsWith("youtubevanced");
     }
 
+    /** Tema de una hora dada, en minutos del día. modo: 0 según la hora, 1 claro, 2 oscuro. El horario puede cruzar la medianoche. */
+    static boolean esClaro(int modo, int minuto, int desde, int hasta) {
+        if (modo != 0) return modo == 1;
+        return desde <= hasta ? minuto >= desde && minuto < hasta : minuto >= desde || minuto < hasta;
+    }
+
     /** 24:35, o 1:05:00 si falta una hora o más. */
     static String corto(long ms) {
         long s = (ms + 999) / 1000;

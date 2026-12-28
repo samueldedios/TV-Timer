@@ -262,6 +262,8 @@ final class Control {
             quitarBanner();
             quitarCronometro();
             if (capa != null && (dueno != a || tipoCapa != tipo)) quitarCapa();
+            // Al pasar de día a noche se redibuja, si nadie está escribiendo.
+            if (capa != null && intro == null && capaClara != (claro() && tipo != Reglas.SUENO) && pin.pin.pos == 0 && opciones.getVisibility() != View.VISIBLE) quitarCapa();
             if (capa == null) { mostrarCapa(a); guardar(); enlace.evento("bloqueo", MOTIVOS[tipo], 0); enlace.enviar(app, tipo); }
             actualizar();
             if (audio.isMusicActive()) pausar();
@@ -442,6 +444,17 @@ final class Control {
         return ok;
     }
 
+    private boolean capaClara;
+
+    /** Tema: 0 según la hora, 1 claro, 2 oscuro. */
+    int tema() { return datos.p.getInt("tema", 0); }
+    int temaDesde() { return datos.p.getInt("claroDesde", 6 * 60); }
+    int temaHasta() { return datos.p.getInt("oscuroDesde", 18 * 60); }
+    boolean claro() {
+        long t = ahora() + reglas.zona;
+        return Equipo.esClaro(tema(), (int) ((t - Reglas.div(t, Reglas.DIA) * Reglas.DIA) / Reglas.MIN), temaDesde(), temaHasta());
+    }
+
     /** Cómo se identifica el adulto. 0: PIN; 1: operación para desbloquear y PIN para los ajustes; 2: operación en todo. */
     int acceso() { return datos.p.getInt("acceso", 0); }
     int nivelReto() { return datos.p.getInt("nivelReto", Reto.SECUNDARIA); }
@@ -454,6 +467,9 @@ final class Control {
 
     private void mostrarCapa(Anfitrion a) {
         Context c = Ui.tele(a.contexto());
+        // La pantalla de dormir es siempre oscura, para no despertar a nadie.
+        capaClara = claro() && tipo != Reglas.SUENO;
+        Ui.tema(capaClara);
         FrameLayout f = new FrameLayout(c) {
             @Override public boolean dispatchKeyEvent(KeyEvent e) { return tecla(e) || super.dispatchKeyEvent(e); }
             @Override public boolean dispatchTouchEvent(android.view.MotionEvent e) {
@@ -500,7 +516,7 @@ final class Control {
         // Alto fijo, para que nada se mueva al cambiar de frase.
         globo.setMinLines(tipo == Reglas.CICLO || tipo == Reglas.TV || tipo == Reglas.APP ? 3 : 2);
         lado.addView(globo, new LinearLayout.LayoutParams(-1, -2));
-        mensaje = texto(c, lado, 24, Ui.LUZ);
+        mensaje = texto(c, lado, 24, Ui.ACENTO);
         barra = new Ui.BarraViva(c);
         LinearLayout.LayoutParams pb = new LinearLayout.LayoutParams(-1, dp(22));
         pb.leftMargin = dp(14);
@@ -578,6 +594,7 @@ final class Control {
         capa = null;
         dueno = null;
         intro = null;
+        Ui.tema(claro());
         audio.abandonAudioFocus(foco);
     }
 
@@ -627,6 +644,7 @@ final class Control {
     }
 
     private void actualizar() {
+        Ui.tema(capaClara);
         long t = ahora(), e = SystemClock.elapsedRealtime(), hasta = reglas.hasta;
         String s = "", m;
         if (tipo == Reglas.MANUAL && encendido) m = t(pin.esReto() ? R.string.k_encender_op : R.string.k_encender);
@@ -665,11 +683,11 @@ final class Control {
         else if (o) ayuda.setText(t(R.string.elige));
         else if (p) ayuda.setText((pinMal ? t(pin.esReto() ? R.string.op_mal : R.string.pin_mal) + ". " : "") + t(pin.esReto() ? R.string.ayuda_op : R.string.ayuda_pin));
         else ayuda.setText(t(pin.esReto() ? R.string.k_padres_op : R.string.k_padres) + (soloApp() ? "  \u00b7  " + t(R.string.ir_inicio) : ""));
-        ayuda.setBackground(p || o ? null : Ui.boton(tele, 0xFF22394A, 0xFF0D171E));
+        ayuda.setBackground(p || o ? null : Ui.boton(tele, Ui.BOTON, Ui.BOTON2));
         ayuda.setPadding(dp(24), dp(12), dp(24), dp(p || o ? 12 : 16));
         for (int i = 0; i < EXTRA.length; i++) {
             TextView x = (TextView) opciones.getChildAt(i);
-            x.setBackground(i == opcion ? Ui.boton(tele, Ui.LUZ, 0xFFD99A2B) : Ui.boton(tele, 0xFF22394A, 0xFF0D171E));
+            x.setBackground(i == opcion ? Ui.boton(tele, Ui.LUZ, 0xFFD99A2B) : Ui.boton(tele, Ui.BOTON, Ui.BOTON2));
             x.setTextColor(i == opcion ? Ui.TINTA : Ui.TEXTO);
             x.setScaleX(i == opcion ? 1.05f : 1);
             x.setScaleY(i == opcion ? 1.05f : 1);

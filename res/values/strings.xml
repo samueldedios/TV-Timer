@@ -222,6 +222,13 @@
     <string name="crono_0">Do not show</string>
     <string name="crono_1">On YouTube</string>
     <string name="crono_2">In every app</string>
+    <string name="tema">Appearance</string>
+    <string name="d_tema">Colors of the app and the lock screens. The bedtime screen is always dark.</string>
+    <string name="tema_hora">By time of day</string>
+    <string name="tema_claro">Light</string>
+    <string name="tema_oscuro">Dark</string>
+    <string name="claro_desde">Light from</string>
+    <string name="oscuro_desde">Dark from</string>
     <plurals name="con_limite">
         <item quantity="one">%d with a limit</item>
         <item quantity="other">%d with limits</item>

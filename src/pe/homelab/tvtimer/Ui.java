@@ -17,9 +17,33 @@ import android.widget.TextView;
 
 /** Colores y piezas comunes. Pensado para verse a 3 metros y usarse con las flechas del control. */
 final class Ui {
-    static final int FONDO = 0xFF14222C, PANEL = 0xFF0F2230, TARJETA = 0xFF1A3141, CARRIL = 0xFF2C4A5D, FOCO = 0xFFF2F6F7,
-            TEXTO = 0xFFF2F6F7, SUAVE = 0xFFB9CCD8, LUZ = 0xFFFFC857, TINTA = 0xFF0F2230, TINTA2 = 0xFF48606E,
-            BIEN = 0xFF9BE3B0, ALERTA = 0xFFFF9B85;
+    /** Rellenos y su texto: iguales en los dos temas. */
+    static final int LUZ = 0xFFFFC857, TINTA = 0xFF0F2230, BIEN = 0xFF9BE3B0, FALLA = 0xFFFF9B85, CLARO = 0xFFF2F6F7;
+    /** Cambian con el tema. ACENTO es para textos e íconos; SOBRE, para lo que va encima del foco. */
+    static int FONDO, PANEL, TARJETA, CARRIL, FOCO, TEXTO, SUAVE, ACENTO, ALERTA, SOBRE, SOBRE2, BOTON, BOTON2, CASILLA, CASILLA2;
+    static boolean claro;
+    static { tema(false); }
+
+    /** Se llama antes de armar cada pantalla. */
+    static void tema(boolean c) {
+        claro = c;
+        FONDO = c ? 0xFFEEF5FB : 0xFF14222C;
+        PANEL = c ? 0xFFDCE9F4 : 0xFF0F2230;
+        TARJETA = c ? 0xFFFFFFFF : 0xFF1A3141;
+        CARRIL = c ? 0xFFC9D8E4 : 0xFF2C4A5D;
+        FOCO = c ? 0xFF1F5FA8 : 0xFFF2F6F7;
+        TEXTO = c ? 0xFF14222C : 0xFFF2F6F7;
+        SUAVE = c ? 0xFF465B69 : 0xFFB9CCD8;
+        ACENTO = c ? 0xFF1F5FA8 : LUZ;
+        ALERTA = c ? 0xFFB3261E : 0xFFFF9B85;
+        SOBRE = c ? 0xFFFFFFFF : TINTA;
+        SOBRE2 = c ? 0xFFD6E6F7 : 0xFF48606E;
+        BOTON = c ? 0xFFFFFFFF : 0xFF22394A;
+        BOTON2 = c ? 0xFFB7CADA : 0xFF0D171E;
+        CASILLA = c ? 0xFFFFFFFF : 0xFF1B3242;
+        CASILLA2 = c ? 0xFF9DB4C6 : 0xFF3A5568;
+        Dibujo.claro = c;
+    }
 
     static int dp(Context c, float x) { return Math.round(x * c.getResources().getDisplayMetrics().density); }
 
@@ -132,7 +156,9 @@ final class Ui {
             if (leidas.indexOfKey(r) < 0) leidas.put(r, lottie(getContext(), r));
             Lottie x = leidas.get(r);
             // Sin animaciones se muestra un cuadro con el dibujo ya completo.
+            Lottie.claro = claro;
             if (x != null) x.dibujar(k, getWidth() / x.ancho, animar ? t : 3600);
+            Lottie.claro = false;
         }
     }
 
@@ -218,7 +244,7 @@ final class Ui {
         private final Paint p = new Paint(Paint.ANTI_ALIAS_FLAG);
         private final RectF r = new RectF();
         private float parte = 1;
-        private int nivel = -1, color = TEXTO;
+        private int nivel = -1, color = CLARO;
         Cronometro(Context c) {
             super(c);
             setGravity(Gravity.CENTER_VERTICAL);
@@ -253,7 +279,7 @@ final class Ui {
             int n = Equipo.urgencia(ms);
             if (n != nivel) {
                 nivel = n;
-                color = n == 0 ? TEXTO : n == 1 ? TINTA : 0xFFFFFFFF;
+                color = n == 0 ? CLARO : n == 1 ? TINTA : 0xFFFFFFFF;
                 texto.setTextColor(color);
                 setBackground(caja(getContext(), n == 0 ? 0xB314222C : n == 1 ? 0xE6FFC857 : 0xF0D8232F, 22));
             }
@@ -306,7 +332,7 @@ final class Ui {
             addView(textos, new LayoutParams(0, -2, 1));
             titulo = texto(c, t, 18, TEXTO, true);
             textos.addView(titulo);
-            valor = texto(c, "", 17, LUZ, false);
+            valor = texto(c, "", 17, ACENTO, false);
             valor.setGravity(Gravity.END);
             LayoutParams p = new LayoutParams(-2, -2);
             p.leftMargin = dp(c, 16);
@@ -378,10 +404,10 @@ final class Ui {
         private void pintar(boolean f) {
             Context c = getContext();
             setBackground(caja(c, f ? FOCO : TARJETA, 12));
-            titulo.setTextColor(f ? TINTA : TEXTO);
-            if (sub != null) sub.setTextColor(f ? TINTA2 : SUAVE);
+            titulo.setTextColor(f ? SOBRE : TEXTO);
+            if (sub != null) sub.setTextColor(f ? SOBRE2 : SUAVE);
             if (ajuste != null) valor.setText(f ? "\u2039   " + ajuste.texto() + "   \u203a" : ajuste.texto());
-            valor.setTextColor(f ? TINTA : LUZ);
+            valor.setTextColor(f ? SOBRE : ACENTO);
             if (encendido != null) {
                 valor.setBackground(caja(c, encendido ? LUZ : f ? 0xFFCBD8DE : CARRIL, 14));
                 valor.setTextColor(encendido || f ? TINTA : TEXTO);
@@ -428,7 +454,7 @@ final class Ui {
         private final int color;
         App(Context c, String paquete, String n, String l, float avance, boolean bloqueada) {
             super(c);
-            color = bloqueada ? ALERTA : avance >= 0 ? LUZ : SUAVE;
+            color = bloqueada ? ALERTA : avance >= 0 ? ACENTO : SUAVE;
             setOrientation(VERTICAL);
             setGravity(Gravity.CENTER_HORIZONTAL);
             setFocusable(true);
@@ -461,8 +487,8 @@ final class Ui {
         }
         private void pintar(boolean f) {
             setBackground(caja(getContext(), f ? FOCO : TARJETA, 14));
-            nombre.setTextColor(f ? TINTA : TEXTO);
-            limite.setTextColor(f ? TINTA2 : color);
+            nombre.setTextColor(f ? SOBRE : TEXTO);
+            limite.setTextColor(f ? SOBRE2 : color);
         }
     }
 
@@ -504,9 +530,9 @@ final class Ui {
 
         private void pintar(boolean f) {
             setBackground(caja(getContext(), f ? FOCO : TARJETA, 14));
-            icono.setColorFilter(f ? TINTA : alerta ? ALERTA : LUZ);
-            titulo.setTextColor(f ? TINTA : TEXTO);
-            valor.setTextColor(f ? TINTA2 : alerta ? ALERTA : SUAVE);
+            icono.setColorFilter(f ? SOBRE : alerta ? ALERTA : ACENTO);
+            titulo.setTextColor(f ? SOBRE : TEXTO);
+            valor.setTextColor(f ? SOBRE2 : alerta ? ALERTA : SUAVE);
         }
     }
 }

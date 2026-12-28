@@ -28,7 +28,7 @@ final class PinVista extends LinearLayout {
         this.nivel = nivel;
         pin = new Pin(nivel < 0 ? 4 : 2);
         c = new TextView[pin.d.length];
-        enunciado = Ui.texto(x, "", 32, Ui.LUZ, false);
+        enunciado = Ui.texto(x, "", 32, Ui.ACENTO, false);
         enunciado.setTypeface(Ui.redonda(x));
         enunciado.setGravity(Gravity.CENTER);
         enunciado.setPadding(0, 0, 0, Ui.dp(x, 8));
@@ -52,7 +52,7 @@ final class PinVista extends LinearLayout {
             final int n = i % 10;
             TextView b = Ui.texto(x, "" + n, 20, Ui.TEXTO, true);
             b.setGravity(Gravity.CENTER);
-            b.setBackground(Ui.boton(x, 0xFF22394A, 0xFF0D171E));
+            b.setBackground(Ui.boton(x, Ui.BOTON, Ui.BOTON2));
             b.setOnClickListener(new OnClickListener() { @Override public void onClick(View v) { t.tecla(KeyEvent.KEYCODE_0 + n); } });
             b.setFocusable(false);
             LayoutParams lp = new LayoutParams(Ui.dp(x, 46), Ui.dp(x, 42));
@@ -104,10 +104,10 @@ final class PinVista extends LinearLayout {
             c[i].setText(activo ? "" + pin.d[i] : i < pin.pos ? nivel < 0 ? "\u2022" : "" + pin.d[i] : "");
             GradientDrawable g = new GradientDrawable();
             // La casilla activa es clara con número oscuro: se lee aunque el TV tenga el brillo muy alto.
-            g.setColor(activo ? Ui.LUZ : 0xFF1B3242);
-            c[i].setTextColor(activo ? Ui.TINTA : Color.WHITE);
+            g.setColor(activo ? Ui.LUZ : Ui.CASILLA);
+            c[i].setTextColor(activo ? Ui.TINTA : Ui.TEXTO);
             g.setCornerRadius(Ui.dp(getContext(), 10));
-            g.setStroke(Ui.dp(getContext(), 2), activo ? 0xFFFFFFFF : 0xFF3A5568);
+            g.setStroke(Ui.dp(getContext(), 2), activo ? Ui.claro ? 0xFFD99A2B : 0xFFFFFFFF : Ui.CASILLA2);
             c[i].setBackground(g);
         }
     }
