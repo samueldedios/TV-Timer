@@ -185,7 +185,7 @@ final class Control {
 
     int alEncender() { return datos.p.getInt("alEncender", 2); }
 
-    private int numero() { return Settings.Global.getInt(cx.getContentResolver(), "boot_count", 0); }
+    int numero() { return Settings.Global.getInt(cx.getContentResolver(), "boot_count", 0); }
 
     /** Anota cuándo llegó cada aviso en este encendido, en segundos desde que arrancó el TV. */
     void hito(String n) {

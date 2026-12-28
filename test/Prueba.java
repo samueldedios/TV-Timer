@@ -133,7 +133,20 @@ public class Prueba {
         }
         ok(Equipo.reposo(119999, 2) == 0 && Equipo.reposo(120000, 2) == 1 && Equipo.reposo(419999, 2) == 1 && Equipo.reposo(420000, 2) == 2 && Equipo.reposo(9999999, 0) == 0, "reposo de la pantalla: normal, tenue, negra, nunca");
         java.util.HashSet<Integer> zonas = new java.util.HashSet<Integer>(); boolean dentro = true; for (int i = 0; i < 60; i++) { float lx = Equipo.lugar(i, false), ly = Equipo.lugar(i, true); dentro &= lx >= 0 && lx < 1 && ly >= 0 && ly < 1; zonas.add((int) (lx * 4) * 4 + (int) (ly * 4)); } ok(dentro && zonas.size() == 16, "en una hora, la hora tenue pasa por toda la pantalla");
-        ok(Equipo.iniciaSola("Uid mode: X: allow\nAUTO_START: allow; time=+1s") && Equipo.iniciaSola("APP_AUTO_START: allow") && !Equipo.iniciaSola("AUTO_START: ignore\nASSOC_START: allow"), "permiso de inicio del TCL");
+        for (final int tv : new int[]{0, 1, 2}) try {
+            // 0: TV común, sin ese permiso. 1: TCL con AUTO_START. 2: TCL que no obedece.
+            final boolean[] dado = new boolean[1]; final StringBuilder todo = new StringBuilder();
+            Ayudante.Consola falso = new Ayudante.Consola() { public String orden(String c) {
+                todo.append(c).append('\n');
+                if (tv == 0 && c.contains("_START")) return "Error: Unknown operation string: X";
+                if (tv != 0 && c.contains("APP_AUTO_START")) return "Error: Unknown operation string: APP_AUTO_START";
+                if (tv == 1 && c.contains(" AUTO_START allow")) dado[0] = true;
+                return c.startsWith("appops get") ? (dado[0] ? "AUTO_START: allow; time=+1s" : "No operations.\nDefault mode: ignore") : "";
+            } };
+            int antes = Ayudante.inicio(falso, "x"); Ayudante.dar(falso, "x"); int luego = Ayudante.inicio(falso, "x");
+            ok(antes == (tv == 0 ? Ayudante.NO_HACE_FALTA : Ayudante.NO) && luego == (tv == 0 ? Ayudante.NO_HACE_FALTA : tv == 1 ? Ayudante.SI : Ayudante.NO), "asistente de permisos, TV " + tv);
+            ok(todo.indexOf("write-settings") > todo.lastIndexOf("appops set"), "guarda al final");
+        } catch (java.io.IOException err) { throw new AssertionError(err); }
         ok(Equipo.permisosInicio("CAMERA: allow\nAUTO_START: ignore; rejectTime=+2m\nASSOC_START: allow").equals("AUTO_START ignore, ASSOC_START allow") && Equipo.permisosInicio("").equals("-"), "resumen de permisos de inicio");
         Intentos n = new Intentos(); n.mal(1000); n.mal(1000); ok(n.espera(1000) == 0 && n.quedan() == 1, "2 errores: sin espera");
         n.mal(1000); ok(n.espera(1000) == 300 && n.espera(1000 + 299000) == 1 && n.espera(1000 + 300000) == 0, "al tercer error, 5 minutos"); for (int i = 0; i < 3; i++) n.mal(400000); ok(n.espera(400000) == 300, "otros 3 errores, otros 5 minutos");

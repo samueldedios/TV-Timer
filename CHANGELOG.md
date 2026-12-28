@@ -2,6 +2,16 @@
 
 Todas son del 27 de diciembre de 2026 y son versiones de prueba. La **directa** se instala desde el TV; la **completa**, con `adb`.
 
+## 3.12
+
+- **Dar permisos con un botón**, en Permisos y PIN: la app se da los permisos por adb en el mismo TV, sin PC, vuelve a leer cada uno y marca ✓ o ✗. Si falta la depuración, lleva a activarla y continúa al volver.
+- **Solo comprobar** lee el permiso de inicio sin cambiarlo; dice si el TV lo quitó al reiniciar.
+- **Reiniciar el TV y probar el inicio** hace la prueba real y muestra el resultado al volver a abrir la app.
+- **Terminar y apagar la depuración** la desactiva desde la app.
+- Avisa si el PIN al encender está en «nunca», porque entonces no se vería el bloqueo.
+
+APK: [completa](apk/TV-Timer-3.12.apk), [directa](apk/TV-Timer-3.12-directa.apk)
+
 ## 3.11
 
 - La pantalla de bloqueo muestra la cuenta regresiva hasta que se desbloquea, la hora de vuelta, el motivo y el horario permitido de la semana, con el día de hoy resaltado.
@@ -9,7 +19,7 @@ Todas son del 27 de diciembre de 2026 y son versiones de prueba. La **directa** 
 - Corrige la hora de vuelta cuando un descanso de YouTube termina dentro de la hora de dormir: ahora indica la de la mañana.
 - La pantalla atenuada muestra el icono en negativo, con trazos finos, y el horario de hoy. Ya no cambia el brillo del TV: el negro basta.
 
-APK: [completa](apk/TV-Timer-3.11.apk), [directa](apk/TV-Timer-3.11-directa.apk)
+APK: [completa](apk/anteriores/TV-Timer-3.11.apk), [directa](apk/anteriores/TV-Timer-3.11-directa.apk)
 
 ## 3.10
 

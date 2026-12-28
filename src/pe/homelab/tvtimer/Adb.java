@@ -14,7 +14,7 @@ import java.util.Arrays;
  * Cliente mínimo de la depuración de Android, solo hacia este mismo TV (127.0.0.1). Sirve para darse los permisos que el
  * TV no muestra, sin PC. Exige que un adulto active la depuración y acepte el aviso que muestra Android.
  */
-final class Adb {
+final class Adb implements Ayudante.Consola {
     static final class SinConexion extends IOException { SinConexion(String s) { super(s); } }
     static final class SinPermiso extends IOException { SinPermiso(String s) { super(s); } }
 
@@ -54,7 +54,7 @@ final class Adb {
         }
     }
 
-    String orden(String c) throws IOException {
+    @Override public String orden(String c) throws IOException {
         int mio = ++canal, suyo = 0;
         java.io.ByteArrayOutputStream r = new java.io.ByteArrayOutputStream();
         enviar(OPEN, mio, 0, ("shell:" + c + "\0").getBytes("UTF-8"));

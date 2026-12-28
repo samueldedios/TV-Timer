@@ -78,7 +78,10 @@ public class MainActivity extends Activity {
         // Al volver de los ajustes de Android que abrió la propia app no se pide otra vez el PIN.
         boolean vuelve = modo == DENTRO && fuera > 0 && SystemClock.elapsedRealtime() - fuera < 180000;
         fuera = 0;
-        if (vuelve) permisos(); else pedirPin(control.datos.hayPin() ? ENTRAR : CREAR);
+        if (modo == DENTRO && clave.equals("asistente") && (vuelve || dando)) {
+            asistente();
+            if (seguir && depura(Settings.Global.ADB_ENABLED)) trabajar(true);
+        } else if (vuelve) permisos(); else pedirPin(control.datos.hayPin() ? ENTRAR : CREAR);
     }
 
     @Override public void onBackPressed() {
@@ -344,11 +347,12 @@ public class MainActivity extends Activity {
     // ---- Menú ----
 
     private void menu() {
+        if (verPrueba()) return;
         LinearLayout v = base("menu", "TV Timer", t(R.string.d_menu), null);
         boolean ok = Permisos.activa(this);
         datosLado();
         int lim = r.tv[r.hoy(control.ahora())];
-        if (ok && control.inicio() == 2) fila(v, t(R.string.inicio_no), new Al() { void pulsar() { inicioSolo(); } }).sub(t(R.string.inicio_no_sub));
+        if (ok && control.inicio() == 2) fila(v, t(R.string.inicio_no), new Al() { void pulsar() { asistente(); } }).sub(t(R.string.inicio_no_sub));
         if (!ok) fila(v, t(R.string.completar), new Al() { void pulsar() { permisos(); } }).sub(t(R.string.completar_sub));
         renglon = null;
         ficha(v, R.drawable.i_hoy, t(R.string.f_hoy), dur(r.usadoTv), new Al() { void pulsar() { hoy(); } });
@@ -701,6 +705,7 @@ public class MainActivity extends Activity {
     private void permisos() {
         LinearLayout v = base("permisos", t(R.string.permisos_pin), t(R.string.d_permisos), alMenu);
         final boolean completa = Permisos.completa(this);
+        fila(v, t(R.string.as_titulo), new Al() { void pulsar() { asistente(); } }).sub(t(R.string.as_menu_sub));
         boolean acc = BloqueoService.instancia != null;
         if (completa) fila(v, t(R.string.p_acc), new Al() { void pulsar() { consentir(); } }).encendido(acc, siNo(acc));
         permiso(v, t(completa ? R.string.p_sobre : R.string.p_sobre_ob), Permisos.superponer(this), "android.settings.action.MANAGE_OVERLAY_PERMISSION");
@@ -709,7 +714,7 @@ public class MainActivity extends Activity {
             permiso(v, t(R.string.p_bateria), Permisos.sinAhorro(this), "android.settings.IGNORE_BATTERY_OPTIMIZATION_SETTINGS");
         if (!completa && Permisos.sinSuperponer(this)) nota(v, t(R.string.p_go), Ui.ALERTA);
         int ini = control.inicio();
-        fila(v, t(R.string.p_inicio), new Al() { void pulsar() { inicioSolo(); } }).encendido(ini == 1 || ini == 3, ini == 0 ? t(R.string.sin_comprobar) : ini == 3 ? t(R.string.inicio_otra) : siNo(ini == 1));
+        fila(v, t(R.string.p_inicio), new Al() { void pulsar() { asistente(); } }).encendido(ini == 1 || ini == 3, ini == 0 ? t(R.string.sin_comprobar) : ini == 3 ? t(R.string.inicio_otra) : siNo(ini == 1));
         if (completa) {
             permiso(v, t(R.string.p_notif), Permisos.avisos(this), "android.settings.ACTION_NOTIFICATION_LISTENER_SETTINGS");
             final boolean admin = Permisos.admin(this);
@@ -741,52 +746,173 @@ public class MainActivity extends Activity {
 
     /** Cómo lograr que el TV deje iniciar la app. Lleva a Safety Guard en los TCL. */
     private void inicioSolo() {
-        final android.content.Intent tcl = Permisos.guardiaTcl(this);
-        LinearLayout v = base("inicio", t(R.string.p_inicio), t(R.string.inicio_1), new Runnable() { @Override public void run() { permisos(); } });
+        final Intent tcl = Permisos.guardiaTcl(this);
+        LinearLayout v = base("inicio", t(R.string.p_inicio), t(R.string.inicio_1), new Runnable() { @Override public void run() { asistente(); } });
         nota(v, t(tcl != null ? R.string.inicio_tcl : R.string.inicio_otro), Ui.TEXTO);
         if (tcl != null) fila(v, t(R.string.inicio_abrir), new Al() { void pulsar() { abrir(tcl); } });
-        final TextView[] res = new TextView[1];
-        final Ui.Fila f = fila(v, t(R.string.inicio_sinpc), new Al() { void pulsar() { sinPc(res[0]); } });
-        f.sub(t(R.string.inicio_sinpc_sub));
         fila(v, t(R.string.inicio_desa), new Al() { void pulsar() { abrir(new Intent(Settings.ACTION_APPLICATION_DEVELOPMENT_SETTINGS)); } }).sub(t(R.string.inicio_desa_sub));
-        res[0] = nota(v, "", Ui.ACENTO);
         nota(v, t(R.string.inicio_prueba) + "\n\n" + t(R.string.inicio_alt), Ui.SUAVE);
         TextView d = nota(v, control.diagnostico(), Ui.SUAVE);
         d.setTextSize(14);
         d.setTypeface(android.graphics.Typeface.MONOSPACE);
     }
 
-    private boolean dando;
+    // ---- Asistente de permisos ----
 
-    /** La app se da los permisos por la depuración de este mismo TV, si un adulto la activó y acepta el aviso. */
-    private void sinPc(final TextView res) {
+    /** Depuración, conexión, sobre otras apps, uso, segundo plano e inicio. */
+    private final int[] pasos = {-1, -1, -1, -1, -1, -1};
+    private static final int[] PASOS = {R.string.as_depura, R.string.as_conecta, R.string.as_sobre, R.string.as_uso, R.string.as_fondo, R.string.p_inicio};
+    private final TextView[] marcas = new TextView[6];
+    private TextView resultado;
+    private String mensaje = "";
+    private boolean dando, seguir, confirma;
+
+    private boolean depura(String k) { return Settings.Global.getInt(getContentResolver(), k, 0) == 1; }
+
+    /** Un botón da los permisos por la depuración de este mismo TV y vuelve a leer cada uno para comprobarlo. */
+    private void asistente() {
+        LinearLayout v = base("asistente", t(R.string.as_titulo), t(R.string.as_d), new Runnable() { @Override public void run() { permisos(); } });
+        for (int i = 0; i < 6; i++) {
+            marcas[i] = Ui.texto(this, "", 16, Ui.TEXTO, false);
+            marcas[i].setPadding(0, dp(i == 0 ? 18 : 5), 0, dp(5));
+            lado.addView(marcas[i]);
+        }
+        confirma = false;
+        if (!dando) leerPasos();
+        fila(v, t(R.string.as_dar), new Al() { void pulsar() { empezar(); } }).sub(t(R.string.as_dar_sub));
+        resultado = nota(v, "", Ui.ACENTO);
+        fila(v, t(R.string.as_comprobar), new Al() { void pulsar() { if (depura(Settings.Global.ADB_ENABLED)) trabajar(false); else { mensaje = t(R.string.as_sin_dep); leerPasos(); pintarPasos(); } } }).sub(t(R.string.as_comprobar_sub));
+        final Ui.Fila[] re = new Ui.Fila[1];
+        re[0] = fila(v, t(R.string.as_reiniciar), new Al() { void pulsar() {
+            if (dando) return;
+            if (!depura(Settings.Global.ADB_ENABLED)) { mensaje = t(R.string.as_desenchufa); pintarPasos(); return; }
+            if (!confirma) { confirma = true; re[0].sub(t(R.string.as_confirma)); return; }
+            orden(true);
+        }});
+        re[0].sub(t(R.string.as_reiniciar_sub));
+        if (depura(Settings.Global.ADB_ENABLED)) fila(v, t(R.string.as_apagar), new Al() { void pulsar() { orden(false); } }).sub(t(R.string.as_apagar_sub));
+        fila(v, t(R.string.as_ayuda), new Al() { void pulsar() { inicioSolo(); } });
+        if (control.alEncender() == 0) nota(v, t(R.string.as_nunca), Ui.ALERTA);
+        pintarPasos();
+    }
+
+    /** Lo que se puede saber sin conectarse. */
+    private void leerPasos() {
+        pasos[0] = depura(Settings.Global.ADB_ENABLED) ? Ayudante.SI : Ayudante.NO;
+        pasos[2] = Permisos.superponer(this) ? Ayudante.SI : Ayudante.NO;
+        pasos[3] = Permisos.uso(this) ? Ayudante.SI : Ayudante.NO;
+        pasos[4] = Permisos.sinAhorro(this) ? Ayudante.SI : Ayudante.NO;
+    }
+
+    private void pintarPasos() {
+        if (!clave.equals("asistente") || resultado == null) return;
+        for (int i = 0; i < 6; i++) {
+            int p = pasos[i];
+            marcas[i].setText((p == Ayudante.SI || p == Ayudante.NO_HACE_FALTA ? "\u2713" : p == Ayudante.NO ? "\u2717" : p == Ayudante.EN_CURSO ? "\u2026" : "\u2013") + "   " + t(PASOS[i]) + (p == Ayudante.NO_HACE_FALTA ? ": " + t(R.string.as_no_aplica) : ""));
+            marcas[i].setTextColor(p == Ayudante.NO ? Ui.ALERTA : p == Ayudante.PENDIENTE ? Ui.SUAVE : p == Ayudante.EN_CURSO ? Ui.ACENTO : Ui.TEXTO);
+        }
+        resultado.setText(mensaje);
+        resultado.setVisibility(mensaje.length() == 0 ? View.GONE : View.VISIBLE);
+    }
+
+    /** Si falta la depuración, lleva a activarla; al volver, continúa solo. */
+    private void empezar() {
+        if (dando) return;
+        if (depura(Settings.Global.ADB_ENABLED)) { trabajar(true); return; }
+        seguir = true;
+        boolean des = depura(Settings.Global.DEVELOPMENT_SETTINGS_ENABLED);
+        mensaje = t(des ? R.string.as_ve_dep : R.string.as_ve_desa);
+        pintarPasos();
+        avisar(mensaje);
+        abrir(new Intent(des ? Settings.ACTION_APPLICATION_DEVELOPMENT_SETTINGS : Settings.ACTION_DEVICE_INFO_SETTINGS));
+    }
+
+    private void paso(final int i, final int estado) { runOnUiThread(new Runnable() { @Override public void run() { pasos[i] = estado; pintarPasos(); } }); }
+
+    private void trabajar(final boolean dar) {
         if (dando) return;
         dando = true;
-        res.setText(t(R.string.adb_espera));
+        seguir = false;
+        leerPasos();
+        pasos[1] = Ayudante.EN_CURSO;
+        pasos[5] = Ayudante.PENDIENTE;
+        mensaje = t(R.string.adb_espera);
+        pintarPasos();
         new Thread() { @Override public void run() {
             String s;
             Adb a = null;
             try {
                 a = control.adb();
                 a.conectar(5555, 60000);
-                String p = getPackageName();
-                String antes = a.orden("appops get " + p);
-                for (String c : new String[]{"appops set " + p + " SYSTEM_ALERT_WINDOW allow", "appops set " + p + " GET_USAGE_STATS allow", "appops set " + p + " AUTO_START allow",
-                        "appops set " + p + " APP_AUTO_START allow", "appops set " + p + " ASSOC_START allow", "dumpsys deviceidle whitelist +" + p, "pm grant " + p + " android.permission.POST_NOTIFICATIONS",
-                        // Guarda los permisos en disco ya; si no, desenchufar el TV puede perderlos.
-                        "appops write-settings"}) a.orden(c);
+                paso(1, Ayudante.SI);
+                paso(5, Ayudante.EN_CURSO);
+                String p = getPackageName(), antes = a.orden("appops get " + p);
+                int habia = Ayudante.inicio(a, p);
+                if (dar) { Ayudante.dar(a, p); SystemClock.sleep(700); }
+                int hay = Ayudante.inicio(a, p);
                 String ahora = a.orden("appops get " + p);
-                boolean dado = Equipo.iniciaSola(ahora), quitado = dado && !Equipo.iniciaSola(antes) && control.datos.p.getBoolean("inicioDado", false);
-                if (dado) control.datos.p.edit().putBoolean("inicioDado", true).apply();
-                String log = a.orden("logcat -d -t 4000 | grep TclAppBoot | grep tvtimer | tail -n 2");
-                s = t(quitado ? R.string.adb_quitado : dado ? R.string.adb_listo : R.string.adb_sin)
-                        + "\n" + getString(R.string.adb_cambio, Equipo.permisosInicio(antes), Equipo.permisosInicio(ahora)) + (log.length() == 0 ? "" : "\n" + log.substring(0, Math.min(400, log.length())));
-            } catch (Adb.SinPermiso e) { s = t(R.string.adb_negado);
-            } catch (Exception e) { android.util.Log.w("TVTimer", "adb", e); s = t(R.string.adb_cerrado) + "\n(" + e.getMessage() + ")";
+                paso(5, hay);
+                boolean perdido = habia == Ayudante.NO && control.datos.p.getBoolean("inicioDado", false);
+                if (dar && hay == Ayudante.SI) control.datos.p.edit().putBoolean("inicioDado", true).apply();
+                boolean todo = hay != Ayudante.NO && Permisos.superponer(MainActivity.this) && Permisos.uso(MainActivity.this) && Permisos.sinAhorro(MainActivity.this);
+                String log = a.orden("logcat -d -t 4000 | grep TclAppBoot | grep tvtimer | tail -n 1");
+                s = t(perdido ? (dar ? R.string.adb_quitado : R.string.as_perdido) : todo ? R.string.as_ok : R.string.as_incompleto)
+                        + (hay == Ayudante.NO_HACE_FALTA ? "" : "\n" + t(R.string.adb_cambio, Equipo.permisosInicio(antes), Equipo.permisosInicio(ahora))) + (log.length() == 0 ? "" : "\n" + log.substring(0, Math.min(260, log.length())));
+            } catch (Adb.SinPermiso e) { s = t(R.string.adb_negado); paso(1, Ayudante.NO);
+            } catch (Exception e) { android.util.Log.w("TVTimer", "adb", e); s = t(R.string.as_puerto) + "\n(" + e.getMessage() + ")"; paso(1, Ayudante.NO);
             } finally { if (a != null) a.cerrar(); }
-            final String fin = s;
-            runOnUiThread(new Runnable() { @Override public void run() { dando = false; res.setText(fin); } });
+            terminar(s);
         }}.start();
+    }
+
+    private void terminar(final String s) {
+        runOnUiThread(new Runnable() { @Override public void run() {
+            dando = false;
+            mensaje = s;
+            leerPasos();
+            if (pasos[5] == Ayudante.EN_CURSO) pasos[5] = Ayudante.PENDIENTE;
+            pintarPasos();
+        }});
+    }
+
+    /** Reinicia el TV para comprobar el inicio de verdad, o apaga la depuración al terminar. */
+    private void orden(final boolean reinicio) {
+        if (dando) return;
+        dando = true;
+        mensaje = t(reinicio ? R.string.as_reiniciando : R.string.adb_espera);
+        pintarPasos();
+        new Thread() { @Override public void run() {
+            String s;
+            Adb a = null;
+            try {
+                a = control.adb();
+                a.conectar(5555, 60000);
+                if (reinicio) {
+                    control.datos.p.edit().putInt("probando", control.numero()).commit();
+                    a.orden("svc power reboot || reboot");
+                    SystemClock.sleep(12000);
+                    s = t(R.string.as_desenchufa);
+                } else {
+                    try { a.orden("settings put global adb_enabled 0"); } catch (java.io.IOException e) { /* al apagarse, corta la conexión */ }
+                    SystemClock.sleep(500);
+                    s = t(depura(Settings.Global.ADB_ENABLED) ? R.string.as_no_apago : R.string.as_apagada);
+                }
+            } catch (Exception e) { android.util.Log.w("TVTimer", "adb", e); s = t(reinicio ? R.string.as_desenchufa : R.string.as_no_apago);
+            } finally { if (a != null) a.cerrar(); }
+            terminar(s);
+            if (!reinicio) runOnUiThread(new Runnable() { @Override public void run() { if (clave.equals("asistente")) asistente(); } });
+        }}.start();
+    }
+
+    /** Tras el reinicio de prueba, lo primero que se ve es el resultado. */
+    private boolean verPrueba() {
+        int de = control.datos.p.getInt("probando", -1), ini = control.inicio();
+        if (de < 0 || de == control.numero() || ini == 0) return false;
+        control.datos.p.edit().remove("probando").apply();
+        mensaje = t(ini == 1 ? R.string.as_prueba_si : ini == 3 ? R.string.as_prueba_otra : R.string.as_prueba_no);
+        pasos[5] = ini == 1 ? Ayudante.SI : Ayudante.NO;
+        asistente();
+        return true;
     }
 
     /** PIN u operación, y dificultad de la operación con un ejemplo. */

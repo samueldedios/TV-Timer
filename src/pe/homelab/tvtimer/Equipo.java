@@ -74,10 +74,7 @@ final class Equipo {
     /** Lugar de la hora tenue, de 0 a 1. Cambia cada minuto y reparte el desgaste por toda la pantalla. */
     static float lugar(long minuto, boolean alto) { return (float) (minuto * (alto ? 0.7548776662 : 0.5698402910) % 1); }
 
-    /** Lee "appops get": si el TV deja que la app se inicie sola. El nombre del permiso cambia según el modelo. */
-    static boolean iniciaSola(String ops) { return java.util.regex.Pattern.compile("(?m)^\\s*(APP_)?AUTO_START: allow").matcher(ops).find(); }
-
-    /** Resumen de esos permisos en una línea, para la pantalla y las fotos de diagnóstico. */
+    /** Lee "appops get" y resume en una línea los permisos de inicio de TCL, para la pantalla y las fotos de diagnóstico. */
     static String permisosInicio(String ops) {
         java.util.regex.Matcher m = java.util.regex.Pattern.compile("(?m)^\\s*((?:APP_)?AUTO_START|ASSOC_START): (\\w+)").matcher(ops);
         StringBuilder r = new StringBuilder();
