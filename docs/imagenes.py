@@ -113,27 +113,58 @@ def pantallas(carpeta):
         q = [fila(S[a], "", S[b], i == foco) for i, (a, b) in enumerate(f)]
         q.insert(1, f'<div class="a" style="font-size:16px;line-height:22px;padding:6px 4px 10px;white-space:pre-line">{men}</div>' if men else "")
         return paneles(S["as_titulo"], S["as_d"], "".join(q) + fila(S["as_ayuda"]), marcas(e))
-    def guia(n, img, der):
-        av = "".join(f'<div style="flex:1;height:6px;border-radius:3px;background:{"#FFC857" if i <= n else "#2C4A5D"}"></div>' for i in range(1, 5))
-        cab = (f'<div class="g" style="font-size:15px">‹ &nbsp;TV Timer</div>' if n > 1 else "") + (f'<div class="g" style="font-size:15px">{x("gu_paso", str(n))}</div><div style="display:flex;gap:6px;margin-top:8px">{av}</div>' if n else "")
+    # Primera configuración: mismas medidas que Guia.java y MainActivity.pasoGuia.
+    ic = lambda n, z, c: f'<svg width="{z}" height="{z}" viewBox="0 0 24 24" style="flex:none"><path d="{ruta(n)}" fill="none" stroke="{c}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>'
+    def ruta(n): return ET.parse(SALIDA.parents[1] / f"res/drawable/i_{n}.xml").getroot().find("path").get(ANDROID + "pathData")
+    def guia(n, img, tar, bots, col=""):
         dib = base64.b64encode((SALIDA / img).read_bytes()).decode()
-        return (f'<style>@font-face{{font-family:N;src:url(data:font/ttf;base64,{NUNITO})}}</style><div class="p"><div class="l" style="padding:32px 28px 16px 48px;display:flex;flex-direction:column">{cab}<div class="h">{S[f"gu_t{n}"]}</div><div style="flex:1"></div>'
-                f'<div style="font:16px/1.4 N;background:#1A3141;border-radius:16px;padding:12px 16px">{S[f"gu_d{n}"]}</div><div style="margin-left:57px;border:12px solid transparent;border-top-color:#1A3141;border-bottom:0;width:0"></div><img style="width:254px;height:146px" src="data:image/png;base64,{dib}"></div>'
-                f'<div class="r"><div class="a" style="font:19px/1.35 N;padding:0 4px 14px">{S[f"gu_f{n}"]}</div>{der}</div></div>')
-    af = lambda l, c, n, v: fila(n, v).replace("<div><b>", f'<div style="flex:none!important;width:36px;margin-right:16px">{ico(l, c, 36)}</div><div style="flex:1"><b>', 1)
-    seg = lambda sub="", f=False: fila(S["gu_continuar"], "›", sub, f)
-    ok, det = S["listo"], lambda a, b, c, d: x("perfil_d", dur(a), dur(b), c, d)
+        av = ""
+        for i, z in enumerate(("perfil", "permisos", "unamas", "listo"), 1):
+            c = "#9BE3B0" if i < n else "#FFC857" if i == n else "#2C4A5D"
+            lin = f'<div style="position:absolute;left:86px;width:78px;top:17px;height:4px;background:{"#9BE3B0" if i < n else "#2C4A5D"}"></div>' if i < 4 else ""
+            av += f'<div style="position:relative;width:125px;text-align:center">{lin}<div style="width:36px;height:36px;border-radius:50%;background:{c};margin:1px auto 0;display:flex;align-items:center;justify-content:center">{ic("listo" if i < n else z, 22, "#0F2230" if i <= n else "#B9CCD8")}</div><div style="font-size:14px;line-height:19px;color:{"#F2F6F7" if i == n else "#B9CCD8"}">{S[f"gu_r{i}"]}</div></div>'
+        glo = '<svg style="position:absolute;inset:0" width="602" height="118"><path d="M34,1.5H580.5q20,0 20,20V96.5q0,20 -20,20H34q-20,0 -20,-20V70L1.5,59L14,48V21.5q0,-20 20,-20z" fill="#1D3140" stroke="#3A5568" stroke-width="3"/></svg>'
+        return (f'<style>@font-face{{font-family:N;src:url(data:font/ttf;base64,{NUNITO})}}</style><div style="font-family:N;height:100%;padding:22px 48px;display:flex;flex-direction:column">'
+                f'<div style="height:58px;display:flex;align-items:center"><img style="width:44px" src="data:image/png;base64,{LOGO}"><div style="flex:1;font-size:21px;padding-left:12px">TV Timer</div>{f'<div style="display:flex;width:500px;height:58px">{av}</div>' if n else ""}</div>'
+                f'<div style="height:146px;display:flex;align-items:center"><img style="width:254px;height:146px" src="data:image/png;base64,{dib}"><div style="position:relative;margin-left:8px;width:602px;height:118px;display:flex;flex-direction:column;justify-content:center;padding:12px 24px 12px 38px">{glo}<div style="position:relative;font-size:30px;line-height:38px;color:#FFC857">{S[f"gu_t{n}"]}</div><div style="position:relative;font-size:19px;line-height:25px">{S[f"gu_d{n}"]}</div></div></div>'
+                f'<div style="flex:1;display:flex;align-items:center;justify-content:center;{col}">{tar}</div>'
+                f'<div style="height:56px;display:flex;align-items:center"><span style="font-size:26px;color:#E5484D">♥</span><div style="flex:1;font-size:17px;line-height:22px;color:#FFC857;padding:0 16px 0 10px">{S[f"gu_f{n}"]}</div>{bots}</div></div>')
+    def bot(s, tipo=""):
+        c, d, e = {"": ("#22394A", "#0D171E", "#F2F6F7"), "p": ("#FFC857", "#D99A2B", "#0F2230"), "f": ("#F2F6F7", "#9DB4C6", "#0F2230")}[tipo]
+        return f'<div style="margin-left:10px;padding:10px 26px 12px;font-size:19px;line-height:26px;white-space:nowrap;border-radius:16px;background:{c};color:{e};border-bottom:4px solid {d};{"transform:scale(1.05)" if tipo == "f" else ""}">{s}</div>'
+    def carta(w, h, dentro, marca=-1, f=False, elegida=False, flechas=False):
+        m = ["", ""][0] if marca < 0 else f'<div style="position:absolute;right:8px;top:8px;width:26px;height:26px;border-radius:50%;background:{("#FF9B85", "#9BE3B0", "#FFC857")[marca]};color:#0F2230;font-size:18px;line-height:26px;text-align:center;display:flex;align-items:center;justify-content:center">{ic("listo", 18, "#0F2230") if marca == 1 else "!" if marca == 0 else "?"}</div>'
+        fl = "".join(f'<div style="position:absolute;left:50%;margin-left:-9px;{p}:6px;border:9px solid transparent;border-{q}-color:#0F2230;border-{p}:0"></div>' for p, q in (("top", "bottom"), ("bottom", "top"))) if flechas else ""
+        return f'<div class="gt" style="position:relative;width:{w}px;height:{h}px;margin:0 5px;border-radius:18px;padding:14px 10px;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;background:{"#F2F6F7" if f else "#1A3141"};color:{"#0F2230" if f else "#F2F6F7"};{"transform:scale(1.05);--s:#48606E" if f else "--s:#B9CCD8"};{"box-shadow:inset 0 0 0 3px #FFC857" if elegida and not f else ""}">{m}{fl}{dentro}</div>'
+    def aro(z, m, tope, f=False, i="unamas"):
+        g = z * .11; r = (z - g) / 2; c = 6.2832 * r
+        num, un = (str(m), "min") if m < 60 else (str(m // 60) if m % 60 == 0 else f"{m // 60}:{m % 60:02}", "h")
+        t = f'<text x="{z/2}" y="{z*.57}" font-size="{z*(.24 if len(num) > 3 else .34)}" text-anchor="middle" fill="currentColor">{num}</text><text x="{z/2}" y="{z*.75}" font-size="{max(13, z*.14)}" text-anchor="middle" fill="currentColor">{un}</text>' if m > 0 else f'<svg x="{z*.29}" y="{z*.29}" width="{z*.42}" height="{z*.42}" viewBox="0 0 24 24"><path d="{ruta(i)}" fill="none" stroke="#B9CCD8" stroke-width="2" stroke-linecap="round"/></svg>'
+        p = f'<circle cx="{z/2}" cy="{z/2}" r="{r}" fill="none" stroke="{"#E09B1A" if f else "#FFC857"}" stroke-width="{g}" stroke-linecap="round" stroke-dasharray="{c*min(1, m/tope)} {c}" transform="rotate(-90 {z/2} {z/2})"/>' if m > 0 else ""
+        return f'<svg width="{z}" height="{z}" style="margin-bottom:8px;flex:none"><circle cx="{z/2}" cy="{z/2}" r="{r}" fill="none" stroke="{"#CBD8DE" if f else "#2C4A5D"}" stroke-width="{g}"/>{p}{t}</svg>'
+    bola = lambda i, z, c: f'<div style="width:{z}px;height:{z}px;border-radius:50%;background:{c};margin-bottom:8px;display:flex;align-items:center;justify-content:center;flex:none">{ic(i, round(z * .56), "#0F2230")}</div>'
+    tx = lambda s, z, su=False: f'<div style="font-size:{z}px;line-height:1.3;{"color:var(--s)" if su else ""}">{s}</div>'
+    dato = lambda i, s, f: f'<div style="display:flex;align-items:center;margin-top:5px;font-size:16px;line-height:22px">{ic(i, 20, "#0F2230" if f else "#FFC857")}<span style="margin-left:8px">{s}</span></div>'
+    V, A, F = "#9BE3B0", "#FFC857", "#FF9B85"
+    prf = lambda i, a, b, c, f=False: carta(274, 214, aro(84, a, 60, f) + tx(S[f"perfil_{i}"], 22) + dato("pausa", x("gu_despues", f"{b} h"), f) + dato("dormir", x("gu_duerme", c), f), 1 if f else -1, f)
+    prm = lambda i, n, d, ok: carta(206, 190, bola(i, 66, V if ok else A) + tx(S[n], 18) + tx(S[d], 15, True), ok)
+    tmp = lambda i, n, m, t, f=False: carta(134, 206, aro(92, m, t, f, i) + tx(S[n], 16), f=f, flechas=f)
+    apg = lambda l, c, n, m: carta(134, 206, f'<div style="margin-bottom:8px">{ico(l, c, 46)}</div>' + aro(62, m, 180) + tx(n, 16) + tx(S["gu_al_dia"] if m > 0 else S["sin_limite"], 14, True))
+    res = lambda i, n, d, m, c: carta(206, 138, bola(i, 46, c) + tx(S[n], 18) + tx(d, 14, True), m)
+    luna = lambda l: f'<div style="position:absolute;left:{l}px;top:5px">{ic("dormir", 16, "#B9CCD8")}</div>'
+    barra_dia = (f'<div style="font-size:15px;color:#B9CCD8;padding:12px 0 6px">{S["gu_hoy"]}</div><div style="position:relative;width:850px;height:48px;font-size:15px"><div style="height:26px;border-radius:13px;background:#2C4A5D"></div><div style="position:absolute;top:0;left:283px;width:443px;height:26px;border-radius:13px;background:#FFC857;display:flex;align-items:center;justify-content:center">{ic("tema", 18, "#0F2230")}</div>{luna(133)}{luna(780)}'
+                 '<div style="position:absolute;top:28px;left:263px">08:00</div><div style="position:absolute;top:28px;left:706px">20:30</div></div>')
     G = {
-        "guia-0": guia(0, "g-baile.png", "".join(f'<div style="font-size:20px;font-weight:500;padding:7px 4px">{i} &nbsp; {S[f"gu_t{i}"]}</div>' for i in range(1, 5)) + f'<div class="g" style="font-size:16px;padding:6px 4px 10px">{S["gu_pin"]}</div>' + fila(S["gu_empezar"], f=True)),
-        "guia-1": guia(1, "g-libro.png", fila(S["perfil_1"], "", det(20, 180, "20:00", "21:00")) + fila(S["perfil_2"], "✓", det(30, 120, "20:30", "22:00"), True) + fila(S["perfil_3"], "", det(60, 60, "22:00", "23:00")) + fila(S["perfil_no"], "", S["gu_mano"])),
-        "guia-2": guia(2, "candado.png", fila(S["as_titulo"], "", S["gu_dar_tcl"], True) + fila(S["p_sobre_ob"], on, on=True) + fila(S["p_uso_ob"], off, on=False) + fila(S["p_bateria"], off, on=False) + seg(S["gu_faltan"])),
-        "guia-3": guia(3, "g-pelota.png", '<div style="align-self:stretch;height:440px;overflow:hidden">' + fila(S["gu_yt"], dur(30), f=True, ajuste=True) + fila(S["gu_pausa"], dur(120)) + fila(S["gu_tv"], dur(120)) + f'<div class="s">{S["gu_apps"]}</div>' + af("P", "#3E63DD", "Películas", dur(60)) + af("J", "#30A46C", "Juegos", dur(30)) + af("D", "#6E56CF", "Dibujos", S["sin_limite"]) + "</div>"),
-        "guia-4": guia(4, "g-patines.png", fila(S["gu_r1"], ok, S["perfil_2"] + " · " + S["hora_dormir"] + " 20:30", on=True) + fila(S["gu_r2"], ok, S["activa"], on=True) + fila(S["gu_r3"], ok, "YouTube 30 min · " + S["descanso"] + " 2 h · TV 2 h · " + pl("con_limite", 2), on=True) + fila(S["p_inicio"], S["sin_comprobar"], S["gu_solo_no"], on=False) + fila(S["probar"], "", S["gu_probar"], True) + fila(S["gu_terminar"], "", S["gu_fin"])),
+        "guia-0": guia(0, "g-baile.png", "".join(carta(206, 176, bola(i, 72, A) + tx(f"{k}. " + S[f"gu_r{k}"], 20) + tx(S[f"gu_t{k}"], 15, True)) for k, i in enumerate(("perfil", "permisos", "unamas", "listo"), 1)), bot(S["gu_empezar"], "f")),
+        "guia-1": guia(1, "g-libro.png", prf(1, 20, 3, "20:00") + prf(2, 30, 2, "20:30", True) + prf(3, 60, 1, "22:00"), bot(S["perfil_no"])),
+        "guia-2": guia(2, "candado.png", prm("tv", "as_sobre", "gu_p1", 1) + prm("hoy", "as_uso", "gu_p2", 1) + prm("rapida", "as_fondo", "gu_p3", 0) + prm("inicio", "au_titulo", "gu_p4", 0), bot(S["gu_dar"], "f") + bot(S["gu_continuar"])),
+        "guia-3": guia(3, "g-pelota.png", tmp("ver", "gu_yt", 30, 60, True) + tmp("pausa", "gu_pausa", 120, 240) + tmp("tv", "gu_tv", 90, 240) + apg("P", "#3E63DD", "Películas", 60) + apg("J", "#30A46C", "Juegos", 30) + apg("D", "#6E56CF", "Dibujos", 0), bot(S["gu_todas"]) + bot(S["gu_continuar"], "p")),
+        "guia-4": guia(4, "g-patines.png", '<div style="display:flex">' + res("perfil", "gu_r1", S["perfil_2"], 1, V) + res("permisos", "gu_r2", S["gu_bien"], 1, V) + res("unamas", "gu_r3", "YouTube 30 min · " + pl("con_limite", 2), 1, V) + res("inicio", "au_titulo", S["gu_solo_no"], 2, A) + "</div>" + barra_dia, bot(S["gu_probar"], "f") + bot(S["gu_terminar"]), "flex-direction:column"),
     }
     return {**G,
         "permisos-tcl": paneles(S["permisos_pin"], S["d_permisos"], fila(S["au_titulo"], off, S["au_listo_tcl"], on=False) + fila(S["as_titulo"], "", S["as_menu_sub"], True) + fila(S["p_sobre_ob"], on, on=True) + fila(S["p_uso_ob"], on, on=True) + fila(S["reinicio_dia"], "04:00") + fila(S["cambiar_pin"])),
-        "acerca": paneles(S["ac_titulo"], S["lema"] + "\n\n" + x("ac_version", "3.20"), f'<style>@font-face{{font-family:N;src:url(data:font/ttf;base64,{NUNITO})}}</style><div style="display:flex;align-items:center;background:#1A3141;border-radius:14px;padding:14px 20px;margin-bottom:14px"><div style="font-size:40px;color:#E5484D;padding:0 18px 4px 0">♥</div><div style="font:21px/1.4 N">{S["ac_nota"]}</div></div>'
-                          + fila(S["ac_novedades"], "3.20", f=True) + fila(S["ac_dev"], S["ac_autor"]) + fila(S["ac_tec"]) + fila(S["ac_lic"], "GPL-3.0"), f'<img style="width:112px;margin-top:24px" src="data:image/png;base64,{LOGO}">'),
+        "acerca": paneles(S["ac_titulo"], S["lema"] + "\n\n" + x("ac_version", "3.21"), f'<style>@font-face{{font-family:N;src:url(data:font/ttf;base64,{NUNITO})}}</style><div style="display:flex;align-items:center;background:#1A3141;border-radius:14px;padding:14px 20px;margin-bottom:14px"><div style="font-size:40px;color:#E5484D;padding:0 18px 4px 0">♥</div><div style="font:21px/1.4 N">{S["ac_nota"]}</div></div>'
+                          + fila(S["ac_novedades"], "3.21", f=True) + fila(S["ac_dev"], S["ac_autor"]) + fila(S["ac_tec"]) + fila(S["ac_lic"], "GPL-3.0"), f'<img style="width:112px;margin-top:24px" src="data:image/png;base64,{LOGO}">'),
         "registro": paneles(S["rg_titulo"], S["rg_d"], '<div style="align-self:stretch;height:484px;overflow:hidden">' + fila(S["rg_tv"], "", S["rg_tv_sub"], True) + fila(S["rg_borrar"])
                             + "".join(f'<div style="font:13px/17px \'DejaVu Sans Mono\',monospace;padding:3px 4px;{"color:#FF9B85" if " ! " in l else ""}">{l}</div>' for l in REGISTRO) + "</div>",
                             f'<div style="font-size:15px;padding:12px 0 8px">{S["rg_celular"]}</div>{QR}<div class="g" style="font-size:15px;margin-top:6px">192.168.1.50:8090/4839</div>'),
@@ -149,7 +180,7 @@ def pantallas(carpeta):
         "menu": paneles("TV Timer", S["d_menu"], '<div class="c">' + ficha("hoy", S["f_hoy"], dur(65)) + ficha("unamas", S["una_mas_t"]) + ficha("bloquear", S["f_bloquear"])
                 + ficha("youtube", "YouTube", "30 / 120 min", True) + ficha("apps", S["f_apps"], pl("con_limite", 3)) + ficha("tv", S["f_tv"], dur(120))
                 + ficha("dormir", S["f_dormir"], "20:30 / 22:00") + ficha("rapida", S["rapida"]) + ficha("permisos", S["f_permisos"], S["listo"])
-                + ficha("idioma", S["idioma"], S["f_auto"]) + ficha("tema", S["tema"], S["tema_hora"]) + ficha("servidor", S["f_servidor"], off) + "</div>", lado + f'<div style="position:absolute;left:48px;width:254px;bottom:20px">{fila(S["ac_titulo"], "3.20")}</div>', False),
+                + ficha("idioma", S["idioma"], S["f_auto"]) + ficha("tema", S["tema"], S["tema_hora"]) + ficha("servidor", S["f_servidor"], off) + "</div>", lado + f'<div style="position:absolute;left:48px;width:254px;bottom:20px">{fila(S["ac_titulo"], "3.21")}</div>', False),
         "rapida": paneles(S["rapida"], S["d_rapida"], perfil(1, 20, 180, "20:00", "21:00") + perfil(2, 30, 120, "20:30", "22:00", True) + perfil(3, 60, 60, "22:00", "23:00") + fila(S["perfil_no"])),
         "youtube": paneles(S["yt_sesion"], S["ciclo_nota"] + "\n\n" + S["d_ajuste"], fila(S["yt_sesion"], on, on=True) + fila(S["sesion"], dur(30), f=True, ajuste=True) + fila(S["descanso"], dur(120)) + fila(S["probar"]) + fila(S["sesion_cero"])),
         "limites": paneles("YouTube", S["nota_app"] + "\n\n" + S["d_ajuste"], fila(S["lun_vie"], dur(60), f=True, ajuste=True) + fila(S["sab_dom"], dur(90)) + fila(S["horario"], S["horario_2"])),

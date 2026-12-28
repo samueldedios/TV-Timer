@@ -25,7 +25,7 @@ public class BloqueoService extends AccessibilityService implements Anfitrion {
 
     private final Runnable ciclo = new Runnable() {
         @Override public void run() {
-            h.postDelayed(this, 1000);
+            h.postDelayed(this, control.proximoSegundo());
             try {
                 if (n++ % 3 == 0 && !control.cubierto() && SystemClock.elapsedRealtime() > gracia) mirarVentana();
                 control.paso(BloqueoService.this, app);

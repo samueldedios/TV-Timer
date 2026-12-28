@@ -52,7 +52,7 @@ public class Vigia extends Service implements Anfitrion {
     private String fallo = "";
     private final Runnable ciclo = new Runnable() {
         @Override public void run() {
-            h.postDelayed(this, 1000);
+            h.postDelayed(this, control.proximoSegundo());
             try { paso(); fallo = ""; } catch (RuntimeException e) {
                 // El mismo error cada segundo se anota una vez.
                 if (!fallo.equals(String.valueOf(e))) { fallo = String.valueOf(e); Registro.error("ciclo", e); }

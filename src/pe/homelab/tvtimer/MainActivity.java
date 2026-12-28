@@ -800,40 +800,93 @@ public class MainActivity extends Activity {
     private static final int[] G_TITULO = {R.string.gu_t0, R.string.gu_t1, R.string.gu_t2, R.string.gu_t3, R.string.gu_t4}, G_DICE = {R.string.gu_d0, R.string.gu_d1, R.string.gu_d2, R.string.gu_d3, R.string.gu_d4},
             G_FRASE = {R.string.gu_f0, R.string.gu_f1, R.string.gu_f2, R.string.gu_f3, R.string.gu_f4}, G_ESCENA = {R.raw.baile, R.raw.libro, R.raw.candado, R.raw.pelota, R.raw.patines};
 
-    /** Marco común: a la izquierda, el avance y los personajes que explican; a la derecha, la frase para los padres y las opciones. */
+    private LinearLayout barraGuia;
+
+    /**
+     * Marco común: arriba, el avance; luego los personajes, que explican el paso en su globo; en medio, las tarjetas, que
+     * se agregan a lo que devuelve; abajo, la frase para los padres y los botones.
+     */
     private LinearLayout pasoGuia(final int n) {
-        LinearLayout v = base("guia" + n, t(G_TITULO[n]), "", n < 2 ? null : new Runnable() { @Override public void run() { guia(n - 1); } });
-        lado.setPadding(dp(48), dp(32), dp(28), dp(16));
-        // base() deja al final la descripción, que aquí dicen los personajes.
-        lado.removeViewAt(lado.getChildCount() - 1);
-        if (n > 0) {
-            lado.addView(Ui.texto(this, t(R.string.gu_paso, String.valueOf(n)), 15, Ui.SUAVE, false), lado.indexOfChild(titulo));
-            LinearLayout av = new LinearLayout(this);
-            for (int i = 1; i <= 4; i++) {
-                View x = new View(this);
-                x.setBackground(Ui.caja(this, i <= n ? Ui.LUZ : Ui.CARRIL, 3));
-                LinearLayout.LayoutParams p = new LinearLayout.LayoutParams(0, dp(6), 1);
-                p.rightMargin = i < 4 ? dp(6) : 0;
-                av.addView(x, p);
-            }
-            LinearLayout.LayoutParams p = new LinearLayout.LayoutParams(-1, -2);
-            p.topMargin = dp(8);
-            lado.addView(av, lado.indexOfChild(titulo), p);
-        }
-        lado.addView(new View(this), new LinearLayout.LayoutParams(1, 0, 1));
-        TextView d = Ui.texto(this, t(G_DICE[n]), 16, Ui.TEXTO, false);
-        d.setTypeface(Ui.redonda(this));
-        d.setLineSpacing(dp(2), 1);
-        d.setPadding(dp(16), dp(12), dp(16), dp(12));
-        d.setBackground(Ui.caja(this, Ui.TARJETA, 16));
-        lado.addView(d);
-        lado.addView(new Ui.Pico(this), new LinearLayout.LayoutParams(-1, dp(12)));
-        lado.addView(new Ui.Escena(this, G_ESCENA[n]), new LinearLayout.LayoutParams(dp(254), dp(146)));
-        TextView f = Ui.texto(this, t(G_FRASE[n]), 19, Ui.ACENTO, false);
+        Ui.tema(control.claro());
+        volver = n < 2 ? null : new Runnable() { @Override public void run() { guia(n - 1); } };
+        clave = "guia" + n;
+        cuenta = 0;
+        dejarDeCompartir();
+        LinearLayout raiz = new LinearLayout(this);
+        raiz.setOrientation(LinearLayout.VERTICAL);
+        raiz.setBackgroundColor(Ui.FONDO);
+        raiz.setPadding(dp(48), dp(22), dp(48), dp(22));
+        raiz.setClipToPadding(false);
+        raiz.setClipChildren(false);
+        LinearLayout arriba = new LinearLayout(this);
+        arriba.setGravity(Gravity.CENTER_VERTICAL);
+        android.widget.ImageView logo = new android.widget.ImageView(this);
+        logo.setImageResource(R.mipmap.icono);
+        arriba.addView(logo, new LinearLayout.LayoutParams(dp(44), dp(44)));
+        TextView marca = Ui.texto(this, t(R.string.app), 21, Ui.TEXTO, false);
+        marca.setTypeface(Ui.redonda(this));
+        marca.setPadding(dp(12), 0, 0, 0);
+        arriba.addView(marca, new LinearLayout.LayoutParams(0, -2, 1));
+        if (n > 0) arriba.addView(new Guia.Avance(this, n, t(R.string.gu_r1), t(R.string.gu_r2), t(R.string.gu_r3), t(R.string.gu_r4)), new LinearLayout.LayoutParams(dp(500), dp(58)));
+        raiz.addView(arriba, new LinearLayout.LayoutParams(-1, dp(58)));
+
+        LinearLayout dicen = new LinearLayout(this);
+        dicen.setGravity(Gravity.CENTER_VERTICAL);
+        dicen.addView(new Ui.Escena(this, G_ESCENA[n]), new LinearLayout.LayoutParams(dp(254), dp(146)));
+        LinearLayout globo = new LinearLayout(this) {
+            private final Dibujo d = new Dibujo();
+            @Override protected void onDraw(android.graphics.Canvas k) { d.globo(k, getWidth(), getHeight(), getResources().getDisplayMetrics().density); }
+        };
+        globo.setWillNotDraw(false);
+        globo.setOrientation(LinearLayout.VERTICAL);
+        globo.setGravity(Gravity.CENTER_VERTICAL);
+        globo.setPadding(dp(38), dp(12), dp(24), dp(12));
+        titulo = Ui.texto(this, t(G_TITULO[n]), 30, Ui.ACENTO, false);
+        TextView d = Ui.texto(this, t(G_DICE[n]), 19, Ui.TEXTO, false);
+        for (TextView x : new TextView[]{titulo, d}) { x.setTypeface(Ui.redonda(this)); globo.addView(x); }
+        LinearLayout.LayoutParams g = new LinearLayout.LayoutParams(0, dp(118), 1);
+        g.leftMargin = dp(8);
+        dicen.addView(globo, g);
+        raiz.addView(dicen, new LinearLayout.LayoutParams(-1, dp(146)));
+
+        LinearLayout v = new LinearLayout(this);
+        v.setGravity(Gravity.CENTER);
+        v.setClipChildren(false);
+        raiz.addView(v, new LinearLayout.LayoutParams(-1, 0, 1));
+
+        barraGuia = new LinearLayout(this);
+        barraGuia.setGravity(Gravity.CENTER_VERTICAL);
+        barraGuia.setClipChildren(false);
+        TextView c = Ui.texto(this, "\u2665", 26, 0xFFE5484D, false), f = Ui.texto(this, t(G_FRASE[n]), 17, Ui.ACENTO, false);
         f.setTypeface(Ui.redonda(this));
-        f.setPadding(dp(4), 0, dp(4), dp(14));
-        v.addView(f);
+        f.setPadding(dp(10), 0, dp(16), 0);
+        barraGuia.addView(c);
+        barraGuia.addView(f, new LinearLayout.LayoutParams(0, -2, 1));
+        raiz.addView(barraGuia, new LinearLayout.LayoutParams(-1, dp(56)));
+        lado = new LinearLayout(this);
+        setContentView(raiz);
         return v;
+    }
+
+    private Guia.Tarjeta tarjeta(LinearLayout v, int ancho, int alto, View.OnClickListener c) {
+        Guia.Tarjeta x = new Guia.Tarjeta(this);
+        LinearLayout.LayoutParams p = new LinearLayout.LayoutParams(dp(ancho), dp(alto));
+        p.leftMargin = p.rightMargin = dp(5);
+        v.addView(x, p);
+        if (c == null) { x.setFocusable(false); x.setClickable(false); } else { x.setOnClickListener(c); recordar(x); }
+        return x;
+    }
+
+    private TextView botonGuia(String s, boolean principal, View.OnClickListener c) {
+        final TextView x = Guia.boton(this, s, principal);
+        x.setOnClickListener(c);
+        LinearLayout.LayoutParams p = new LinearLayout.LayoutParams(-2, -2);
+        p.leftMargin = dp(10);
+        barraGuia.addView(x, p);
+        recordar(x);
+        final View.OnFocusChangeListener antes = x.getOnFocusChangeListener();
+        x.setOnFocusChangeListener(new View.OnFocusChangeListener() { @Override public void onFocusChange(View y, boolean si) { antes.onFocusChange(y, si); ((Runnable) x.getTag()).run(); } });
+        return x;
     }
 
     /** Lo primero que se ve al instalar, antes de crear el PIN. */
@@ -841,13 +894,13 @@ public class MainActivity extends Activity {
         // Sin PIN todavía no hay nada que proteger; así las flechas llegan a los botones.
         modo = DENTRO;
         LinearLayout v = pasoGuia(0);
-        for (int i = 1; i <= 4; i++) {
-            TextView x = Ui.texto(this, i + "   " + t(G_TITULO[i]), 20, Ui.TEXTO, true);
-            x.setPadding(dp(4), dp(7), 0, dp(7));
-            v.addView(x);
+        int[] ic = {R.drawable.i_perfil, R.drawable.i_permisos, R.drawable.i_unamas, R.drawable.i_listo}, no = {R.string.gu_r1, R.string.gu_r2, R.string.gu_r3, R.string.gu_r4}, que = {R.string.gu_t1, R.string.gu_t2, R.string.gu_t3, R.string.gu_t4};
+        for (int i = 0; i < 4; i++) {
+            Guia.Tarjeta x = tarjeta(v, 206, 176, null).anillo(new Guia.Anillo(this, ic[i]).lleno(Ui.LUZ), 72);
+            x.texto(i + 1 + ". " + t(no[i]), 20, false);
+            x.texto(t(que[i]), 15, true);
         }
-        nota(v, t(R.string.gu_pin), Ui.SUAVE);
-        fila(v, t(R.string.gu_empezar), new Al() { void pulsar() { pedirPin(CREAR); } });
+        botonGuia(t(R.string.gu_empezar), true, new Al() { void pulsar() { pedirPin(CREAR); } });
     }
 
     private void guia(int n) {
@@ -856,9 +909,9 @@ public class MainActivity extends Activity {
         if (n == 1) guiaPerfil(); else if (n == 2) guiaPermisos(); else if (n == 3) guiaTiempos(); else guiaResumen();
     }
 
-    private void seguir(LinearLayout v, final int n, String sub) {
-        Ui.Fila f = fila(v, t(R.string.gu_continuar), new Al() { void pulsar() { guia(n); } }).valor("\u203a");
-        if (sub != null) f.sub(sub);
+    /** Número y unidad para el centro de un anillo: 20 min, 2 h, 1:30 h. */
+    private static void enAnillo(Guia.Anillo a, int m, int tope) {
+        a.poner(m / (float) tope, m < 60 ? String.valueOf(m) : m % 60 == 0 ? String.valueOf(m / 60) : m / 60 + ":" + (m % 60 < 10 ? "0" : "") + m % 60, m < 60 ? "min" : "h");
     }
 
     private void guiaPerfil() {
@@ -867,89 +920,147 @@ public class MainActivity extends Activity {
         LinearLayout v = pasoGuia(1);
         for (int i = 0; i < 3; i++) {
             final int k = i;
-            fila(v, t(PERFILES[i]), new Al() { void pulsar() { aplicarPerfil(k); guia(2); } }).sub(detallePerfil(i)).valor(p == i ? "\u2713" : "");
+            int[] x = TIEMPOS[i];
+            Guia.Anillo a = new Guia.Anillo(this, R.drawable.i_ver);
+            enAnillo(a, x[0], 60);
+            Guia.Tarjeta c = tarjeta(v, 274, 214, new Al() { void pulsar() { aplicarPerfil(k); guia(2); } }).anillo(a, 84);
+            c.texto(t(PERFILES[i]), 22, false);
+            c.dato(R.drawable.i_pausa, t(R.string.gu_despues, Equipo.breve(x[1]))).dato(R.drawable.i_dormir, t(R.string.gu_duerme, reloj(x[2]))).elegida(p == i);
+            if (p == i) c.marca(1);
         }
-        fila(v, t(R.string.perfil_no), new Al() { void pulsar() { guia(2); } }).sub(t(R.string.gu_mano));
+        botonGuia(t(R.string.perfil_no), false, new Al() { void pulsar() { guia(2); } });
     }
 
     private void guiaPermisos() {
         final boolean completa = Permisos.completa(this), tcl = Permisos.restringe(this), acc = BloqueoService.instancia != null;
-        boolean sobre = Permisos.superponer(this), uso = Permisos.uso(this), fondo = Permisos.sinAhorro(this), listo = completa ? acc : sobre && uso;
-        foco.put("guia2", listo && (!tcl || autoListo()) ? (completa ? 5 : 4) : 0);
+        boolean sobre = Permisos.superponer(this), uso = Permisos.uso(this), fondo = Permisos.sinAhorro(this), solo = autoListo(), listo = completa ? acc : sobre && uso, todo = listo && sobre && uso && solo;
+        foco.put("guia2", 4);
         LinearLayout v = pasoGuia(2);
-        fila(v, t(tcl ? R.string.as_titulo : R.string.gu_dar), new Al() { void pulsar() { if (tcl) asistente(); else { pedido = 0; activarInicio(); } } }).sub(t(tcl ? R.string.gu_dar_tcl : R.string.gu_dar_sub));
-        if (completa) fila(v, t(R.string.p_acc), new Al() { void pulsar() { consentir(); } }).encendido(acc, siNo(acc));
-        permiso(v, t(completa ? R.string.p_sobre : R.string.p_sobre_ob), sobre, "android.settings.action.MANAGE_OVERLAY_PERMISSION");
-        permiso(v, t(completa ? R.string.p_uso : R.string.p_uso_ob), uso, Settings.ACTION_USAGE_ACCESS_SETTINGS);
-        permiso(v, t(R.string.p_bateria), fondo, "android.settings.IGNORE_BATTERY_OPTIMIZATION_SETTINGS");
-        seguir(v, 3, listo ? null : t(R.string.gu_faltan));
+        final Al inicio = new Al() { void pulsar() { if (tcl) asistente(); else { pedido = 0; activarInicio(); } } };
+        permisoGuia(v, R.drawable.i_tv, R.string.as_sobre, R.string.gu_p1, sobre, "android.settings.action.MANAGE_OVERLAY_PERMISSION", null);
+        permisoGuia(v, R.drawable.i_hoy, R.string.as_uso, R.string.gu_p2, uso, Settings.ACTION_USAGE_ACCESS_SETTINGS, null);
+        if (completa) permisoGuia(v, R.drawable.i_permisos, R.string.p_acc, R.string.gu_p3, acc, null, new Al() { void pulsar() { consentir(); } });
+        else permisoGuia(v, R.drawable.i_rapida, R.string.as_fondo, R.string.gu_p3, fondo, "android.settings.IGNORE_BATTERY_OPTIMIZATION_SETTINGS", null);
+        permisoGuia(v, R.drawable.i_inicio, R.string.au_titulo, R.string.gu_p4, solo, null, inicio);
+        if (todo) botonGuia(t(R.string.gu_continuar), true, new Al() { void pulsar() { guia(3); } });
+        else {
+            botonGuia(t(R.string.gu_dar), true, inicio);
+            botonGuia(t(listo ? R.string.gu_continuar : R.string.gu_sin), false, new Al() { void pulsar() { guia(3); } });
+        }
         if (listo) Vigia.iniciar(this);
     }
 
+    private void permisoGuia(LinearLayout v, int icono, int nombre, int para, boolean ok, final String accion, Al c) {
+        Guia.Tarjeta x = tarjeta(v, 206, 190, c != null ? c : new Al() { void pulsar() {
+            abrir(new Intent(accion).setData(accion.endsWith("OVERLAY_PERMISSION") ? android.net.Uri.parse("package:" + getPackageName()) : null));
+        }}).anillo(new Guia.Anillo(this, icono).lleno(ok ? Ui.BIEN : Ui.LUZ), 66).marca(ok ? 1 : 0);
+        x.texto(t(nombre), 18, false);
+        x.texto(t(para), 15, true);
+    }
+
     private static int otroLimite(int x, int paso) { return x < 0 ? (paso > 0 ? 15 : -1) : x <= 15 && paso < 0 ? -1 : Math.min(720, x + 15 * paso); }
+
+    /** Tarjeta de tiempo: arriba y abajo cambian el valor. tope es el tiempo que llena el anillo. */
+    private void tiempoGuia(LinearLayout v, final int icono, final String app, String nombre, final int tope, final Ui.Ajuste a, final java.util.concurrent.Callable<Integer> valor) {
+        final Guia.Anillo aro = new Guia.Anillo(this, icono);
+        final Guia.Tarjeta x = tarjeta(v, 134, 206, new Al() { void pulsar() { } });
+        if (app != null) {
+            LinearLayout.LayoutParams q = new LinearLayout.LayoutParams(dp(46), dp(46));
+            q.bottomMargin = dp(8);
+            x.addView(Ui.Iconos.crear(this, app), q);
+        }
+        x.anillo(aro, app != null ? 62 : 92);
+        final TextView n = x.texto(nombre, 16, false);
+        n.setMaxLines(app != null ? 1 : 2);
+        final TextView d = app == null ? null : x.texto("", 14, true);
+        x.ajuste(a, new Runnable() { @Override public void run() {
+            int m;
+            try { m = valor.call(); } catch (Exception e) { m = -1; }
+            if (m <= 0) aro.poner(0, "", ""); else enAnillo(aro, m, tope);
+            if (d != null) d.setText(m < 0 ? t(R.string.sin_limite) : m == 0 ? t(R.string.bloqueada) : t(R.string.gu_al_dia));
+            control.datos.guardarConfig(r);
+        } });
+    }
 
     private static boolean parejo(int[] d) { for (int x : d) if (x != d[0]) return false; return true; }
 
     private void guiaTiempos() {
         LinearLayout v = pasoGuia(3);
+        int libres = 6;
         if (r.ciclo) {
-            ajuste(v, t(R.string.gu_yt), new Ui.Ajuste() {
-                @Override public String texto() { return dur(r.motor.limite); }
+            tiempoGuia(v, R.drawable.i_ver, null, t(R.string.gu_yt), 60, new Ui.Ajuste() {
+                @Override public String texto() { return ""; }
                 @Override public void mover(int k) { r.motor.limite = siguiente(SESION, (int) (r.motor.limite / Motor.MIN), k) * Motor.MIN; }
-            });
-            ajuste(v, t(R.string.gu_pausa), new Ui.Ajuste() {
-                @Override public String texto() { return dur(r.motor.bloqueo); }
+            }, new java.util.concurrent.Callable<Integer>() { @Override public Integer call() { return (int) (r.motor.limite / Motor.MIN); } });
+            tiempoGuia(v, R.drawable.i_pausa, null, t(R.string.gu_pausa), 240, new Ui.Ajuste() {
+                @Override public String texto() { return ""; }
                 @Override public void mover(int k) { r.motor.bloqueo = siguiente(DESCANSO, (int) (r.motor.bloqueo / Motor.MIN), k) * Motor.MIN; }
-            });
-        } else fila(v, t(R.string.yt_sesion), new Al() { void pulsar() { r.ciclo = true; control.datos.guardarConfig(r); guia(3); } }).encendido(false, siNo(false));
-        // Si cada día tiene su propio tiempo, se abre la pantalla completa para no perderlo.
-        if (parejo(r.tv)) ajuste(v, t(R.string.gu_tv), new Ui.Ajuste() {
-            @Override public String texto() { return limite(r.tv[0]); }
-            @Override public void mover(int k) { java.util.Arrays.fill(r.tv, otroLimite(r.tv[0], k)); }
-        });
-        else fila(v, t(R.string.gu_tv), new Al() { void pulsar() { semana(t(R.string.total_tv), null, 0, alMenu); } }).valor(t(R.string.horario_3));
-        seccion(v, t(R.string.gu_apps));
-        int n = 0;
+            }, new java.util.concurrent.Callable<Integer>() { @Override public Integer call() { return (int) (r.motor.bloqueo / Motor.MIN); } });
+            libres -= 2;
+        }
+        // Si cada día tiene su propio tiempo, no se toca aquí: se cambia en su pantalla, para no perderlo.
+        if (parejo(r.tv)) {
+            tiempoGuia(v, R.drawable.i_tv, null, t(R.string.gu_tv), 240, new Ui.Ajuste() {
+                @Override public String texto() { return ""; }
+                @Override public void mover(int k) { java.util.Arrays.fill(r.tv, otroLimite(r.tv[0], k)); }
+            }, new java.util.concurrent.Callable<Integer>() { @Override public Integer call() { return r.tv[0]; } });
+            libres--;
+        }
         for (final String p : new java.util.LinkedHashSet<String>(instaladas().values())) {
-            // YouTube y las que comparten su límite ya están arriba; los ajustes del TV se tratan aparte.
-            if (n == 4) break;
-            if (control.esYoutube(p) || p.contains("settings") || p.equals(getPackageName())) continue;
-            n++;
-            if (r.limites.containsKey(p) && !parejo(r.limites.get(p))) {
-                fila(v, control.nombre(p), new Al() { void pulsar() { semana(control.nombre(p), p, 0, alMenu); } }).icono(p).valor(t(R.string.horario_3));
-                continue;
-            }
-            fila(v, control.nombre(p), null).icono(p).ajuste(new Ui.Ajuste() {
-                @Override public String texto() { int[] l = r.limites.get(p); return limite(l == null ? -1 : l[0]); }
+            if (libres == 0) break;
+            // YouTube y las que comparten su límite ya están al inicio; los ajustes del TV se tratan aparte.
+            if (control.esYoutube(p) || p.contains("settings") || p.equals(getPackageName()) || (r.limites.containsKey(p) && !parejo(r.limites.get(p)))) continue;
+            libres--;
+            tiempoGuia(v, R.drawable.i_unamas, p, control.nombre(p), 180, new Ui.Ajuste() {
+                @Override public String texto() { return ""; }
                 @Override public void mover(int k) {
                     int[] l = r.limites.get(p);
                     int x = otroLimite(l == null ? -1 : l[0], k);
                     if (x < 0) r.limites.remove(p); else r.limites.put(p, new int[]{x, x, x, x, x, x, x});
-                    control.datos.guardarConfig(r);
                 }
-            });
+            }, new java.util.concurrent.Callable<Integer>() { @Override public Integer call() { int[] l = r.limites.get(p); return l == null ? -1 : l[0]; } });
         }
-        fila(v, t(R.string.gu_todas), new Al() { void pulsar() { apps(); } });
-        seguir(v, 4, null);
+        botonGuia(t(R.string.gu_todas), false, new Al() { void pulsar() { apps(); } });
+        TextView sigue = botonGuia(t(R.string.gu_continuar), true, new Al() { void pulsar() { guia(4); } });
+        // Desde la última tarjeta, derecha u OK llevan a Continuar.
+        sigue.setId(View.generateViewId());
+        if (v.getChildCount() > 0) v.getChildAt(v.getChildCount() - 1).setNextFocusRightId(sigue.getId());
     }
 
     private void guiaResumen() {
-        boolean listo = Permisos.activa(this), solo = control.inicio() == 1 || control.inicio() == 3;
+        final boolean listo = Permisos.activa(this), solo = control.inicio() == 1 || control.inicio() == 3;
         int p = perfil(), n = r.limites.size();
         foco.put("guia4", listo ? 4 : 1);
         LinearLayout v = pasoGuia(4);
-        fila(v, t(R.string.gu_r1), new Al() { void pulsar() { guia(1); } }).sub(t(p < 0 ? R.string.gu_a_mano : PERFILES[p]) + (r.duerme[0] < 0 ? "" : " \u00b7 " + t(R.string.hora_dormir) + " " + reloj(r.duerme[0]))).encendido(true, t(R.string.listo));
-        fila(v, t(R.string.gu_r2), new Al() { void pulsar() { guia(2); } }).sub(t(listo ? R.string.activa : R.string.gu_faltan)).encendido(listo, t(listo ? R.string.listo : R.string.gu_revisar));
-        fila(v, t(R.string.gu_r3), new Al() { void pulsar() { guia(3); } }).sub((r.ciclo ? "YouTube " + Equipo.breve((int) (r.motor.limite / Motor.MIN)) + " \u00b7 " + t(R.string.descanso) + " " + Equipo.breve((int) (r.motor.bloqueo / Motor.MIN)) : "YouTube: " + t(R.string.sin_limite))
-                + (r.tv[0] < 0 ? "" : " \u00b7 TV " + Equipo.breve(r.tv[0])) + (n == 0 ? "" : " \u00b7 " + Idioma.n(this, R.plurals.con_limite, n, n))).encendido(true, t(R.string.listo));
-        fila(v, t(R.string.p_inicio), new Al() { void pulsar() { if (Permisos.restringe(MainActivity.this)) asistente(); else { pedido = 0; activarInicio(); } } }).sub(t(solo ? R.string.gu_solo_si : R.string.gu_solo_no)).encendido(solo, t(solo ? R.string.listo : R.string.sin_comprobar));
-        fila(v, t(R.string.probar), new Al() { void pulsar() { if (lista()) { r.motor.bloquear(Motor.MIN); control.guardar(); } } }).sub(t(R.string.gu_probar));
-        fila(v, t(R.string.gu_terminar), new Al() { void pulsar() {
+        v.setOrientation(LinearLayout.VERTICAL);
+        LinearLayout f = new LinearLayout(this);
+        f.setClipChildren(false);
+        v.addView(f);
+        resumenGuia(f, R.drawable.i_perfil, R.string.gu_r1, t(p < 0 ? R.string.gu_a_mano : PERFILES[p]), 1, new Al() { void pulsar() { guia(1); } });
+        resumenGuia(f, R.drawable.i_permisos, R.string.gu_r2, t(listo ? R.string.gu_bien : R.string.gu_faltan), listo ? 1 : 0, new Al() { void pulsar() { guia(2); } });
+        resumenGuia(f, R.drawable.i_unamas, R.string.gu_r3, (r.ciclo ? "YouTube " + Equipo.breve((int) (r.motor.limite / Motor.MIN)) : "YouTube: " + t(R.string.sin_limite)) + (n == 0 ? "" : " \u00b7 " + Idioma.n(this, R.plurals.con_limite, n, n)), 1, new Al() { void pulsar() { guia(3); } });
+        resumenGuia(f, R.drawable.i_inicio, R.string.au_titulo, t(solo ? R.string.gu_solo_si : R.string.gu_solo_no), solo ? 1 : 2, new Al() { void pulsar() { if (Permisos.restringe(MainActivity.this)) asistente(); else { pedido = 0; activarInicio(); } } });
+        int hoy = Reglas.semana(Reglas.div(control.ahora() + r.zona, Reglas.DIA));
+        for (int[] g : r.semanal(null)) if (hoy >= g[0] && hoy <= g[1]) {
+            TextView x = Ui.texto(this, t(R.string.gu_hoy), 15, Ui.SUAVE, false);
+            x.setTypeface(Ui.redonda(this));
+            x.setPadding(0, dp(12), 0, dp(6));
+            v.addView(x);
+            v.addView(new Guia.Dia(this, g[2], g[3]), new LinearLayout.LayoutParams(dp(850), dp(48)));
+        }
+        botonGuia(t(R.string.gu_probar), listo, new Al() { void pulsar() { if (lista()) { foco.put("guia4", 5); r.motor.bloquear(Motor.MIN); control.guardar(); } } });
+        botonGuia(t(R.string.gu_terminar), false, new Al() { void pulsar() {
             guia = 0;
             control.datos.p.edit().remove("guia").apply();
             menu();
-        }}).sub(t(listo ? R.string.gu_fin : R.string.gu_fin_falta));
+        }});
         if (listo) Vigia.iniciar(this);
+    }
+
+    private void resumenGuia(LinearLayout v, int icono, int nombre, String detalle, int marca, Al c) {
+        Guia.Tarjeta x = tarjeta(v, 206, 138, c).anillo(new Guia.Anillo(this, icono).lleno(marca == 1 ? Ui.BIEN : marca == 0 ? Ui.FALLA : Ui.LUZ), 46).marca(marca);
+        x.texto(t(nombre), 18, false);
+        x.texto(detalle, 14, true);
     }
 
     // ---- Acerca de ----

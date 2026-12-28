@@ -221,46 +221,48 @@
     <string name="rg_borrar">Apagar o registro</string>
     <string name="rg_vacio">Ainda não há nada anotado.</string>
     <string name="rg_lineas">Linhas adicionadas: %1$s</string>
-    <string name="gu_paso">Passo %1$s de 4</string>
     <string name="gu_r1">Perfil</string>
     <string name="gu_r2">Permissões</string>
     <string name="gu_r3">Tempos</string>
+    <string name="gu_r4">Resumo</string>
+    <string name="gu_d0">Vamos ajudar você a cuidar do tempo de tela em casa. São quatro passos curtos.</string>
+    <string name="gu_d1">O anel é o tempo de YouTube. Escolha o ritmo que combina com a sua família.</string>
+    <string name="gu_d2">Assim contamos o tempo e avisamos na tela. Não guardamos quais vídeos são vistos.</string>
+    <string name="gu_d3">Para cima e para baixo mudam o tempo. OK passa ao próximo.</string>
+    <string name="gu_d4">Quase lá! Se vir um cartão com !, abra e resolvemos juntos.</string>
+    <string name="gu_despues">%1$s de pausa</string>
+    <string name="gu_duerme">Dormir às %1$s</string>
+    <string name="gu_p1">Para mostrar o bloqueio</string>
+    <string name="gu_p2">Para contar o tempo</string>
+    <string name="gu_p3">Para não desligar sozinho</string>
+    <string name="gu_p4">Para iniciar com a TV</string>
+    <string name="gu_sin">Seguir sem elas</string>
+    <string name="gu_al_dia">por dia</string>
+    <string name="gu_yt">YouTube, cada vez</string>
+    <string name="gu_pausa">Pausa depois</string>
+    <string name="gu_tv">Toda a TV, por dia</string>
+    <string name="gu_todas">Mais apps</string>
+    <string name="gu_faltan">Faltam algumas</string>
+    <string name="gu_bien">Tudo permitido</string>
+    <string name="gu_solo_si">Verificado</string>
+    <string name="gu_solo_no">A verificar</string>
+    <string name="gu_probar">Testar 1 minuto</string>
+    <string name="gu_hoy">Hoje dá para ver TV</string>
+    <string name="gu_dar">Dar as permissões</string>
     <string name="gu_t0">Boas-vindas!</string>
     <string name="gu_t1">Escolha um perfil</string>
     <string name="gu_t2">Dê as permissões</string>
     <string name="gu_t3">Defina os tempos</string>
     <string name="gu_t4">Revise e teste</string>
-    <string name="gu_d0">Oi! Vamos ajudar você a cuidar do tempo de tela em casa. São quatro passos curtos.</string>
-    <string name="gu_d1">Escolha o ritmo que combina com a sua família. Dá para mudar quando quiser.</string>
-    <string name="gu_d2">Com a sua permissão contamos o tempo e avisamos na tela. Não guardamos quais vídeos são vistos.</string>
-    <string name="gu_d3">Esquerda e direita mudam o tempo. Comece pelo YouTube e pelo que eles mais usam.</string>
-    <string name="gu_d4">Quase lá! Se algo disser Revisar, pressione essa linha e resolvemos juntos.</string>
     <string name="gu_f0">Cuidar das telas deles também é cuidar da infância.</string>
     <string name="gu_f1">Um limite colocado com carinho também é um abraço.</string>
     <string name="gu_f2">Você define a regra uma vez. A TV lembra por você.</string>
     <string name="gu_f3">Cada pausa da tela é um momento para brincar juntos.</string>
     <string name="gu_f4">Seus filhos vão lembrar com quem estavam, não o que viram.</string>
-    <string name="gu_pin">Primeiro você vai criar um PIN que só os adultos saibam.</string>
     <string name="gu_empezar">Começar</string>
     <string name="gu_continuar">Continuar</string>
-    <string name="gu_mano">Você vai definir cada tempo no passo 3.</string>
     <string name="gu_a_mano">À mão</string>
-    <string name="gu_dar">Dar as permissões</string>
-    <string name="gu_dar_sub">Abre as que faltam, uma por uma. Volte com Voltar.</string>
-    <string name="gu_dar_tcl">Recomendado nesta TV. Sem PC, e verifica cada uma.</string>
-    <string name="gu_faltan">Faltam permissões: sem elas não há limites.</string>
-    <string name="gu_yt">YouTube: tempo por sessão</string>
-    <string name="gu_pausa">YouTube: pausa</string>
-    <string name="gu_tv">Toda a TV, por dia</string>
-    <string name="gu_apps">Apps com limite por dia</string>
-    <string name="gu_todas">Ver todos os apps</string>
-    <string name="gu_revisar">Revisar</string>
-    <string name="gu_solo_si">Verificado desde que a TV ligou.</string>
-    <string name="gu_solo_no">É verificado ao desligar e ligar a TV.</string>
-    <string name="gu_probar">Assim você vê o mesmo que seus filhos. Sai sozinho.</string>
     <string name="gu_terminar">Terminar</string>
-    <string name="gu_fin">Os limites começam a contar.</string>
-    <string name="gu_fin_falta">Os limites não vão funcionar até você dar as permissões.</string>
     <string name="gu_repetir">Configuração guiada</string>
     <string name="gu_repetir_sub">Os quatro passos, com o gato e a ursinha.</string>
     <string name="as_titulo">Dar permissões com um botão</string>
@@ -393,6 +395,7 @@
         <item>Capacete e joelheiras: vamos patinar!</item>
     </string-array>
     <string-array name="ac_cambios">
+        <item>3.21|Guia inicial com cartões e ícones. Segundos na hora do bloqueio.</item>
         <item>3.20|Configuração guiada em quatro passos, com o gato e a ursinha.</item>
         <item>3.19|Corrigido: o app fechava 30 segundos depois de iniciar e o bloqueio se perdia.</item>
         <item>3.18|Código QR para ler o registro no celular e enviá-lo por WhatsApp ou e-mail.</item>

@@ -310,6 +310,9 @@ final class Control {
     boolean cubierto() { return capa != null; }
     void guardar() { datos.p.edit().putLong("desfase", reloj.desfase).putLong("latido", SystemClock.elapsedRealtime()).putInt("latidoN", numero()).apply(); datos.guardar(reglas); }
 
+    /** Milisegundos hasta el próximo segundo del reloj, para que los segundos no se salten. */
+    long proximoSegundo() { return 1005 - (ahora() % 1000 + 1000) % 1000; }
+
     void paso(Anfitrion a, String actual) {
         n++;
         if (!actual.equals(app)) { reconocer(actual); if (capa != null) Registro.nota("cambia la app en pantalla durante el bloqueo: " + actual); }
@@ -603,6 +606,8 @@ final class Control {
         cuando.addView(new View(c), new LinearLayout.LayoutParams(0, 1, 1));
         fecha = texto(c, cuando, 17, Ui.SUAVE);
         hora = texto(c, cuando, 44, Ui.TEXTO);
+        // Cifras del mismo ancho, para que nada se mueva cada segundo.
+        hora.setFontFeatureSettings("tnum");
         for (TextView x : new TextView[]{marca, lema, hora, fecha}) x.setTypeface(Ui.redonda(c));
         fecha.setPadding(0, dp(3), dp(12), 0);
         hora.setPadding(0, 0, 0, 0);
@@ -740,8 +745,8 @@ final class Control {
             r.animate().alpha(1).setDuration(2000).withEndAction(new Runnable() { @Override public void run() { if (reposo == r) centro.setVisibility(View.INVISIBLE); } });
         }
         if (x == 1) {
-            android.text.SpannableString s = new android.text.SpannableString(hora.getText() + "\n" + mensaje.getText() + (hoyHorario == null ? "" : "\n" + t(R.string.h_hoy, hoyHorario)));
-            s.setSpan(new android.text.style.RelativeSizeSpan(1.9f), 0, hora.getText().length(), 0);
+            android.text.SpannableString s = new android.text.SpannableString(horaTexto(ahora()) + "\n" + mensaje.getText() + (hoyHorario == null ? "" : "\n" + t(R.string.h_hoy, hoyHorario)));
+            s.setSpan(new android.text.style.RelativeSizeSpan(1.9f), 0, 5, 0);
             horaTenue.setText(s);
             grupoTenue.setTranslationX(dp(48) + Equipo.lugar(e / 60000, false) * Math.max(0, capa.getWidth() - dp(96) - grupoTenue.getWidth()));
             grupoTenue.setTranslationY(dp(27) + Equipo.lugar(e / 60000, true) * Math.max(0, capa.getHeight() - dp(54) - grupoTenue.getHeight()));
@@ -923,7 +928,11 @@ final class Control {
         else if (tipo == Reglas.TV || tipo == Reglas.APP) g = t(R.string.k_hoy) + "\n" + frase(escena.actual());
         else if (tipo == Reglas.CICLO) g = t(R.string.k_pausa) + "\n" + frase(escena.actual());
         globo.setText(g);
-        hora.setText(horaTexto(t));
+        String hm = horaTexto(t), sg = String.format(Locale.ROOT, ":%02d", Reglas.div(t, 1000) % 60);
+        // Los segundos van más pequeños: se lee primero la hora.
+        android.text.SpannableString reloj = new android.text.SpannableString(hm + sg);
+        reloj.setSpan(new android.text.style.RelativeSizeSpan(.55f), hm.length(), hm.length() + sg.length(), 0);
+        hora.setText(reloj);
         fecha.setText(fechaTexto(t));
         mensaje.setText(m);
         falta.setVisibility(hasta > t ? View.VISIBLE : View.GONE);
