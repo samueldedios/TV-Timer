@@ -52,6 +52,12 @@ final class Mandos {
         }
         if (ruta.equals("estado")) return Web.Respuesta.json(200, o.estado().toString());
         if (ruta.equals("ajustes")) return Web.Respuesta.json(200, o.ajustes().toString());
+        if (ruta.equals("registro")) return Web.Respuesta.json(200, Ordenes.registro().toString());
+        if (ruta.equals("ayuda")) {
+            String k = Web.Peticion.parametro(consulta, "idioma");
+            if (!k.matches("es|en|pt")) return Web.Respuesta.error(400, "valor");
+            return Web.Respuesta.json(200, o.ayuda(k).toString());
+        }
         if (ruta.equals("historial")) {
             String d = Web.Peticion.parametro(consulta, "dia");
             if (!d.matches("-?\\d{1,7}")) return Web.Respuesta.error(400, "valor");

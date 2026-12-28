@@ -398,6 +398,7 @@
         <item>Con casco y rodilleras, ¡a patinar!</item>
     </string-array>
     <string-array name="ac_cambios">
+        <item>3.39|Control web renovado: seis secciones y toda la configuración de la app.</item>
         <item>3.38|El identificador cambió. Configura esta y desinstala la anterior.</item>
         <item>3.37|Vincular el TV con el panel TV Timer Server.</item>
         <item>3.36|Copia del historial e informe en PDF en la web. Apagar el TV desde la web.</item>

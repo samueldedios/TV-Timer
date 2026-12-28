@@ -1,0 +1,1 @@
+New web control for phone and PC. Six sections: TV, Statistics, Report, History, Settings and Help. Almost everything that was only on the TV can now be changed from the web: quick setup, channels, timer, theme, language, adult access and more. The PIN and permissions are still changed only on the TV. Installs over 3.38.

@@ -194,6 +194,21 @@ function preguntas(d) {
   return [...r, t('i_p_juntos'), t('i_p_plan')].slice(0, 3);
 }
 
+/** Lo principal del periodo: [cifra, explicación]. Lo usan el PDF y la página. */
+function hechos(d) {
+  const datos = [];
+  if (d.antes) {
+    const c = d.media / d.antes - 1;
+    datos.push(Math.abs(c) < .05 ? [t('i_igual'), t('i_igual_d', dur(d.antes))] : [(c > 0 ? '+' : '–') + porciento(Math.abs(c)), t(c > 0 ? 'i_mas' : 'i_menos', dur(d.antes))]);
+  }
+  if (d.conLimite) datos.push([t('i_de', d.pasados, d.conLimite), t(d.pasados ? 'i_pasados' : 'i_ninguno')]);
+  datos.push([porciento(d.apps[0].parte), t('i_app', d.apps[0].nombre)]);
+  datos.push([hm(d.pico * 60), t('i_pico', hm(d.pico * 60), hm((d.pico + 1) % 24 * 60))]);
+  datos.push([porciento(d.noche), t('i_noche')]);
+  if (!d.antes) datos.push([dur(d.total), t('i_total', d.dias.length)]);
+  return datos.slice(0, 5);
+}
+
 // ---- Las láminas ----
 
 const P = {fondo: '#FFFFFF', portada: '#EEF5FB', tinta: '#14222C', suave: '#465B69', marca: '#1F5FA8', dato: '#2F74C0', hueco: '#DCE9F4', linea: '#C9D8E4', luz: '#FFC857'};
@@ -256,17 +271,7 @@ function laminas(pdf, d, periodo, barrasDias) {
 
   r.push(() => {
     let y = titulo(t('i_principal')) + 14;
-    const datos = [];
-    if (d.antes) {
-      const c = d.media / d.antes - 1;
-      datos.push(Math.abs(c) < .05 ? [t('i_igual'), t('i_igual_d', dur(d.antes))] : [(c > 0 ? '+' : '–') + porciento(Math.abs(c)), t(c > 0 ? 'i_mas' : 'i_menos', dur(d.antes))]);
-    }
-    if (d.conLimite) datos.push([t('i_de', d.pasados, d.conLimite), t(d.pasados ? 'i_pasados' : 'i_ninguno')]);
-    datos.push([porciento(d.apps[0].parte), t('i_app', d.apps[0].nombre)]);
-    datos.push([hm(d.pico * 60), t('i_pico', hm(d.pico * 60), hm((d.pico + 1) % 24 * 60))]);
-    datos.push([porciento(d.noche), t('i_noche')]);
-    if (!d.antes) datos.push([dur(d.total), t('i_total', d.dias.length)]);
-    for (const [n, s] of datos.slice(0, 5)) {
+    for (const [n, s] of hechos(d)) {
       pdf.linea(X, y, X + ANCHO, y, P.linea);
       pdf.texto(n, X, y + 48, 32, P.marca);
       pdf.parrafo(s, X + 260, y + (pdf.letra.medir(s, 18) > ANCHO - 260 ? 32 : 43), ANCHO - 260, 18, P.tinta, 24);
@@ -344,6 +349,7 @@ function laminas(pdf, d, periodo, barrasDias) {
     pdf.texto(aparato.nombre + ', ' + periodo, X, 518, 11, P.suave);
     pdf.texto(i + 1 + ' / ' + r.length, X + ANCHO, 518, 11, P.suave, 1);
   });
+  return r.length;
 }
 
 /** Un PDF no guarda la transparencia de un PNG en una sola imagen: se pasa a JPEG con el fondo puesto. */
@@ -361,7 +367,7 @@ async function comoJpeg(ruta, fondo) {
   return {datos: new Uint8Array(await b.arrayBuffer()), w: c.width, h: c.height};
 }
 
-/** Devuelve {pdf, nombre}, o null si no hay datos. Termina ayer, porque hoy está a medias. */
+/** Devuelve {pdf, nombre, d, periodo, hojas}, o null si no hay datos. Termina ayer, porque hoy está a medias. */
 async function crearInforme(cuantos) {
   let antes = 1, e = await pedir(`estadisticas?dias=${cuantos}&antes=1`);
   const vacio = x => x.dias.every(d => !Object.keys(d.apps).length);
@@ -374,7 +380,7 @@ async function crearInforme(cuantos) {
   const a = d.dias[0].dia, b = d.dias[d.dias.length - 1].dia, f = {day: 'numeric', month: 'long', year: 'numeric'}, anio = x => fecha(x, {year: 'numeric'});
   const periodo = a === b ? fecha(a, f) : t('i_periodo', fecha(a, anio(a) === anio(b) ? {day: 'numeric', month: 'long'} : f), fecha(b, f));
   const l = agrupar(d.dias, cuantos), iguales = new Set(reglas.tv).size === 1 && reglas.tv[0] > 0;
-  laminas(pdf, d, periodo, {l, limite: iguales ? reglas.tv[0] * MIN : 0, nota: cuantos > 31 ? t(cuantos > 90 ? 'por_mes' : 'por_semana') : t('i_dia_d', dur(d.media))});
+  const hojas = laminas(pdf, d, periodo, {l, limite: iguales ? reglas.tv[0] * MIN : 0, nota: cuantos > 31 ? t(cuantos > 90 ? 'por_mes' : 'por_semana') : t('i_dia_d', dur(d.media))});
   const titulo = t('i_titulo') + ', ' + aparato.nombre + ', ' + periodo;
-  return {pdf: pdf.terminar(titulo, IDIOMA), nombre: t('i_archivo') + '-' + aparato.red.replace('.local', '') + '-' + new Date(b * DIA).toISOString().slice(0, 10) + '.pdf'};
+  return {d, periodo, hojas, pdf: pdf.terminar(titulo, IDIOMA), nombre: t('i_archivo') + '-' + aparato.red.replace('.local', '') + '-' + new Date(b * DIA).toISOString().slice(0, 10) + '.pdf'};
 }

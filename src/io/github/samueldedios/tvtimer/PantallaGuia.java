@@ -273,12 +273,12 @@ final class PantallaGuia extends Pantalla {
     }
 
     private void guiaPerfil() {
-        int p = act.pantallaMenu.perfil();
+        int p = reglas.perfil();
         act.foco.put("guia1", p < 0 ? 1 : p);
         LinearLayout v = pasoGuia(1);
         for (int i = 0; i < 3; i++) {
             final int k = i;
-            int[] x = PantallaMenu.TIEMPOS[i];
+            int[] x = Reglas.PERFILES[i];
             Guia.Anillo a = new Guia.Anillo(act, R.drawable.i_ver);
             enAnillo(a, x[0], 60);
             Guia.Tarjeta c =
@@ -676,7 +676,7 @@ final class PantallaGuia extends Pantalla {
     private void guiaResumen() {
         final boolean listo = Permisos.activa(act),
                 solo = control.inicio() == 1 || control.inicio() == 3;
-        int p = act.pantallaMenu.perfil(), n = reglas.limites.size();
+        int p = reglas.perfil(), n = reglas.limites.size();
         act.foco.put("guia4", listo ? 4 : 1);
         LinearLayout v = pasoGuia(4);
         v.setOrientation(LinearLayout.VERTICAL);

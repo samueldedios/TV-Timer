@@ -8,6 +8,7 @@ import org.json.JSONObject;
 
 import java.text.SimpleDateFormat;
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.Collection;
 import java.util.Collections;
 import java.util.Comparator;
@@ -98,6 +99,29 @@ final class Ordenes {
         void ponerNombre(String s);
 
         void ponerUsuario(String s);
+
+        /** Ajuste guardado con un número; los nombres están en {@link #OPCIONES}. */
+        int opcion(String k);
+
+        void ponerOpcion(String k, int v);
+
+        /** "" es el idioma del TV. */
+        String idiomaApp();
+
+        void ponerIdioma(String s);
+
+        /** Canales de YouTube vistos en este TV, y los que el adulto marcó. */
+        Collection<String> canalesVistos();
+
+        Collection<String> canalesMarcados();
+
+        void marcarCanal(String canal, boolean si);
+
+        /** Bloquea YouTube un minuto, para ver cómo queda. */
+        void probar();
+
+        /** Versión, permisos, conexiones, novedades y créditos, en el idioma de la página. */
+        JSONObject ayuda(String idioma) throws JSONException;
     }
 
     /** Un valor que no vale; el texto es la clave del mensaje en la página. */
@@ -107,7 +131,21 @@ final class Ordenes {
         }
     }
 
-    static final int MAX_LIMITE = 1440, MAX_APPS = 200;
+    /** Nombre y mayor valor de cada ajuste; el menor es cero. */
+    static final Object[][] OPCIONES = {
+        {"cronometro", 2},
+        {"alEncender", 2},
+        {"acceso", 2},
+        {"nivelReto", 1},
+        {"intro", 1},
+        {"tema", 2},
+        {"claroDesde", 1439},
+        {"oscuroDesde", 1439},
+        {"reposo", 10},
+        {"modoCanales", 2}
+    };
+
+    static final int MAX_LIMITE = 1440, MAX_APPS = 200, MAX_REGISTRO = 600;
     private final Reglas reglas;
     private final Aparato tv;
     final Historico historico;
@@ -195,7 +233,37 @@ final class Ordenes {
                 .put("vivo", !tv.vivo().equals("no"))
                 .put("suspension", tv.suspension())
                 .put("nombre", tv.nombreTv())
+                .put("perfil", reglas.perfil())
+                .put("perfiles", perfiles())
+                .put("juntas", reglas.juntas)
+                .put("reinicio", reglas.reinicio)
+                .put("idioma", tv.idiomaApp())
+                .put("opciones", opciones())
+                .put("canales", canales())
                 .put("apps", apps);
+    }
+
+    private static JSONArray perfiles() {
+        JSONArray r = new JSONArray();
+        for (int[] k : Reglas.PERFILES) r.put(lista(k));
+        return r;
+    }
+
+    private JSONObject opciones() throws JSONException {
+        JSONObject r = new JSONObject();
+        for (Object[] x : OPCIONES) r.put((String) x[0], tv.opcion((String) x[0]));
+        return r;
+    }
+
+    private JSONArray canales() throws JSONException {
+        Collection<String> marcados = tv.canalesMarcados();
+        TreeSet<String> todos = new TreeSet<String>(tv.canalesVistos());
+        todos.addAll(marcados);
+        JSONArray r = new JSONArray();
+        for (String c : todos) {
+            r.put(new JSONObject().put("canal", c).put("marcado", marcados.contains(c)));
+        }
+        return r;
     }
 
     /** Aplica una orden. Lanza {@link Mal} sin haber cambiado nada si algún valor no vale. */
@@ -230,6 +298,22 @@ final class Ordenes {
                 tv.suspender(si);
             } else if (que.equals("ponerEnCero")) {
                 tv.ponerEnCero();
+            } else if (que.equals("perfil")) {
+                reglas.aplicarPerfil(entero(o, "cual", 0, Reglas.PERFILES.length - 1));
+                tv.guardarConfig();
+            } else if (que.equals("sesionCero")) {
+                reglas.motor.liberar();
+                tv.guardarEstado();
+            } else if (que.equals("probar")) {
+                if (!tv.protegido()) throw new Mal("sin_permisos");
+                if (!reglas.ciclo) throw new Mal("sin_ciclo");
+                tv.probar();
+            } else if (que.equals("canal")) {
+                marcar(o.getString("canal"), o.getBoolean("marcado"));
+            } else if (que.equals("opcion")) {
+                opcion(o);
+            } else if (que.equals("borrarRegistro")) {
+                Registro.borrar();
             } else if (que.equals("borrarHistorial")) {
                 tv.borrarHistorial();
             } else {
@@ -238,6 +322,30 @@ final class Ordenes {
         } catch (JSONException e) {
             throw new Mal("orden");
         }
+    }
+
+    private void marcar(String canal, boolean si) throws Mal {
+        if (!tv.completa()) throw new Mal("completa");
+        // Solo los que ya salieron en este TV: así nadie llena la lista desde fuera.
+        if (!tv.canalesVistos().contains(canal) && !tv.canalesMarcados().contains(canal)) {
+            throw new Mal("valor");
+        }
+        tv.marcarCanal(canal, si);
+    }
+
+    private void opcion(JSONObject o) throws JSONException, Mal {
+        String k = o.getString("cual");
+        for (Object[] x : OPCIONES) {
+            if (!x[0].equals(k)) continue;
+            int v = entero(o, "valor", 0, (Integer) x[1]);
+            if (k.equals("reposo") && Arrays.binarySearch(Equipo.REPOSO, v) < 0) {
+                throw new Mal("valor");
+            }
+            if (k.equals("modoCanales") && !tv.completa()) throw new Mal("completa");
+            tv.ponerOpcion(k, v);
+            return;
+        }
+        throw new Mal("orden");
     }
 
     private void conceder(int min) throws Mal {
@@ -271,6 +379,10 @@ final class Ordenes {
         int sesion = o.has("sesion") ? entero(o, "sesion", 1, 480) : 0,
                 descanso = o.has("descanso") ? entero(o, "descanso", 1, 1440) : 0;
         int suspension = o.has("suspension") ? entero(o, "suspension", 5, 720) : 0;
+        int reinicio = o.has("reinicio") ? entero(o, "reinicio", 0, 12) : reglas.reinicio;
+        boolean juntas = o.has("juntas") ? o.getBoolean("juntas") : reglas.juntas;
+        String idioma = o.has("idioma") ? o.getString("idioma") : null;
+        if (idioma != null && !idioma.matches("(es|en|pt)?")) throw new Mal("valor");
         String nombre = o.has("nombre") ? o.getString("nombre") : null,
                 usuario = o.has("usuario") ? o.getString("usuario") : null;
         int[] d = duerme == null ? reglas.duerme : duerme,
@@ -297,6 +409,8 @@ final class Ordenes {
         reglas.duerme = d;
         reglas.despierta = p;
         reglas.ciclo = ciclo;
+        reglas.reinicio = reinicio;
+        reglas.juntas = juntas;
         if (sesion > 0) reglas.motor.limite = sesion * Reglas.MIN;
         if (descanso > 0) reglas.motor.bloqueo = descanso * Reglas.MIN;
         if (app.length() > 0) {
@@ -310,8 +424,18 @@ final class Ordenes {
         if (suspension > 0) tv.ponerSuspension(suspension);
         if (nombre != null) tv.ponerNombre(nombre);
         if (usuario != null) tv.ponerUsuario(usuario);
+        if (idioma != null) tv.ponerIdioma(idioma);
         if (shorts != null) tv.ponerShorts(shorts);
         if (capturas != null) tv.ponerCapturas(capturas);
+    }
+
+    JSONObject ayuda(String idioma) throws JSONException {
+        return tv.ayuda(idioma);
+    }
+
+    /** Lo último que anotó la app, de lo más nuevo a lo más viejo. */
+    static JSONObject registro() throws JSONException {
+        return new JSONObject().put("lineas", new JSONArray(Registro.leer(MAX_REGISTRO)));
     }
 
     /** Hasta la 3.30 se anotaba también la pantalla de inicio: se deja fuera al leer. */

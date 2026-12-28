@@ -3,6 +3,7 @@
 package io.github.samueldedios.tvtimer;
 
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -92,6 +93,33 @@ final class Reglas {
      * propio.
      */
     boolean juntas = true;
+
+    /** Sesión, descanso y hora de dormir (domingo a jueves, viernes y sábado), en minutos. */
+    static final int[][] PERFILES = {
+        {20, 180, 20 * 60, 21 * 60}, {30, 120, 20 * 60 + 30, 22 * 60}, {60, 60, 22 * 60, 23 * 60}
+    };
+
+    void aplicarPerfil(int i) {
+        int[] k = PERFILES[i];
+        ciclo = true;
+        motor.limite = k[0] * MIN;
+        motor.bloqueo = k[1] * MIN;
+        duerme = noches(new int[] {k[2], k[3]});
+    }
+
+    /** Perfil que coincide con los valores actuales, o -1 si se ajustaron a mano. */
+    int perfil() {
+        for (int i = 0; i < PERFILES.length; i++) {
+            int[] k = PERFILES[i];
+            if (ciclo
+                    && motor.limite == k[0] * MIN
+                    && motor.bloqueo == k[1] * MIN
+                    && Arrays.equals(duerme, noches(new int[] {k[2], k[3]}))) {
+                return i;
+            }
+        }
+        return -1;
+    }
 
     /**
      * App cuyo límite, uso y tiempo extra se aplican a esta: ella misma o, si lo hereda, YouTube.

@@ -4,10 +4,16 @@ package io.github.samueldedios.tvtimer;
 
 import android.content.Context;
 import android.content.SharedPreferences;
+import android.content.res.Resources;
 import android.graphics.Bitmap;
 import android.net.wifi.WifiManager;
+import android.os.Build;
 import android.os.SystemClock;
 import android.provider.Settings;
+
+import org.json.JSONArray;
+import org.json.JSONException;
+import org.json.JSONObject;
 
 import java.io.ByteArrayOutputStream;
 import java.io.File;
@@ -15,6 +21,8 @@ import java.io.IOException;
 import java.io.InputStream;
 import java.net.InetAddress;
 import java.util.Collection;
+import java.util.HashSet;
+import java.util.Set;
 import java.util.concurrent.Callable;
 import java.util.concurrent.FutureTask;
 import java.util.concurrent.TimeUnit;
@@ -225,7 +233,11 @@ final class Mando implements Web.Fuente, Ordenes.Aparato, Mandos.Imagenes {
                     }
                 };
         // Leer un mes de historial o una imagen no debe detener la pantalla.
-        boolean aparte = !escribe && !ruta.equals("estado") && !ruta.equals("ajustes");
+        boolean aparte =
+                !escribe
+                        && !ruta.equals("estado")
+                        && !ruta.equals("ajustes")
+                        && !ruta.equals("ayuda");
         boolean espera =
                 ruta.equals("reiniciar") || ruta.equals("apagar") || ruta.equals("importar");
         if (aparte || espera) return c.call();
@@ -540,6 +552,118 @@ final class Mando implements Web.Fuente, Ordenes.Aparato, Mandos.Imagenes {
     public void suspender(boolean si) {
         Registro.nota("control web: suspender o reanudar");
         control.suspender(si);
+    }
+
+    @Override
+    public int opcion(String k) {
+        if (k.equals("cronometro")) return control.avisos.modoCrono();
+        if (k.equals("alEncender")) return control.alEncender();
+        if (k.equals("acceso")) return control.acceso();
+        if (k.equals("nivelReto")) return control.nivelReto();
+        if (k.equals("intro")) return control.datos.prefs.getBoolean("intro", true) ? 1 : 0;
+        if (k.equals("tema")) return control.tema();
+        if (k.equals("claroDesde")) return control.temaDesde();
+        if (k.equals("oscuroDesde")) return control.temaHasta();
+        if (k.equals("reposo")) return control.bloqueo.minutosReposo();
+        if (k.equals("modoCanales")) return control.modoCanales;
+        throw new IllegalArgumentException(k);
+    }
+
+    @Override
+    public void ponerOpcion(String k, int v) {
+        Registro.nota("control web: " + k + " = " + v);
+        SharedPreferences.Editor e = control.datos.prefs.edit();
+        if (k.equals("intro")) {
+            e.putBoolean(k, v == 1).apply();
+        } else {
+            e.putInt(k, v).apply();
+        }
+        if (k.equals("modoCanales")) control.cargarContenido();
+    }
+
+    @Override
+    public String idiomaApp() {
+        return Idioma.elegido(control.contexto);
+    }
+
+    @Override
+    public void ponerIdioma(String s) {
+        Idioma.elegir(control.contexto, s);
+        Vigia.iniciar(control.contexto);
+    }
+
+    @Override
+    public Collection<String> canalesVistos() {
+        return control.vistos;
+    }
+
+    @Override
+    public Collection<String> canalesMarcados() {
+        return control.canales;
+    }
+
+    @Override
+    public void marcarCanal(String canal, boolean si) {
+        Set<String> n = new HashSet<String>(control.canales);
+        if (si) {
+            n.add(canal);
+        } else {
+            n.remove(canal);
+        }
+        control.datos.prefs.edit().putStringSet("canales", n).apply();
+        control.cargarContenido();
+    }
+
+    @Override
+    public void probar() {
+        Registro.nota("control web: probar el bloqueo");
+        control.finAjustes();
+        control.reglas.motor.bloquear(Motor.MIN);
+        control.guardar();
+    }
+
+    @Override
+    public JSONObject ayuda(String idioma) throws JSONException {
+        Context c = control.contexto;
+        Resources r = Idioma.en(c, idioma);
+        JSONArray p = new JSONArray(), novedades = new JSONArray();
+        if (completa()) p.put(permiso("acc", BloqueoService.instancia != null));
+        p.put(permiso("superponer", Permisos.superponer(c)));
+        p.put(permiso("uso", Permisos.uso(c)));
+        p.put(permiso("bateria", Permisos.sinAhorro(c)));
+        if (completa()) {
+            p.put(permiso("notif", Permisos.avisos(c)));
+            p.put(permiso("admin", Permisos.admin(c)));
+        }
+        p.put(permiso("depuracion", depura()));
+        for (String s : r.getStringArray(R.array.ac_cambios)) {
+            int i = s.indexOf('|');
+            novedades.put(new JSONArray().put(s.substring(0, i)).put(s.substring(i + 1)));
+        }
+        return new JSONObject()
+                .put("version", version())
+                .put("completa", completa())
+                .put("protegido", protegido())
+                .put("equipo", (Build.MANUFACTURER + " " + Build.MODEL).trim())
+                .put("android", Build.VERSION.RELEASE)
+                .put("inicio", control.inicio())
+                .put("permisos", p)
+                .put(
+                        "panel",
+                        new JSONObject()
+                                .put("activo", control.panel.vinculado())
+                                .put("direccion", control.panel.direccion()))
+                .put("medicion", new JSONObject().put("activo", control.enlace.activo()))
+                .put("novedades", novedades)
+                .put("lema", r.getString(R.string.lema))
+                .put("nota", r.getString(R.string.ac_nota))
+                .put("autor", r.getString(R.string.ac_dev_d))
+                .put("tecnologias", r.getString(R.string.ac_tec_d))
+                .put("licencia", r.getString(R.string.ac_lic_d));
+    }
+
+    private static JSONObject permiso(String k, boolean ok) throws JSONException {
+        return new JSONObject().put("cual", k).put("ok", ok);
     }
 
     @Override

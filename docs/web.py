@@ -39,14 +39,16 @@ for idioma, sufijo in (("es-PE", "es"), ("en-US", "en"), ("pt-BR", "pt-BR")):
         g.locator(".vidrio .boton").click(); g.wait_for_selector(".directo"); g.wait_for_timeout(4500)
         g.screenshot(path=dir_ / "1.png")
         manda("ciclo"); g.reload(); g.wait_for_selector(".tele"); g.wait_for_timeout(400); g.screenshot(path=dir_ / "2.png"); manda("libre")
-        for i, k in ((3, "historial"), (4, "reglas")):
+        for i, k in ((3, "historial"), (4, "configuracion")):
             g.locator(f"nav button[data-k={k}]").click(); g.wait_for_timeout(700)
             if k == "historial": g.locator(".dias button").first.click(); g.wait_for_timeout(700)
             g.screenshot(path=dir_ / f"{i}.png")
         juntar([dir_ / f"{i}.png" for i in (1, 2, 3, 4)], SALIDA / sufijo / "web-celular.png")
         q = n.new_context(viewport={"width": 1280, "height": 800}, locale=idioma, color_scheme="dark", storage_state=c.storage_state()).new_page()
         q.goto(url + "#estadisticas"); q.wait_for_selector(".elige"); q.locator(".elige button").nth(1).click(); q.wait_for_timeout(600)
-        with q.expect_download() as baja: q.locator(".elige + .boton").click()
+        q.locator("nav button[data-k=informe]").click(); q.wait_for_selector(".informe a.fuerte")
+        with q.expect_download() as baja: q.locator(".informe a.fuerte").click()
+        q.locator("nav button[data-k=estadisticas]").click(); q.wait_for_selector(".grafico"); q.wait_for_timeout(4500)
         baja.value.save_as(dir_ / "i.pdf")
         subprocess.run(["pdftoppm", "-r", "60", "-l", "3", "-png", dir_ / "i.pdf", dir_ / "i"], check=True)
         juntar(sorted(dir_.glob("i-*.png")), SALIDA / sufijo / "informe.png", 20)

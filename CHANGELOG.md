@@ -2,13 +2,24 @@
 
 Son del 27 y 28 de diciembre de 2026 y son versiones de prueba. La **directa** se instala desde el TV; la **completa**, con `adb`.
 
+## 3.39
+
+- **Control web renovado:** seis secciones, **TV, Estadísticas, Informe, Historial, Configuración y Ayuda / Acerca de TV Timer**. En la PC usa todo el ancho, con la lista a la izquierda; en el celular, los botones van abajo. El estado del TV se ve en todas.
+- **Casi todos los ajustes de la app, desde la web:** configuración rápida, reinicio del día, cuentas de YouTube juntas, canales, cronómetro, tema, idioma, reposo, bloqueo al encender y acceso de adultos. Cada tema muestra su valor actual.
+- **Solo en el TV:** el PIN, los permisos, el vínculo con el panel y la clave de medición. La página viaja sin cifrar por la red de casa, así que esas claves no pasan por ella.
+- **Informe** tiene su propia sección: muestra lo principal antes de abrir o descargar el PDF.
+- **Ayuda:** estado de los permisos, preguntas frecuentes, registro de la app (ver, copiar, descargar y borrar) y novedades.
+- Se instala encima de la 3.38 y conserva los ajustes. Los enlaces guardados de la página siguen sirviendo.
+
+APK: [completa](apk/TV-Timer-3.39.apk), [directa](apk/TV-Timer-3.39-directa.apk)
+
 ## 3.38
 
 - **Nuevo identificador:** la app pasa de `pe.homelab.tvtimer` a `io.github.samueldedios.tvtimer`. El anterior correspondía a un dominio ajeno.
 - **No se instala encima de la 3.37 ni de las anteriores:** Android la trata como otra app. Hay que configurar de nuevo el PIN, los límites, los permisos y el vínculo con el panel. El historial se puede conservar: [pasos para cambiar](docs/guias/es/instalar.md#pasar-de-la-337-o-una-anterior).
 - El menú avisa si están instaladas las dos y abre la pantalla para quitar la anterior.
 
-APK: [completa](apk/TV-Timer-3.38.apk), [directa](apk/TV-Timer-3.38-directa.apk)
+APK: [completa](apk/anteriores/TV-Timer-3.38.apk), [directa](apk/anteriores/TV-Timer-3.38-directa.apk)
 
 ## 3.37
 

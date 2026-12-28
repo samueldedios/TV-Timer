@@ -121,6 +121,10 @@ final class Demo implements Web.Fuente, Ordenes.Aparato {
         File c = new File(a[0]);
         // Un martes a las 17:40 en Lima.
         final long fijo = 1798497600000L + 22 * Reglas.HORA + 40 * Reglas.MIN;
+        Registro.abrir(c.getAbsoluteFile().getParentFile());
+        Registro.nota("la app arranca");
+        Registro.nota("control web en el puerto " + Web.PUERTO);
+        Registro.problema("nombre en la red: sin respuesta");
         final Demo d = new Demo(c, a.length > 3 ? fijo : System.currentTimeMillis());
         if (!(a.length > 2 && a[2].equals("vacio"))) d.llenar();
         Acceso x =
@@ -274,7 +278,7 @@ final class Demo implements Web.Fuente, Ordenes.Aparato {
     }
 
     public String version() {
-        return "3.38";
+        return "3.39";
     }
 
     public String[] contenido() {
@@ -321,6 +325,106 @@ final class Demo implements Web.Fuente, Ordenes.Aparato {
 
     public void ponerSuspension(int min) {
         suspension = min;
+    }
+
+    final Map<String, Integer> opciones = new HashMap<String, Integer>();
+    final java.util.Set<String> marcados = new java.util.TreeSet<String>();
+    String idiomaApp = "";
+
+    public int opcion(String k) {
+        Integer v = opciones.get(k);
+        if (v != null) return v;
+        String[] n = {
+            "cronometro", "alEncender", "nivelReto", "intro", "claroDesde", "oscuroDesde"
+        };
+        int[] x = {1, 2, 1, 1, 360, 1080};
+        for (int i = 0; i < n.length; i++) if (n[i].equals(k)) return x[i];
+        return k.equals("reposo") ? 2 : 0;
+    }
+
+    public void ponerOpcion(String k, int v) {
+        opciones.put(k, v);
+    }
+
+    public String idiomaApp() {
+        return idiomaApp;
+    }
+
+    public void ponerIdioma(String s) {
+        idiomaApp = s;
+    }
+
+    public Collection<String> canalesVistos() {
+        return java.util.Arrays.asList(
+                "Canta conmigo", "Ciencia curiosa", "Juguetes sin parar", "Taller de papel");
+    }
+
+    public Collection<String> canalesMarcados() {
+        return marcados;
+    }
+
+    public void marcarCanal(String c, boolean si) {
+        if (si) marcados.add(c);
+        else marcados.remove(c);
+    }
+
+    public void probar() {
+        reglas.motor.bloquear(Reglas.MIN);
+    }
+
+    /** Los textos salen de los mismos archivos que usa la app. */
+    public org.json.JSONObject ayuda(String idioma) throws org.json.JSONException {
+        org.json.JSONArray p = new org.json.JSONArray(), n = new org.json.JSONArray();
+        String[] todos = {"acc", "superponer", "uso", "bateria", "notif", "admin", "depuracion"};
+        for (String k : todos) {
+            if (!completa && (k.equals("acc") || k.equals("notif") || k.equals("admin"))) continue;
+            p.put(
+                    new org.json.JSONObject()
+                            .put("cual", k)
+                            .put("ok", !sinPermisos && !k.equals("admin")));
+        }
+        try {
+            org.w3c.dom.Element e =
+                    javax.xml.parsers.DocumentBuilderFactory.newInstance()
+                            .newDocumentBuilder()
+                            .parse(
+                                    "res/values"
+                                            + (idioma.equals("en") ? "" : "-" + idioma)
+                                            + "/strings.xml")
+                            .getDocumentElement();
+            org.w3c.dom.NodeList l = e.getElementsByTagName("item");
+            for (int i = 0; i < l.getLength(); i++) {
+                org.w3c.dom.Element x = (org.w3c.dom.Element) l.item(i).getParentNode();
+                if (!x.getAttribute("name").equals("ac_cambios")) continue;
+                String[] v = l.item(i).getTextContent().split("\\|", 2);
+                n.put(new org.json.JSONArray().put(v[0]).put(v[1]));
+            }
+            org.json.JSONObject r = new org.json.JSONObject();
+            l = e.getElementsByTagName("string");
+            for (int i = 0; i < l.getLength(); i++) {
+                org.w3c.dom.Element x = (org.w3c.dom.Element) l.item(i);
+                String k = x.getAttribute("name"), t = x.getTextContent().replace("\\n", "\n");
+                if (k.equals("lema")) r.put("lema", t);
+                if (k.equals("ac_nota")) r.put("nota", t);
+                if (k.equals("ac_dev_d")) r.put("autor", t);
+                if (k.equals("ac_tec_d")) r.put("tecnologias", t);
+                if (k.equals("ac_lic_d")) r.put("licencia", t);
+            }
+            return r.put("version", version())
+                    .put("completa", completa)
+                    .put("protegido", !sinPermisos)
+                    .put("equipo", "TCL Smart TV Pro")
+                    .put("android", "14")
+                    .put("inicio", 1)
+                    .put("permisos", p)
+                    .put(
+                            "panel",
+                            new org.json.JSONObject().put("activo", false).put("direccion", ""))
+                    .put("medicion", new org.json.JSONObject().put("activo", false))
+                    .put("novedades", n);
+        } catch (Exception e) {
+            throw new org.json.JSONException(e.toString());
+        }
     }
 
     public String nombreTv() {

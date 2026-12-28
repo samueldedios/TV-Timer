@@ -122,6 +122,28 @@ ok(c == 200 and b["bloqueo"] == "ninguno" and b["suspendida"] - b["ahora"] == 18
 pide("/api/orden", {"que": "suspender", "activo": False}, s1)
 ok(est()["suspendida"] == 0 and pide("/api/orden", {"que": "suspender", "activo": 1}, s1)[0] == 400, "reanudar, y valor raro")
 ok([pide("/api/orden", {"que": "ajustes", "suspension": x}, s1)[0] for x in (45, 0, 721, "60")] == [200, 400, 400, 400] and est()["suspension"] == 45, "suspender: el tiempo se configura")
+# Configuración completa desde la web (3.39)
+orden = lambda g=s1, **x: pide("/api/orden", x, g)[0]
+aju = lambda: json.loads(pide("/api/ajustes", galleta=s1)[2])
+a = aju()
+ok(set(a["opciones"]) == {"cronometro", "alEncender", "acceso", "nivelReto", "intro", "tema", "claroDesde", "oscuroDesde", "reposo", "modoCanales"} and len(a["perfiles"]) == 3, "ajustes: estan todos los de la app")
+topes = {"cronometro": 2, "alEncender": 2, "acceso": 2, "nivelReto": 1, "intro": 1, "tema": 2, "claroDesde": 1439, "oscuroDesde": 1439, "reposo": 10, "modoCanales": 2}
+ok(all(orden(que="opcion", cual=k, valor=v) == 200 and aju()["opciones"][k] == v for k, t in topes.items() for v in (t, 0)), "opcion: cada una se guarda")
+ok(all(orden(que="opcion", cual=k, valor=v) == 400 for k, t in topes.items() for v in (t + 1, -1, "x", None)) and orden(que="opcion", cual="reposo", valor=3) == 400 and orden(que="opcion", cual="pin", valor=1) == 400, "opcion: fuera de rango o desconocida se rechaza")
+for i in range(3): orden(que="perfil", cual=i); ok(aju()["perfil"] == i and aju()["sesion"] == a["perfiles"][i][0], f"configuracion rapida {i + 1}")
+ok(orden(que="perfil", cual=3) == 400 and orden(que="ajustes", sesion=25) == 200 and aju()["perfil"] == -1, "configuracion rapida: cambiar un valor la deja a mano")
+ok(orden(que="ajustes", reinicio=6, juntas=not a["juntas"], idioma="pt") == 200 and (aju()["reinicio"], aju()["juntas"], aju()["idioma"]) == (6, not a["juntas"], "pt"), "reinicio del dia, cuentas juntas e idioma")
+ok([orden(que="ajustes", **x) for x in ({"reinicio": 13}, {"idioma": "../x"}, {"juntas": 1})] == [400] * 3 and aju()["reinicio"] == 6, "y sus valores raros")
+orden(que="ajustes", reinicio=a["reinicio"], juntas=a["juntas"], idioma=a["idioma"])
+canal = a["canales"][0]
+ok(orden(que="canal", canal=canal["canal"], marcado=not canal["marcado"]) == 200 and aju()["canales"][0]["marcado"] != canal["marcado"] and orden(que="canal", canal="Uno que no se vio", marcado=True) == 400, "canales: se marcan solo los vistos en el TV")
+ay = {i: json.loads(pide("/api/ayuda?idioma=" + i, galleta=s1)[2]) for i in ("es", "en", "pt")}
+ok(all(x["version"] and x["permisos"] and x["novedades"] for x in ay.values()) and pide("/api/ayuda?idioma=xx", galleta=s1)[0] == 400, "ayuda en los tres idiomas")
+ok(not any(k in json.dumps([ay, aju()]).lower() for k in ('"pin"', '"clave"', '"token"', '"secreto"')), "ni el PIN ni las claves salen por la web")
+ok(json.loads(pide("/api/registro", galleta=s1)[2])["lineas"] and orden(que="borrarRegistro") == 200 and len(json.loads(pide("/api/registro", galleta=s1)[2])["lineas"]) <= 1, "registro: se lee y se borra")
+ok(orden(que="probar") == 200 and orden(que="sesionCero") == 200 and orden(que="ajustes", ciclo=False) == 200 and orden(que="probar") == 400 and orden(que="ajustes", ciclo=True) == 200, "probar el bloqueo y sesion en cero")
+ok(all(pide("/api/" + x)[0] == 401 for x in ("registro", "ayuda?idioma=es", "ajustes")) and orden(g=None, que="perfil", cual=0) == 401, "y todo exige sesion")
+ok(all(pide("/" + x)[0] == 200 for x in ("configuracion.js", "ayuda.js", "app.js")), "la pagina llega completa")
 # Nombre del TV
 ses = json.loads(pide("/api/sesion")[2])
 ok(ses["nombre"] == "TV Sala" and ses["red"] == "tv-sala.local", "nombre: se ve al entrar")

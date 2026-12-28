@@ -93,6 +93,8 @@ final class Web {
         PAGINA.put("cifrado.js", "text/javascript; charset=utf-8");
         PAGINA.put("textos.js", "text/javascript; charset=utf-8");
         PAGINA.put("informe.js", "text/javascript; charset=utf-8");
+        PAGINA.put("configuracion.js", "text/javascript; charset=utf-8");
+        PAGINA.put("ayuda.js", "text/javascript; charset=utf-8");
         PAGINA.put("app.js", "text/javascript; charset=utf-8");
         PAGINA.put("portada.png", "image/png");
         PAGINA.put("nunito.ttf", "font/ttf");

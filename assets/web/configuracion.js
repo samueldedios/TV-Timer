@@ -1,0 +1,229 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
+// Copyright (C) 2026 Samuel Dedios
+//
+// Configuración: una lista de temas con su valor actual y, al lado o al entrar, sus ajustes.
+'use strict';
+
+let aj = null;
+
+const LIMITES = [-1, 0, 15, 30, 45, 60, 75, 90, 105, 120, 150, 180, 210, 240, 300, 360, 480];
+const guia = f => 'https://github.com/samueldedios/TV-Timer/blob/main/docs/guias/' + {es: 'es', en: 'en', pt: 'pt-BR'}[IDIOMA] + '/' + f;
+
+const siNo = x => t(x ? 'si_v' : 'no_v');
+
+const TEMAS = {
+  rapida: {icono: 'rayo', titulo: 'rapida', valor: a => a.perfil < 0 ? t('a_mano') : t('perfil_' + (a.perfil + 1)), ver: temaRapida},
+  tiempo: {icono: 'reloj', titulo: 'c_tiempo', valor: a => diceSemana(a.tv), ver: temaTiempo},
+  youtube: {icono: 'video', titulo: 'c_youtube', valor: a => a.ciclo ? dur(a.sesion * MIN) + ' / ' + dur(a.descanso * MIN) : t('apagado_v'), ver: temaYoutube},
+  apps: {icono: 'apps', titulo: 'c_apps', valor: a => { const n = a.apps.filter(x => x.limite).length; return n ? t('apps_con', n) : t('sin_limite'); }, ver: temaApps},
+  dormir: {icono: 'luna', titulo: 'c_dormir', valor: a => { const h = a.duerme[nocheDeHoy()]; return a.duerme.every(x => x < 0) ? t('apagado_v') : h < 0 ? t('nunca') : t('a_las', hm(h)); }, ver: temaDormir},
+  contenido: {icono: 'filtro', titulo: 'c_contenido', valor: a => t('capturas') + ': ' + siNo(a.capturas), ver: temaContenido},
+  pantalla: {icono: 'pantalla', titulo: 'c_pantalla', valor: a => t(['tema_hora', 'tema_claro', 'tema_oscuro'][a.opciones.tema]), ver: temaPantalla},
+  seguridad: {icono: 'escudo', titulo: 'c_seguridad', valor: a => t(['acc_pin', 'acc_mixto', 'acc_op'][a.opciones.acceso]), ver: temaSeguridad},
+  tv: {icono: 'persona', titulo: 'c_tv', valor: a => a.nombre, ver: temaTv},
+  conexiones: {icono: 'enlace', titulo: 'c_conexiones', valor: () => '', ver: temaConexiones},
+};
+
+/** Las noches van de domingo a jueves, viernes y sábado: índices 0 y 3, 1 y 2. */
+function nocheDeHoy() {
+  const s = mod(estado.dia + 3, 7);
+  return s === 4 ? 1 : s === 5 ? 2 : s === 6 ? 3 : 0;
+}
+
+function diceSemana(l) {
+  if (!l || l.every(m => m < 0)) return t('sin_limite');
+  return l.every(m => m === l[0]) ? (l[0] === 0 ? t('bloqueada') : dur(l[0] * MIN)) : t('varia');
+}
+
+const enPc = () => matchMedia('(min-width: 900px)').matches;
+
+async function verConfiguracion(v, tema) {
+  aj = await pedir('ajustes');
+  if (pestana !== 'configuracion') return;
+  // En el celular se entra a un tema; en la PC se ven la lista y el primero.
+  const cual = TEMAS[tema] ? tema : enPc() ? 'rapida' : '';
+  const caja = el('div.detalle', {hidden: !cual});
+  v.classList.toggle('dentro', !!TEMAS[tema]);
+  v.replaceChildren(el('div.temas', {}, listaDeTemas(cual)), caja);
+  if (!cual) return;
+  caja.append(el('button.enlace.volver', {onclick: () => ir('configuracion')}, '‹ ' + t('c_atras')), el('h2.nombre-tema', {}, t(TEMAS[cual].titulo)));
+  await TEMAS[cual].ver(caja);
+}
+
+const listaDeTemas = cual => Object.entries(TEMAS).map(([k, x]) => el('button', {onclick: () => ir('configuracion/' + k), 'aria-current': k === cual ? 'true' : null},
+  icono(x.icono), el('span', {}, el('b', {}, t(x.titulo)), el('small', {}, x.valor(aj)))));
+
+/** Guarda y pone al día los valores de la lista, sin tocar lo que se está escribiendo. */
+async function guardarOrden(orden, hecho, boton) {
+  if (!await ordenar(orden, hecho, boton)) return false;
+  try {
+    aj = await pedir('ajustes');
+    const l = document.querySelector('.temas'), actual = l && l.querySelector('[aria-current]');
+    if (l) l.replaceChildren(...listaDeTemas(actual ? Object.keys(TEMAS)[[...l.children].indexOf(actual)] : ''));
+  } catch (e) { if (e.clave !== 'red') throw e; }
+  return true;
+}
+const guardar = (f, b) => guardarOrden({que: 'ajustes', ...f}, t('guardado'), b);
+const botonGuardar = f => el('button.boton.fuerte.guardar', {onclick: ev => guardar(f(), ev.currentTarget)}, t('guardar'));
+const redibujar = () => ir(rutaActual(), true);
+
+// ---- Piezas ----
+
+/** Un tiempo para cada día de la semana. */
+function semana(valores, nombre) {
+  const largos = t('dias_largos').split(' '), corto = m => m < 0 ? t('sin') : m === 0 ? '0' : Math.floor(m / 60) + ':' + String(m % 60).padStart(2, '0');
+  const s = t('dias').split(' ').map((l, i) => {
+    const op = LIMITES.includes(valores[i]) ? LIMITES : [...LIMITES, valores[i]].sort((a, b) => a - b);
+    return el('label', {}, l, el('select', {'aria-label': nombre + ', ' + largos[i]}, op.map(m => el('option', {value: m, selected: m === valores[i]}, corto(m)))));
+  });
+  const caja = el('div', {}, el('div.semana', {}, s), el('button.enlace', {type: 'button', onclick: () => { for (const x of s) x.lastChild.value = s[0].lastChild.value; }}, t('copiar')));
+  return {caja, valor: () => s.map(x => +x.lastChild.value)};
+}
+
+function llave(texto, nota, valor, cambiar) {
+  const b = el('button.llave', {role: 'switch', 'aria-checked': String(!!valor), 'aria-label': texto, onclick: async () => {
+    const n = b.getAttribute('aria-checked') !== 'true';
+    if (await cambiar(n)) b.setAttribute('aria-checked', String(n));
+  }});
+  return el('div.campo', {}, el('span', {}, texto, nota && el('br'), nota && el('small', {}, nota)), b);
+}
+
+/** Una lista que se guarda al elegir. opciones: [[valor, texto]] */
+function elegir(texto, nota, valor, opciones, cambiar) {
+  let antes = String(valor);
+  const s = el('select', {onchange: async () => { if (await cambiar(s.value)) antes = s.value; else s.value = antes; }}, opciones.map(([v, x]) => el('option', {value: v, selected: String(v) === antes}, x)));
+  return el('label.campo', {}, el('span', {}, texto, nota && el('br'), nota && el('small', {}, nota)), s);
+}
+
+const opcion = (cual, valor) => guardarOrden({que: 'opcion', cual, valor: +valor}, t('guardado'));
+const minutos = (l, x) => (l.includes(x) ? l : [...l, x].sort((p, q) => p - q)).map(m => [m, dur(m * MIN)]);
+const aMinutos = x => x.value ? +x.value.slice(0, 2) * 60 + +x.value.slice(3, 5) : 0;
+const grupo = (titulo, ...h) => el('section.tarjeta', {}, titulo && el('h3', {}, titulo), ...h);
+
+// ---- Temas ----
+
+async function temaRapida(c) {
+  c.append(el('p.suave', {}, t('d_rapida')), el('div.perfiles', {}, aj.perfiles.map((p, i) => {
+    const nombre = t('perfil_' + (i + 1)), usa = aj.perfil === i;
+    return el('section.tarjeta' + (usa ? '.usa' : ''), {}, el('h3', {}, nombre), el('p', {}, t('perfil_de', dur(p[0] * MIN), dur(p[1] * MIN), hm(p[2]), hm(p[3]))),
+      usa ? el('b.en-uso', {}, '✓ ' + t('perfil_en_uso')) : el('button.boton', {onclick: () => confirmar(t('perfil_aplicar', nombre), t('perfil_avisa'), async () => { const si = await guardarOrden({que: 'perfil', cual: i}, t('guardado')); if (si) redibujar(); return si; })}, t('perfil_usar')));
+  })));
+}
+
+async function temaTiempo(c) {
+  const s = semana(aj.tv, t('r_tv'));
+  c.append(grupo(t('r_tv'), el('p.chico', {}, t('r_tv_d')), s.caja, botonGuardar(() => ({tv: s.valor()}))),
+    grupo('', elegir(t('reinicio_dia'), '', aj.reinicio, Array.from({length: 13}, (_, h) => [h, hm(h * 60)]), v => guardar({reinicio: +v}))));
+}
+
+async function temaYoutube(c) {
+  c.append(
+    grupo(t('r_youtube'), llave(t('activo'), t('r_youtube_d'), aj.ciclo, n => guardar({ciclo: n})),
+      elegir(t('sesion'), '', aj.sesion, minutos([5, 10, 15, 20, 30, 45, 60, 90, 120, 180], aj.sesion), v => guardar({sesion: +v})),
+      elegir(t('descanso'), '', aj.descanso, minutos([15, 30, 60, 90, 120, 180, 240, 360, 480], aj.descanso), v => guardar({descanso: +v})),
+      llave(t('juntas_yt'), t('juntas_yt_sub'), aj.juntas, n => guardar({juntas: n}))),
+    grupo(t('youtube_probar'), el('div.fila', {}, el('button.boton', {onclick: ev => ordenar({que: 'probar'}, t('h_probar'), ev.currentTarget)}, t('probar')), el('button.boton', {onclick: ev => ordenar({que: 'sesionCero'}, t('h_sesion'), ev.currentTarget)}, t('sesion_cero')))));
+}
+
+async function temaApps(c) {
+  const lista = el('ul.lista'), busca = el('input.todo', {type: 'search', placeholder: t('busca'), 'aria-label': t('busca'), oninput: () => pintar()});
+  const dice = x => x.comoYoutube && !x.limite ? t('como_youtube') : diceSemana(x.limite);
+  function pintar() {
+    const q = busca.value.trim().toLowerCase();
+    lista.replaceChildren(...aj.apps.filter(x => x.nombre.toLowerCase().includes(q)).sort((x, y) => !x.limite - !y.limite || x.nombre.localeCompare(y.nombre)).map(x => {
+      const dentro = el('div.dentro', {hidden: true}), n = el('span', {}, dice(x));
+      const b = el('button.abre', {'aria-expanded': 'false', onclick: () => {
+        dentro.hidden = !dentro.hidden;
+        b.setAttribute('aria-expanded', String(!dentro.hidden));
+        if (dentro.hidden || dentro.firstChild) return;
+        const s = semana(x.limite || [-1, -1, -1, -1, -1, -1, -1], x.nombre);
+        dentro.append(s.caja, el('div', {}, el('button.boton', {onclick: async ev => {
+          const l = s.valor();
+          if (await guardar({app: x.app, limite: l}, ev.currentTarget)) { x.limite = l.some(m => m >= 0) ? l : null; n.textContent = dice(x); }
+        }}, t('guardar'))));
+      }}, deApp(x.app), el('b', {}, x.nombre), n);
+      return el('li', {}, b, dentro);
+    }));
+  }
+  pintar();
+  c.append(grupo('', busca, lista));
+}
+
+async function temaDormir(c) {
+  const noches = ['n_semana', 'n_viernes', 'n_sabado', 'n_domingo'].map((k, i) => {
+    const de = el('input', {type: 'time', 'aria-label': t(k) + ', ' + t('de'), valor: hm(aj.duerme[i] < 0 ? 1260 : aj.duerme[i])}), hasta = el('input', {type: 'time', 'aria-label': t(k) + ', ' + t('a'), valor: hm(aj.despierta[i])});
+    const horas = el('div.noche', {hidden: aj.duerme[i] < 0}, el('label', {}, el('small', {}, t('de')), de), el('label', {}, el('small', {}, t('a')), hasta));
+    let si = aj.duerme[i] >= 0;
+    return {caja: el('div', {}, llave(t(k), '', si, async n => { si = n; horas.hidden = !n; return true; }), horas), duerme: () => si ? aMinutos(de) : -1, despierta: () => aMinutos(hasta)};
+  });
+  c.append(grupo('', el('p.chico', {}, t('dormir_d')), noches.map(x => x.caja), botonGuardar(() => ({duerme: noches.map(x => x.duerme()), despierta: noches.map(x => x.despierta())}))));
+}
+
+async function temaContenido(c) {
+  const o = aj.opciones;
+  c.append(grupo('', llave(t('v_ver'), t('v_d'), aj.vivo, n => guardarOrden({que: 'vivo', activo: n}, t('guardado'))), llave(t('capturas'), t('capturas_d'), aj.capturas, n => guardar({capturas: n}))));
+  if (!aj.completa) { c.append(grupo('YouTube', el('p.chico', {}, t('directa')))); return; }
+  c.append(grupo('YouTube', el('p.chico', {}, t('canales_d')), llave(t('shorts'), '', aj.sinShorts, n => guardar({sinShorts: n})),
+    elegir(t('canales_t'), '', o.modoCanales, [0, 1, 2].map(i => [i, t('canales_' + i)]), async v => { const si = await opcion('modoCanales', v); if (si) redibujar(); return si; }),
+    o.modoCanales > 0 && el('div', {}, el('h4', {}, t('canales_vistos')), aj.canales.length ? el('ul.canales', {}, aj.canales.map(x => el('li', {}, el('label', {}, el('input', {type: 'checkbox', checked: x.marcado, 'aria-label': t('canal_marcar', x.canal), onchange: async ev => {
+      const e = ev.currentTarget;
+      if (!await guardarOrden({que: 'canal', canal: x.canal, marcado: e.checked}, t('guardado'))) e.checked = !e.checked;
+    }}), el('span', {}, x.canal))))) : el('p.chico', {}, t('canales_vacio')))));
+}
+
+async function temaPantalla(c) {
+  const o = aj.opciones, tres = (k, l) => l.map((x, i) => [i, t(x)]);
+  const hora = (texto, k) => { const e = el('input', {type: 'time', valor: hm(o[k]), onchange: () => opcion(k, aMinutos(e))}); return el('label.campo', {}, el('span', {}, texto), e); };
+  c.append(
+    grupo('', elegir(t('crono'), '', o.cronometro, tres('', ['crono_0', 'crono_1', 'crono_2']), v => opcion('cronometro', v)),
+      elegir(t('reposo'), t('reposo_nota'), o.reposo, [0, 1, 2, 5, 10].map(m => [m, m ? dur(m * MIN) : t('nunca')]), v => opcion('reposo', v)),
+      llave(t('intro'), '', o.intro, n => opcion('intro', n ? 1 : 0))),
+    grupo('', elegir(t('tema'), '', o.tema, tres('', ['tema_hora', 'tema_claro', 'tema_oscuro']), async v => { const si = await opcion('tema', v); if (si) redibujar(); return si; }),
+      o.tema === 0 && [hora(t('claro_desde'), 'claroDesde'), hora(t('oscuro_desde'), 'oscuroDesde')],
+      elegir(t('idioma'), t('d_idioma'), aj.idioma, [['', t('idioma_auto')], ['es', 'Español'], ['en', 'English'], ['pt', 'Português']], v => guardar({idioma: v}))));
+}
+
+async function temaSeguridad(c) {
+  const o = aj.opciones;
+  c.append(
+    grupo('', elegir(t('al_encender'), '', o.alEncender, [[0, t('nunca')], [1, t('enc_reinicio')], [2, t('enc_siempre')]], v => opcion('alEncender', v)),
+      elegir(t('r_suspender'), t('suspender_d'), aj.suspension, minutos([15, 30, 60, 90, 120, 180, 240, 300, 360, 480, 720], aj.suspension), v => guardar({suspension: +v}))),
+    grupo(t('acceso'), el('p.chico', {}, t('d_acceso')), el('div.radios', {role: 'radiogroup', 'aria-label': t('acceso')}, ['acc_pin', 'acc_mixto', 'acc_op'].map((k, i) => el('label', {}, el('input', {type: 'radio', name: 'acceso', checked: o.acceso === i, onchange: async () => { await opcion('acceso', i); redibujar(); }}), el('span', {}, el('b', {}, t(k)), el('small', {}, t(k + '_d')))))),
+      o.acceso > 0 && [elegir(t('dificultad'), t('nota_op'), o.nivelReto, [[1, t('dif_1')], [0, t('dif_0')]], v => opcion('nivelReto', v))]),
+    soloTv(['st_pin', 'st_permisos']));
+}
+
+const soloTv = l => grupo(t('solo_tv'), el('p.chico', {}, t('solo_tv_d')), el('ul.puntos', {}, l.map(k => el('li', {}, t(k)))));
+
+async function temaTv(c) {
+  const nombre = el('input', {type: 'text', maxlength: 30, required: true, autocomplete: 'off', valor: aj.nombre});
+  const usuario = el('input', {type: 'text', maxlength: 30, autocomplete: 'off', autocapitalize: 'none', spellcheck: 'false', valor: aparato.usuario});
+  const guardarNombre = async b => {
+    if (!nombre.value.trim() || !await guardar({nombre: nombre.value}, b)) return;
+    await conocer();
+    for (const x of document.querySelectorAll('.tv-nombre')) x.textContent = aparato.nombre;
+    redibujar();
+  };
+  const guardarUsuario = async b => {
+    if (!usuario.value.trim() || !await guardar({usuario: usuario.value}, b)) return;
+    await conocer();
+    usuario.value = aparato.usuario;
+  };
+  c.append(
+    grupo(t('r_nombre'), el('p.chico', {}, t('r_nombre_d')), el('label.campo', {}, el('span', {}, t('nombre')), nombre), el('p', {}, t('fija'), ' ', el('b.direccion', {}, direccion())),
+      el('div.fila', {}, el('button.boton', {onclick: ev => guardarNombre(ev.currentTarget)}, t('guardar')), !porNombre() && el('button.boton', {onclick: pasar}, t('abrir_fija')))),
+    grupo(t('usuario'), el('label.campo', {}, el('span', {}, t('usuario')), usuario), el('p.chico', {}, t('cambiar_clave')),
+      el('div.fila', {}, el('button.boton', {onclick: ev => guardarUsuario(ev.currentTarget)}, t('guardar_usuario')), ['salir', 'salir_todas'].map(k => el('button.boton', {onclick: async () => { try { await pedir(k.replace('_', '-'), {}); } catch (e) { avisar(mensaje(e)); return; } entrada(); }}, t(k))))),
+    grupo(t('copia_ir'), el('p.chico', {}, t('copia_d')), el('button.enlace', {onclick: () => ir('historial')}, t('historial'))));
+}
+
+async function temaConexiones(c) {
+  const x = await pedir('ayuda?idioma=' + IDIOMA);
+  if (!c.isConnected) return;
+  c.append(
+    grupo(t('cx_panel'), el('p', {}, x.panel.activo ? t('cx_panel_si', x.panel.direccion) : t('cx_panel_no')), enlace('https://github.com/samueldedios/TV-Timer-Server', t('ver_guia'))),
+    grupo(t('cx_med'), el('p', {}, t(x.medicion.activo ? 'cx_med_si' : 'cx_med_no')), enlace('https://github.com/samueldedios/TV-Timer/blob/main/servidor/README.md', t('ver_guia'))),
+    soloTv(['st_panel', 'st_medicion']));
+}
+
+const enlace = (url, texto) => el('a.enlace', {href: url, target: '_blank', rel: 'noopener noreferrer'}, texto);

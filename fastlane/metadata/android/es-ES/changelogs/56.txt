@@ -1,0 +1,1 @@
+Control web renovado, para el celular y la PC. Seis secciones: TV, Estadísticas, Informe, Historial, Configuración y Ayuda. Desde la web se cambia casi todo lo que antes solo estaba en el TV: configuración rápida, canales, cronómetro, tema, idioma, acceso de adultos y más. El PIN y los permisos se siguen cambiando solo en el TV. Se instala encima de la 3.38.

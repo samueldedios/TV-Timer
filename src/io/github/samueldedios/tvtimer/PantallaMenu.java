@@ -281,11 +281,6 @@ final class PantallaMenu extends Pantalla {
         renglon.addView(f, hueco());
     }
 
-    /** Sesión, descanso y hora de dormir (domingo a jueves, viernes y sábado), en minutos. */
-    static final int[][] TIEMPOS = {
-        {20, 180, 20 * 60, 21 * 60}, {30, 120, 20 * 60 + 30, 22 * 60}, {60, 60, 22 * 60, 23 * 60}
-    };
-
     /** A qué hora se duerme hoy. */
     private String noche() {
         boolean alguna = false;
@@ -296,36 +291,18 @@ final class PantallaMenu extends Pantalla {
     }
 
     void aplicarPerfil(int i) {
-        int[] k = TIEMPOS[i];
-        reglas.ciclo = true;
-        reglas.motor.limite = k[0] * Motor.MIN;
-        reglas.motor.bloqueo = k[1] * Motor.MIN;
-        reglas.duerme = Reglas.noches(new int[] {k[2], k[3]});
+        reglas.aplicarPerfil(i);
         control.datos.guardarConfig(reglas);
     }
 
     private String detallePerfil(int i) {
-        int[] k = TIEMPOS[i];
+        int[] k = Reglas.PERFILES[i];
         return t(
                 R.string.perfil_d,
                 dur(k[0] * Motor.MIN),
                 dur(k[1] * Motor.MIN),
                 MainActivity.reloj(k[2]),
                 MainActivity.reloj(k[3]));
-    }
-
-    /** Perfil que coincide con los valores actuales, o -1 si se ajustaron a mano. */
-    int perfil() {
-        for (int i = 0; i < 3; i++) {
-            int[] k = TIEMPOS[i];
-            if (reglas.ciclo
-                    && reglas.motor.limite == k[0] * Motor.MIN
-                    && reglas.motor.bloqueo == k[1] * Motor.MIN
-                    && Arrays.equals(reglas.duerme, Reglas.noches(new int[] {k[2], k[3]}))) {
-                return i;
-            }
-        }
-        return -1;
     }
 
     private void rapida(final Runnable atras) {

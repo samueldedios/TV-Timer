@@ -6,7 +6,7 @@
 'use strict';
 
 const MIN = 60000, HORA = 60 * MIN, DIA = 24 * HORA;
-let T = TEXTOS.es, IDIOMA = 'es', pestana = 'ahora', estado = null, reloj = 0, rango = 7, diaVisto = null, aparato = {nombre: 'TV Timer', usuario: '', red: ''};
+let T = TEXTOS.es, IDIOMA = 'es', pestana = 'tv', estado = null, reloj = 0, rango = 7, diaVisto = null, aparato = {nombre: 'TV Timer', usuario: '', red: ''};
 
 // ---- Piezas ----
 
@@ -34,8 +34,15 @@ function dibujo(tag, attr, ...hijos) {
 }
 
 const TRAZOS = {
-  ahora: 'M3 5h18v12H3zM8 21h8', estadisticas: 'M5 20V11M12 20V4M19 20v-6', historial: 'M12 7v5l3 2M12 3a9 9 0 1 0 9 9M21 4v5h-5',
-  reglas: 'M4 7h9M19 7h1M4 17h1M11 17h9M16 4v6M8 14v6', candado: 'M6 11h12v9H6zM8.5 11V8a3.5 3.5 0 0 1 7 0v3',
+  tv: 'M3 5h18v12H3zM8 21h8', estadisticas: 'M5 20V11M12 20V4M19 20v-6', historial: 'M12 7v5l3 2M12 3a9 9 0 1 0 9 9M21 4v5h-5',
+  informe: 'M6 3h8l4 4v14H6zM14 3v4h4M9 12h6M9 16h6', configuracion: 'M4 7h9M19 7h1M4 17h1M11 17h9M16 4v6M8 14v6',
+  ayuda: 'M12 3a9 9 0 1 0 0 18a9 9 0 1 0 0-18M9.5 9.5a2.5 2.5 0 1 1 3.6 2.2c-.8.4-1.1.9-1.1 1.8M12 16.6v.1',
+  candado: 'M6 11h12v9H6zM8.5 11V8a3.5 3.5 0 0 1 7 0v3', pausa: 'M9 6v12M15 6v12', foto: 'M4 7h4l1.5-2h5L16 7h4v12H4zM12 10a3 3 0 1 0 0 6a3 3 0 1 0 0-6',
+  apagar: 'M12 3v9M7 6.5a8 8 0 1 0 10 0', reiniciar: 'M20 12a8 8 0 1 1-2.6-5.9M20 3v4.5h-4.5', cero: 'M12 5a7.5 7.5 0 1 0 0 15a7.5 7.5 0 1 0 0-15M12 9v4M10 2h4',
+  rayo: 'M13 3L5 14h6l-1 7l8-11h-6z', reloj: 'M12 3a9 9 0 1 0 0 18a9 9 0 1 0 0-18M12 7v5l3.5 2', video: 'M3 6h18v12H3zM10 9.2v5.6l4.8-2.8z',
+  apps: 'M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h6v6h-6z', luna: 'M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5z', filtro: 'M4 5h16l-6 8v6l-4-2v-4z',
+  pantalla: 'M12 7a5 5 0 1 0 0 10a5 5 0 1 0 0-10M12 2v2M12 20v2M2 12h2M20 12h2M5 5l1.4 1.4M17.6 17.6L19 19M5 19l1.4-1.4M17.6 6.4L19 5',
+  escudo: 'M12 3l7 3v5c0 5-3 8-7 10c-4-2-7-5-7-10V6z', persona: 'M12 4a4 4 0 1 0 0 8a4 4 0 1 0 0-8M4.5 20c.8-4 3.8-5.5 7.5-5.5s6.7 1.5 7.5 5.5', enlace: 'M10 14a4 4 0 0 0 6 .4l3-3a4 4 0 0 0-5.7-5.7l-1.5 1.5M14 10a4 4 0 0 0-6-.4l-3 3a4 4 0 0 0 5.7 5.7l1.5-1.5',
 };
 const icono = k => dibujo('svg', {viewBox: '0 0 24 24', 'aria-hidden': 'true'}, dibujo('path', {d: TRAZOS[k]}));
 
@@ -155,27 +162,60 @@ function entrada(crear, codigo) {
 
 // ---- Marco ----
 
-const PESTANAS = {ahora: verAhora, estadisticas: verEstadisticas, historial: verHistorial, reglas: verReglas};
+const PESTANAS = {tv: verTv, estadisticas: verEstadisticas, informe: verInforme, historial: verHistorial, configuracion: verConfiguracion, ayuda: verAyuda};
+
+/** Los enlaces guardados de antes de la 3.39 siguen sirviendo. */
+const ANTES = {ahora: 'tv', reglas: 'configuracion'};
 
 function marco() {
   document.getElementById('raiz').replaceChildren(
-    el('div.app', {}, el('header.cabeza', {}, el('img', {src: 'icono.png', alt: ''}), el('span', {}, aparato.nombre), el('small', {id: 'version'})), el('main', {id: 'vista'})),
-    el('nav', {}, Object.keys(PESTANAS).map(k => el('button', {onclick: () => ir(k), 'data-k': k}, icono(k), t(k)))));
+    el('nav', {'aria-label': 'TV Timer'},
+      el('div.marca', {}, el('img', {src: 'icono.png', alt: ''}), el('b.tv-nombre', {}, aparato.nombre)),
+      Object.keys(PESTANAS).map(k => el('button', {onclick: () => ir(k), 'data-k': k}, icono(k), k === 'ayuda' ? [el('span.corto', {}, t(k)), el('span.largo', {}, t('ayuda_larga'))] : el('span', {}, t(k)))),
+      el('small', {id: 'version'}, 'TV Timer ' + estado.version)),
+    el('div.app', {},
+      el('header.cabeza', {}, el('img', {src: 'icono.png', alt: ''}), el('div.crece', {}, el('small.tv-nombre', {}, aparato.nombre), el('h1', {id: 'titulo'})), el('button.pildora', {id: 'pildora', onclick: () => ir('tv')})),
+      el('main', {id: 'vista'})));
 }
 
-function ir(k) {
+/** Estado del TV, a la vista en todas las secciones. */
+function pintarPildora(sin) {
+  const p = document.getElementById('pildora'), s = estado;
+  if (!p) return;
+  const libre = s.bloqueo === 'ninguno', falta = s.abre - s.ahora;
+  const [clase, dice] = sin ? ['mal', el('span', {}, t('pi_sin'))]
+    : !s.enUso ? ['', el('span', {}, t('pi_apagado'))]
+    : s.suspendida ? ['luz', el('span', {}, t('pi_suspendida'))]
+    : !libre ? ['mal', el('span', {}, t('pi_bloqueado'))]
+    : ['bien', s.unaMas > 0 ? bajando('span', 'pi_queda', s.unaMas) : s.queda === null ? el('span', {}, t('pi_libre')) : bajando('span', 'pi_queda', s.queda)];
+  const mas = !sin && s.enUso && !s.suspendida && !libre && s.abre > 0 && falta < DIA ? bajando('span', '', falta, true) : '';
+  p.className = 'pildora ' + clase;
+  p.title = t('ir_tv');
+  p.replaceChildren(el('i'), el('span.dice', {}, dice, mas));
+}
+
+/** ruta: "tv" o, dentro de Configuración, "configuracion/youtube". */
+function ir(ruta, atras) {
+  const [k, dentro] = ruta.split('/');
   pestana = k;
   for (const b of document.querySelectorAll('nav button')) {
     if (b.dataset.k === k) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current');
   }
-  history.replaceState(null, '', '#' + k);
+  if (!atras && location.hash !== '#' + ruta) history.pushState(null, '', '#' + ruta);
+  document.getElementById('titulo').textContent = t(k === 'ayuda' ? 'ayuda_larga' : k);
   window.scrollTo(0, 0);
-  PESTANAS[k](document.getElementById('vista')).catch(fallo);
+  const v = document.getElementById('vista');
+  v.className = k;
+  PESTANAS[k](v, dentro).catch(fallo);
 }
+
+const rutaActual = () => { const h = location.hash.slice(1), [k, d] = h.split('/'), p = ANTES[k] || k; return PESTANAS[p] ? p + (d ? '/' + d : '') : 'tv'; };
+window.addEventListener('popstate', () => { if (estado && document.querySelector('.app')) ir(rutaActual(), true); });
 
 function fallo(e) {
   if (e.clave === 'sesion') return;
   if (!(e instanceof Falla)) throw e;
+  if (e.clave === 'red') pintarPildora(true);
   document.getElementById('vista').replaceChildren(el('p.nota.mal', {role: 'alert'}, el('b', {}, mensaje(e)), el('br'), e.clave === 'red' ? t('sin_tv_d') : ''));
 }
 
@@ -183,21 +223,25 @@ async function empezar() {
   estado = await pedir('estado');
   reloj = performance.now();
   marco();
-  document.getElementById('version').textContent = estado.version;
-  ir(PESTANAS[location.hash.slice(1)] ? location.hash.slice(1) : 'ahora');
+  pintarPildora();
+  ir(rutaActual(), true);
+  history.replaceState(null, '', '#' + rutaActual());
 }
 
+let vueltas = 0;
 async function refrescar() {
   try {
-    const n = await pedir('estado');
-    estado = n;
+    estado = await pedir('estado');
     reloj = performance.now();
-    if (pestana === 'ahora') pintarAhora(document.getElementById('vista'));
-  } catch (e) { if (pestana === 'ahora' || e.clave === 'sesion') fallo(e); }
+    pintarPildora();
+    if (pestana === 'tv') pintarTv(document.getElementById('vista'));
+  } catch (e) {
+    if (pestana === 'tv' || e.clave === 'sesion') fallo(e); else pintarPildora(true);
+  }
 }
 
-// Solo pregunta mientras la página está a la vista.
-setInterval(() => { if (estado && !document.hidden && pestana === 'ahora') refrescar(); }, 5000);
+// Solo pregunta mientras la página está a la vista: cada 5 segundos en TV y cada 15 en lo demás.
+setInterval(() => { if (estado && !document.hidden && (pestana === 'tv' || ++vueltas % 3 === 0)) refrescar(); }, 5000);
 document.addEventListener('visibilitychange', () => { if (estado && !document.hidden) refrescar(); });
 setInterval(() => { for (const f of document.querySelectorAll('[data-fin]')) f.textContent = f.dataset.antes.replace('{0}', cuenta(f.dataset.fin - (performance.now() - reloj))); }, 1000);
 
@@ -207,11 +251,11 @@ function bajando(tag, clave, ms, siempre) {
   return el(tag + '.num', {'data-fin': ms, 'data-antes': clave ? T[clave] : '{0}'}, clave ? t(clave, cuenta(ms)) : cuenta(ms));
 }
 
-// ---- Ahora ----
+// ---- TV ----
 
-async function verAhora(v) { pintarAhora(v); }
+async function verTv(v) { pintarTv(v); }
 
-function pintarAhora(v) {
+function pintarTv(v) {
   // Con la vista a pantalla completa no se redibuja nada debajo.
   if (document.fullscreenElement) return;
   // Si alguien está eligiendo un tiempo, no se le cambia la pantalla.
@@ -260,9 +304,10 @@ function pintarAhora(v) {
 
   const mando = el('div.mando');
   const orden = (o, k) => ev => ordenar(o, t(k), ev.currentTarget);
+  const accion = (i, texto, f) => el('button.accion', {onclick: f}, icono(i), el('span', {}, texto));
   if (s.suspendida) {
-    mando.append(el('button.boton.fuerte', {onclick: orden({que: 'suspender', activo: false}, 'h_reanudada')}, t('reanudar')),
-      el('button.boton', {onclick: orden({que: 'bloquear'}, 'h_bloqueado')}, t('bloquear')));
+    mando.append(el('button.boton.fuerte', {onclick: orden({que: 'suspender', activo: false}, 'h_reanudada')}, icono('escudo'), t('reanudar')),
+      el('button.boton', {onclick: orden({que: 'bloquear'}, 'h_bloqueado')}, icono('candado'), t('bloquear')));
   } else if (libre) {
     mando.append(el('button.boton.fuerte', {onclick: orden({que: 'bloquear'}, 'h_bloqueado')}, icono('candado'), t('bloquear')));
     if (s.unaMas > 0) mando.append(el('button.boton', {onclick: orden({que: 'unaMas', min: 0}, 'h_cancelado')}, t('cancelar')));
@@ -273,28 +318,34 @@ function pintarAhora(v) {
     }
   } else {
     mando.append(el('button.boton.fuerte', {onclick: orden({que: 'conceder', min: -1}, 'h_quitado')}, t('quitar')),
-      el('div.fila', {}, [15, 30, 60].map(x => el('button.boton', {onclick: orden({que: 'conceder', min: x}, 'h_dado')}, t('dar', dur(x * MIN))))));
+      el('h2', {}, t('mas_tiempo')), el('div.tres', {}, [15, 30, 60].map(x => el('button.boton', {onclick: orden({que: 'conceder', min: x}, 'h_dado')}, t('dar', dur(x * MIN))))));
   }
-  if (!s.suspendida) mando.append(el('button.boton', {onclick: () => confirmar(t('suspender', dur(s.suspension * MIN)), t('suspender_d'), () => ordenar({que: 'suspender', activo: true}, t('h_suspendida')))}, t('suspender', dur(s.suspension * MIN))));
-  mando.append(el('div.fila', {}, s.enUso && s.capturas && libre && el('button.boton', {onclick: orden({que: 'capturar'}, 'h_captura')}, t('capturar')),
-    s.enUso && el('button.boton', {onclick: () => confirmar(t('apagar'), t('apagar_d'), apagar)}, t('apagar')),
-    el('button.boton', {onclick: () => confirmar(t('reiniciar'), t('reiniciar_d'), reiniciar)}, t('reiniciar'))));
+  const dura = dur(s.suspension * MIN);
+  mando.append(el('h2', {}, t('acciones')), el('div.acciones', {},
+    !s.suspendida && accion('pausa', t('suspender_corto', dura), () => confirmar(t('suspender', dura), t('suspender_d'), () => ordenar({que: 'suspender', activo: true}, t('h_suspendida')))),
+    accion('cero', t('cero'), () => confirmar(t('cero'), t('cero_d'), () => ordenar({que: 'ponerEnCero'}, t('cero_listo')))),
+    s.enUso && s.capturas && libre && accion('foto', t('capturar'), orden({que: 'capturar'}, 'h_captura')),
+    s.enUso && accion('apagar', t('apagar'), () => confirmar(t('apagar'), t('apagar_d'), apagar)),
+    accion('reiniciar', t('reiniciar'), () => confirmar(t('reiniciar'), t('reiniciar_d'), reiniciar))));
 
-  const apps = s.apps.sort((a, b) => b.ms - a.ms), mayor = Math.max(1, ...apps.map(x => x.ms));
-  v.replaceChildren(!s.protegido && el('p.nota.mal', {role: 'alert'}, t('faltan_permisos')) || '', el('div.ancho', {},
-    el('section', {}, el('div.tele', {}, vidrio), sala, mando),
-    el('section', {}, el('h2', {}, t('hoy')),
-      el('p', {}, s.limiteTv >= 0 ? t('hoy_total', t('de_limite', dur(s.usadoTv), dur(s.limiteTv * MIN + s.extraTv))) : t('hoy_total', dur(s.usadoTv))),
-      apps.length ? el('ul.apps', {}, apps.slice(0, 8).map(x => filaApp(x, x.limite > 0 ? x.ms / (x.limite * MIN) : x.ms / mayor))) : s.vistoTv < MIN && el('p.chico', {}, t('nada_hoy')),
+  const apps = s.apps.sort((a, b) => b.ms - a.ms), mayor = Math.max(1, ...apps.map(x => x.ms)), tope = s.limiteTv >= 0 ? s.limiteTv * MIN + s.extraTv : 0;
+  const parte = tope > 0 ? s.usadoTv / tope : 0, barra = el('i' + (parte >= 1 ? '.fin' : ''));
+  barra.style.width = Math.min(100, parte * 100) + '%';
+  v.replaceChildren(!s.protegido && el('p.nota.mal', {role: 'alert'}, t('faltan_permisos')) || '',
+    el('section.lado', {}, el('div.tele', {}, vidrio), sala),
+    el('section.tarjeta.orden', {}, mando),
+    el('section.tarjeta.hoy', {}, el('div.entre', {}, el('h2', {}, t('hoy')), el('b.num', {}, s.limiteTv >= 0 ? t('de_limite', dur(s.usadoTv), dur(tope)) : dur(s.usadoTv))),
+      tope > 0 && el('div.via.total', {}, barra),
+      apps.length ? el('ul.apps', {}, apps.slice(0, 6).map(x => filaApp(x, x.limite > 0 ? x.ms / (x.limite * MIN) : x.ms / mayor))) : s.vistoTv < MIN && el('p.chico', {}, t('nada_hoy')),
       s.vistoTv - s.usadoTv >= MIN && el('p.chico', {}, t('cero_visto', dur(s.vistoTv))),
-      el('button.boton', {onclick: () => confirmar(t('cero'), t('cero_d'), () => ordenar({que: 'ponerEnCero'}, t('cero_listo')))}, t('cero')))));
+      el('div.fila', {}, el('button.enlace', {onclick: () => ir('estadisticas')}, t('estadisticas')), el('button.enlace', {onclick: () => { diaVisto = null; ir('historial'); }}, t('historial')))));
 }
 
 // La pantalla del TV, cuadro a cuadro. Solo se pide con la página a la vista: el TV no copia si nadie mira.
 const enVivo = {img: null, url: '', activo: false, falla: ''};
 
 function seguirEnVivo() {
-  const toca = () => estado && !document.hidden && pestana === 'ahora' && estado.enUso && estado.bloqueo === 'ninguno' && estado.vivo !== 'no';
+  const toca = () => estado && !document.hidden && pestana === 'tv' && estado.enUso && estado.bloqueo === 'ninguno' && estado.vivo !== 'no';
   if (enVivo.activo || !toca()) return;
   enVivo.activo = true;
   (async () => {
@@ -311,12 +362,12 @@ function seguirEnVivo() {
           if (enVivo.url) URL.revokeObjectURL(enVivo.url);
           enVivo.url = url;
           enVivo.falla = '';
-          if (primera) pintarAhora(document.getElementById('vista'));
+          if (primera) pintarTv(document.getElementById('vista'));
         } else {
           const antes = enVivo.falla;
           enVivo.falla = (await r.json().catch(() => ({}))).error || 'otro';
           espera = 4000;
-          if (antes !== enVivo.falla && toca()) pintarAhora(document.getElementById('vista'));
+          if (antes !== enVivo.falla && toca()) pintarTv(document.getElementById('vista'));
         }
       } catch (e) { espera = 5000; }
       await new Promise(x => setTimeout(x, Math.max(200, espera - (performance.now() - ini))));
@@ -341,14 +392,16 @@ function filaApp(x, parte) {
 
 // ---- Estadísticas ----
 
+const PERIODOS = {7: 'semana', 31: 'mes', 90: 'trimestre', 365: 'anio'};
+
 async function verEstadisticas(v) {
   const e = await pedir('estadisticas?dias=' + rango);
   if (pestana !== 'estadisticas') return;
   const dias = e.dias.map(d => ({...d, ms: Object.values(d.apps).reduce((a, b) => a + b, 0)}));
   // El promedio cuenta desde el primer día con datos: antes no había historial.
   const desde = dias.findIndex(d => d.ms > 0), con = desde < 0 ? [] : dias.slice(desde), total = con.reduce((a, d) => a + d.ms, 0);
-  const cambiar = n => el('button', {'aria-pressed': String(rango === n), onclick: () => { rango = n; verEstadisticas(v).catch(fallo); }}, t({7: 'semana', 31: 'mes', 90: 'trimestre', 365: 'anio'}[n]));
-  const cabeza = el('div.fila', {}, el('div.elige', {role: 'group', 'aria-label': t('estadisticas')}, [7, 31, 90, 365].map(cambiar)), el('button.boton', {onclick: ev => descargarInforme(ev.currentTarget)}, t('informe')));
+  const cambiar = n => el('button', {'aria-pressed': String(rango === n), onclick: () => { rango = n; verEstadisticas(v).catch(fallo); }}, t(PERIODOS[n]));
+  const cabeza = el('div.fila.barra-arriba', {}, el('div.elige', {role: 'group', 'aria-label': t('estadisticas')}, [7, 31, 90, 365].map(cambiar)), el('button.boton', {onclick: () => ir('informe')}, icono('informe'), t('informe')));
   if (!con.length) { v.replaceChildren(cabeza, el('p.nota', {style: null}, t('sin_datos'))); v.lastChild.style.marginTop = '16px'; return; }
   const mas = con.reduce((a, b) => b.ms > a.ms ? b : a), porApp = {};
   for (const d of dias) for (const [k, x] of Object.entries(d.apps)) porApp[k] = (porApp[k] || 0) + x;
@@ -358,11 +411,11 @@ async function verEstadisticas(v) {
   pintar(8);
   v.replaceChildren(cabeza,
     el('dl.cifras', {}, [['promedio', dur(total / con.length)], ['total', dur(total)], ['mas_dia', fecha(mas.dia, rango > 31 ? {day: 'numeric', month: 'short'} : {weekday: 'short', day: 'numeric'})]].map(([k, x]) => el('div', {}, el('dt', {}, t(k)), el('dd', {}, x)))),
-    el('section', {}, el('h2', {}, t(rango > 90 ? 'por_mes' : rango > 31 ? 'por_semana' : 'por_dia')),
-      barras(agrupar(rango > 31 ? con : dias, rango).map(b => ({...b, abrir: b.dia === undefined ? null : () => { diaVisto = b.dia; ir('historial'); }})), estado.limiteTv > 0 ? estado.limiteTv * MIN : 0),
+    el('section.tarjeta.ancha', {}, el('h2', {}, t(rango > 90 ? 'por_mes' : rango > 31 ? 'por_semana' : 'por_dia')),
+      barras(agrupar(rango > 31 ? con : dias, rango).map(b => ({...b, abrir: b.dia === undefined ? null : () => { diaVisto = b.dia; ir('historial'); }})), estado.limiteTv > 0 ? estado.limiteTv * MIN : 0, 1100),
       tabla([t('dia'), t('tiempo'), t('bloqueos')], [...con].reverse().map(d => [estado.dia - d.dia > 30 ? fecha(d.dia, {day: 'numeric', month: 'short', year: 'numeric'}) : el('button.enlace', {onclick: () => { diaVisto = d.dia; ir('historial'); }}, fecha(d.dia, {weekday: 'short', day: 'numeric', month: 'short'})), dur(d.ms), d.bloqueos]))),
-    el('section', {}, el('h2', {}, t('por_app')), lista, apps.length > 8 && el('button.enlace', {onclick: ev => { pintar(apps.length); ev.currentTarget.remove(); }}, t('ver_mas'))),
-    el('section', {}, el('h2', {}, t('por_hora')),
+    el('section.tarjeta', {}, el('h2', {}, t('por_app')), lista, apps.length > 8 && el('button.enlace', {onclick: ev => { pintar(apps.length); ev.currentTarget.remove(); }}, t('ver_mas'))),
+    el('section.tarjeta', {}, el('h2', {}, t('por_hora')),
       barras(e.horas.map((ms, h) => ({ms, eje: h % 6 === 0 ? hm(h * 60) : '', pista: hm(h * 60) + '–' + hm((h + 1) % 24 * 60) + ': ' + dur(ms)})), 0),
       tabla([t('hora'), t('tiempo')], e.horas.map((ms, h) => [hm(h * 60), dur(ms)]).filter((_, h) => e.horas[h] >= MIN / 2))));
 }
@@ -397,17 +450,29 @@ function descargar(datos, nombre) {
   setTimeout(() => URL.revokeObjectURL(url), 60000);
 }
 
-async function descargarInforme(boton) {
-  boton.disabled = true;
-  avisar(t('informe_va'));
-  try {
-    const r = await crearInforme(rango);
-    if (r) descargar(r.pdf, r.nombre);
-    avisar(t(r ? 'informe_listo' : 'informe_sin'));
-  } catch (e) {
-    if (!(e instanceof Falla)) throw e;
-    if (e.clave !== 'sesion') avisar(mensaje(e));
-  } finally { boton.disabled = false; }
+// ---- Informe ----
+
+let informeListo = null;
+
+async function verInforme(v) {
+  const elegido = rango, caja = el('div', {'aria-live': 'polite'}), botones = el('div.fila', {});
+  const cambiar = n => el('button', {'aria-pressed': String(rango === n), onclick: () => { rango = n; verInforme(v).catch(fallo); }}, t(PERIODOS[n]));
+  v.replaceChildren(
+    el('section.tarjeta', {}, el('p', {}, t('inf_d')), el('div.elige', {role: 'group', 'aria-label': t('informe')}, [7, 31, 90, 365].map(cambiar)), caja, botones),
+    el('section.tarjeta', {}, el('h2', {}, t('inf_incluye')), el('ul.puntos', {}, [1, 2, 3, 4, 5, 6].map(i => el('li', {}, t('inf_l' + i))))));
+  caja.append(el('p.espera', {}, t('inf_armando')));
+  const x = await crearInforme(rango);
+  // Mientras se armaba pudieron cambiar de periodo o de sección.
+  if (pestana !== 'informe' || elegido !== rango || !caja.isConnected) return;
+  if (informeListo) URL.revokeObjectURL(informeListo);
+  informeListo = null;
+  if (!x) { caja.replaceChildren(el('p.nota', {}, t('informe_sin'))); return; }
+  informeListo = URL.createObjectURL(x.pdf);
+  caja.replaceChildren(
+    el('p.chico', {}, t('inf_hojas', x.hojas, x.periodo)),
+    el('dl.hechos', {}, hechos(x.d).map(([n, s]) => el('div', {}, el('dt', {}, n), el('dd', {}, s)))),
+    el('h2', {}, t('i_hablar')), el('ul.puntos', {}, preguntas(x.d).map(p => el('li', {}, p))));
+  botones.append(el('a.boton.fuerte', {href: informeListo, download: x.nombre, onclick: () => avisar(t('informe_listo'))}, t('inf_bajar')), el('a.boton', {href: informeListo, target: '_blank', rel: 'noopener'}, t('inf_ver')));
 }
 
 // ---- Copia del historial ----
@@ -418,8 +483,9 @@ function copia() {
     archivo.value = '';
     if (f) importar(f);
   }});
-  return el('section', {}, el('h2', {}, t('copia')), el('p.chico', {}, t('copia_d')),
-    el('div.fila', {}, el('a.boton', {href: '/api/exportar', download: ''}, t('exportar')), el('button.boton', {onclick: () => archivo.click()}, t('importar')), archivo));
+  return el('section.tarjeta.copia', {}, el('h2', {}, t('copia')), el('p.chico', {}, t('copia_d')),
+    el('div.fila', {}, el('a.boton', {href: '/api/exportar', download: ''}, t('exportar')), el('button.boton', {onclick: () => archivo.click()}, t('importar')), archivo),
+    el('button.enlace.rojo', {onclick: () => confirmar(t('borrar'), t('borrar_d'), async () => { const si = await ordenar({que: 'borrarHistorial'}, t('borrado')); if (si) ir('historial'); return si; })}, t('borrar')));
 }
 
 async function importar(f) {
@@ -440,8 +506,8 @@ async function importar(f) {
 const tabla = (cab, filas) => el('details', {}, el('summary', {}, t('tabla')), el('div.rueda', {}, el('table', {}, el('thead', {}, el('tr', {}, cab.map(x => el('th', {scope: 'col'}, x)))), el('tbody', {}, filas.map(f => el('tr', {}, f.map(x => el('td.num', {}, x instanceof Node ? x : String(x)))))))));
 
 /** Barras verticales de una sola serie. Al pasar, tocar o llegar con el teclado, dice el valor. */
-function barras(datos, limite) {
-  const W = Math.max(300, Math.min(640, document.getElementById('vista').clientWidth)), H = 200, X = 44, Y = 10, alto = H - Y - 26, max = Math.max(limite, MIN, ...datos.map(d => d.ms));
+function barras(datos, limite, ancho) {
+  const W = Math.max(300, Math.min(ancho || 640, document.getElementById('vista').clientWidth - 36)), H = 200, X = 44, Y = 10, alto = H - Y - 26, max = Math.max(limite, MIN, ...datos.map(d => d.ms));
   const paso = [10, 15, 30, 60, 120, 180, 240, 360, 480, 720].find(p => max / (p * MIN) <= 4) || 1440, tope = Math.ceil(max / (paso * MIN)) * paso * MIN;
   const y = ms => Y + alto - ms / tope * alto, an = (W - X) / datos.length, g = Math.min(28, an - 2), caja = el('div.grafico'), pista = el('div.pista', {hidden: true});
   const s = dibujo('svg', {viewBox: `0 0 ${W} ${H}`, role: 'group'});
@@ -478,7 +544,7 @@ async function verHistorial(v) {
     if (estado.vivo === 'no' && !await ordenar({que: 'vivo', activo: true}, t('v_cargando'), b)) return;
     if (await ordenar({que: 'ajustes', capturas: true}, t('capturas_si'), b)) { await refrescar(); abrir(d); }
   }}, t('activar_capturas')));
-  if (!r.tramos.length) { v.replaceChildren(cab, el('p', {}, t('vacio')), nota || '', copia()); return; }
+  if (!r.tramos.length) { v.replaceChildren(el('div.linea', {}, cab, el('p', {}, t('vacio')), nota || ''), copia()); return; }
 
   // El día empieza a las 4:00 (o la hora elegida en el TV), no a medianoche.
   const ini = d * DIA + estado.inicioDia * MIN - estado.zona;
@@ -490,8 +556,7 @@ async function verHistorial(v) {
     tira.append(i);
   }
   const horas = el('div.horas', {'aria-hidden': 'true'}, [0, 6, 12, 18, 24].map(h => el('span', {}, hm(mod(estado.inicioDia + h * 60, 1440)))));
-  v.replaceChildren(cab, el('p', {}, t('total_dia', dur(total))), tira, horas, nota || '', el('ol.ratos', {}, juntar(r.tramos).reverse().map(x => rato(x, r.nombres))), copia());
-  v.children[1].style.marginBottom = '8px';
+  v.replaceChildren(el('div.linea', {}, cab, el('p.total-dia', {}, t('total_dia', dur(total))), tira, horas, nota || '', el('ol.ratos', {}, juntar(r.tramos).reverse().map(x => rato(x, r.nombres)))), copia());
 }
 
 /** Junta los trozos seguidos de una misma app sin título, para que la lista no se llene de cortes. */
@@ -517,99 +582,6 @@ function ampliar(f, titulo) {
   const d = el('dialog', {'aria-label': titulo, onclose: () => d.remove(), onclick: ev => { if (ev.target === d) d.close(); }}, foto('/api/captura?id=' + f), el('div.fila', {}, el('span.crece', {}, el('b', {}, titulo), el('br'), el('small', {}, t('captura', hora(f * 1000)))), el('button.boton', {onclick: () => d.close()}, t('cerrar'))));
   document.body.append(d);
   d.showModal();
-}
-
-// ---- Reglas ----
-
-const LIMITES = [-1, 0, 15, 30, 45, 60, 75, 90, 105, 120, 150, 180, 210, 240, 300, 360, 480];
-
-/** Un tiempo para cada día de la semana. */
-function semana(valores, nombre) {
-  const largos = t('dias_largos').split(' '), corto = m => m < 0 ? t('sin') : m === 0 ? '0' : Math.floor(m / 60) + ':' + String(m % 60).padStart(2, '0');
-  const s = t('dias').split(' ').map((l, i) => {
-    const op = LIMITES.includes(valores[i]) ? LIMITES : [...LIMITES, valores[i]].sort((a, b) => a - b);
-    return el('label', {}, l, el('select', {'aria-label': nombre + ', ' + largos[i]}, op.map(m => el('option', {value: m, selected: m === valores[i]}, corto(m)))));
-  });
-  const caja = el('div', {}, el('div.semana', {}, s), el('button.enlace', {type: 'button', onclick: () => { for (const x of s) x.lastChild.value = s[0].lastChild.value; }}, t('copiar')));
-  return {caja, valor: () => s.map(x => +x.lastChild.value)};
-}
-
-function llave(texto, nota, valor, cambiar) {
-  const b = el('button.llave', {role: 'switch', 'aria-checked': String(valor), 'aria-label': texto, onclick: async () => {
-    const n = b.getAttribute('aria-checked') !== 'true';
-    if (await cambiar(n)) b.setAttribute('aria-checked', String(n));
-  }});
-  return el('div.campo', {}, el('span', {}, texto, nota && el('br'), nota && el('small', {}, nota)), b);
-}
-
-async function verReglas(v) {
-  const a = await pedir('ajustes');
-  if (pestana !== 'reglas') return;
-  const guardar = (f, b) => ordenar({que: 'ajustes', ...f}, t('guardado'), b);
-  const boton = f => el('button.boton', {onclick: ev => guardar(f(), ev.currentTarget)}, t('guardar'));
-  const minutos = (l, x) => el('select', {}, (l.includes(x) ? l : [...l, x].sort((p, q) => p - q)).map(m => el('option', {value: m, selected: m === x}, dur(m * MIN))));
-  const tv = semana(a.tv, t('r_tv')), ses = minutos([5, 10, 15, 20, 30, 45, 60, 90, 120, 180], a.sesion), des = minutos([15, 30, 60, 90, 120, 180, 240, 360, 480], a.descanso);
-
-  const noches = ['n_semana', 'n_viernes', 'n_sabado', 'n_domingo'].map((k, i) => {
-    const de = el('input', {type: 'time', 'aria-label': t(k) + ', ' + t('de'), valor: hm(a.duerme[i] < 0 ? 1260 : a.duerme[i])}), hasta = el('input', {type: 'time', 'aria-label': t(k) + ', ' + t('a'), valor: hm(a.despierta[i])});
-    const horas = el('div.noche', {hidden: a.duerme[i] < 0}, el('label', {}, el('small', {}, t('de')), de), el('label', {}, el('small', {}, t('a')), hasta));
-    const min = x => x.value ? +x.value.slice(0, 2) * 60 + +x.value.slice(3, 5) : 0;
-    let si = a.duerme[i] >= 0;
-    return {caja: el('div', {}, llave(t(k), '', si, async n => { si = n; horas.hidden = !n; return true; }), horas), duerme: () => si ? min(de) : -1, despierta: () => min(hasta)};
-  });
-
-  const lista = el('ul.lista'), busca = el('input', {type: 'search', placeholder: t('busca'), 'aria-label': t('busca'), oninput: () => pintar()});
-  busca.style.width = '100%';
-  const dice = x => x.comoYoutube && !x.limite ? t('como_youtube') : !x.limite ? t('sin_limite') : x.limite.every(m => m === x.limite[0]) ? (x.limite[0] === 0 ? t('bloqueada') : dur(x.limite[0] * MIN)) : t('varia');
-  function pintar() {
-    const q = busca.value.trim().toLowerCase();
-    lista.replaceChildren(...a.apps.filter(x => x.nombre.toLowerCase().includes(q)).sort((x, y) => !x.limite - !y.limite || x.nombre.localeCompare(y.nombre)).map(x => {
-      const dentro = el('div.dentro', {hidden: true}), n = el('span', {}, dice(x));
-      const b = el('button.abre', {'aria-expanded': 'false', onclick: () => {
-        dentro.hidden = !dentro.hidden;
-        b.setAttribute('aria-expanded', String(!dentro.hidden));
-        if (dentro.hidden || dentro.firstChild) return;
-        const s = semana(x.limite || [-1, -1, -1, -1, -1, -1, -1], x.nombre);
-        dentro.append(s.caja, el('div', {}, el('button.boton', {onclick: async ev => {
-          const l = s.valor();
-          if (await guardar({app: x.app, limite: l}, ev.currentTarget)) { x.limite = l.some(m => m >= 0) ? l : null; n.textContent = dice(x); }
-        }}, t('guardar'))));
-      }}, deApp(x.app), el('b', {}, x.nombre), n);
-      return el('li', {}, b, dentro);
-    }));
-  }
-  pintar();
-
-  const nombre = el('input', {type: 'text', maxlength: 30, required: true, autocomplete: 'off', valor: a.nombre}), dura = minutos([15, 30, 60, 90, 120, 180, 240, 300, 360, 480, 720], a.suspension);
-  const guardarNombre = async b => {
-    if (!nombre.value.trim() || !await guardar({nombre: nombre.value}, b)) return;
-    await conocer();
-    document.querySelector('.cabeza span').textContent = aparato.nombre;
-    ir('reglas');
-  };
-
-  const usuario = el('input', {type: 'text', maxlength: 30, autocomplete: 'off', autocapitalize: 'none', spellcheck: 'false', valor: aparato.usuario});
-  const guardarUsuario = async b => {
-    if (!usuario.value.trim() || !await guardar({usuario: usuario.value}, b)) return;
-    await conocer();
-    usuario.value = aparato.usuario;
-  };
-
-  v.replaceChildren(
-    el('section', {}, el('h2', {}, t('r_nombre')), el('p.chico', {}, t('r_nombre_d')), el('label.campo', {}, el('span', {}, t('nombre')), nombre),
-      el('p', {}, t('fija'), ' ', el('b.direccion', {}, direccion())), el('div.fila', {}, el('button.boton', {onclick: ev => guardarNombre(ev.currentTarget)}, t('guardar')), !porNombre() && el('button.boton', {onclick: pasar}, t('abrir_fija')))),
-    el('section', {}, el('h2', {}, t('r_suspender')), el('p.chico', {}, t('suspender_d')), el('label.campo', {}, el('span', {}, t('dura')), dura), boton(() => ({suspension: +dura.value}))),
-    el('section', {}, el('h2', {}, t('r_tv')), el('p.chico', {}, t('r_tv_d')), tv.caja, boton(() => ({tv: tv.valor()}))),
-    el('section', {}, el('h2', {}, t('r_youtube')), llave(t('activo'), t('r_youtube_d'), a.ciclo, n => guardar({ciclo: n})), el('label.campo', {}, el('span', {}, t('sesion')), ses), el('label.campo', {}, el('span', {}, t('descanso')), des), boton(() => ({sesion: +ses.value, descanso: +des.value}))),
-    el('section', {}, el('h2', {}, t('r_dormir')), el('p.chico', {}, t('dormir_d')), noches.map(x => x.caja), boton(() => ({duerme: noches.map(x => x.duerme()), despierta: noches.map(x => x.despierta())}))),
-    el('section', {}, el('h2', {}, t('r_apps')), busca, lista),
-    el('section', {}, el('h2', {}, t('r_contenido')),
-      llave(t('v_ver'), t('v_d'), a.vivo, n => ordenar({que: 'vivo', activo: n}, t('guardado'))),
-      llave(t('capturas'), t('capturas_d'), a.capturas, n => guardar({capturas: n})),
-      a.completa ? llave(t('shorts'), '', a.sinShorts, n => guardar({sinShorts: n})) : el('p.chico', {}, t('directa')),
-      el('button.boton.rojo', {onclick: () => confirmar(t('borrar'), t('borrar_d'), () => ordenar({que: 'borrarHistorial'}, t('borrado')))}, t('borrar'))),
-    el('section', {}, el('h2', {}, t('r_sesion')), el('label.campo', {}, el('span', {}, t('usuario')), usuario), el('button.boton', {onclick: ev => guardarUsuario(ev.currentTarget)}, t('guardar_usuario')), el('p.chico', {}, t('cambiar_clave')), el('div.fila', {}, ['salir', 'salir_todas'].map(k => el('button.boton', {onclick: async () => { try { await pedir(k.replace('_', '-'), {}); } catch (e) { avisar(mensaje(e)); return; } entrada(); }}, t(k))))));
-  for (const b of v.querySelectorAll('section > .boton, .dentro + .boton')) b.style.marginTop = '10px';
 }
 
 /** accion devuelve si salió bien; si no, la ventana queda abierta. */

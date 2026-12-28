@@ -398,6 +398,7 @@
         <item>Capacete e joelheiras: vamos patinar!</item>
     </string-array>
     <string-array name="ac_cambios">
+        <item>3.39|Controle web renovado: seis seções e toda a configuração do app.</item>
         <item>3.38|O identificador mudou. Configure esta e desinstale a anterior.</item>
         <item>3.37|Vincular a TV ao painel TV Timer Server.</item>
         <item>3.36|Cópia do histórico e relatório em PDF na web. Desligar a TV pela web.</item>

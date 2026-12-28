@@ -4,17 +4,17 @@
 
 Manage it from a phone or PC without touching the TV or installing anything: the app itself serves the page.
 
-![Web control on a phone: now, locked, history and rules](../../../docs/img/en/web-celular.png)
+![Web control on a phone: TV, locked, history and settings](../../../docs/img/en/web-celular.png)
 
 | | |
 |:---:|:---:|
 | ![Turn it on on the TV and scan the code](../../../docs/img/en/web.png)<br>Turn it on on the TV and scan the code | ![A month of statistics on a PC](../../../docs/img/en/web-pc.png)<br>A month of statistics on a PC |
 
 1. On the TV, open **Web control** and turn it on. It is off by default.
-2. Scan the QR code with your phone, on the same network, and choose your username and create a password of 8 characters or more. The username stays filled in when you sign in; change it in **Rules** or on the TV.
+2. Scan the QR code with your phone, on the same network, and choose your username and create a password of 8 characters or more. The username stays filled in when you sign in; change it in **Settings > This TV and your account** or on the TV.
 3. Name the TV in **Web control > TV name**, for example “TV Bedroom”. From then on you open it at `http://tv-bedroom.local:8787`, even if its IP changes. Bookmark that address: the session lasts 30 days and renews as you use it.
 
-**PDF report.** In **Statistics**, choose the period and press **PDF report**. It has up to 9 slides to look at or discuss as a family: the main points, time per day, apps, hours, days of the week, locks and three questions to talk about. It is built in your browser; no data leaves your network.
+**PDF report.** In **Report**, choose the period. The main points appear right there, and you can open or download the PDF. It has up to 9 slides to look at or discuss as a family: the main points, time per day, apps, hours, days of the week, locks and three questions to talk about. It is built in your browser; no data leaves your network.
 
 ![PDF report: cover, main points and time per day](../../../docs/img/en/informe.png)
 
@@ -26,10 +26,14 @@ Manage it from a phone or PC without touching the TV or installing anything: the
 
 **If the name does not open**, use the IP shown on the TV. It happens on phones with an old Android, or when the phone and the TV are on separate networks. You can also create the name on your router; on MikroTik: `/ip dns static add name=tv-bedroom.lan address=192.168.1.50`, with the TV's IP reserved. The app accepts names ending in `.local`, `.lan` and `.home.arpa`.
 
-- **Now:** the TV screen **live**, what is being watched and how much time is left. Lock, unlock, give 15, 30 or 60 minutes, or set "one more show". **Reset the counter to zero** gives the full day's time back without deleting statistics; it is also on the TV, in **Today**. Also **restart the TV**: it uses the TV's own debugging, so USB debugging must stay on, with the permission accepted in **Grant permissions with one button**.
+- **TV:** the TV screen **live**, what is being watched and how much time is left. Lock, unlock, give 15, 30 or 60 minutes, or set "one more show". **Reset the counter to zero** gives the full day's time back without deleting statistics; it is also on the TV, in **Today**. Also **restart the TV**: it uses the TV's own debugging, so USB debugging must stay on, with the permission accepted in **Grant permissions with one button**.
 - **Statistics:** time per day, per app and per hour, over 7, 31 or 90 days, or 1 year.
 - **History:** each day on a timeline, with what was watched, when, and the locks. Kept on the TV for 31 days, starting when you install 3.25.
-- **Rules:** TV time, YouTube sessions, bedtime, limit per app and Shorts.
+- **Report:** the main points of the period and the PDF to view or download.
+- **Settings:** quick setup, TV time, YouTube, app limits, bedtime, content and channels, screen and language, protection, name and account. Each topic shows its current value.
+- **Help / About TV Timer:** missing permissions, frequent questions, app log, what's new and license.
+
+**Only on the TV.** The PIN, permissions, the link with the panel and the metrics key are changed with the remote. The page travels unencrypted over your home network, so those keys never go through it.
 
 **Live.** Press **View live**: the image changes every second and a half, without sound, and is not saved. The TV tells whoever is watching. In the direct edition, permission is given only once with **Permissions and PIN > Grant permissions with one button**, without Android's recording notice: the image comes through the TV's own debugging, which must stay on. You can also use the Android notice, but it repeats each time the TV turns on. The full edition, with Android 11 or later, does not need it. Some apps, such as movie services, do not allow copying their video and appear black.
 

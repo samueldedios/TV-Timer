@@ -4,17 +4,17 @@
 
 Controle pelo celular ou PC, sem tocar na TV e sem instalar nada: a página é servida pelo próprio app.
 
-![Controle web no celular: agora, bloqueada, histórico e regras](../../../docs/img/pt-BR/web-celular.png)
+![Controle web no celular: TV, bloqueada, histórico e configurações](../../../docs/img/pt-BR/web-celular.png)
 
 | | |
 |:---:|:---:|
 | ![Ativar na TV e escanear o código](../../../docs/img/pt-BR/web.png)<br>Ativar na TV e escanear o código | ![Estatísticas de um mês no PC](../../../docs/img/pt-BR/web-pc.png)<br>Estatísticas de um mês no PC |
 
 1. Na TV, abra **Controle web** e ative. Vem desligado.
-2. Escaneie o código QR com o celular, na mesma rede, e escolha seu usuário e crie uma senha de 8 caracteres ou mais. O usuário fica fixo ao entrar; mude em **Regras** ou na TV.
+2. Escaneie o código QR com o celular, na mesma rede, e escolha seu usuário e crie uma senha de 8 caracteres ou mais. O usuário fica fixo ao entrar; mude em **Configurações > Esta TV e sua conta** ou na TV.
 3. Dê um nome à TV em **Controle web > Nome da TV**, por exemplo “TV Sala”. A partir daí você abre com `http://tv-sala.local:8787`, mesmo que o IP mude. Guarde esse endereço nos favoritos: a sessão dura 30 dias e se renova com o uso.
 
-**Relatório em PDF.** Em **Estatísticas**, escolha o período e pressione **Relatório em PDF**. São até 9 lâminas para ver ou comentar em família: o principal, tempo por dia, apps, horas, dias da semana, bloqueios e três perguntas para conversar. É montado no seu navegador; nenhum dado sai da sua rede.
+**Relatório em PDF.** Em **Relatório**, escolha o período. O principal aparece ali mesmo, e você pode abrir ou baixar o PDF. São até 9 lâminas para ver ou comentar em família: o principal, tempo por dia, apps, horas, dias da semana, bloqueios e três perguntas para conversar. É montado no seu navegador; nenhum dado sai da sua rede.
 
 ![Relatório em PDF: capa, o principal e tempo por dia](../../../docs/img/pt-BR/informe.png)
 
@@ -26,10 +26,14 @@ Controle pelo celular ou PC, sem tocar na TV e sem instalar nada: a página é s
 
 **Se o nome não abrir**, use o IP que a TV mostra. Acontece em celulares com um Android antigo, ou quando o celular e a TV estão em redes separadas. Você também pode criar o nome no roteador; no MikroTik: `/ip dns static add name=tv-sala.lan address=192.168.1.50`, com o IP da TV reservado. O app aceita os finais `.local`, `.lan` e `.home.arpa`.
 
-- **Agora:** a tela da TV **ao vivo**, o que está passando e quanto resta. Bloquear, desbloquear, dar 15, 30 ou 60 minutos, ou «mais um programa». **Zerar o contador** devolve o tempo completo do dia sem apagar estatísticas; também está na TV, em **Hoje**. Também **reiniciar a TV**: usa a depuração da própria TV, então a Depuração USB precisa ficar ativada, com a permissão aceita em **Dar permissões com um botão**.
+- **TV:** a tela da TV **ao vivo**, o que está passando e quanto resta. Bloquear, desbloquear, dar 15, 30 ou 60 minutos, ou «mais um programa». **Zerar o contador** devolve o tempo completo do dia sem apagar estatísticas; também está na TV, em **Hoje**. Também **reiniciar a TV**: usa a depuração da própria TV, então a Depuração USB precisa ficar ativada, com a permissão aceita em **Dar permissões com um botão**.
 - **Estatísticas:** tempo por dia, por app e por hora, de 7, 31 e 90 dias ou 1 ano.
 - **Histórico:** cada dia em uma linha do tempo, com o que se viu, a que horas e os bloqueios. Fica na TV por 31 dias, desde que você instala a 3.25.
-- **Regras:** tempo de TV, sessões do YouTube, hora de dormir, limite por app e Shorts.
+- **Relatório:** o principal do período e o PDF para ver ou baixar.
+- **Configurações:** configuração rápida, tempo de TV, YouTube, limites por app, hora de dormir, conteúdo e canais, tela e idioma, proteção, nome e conta. Cada tema mostra o valor atual.
+- **Ajuda / Sobre o TV Timer:** permissões que faltam, perguntas frequentes, registro do app, novidades e licença.
+
+**Só na TV.** O PIN, as permissões, o vínculo com o painel e a chave de medição são mudados com o controle remoto. A página viaja sem criptografia pela rede de casa, então essas chaves não passam por ela.
 
 **Ao vivo.** Toque em **Ver ao vivo**: a imagem muda a cada segundo e meio, sem som, e não é guardada. A TV avisa quem assiste. Na edição direta, a permissão é dada uma só vez com **Permissões e PIN > Dar permissões com um botão**, sem o aviso de gravação do Android: a imagem sai pela depuração da própria TV, que precisa ficar ativada. Também dá para usar o aviso do Android, mas ele se repete a cada vez que a TV liga. A completa, com Android 11 ou posterior, não precisa disso. Alguns apps, como os de filmes, não deixam copiar o vídeo e aparecem em preto.
 

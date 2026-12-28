@@ -398,6 +398,7 @@
         <item>Helmet and knee pads on, let\'s skate!</item>
     </string-array>
     <string-array name="ac_cambios">
+        <item>3.39|New web control: six sections and all the app settings.</item>
         <item>3.38|The app ID changed. Set this one up and uninstall the previous one.</item>
         <item>3.37|Link the TV to the TV Timer Server panel.</item>
         <item>3.36|History backup and PDF report on the web. Turn off the TV from the web.</item>

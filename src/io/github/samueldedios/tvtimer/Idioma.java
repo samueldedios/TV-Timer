@@ -35,12 +35,17 @@ final class Idioma {
         String k = elegido(c);
         if (k.length() == 0) return c.getResources();
         if (fijo == null || !k.equals(codigoFijo)) {
-            Configuration f = new Configuration(c.getResources().getConfiguration());
-            f.setLocale(new Locale(k));
-            fijo = c.getApplicationContext().createConfigurationContext(f).getResources();
+            fijo = en(c, k);
             codigoFijo = k;
         }
         return fijo;
+    }
+
+    /** Textos en un idioma dado, sin cambiar el elegido: la página web tiene el suyo. */
+    static Resources en(Context c, String codigo) {
+        Configuration f = new Configuration(c.getResources().getConfiguration());
+        f.setLocale(new Locale(codigo));
+        return c.getApplicationContext().createConfigurationContext(f).getResources();
     }
 
     static String t(Context c, int id, Object... v) {

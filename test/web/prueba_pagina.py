@@ -1,0 +1,128 @@
+"""La página del control web en un navegador real, con un TV simulado: cada ajuste llega al TV y nada se sale de la pantalla.
+Antes: ./compilar.sh. Necesita: pip install playwright; playwright install chromium"""
+import pathlib, shutil, subprocess, sys, tempfile
+from playwright.sync_api import sync_playwright
+
+RAIZ, CP = pathlib.Path(__file__).resolve().parents[2], "build/web:/usr/share/java/json-android.jar"
+TEMAS = "rapida tiempo youtube apps dormir contenido pantalla seguridad tv conexiones".split()
+SECCIONES = ["tv", "estadisticas", "informe", "historial", "configuracion", "ayuda"]
+mal, n = [], 0
+
+
+def ok(x, s):
+    global n
+    n += 1
+    if not x: mal.append(s); print("FALLA", s)
+
+
+def abrir():
+    d = tempfile.mkdtemp()
+    p = subprocess.Popen(["java", "-Djava.awt.headless=true", "-cp", CP, "io.github.samueldedios.tvtimer.Demo", d + "/h", "0", "lleno", "fijo"],
+                         stdin=subprocess.PIPE, stdout=subprocess.PIPE, stderr=subprocess.DEVNULL, text=True, cwd=RAIZ)
+    puerto, codigo = p.stdout.readline().split()
+    return p, d, f"http://127.0.0.1:{puerto}/", codigo
+
+
+def manda(x):
+    demo.stdin.write(x + "\n"); demo.stdin.flush(); demo.stdout.readline()
+
+
+def entrar(w, url, codigo):
+    c = w.new_context(locale="es-PE", viewport={"width": 390, "height": 844}); g = c.new_page()
+    g.goto(url + "#" + codigo); g.wait_for_selector("form")
+    for i in g.locator("input[type=password]").all(): i.fill("clave-de-ejemplo")
+    g.locator("button[type=submit]").click(); g.wait_for_selector(".tele")
+    return c.storage_state()
+
+
+def pagina(w, estado, idioma, ancho, alto, tema="light"):
+    g = w.new_context(locale=idioma, viewport={"width": ancho, "height": alto}, color_scheme=tema, storage_state=estado, accept_downloads=True).new_page()
+    g.on("pageerror", lambda e: ok(False, f"error de la pagina: {e}"))
+    g.on("console", lambda m: m.type == "error" and ok(False, f"consola: {m.text}"))
+    return g
+
+
+def ver(g, url, ruta, espera=350):
+    g.goto(url + "#" + ruta); g.reload(); g.wait_for_selector("main > *", state="attached"); g.wait_for_timeout(espera)
+
+
+demo, dir_, url, codigo = abrir()
+with sync_playwright() as p:
+    w = p.chromium.launch()
+    st = entrar(w, url, codigo)
+    # Nada se sale ni se corta, en cada idioma y tamaño
+    MIDE = """() => { const r = []; if (document.documentElement.scrollWidth > innerWidth) r.push('se sale a lo ancho');
+      for (const e of document.querySelectorAll('button, h1, h2, h3, .campo > span, a.boton')) if (e.offsetParent && e.scrollWidth > e.clientWidth + 1 && getComputedStyle(e).display !== 'inline') r.push(e.textContent);
+      return r; }"""
+    for idioma in ("es-PE", "en-US", "pt-BR"):
+        for ancho, alto in ((360, 740), (768, 1024), (900, 700), (1280, 720), (1816, 900)):
+            g = pagina(w, st, idioma, ancho, alto)
+            for r in SECCIONES + ["configuracion/" + t for t in TEMAS]:
+                ver(g, url, r, 700 if r == "informe" else 250)
+                x = g.evaluate(MIDE); ok(not x, f"{idioma} {ancho} {r}: {x}")
+            g.context.close()
+    # Navegación
+    g = pagina(w, st, "es-PE", 390, 844); ver(g, url, "tv")
+    ok([b.inner_text().strip() for b in g.locator("nav button").all()] == ["TV", "Estadísticas", "Informe", "Historial", "Configuración", "Ayuda"], "los seis botones")
+    g.locator("nav button[data-k=configuracion]").click(); g.wait_for_selector(".temas"); ok(not g.locator(".detalle").is_visible(), "celular: primero la lista")
+    g.locator(".temas button").nth(4).click(); g.wait_for_selector(".noche"); ok(not g.locator(".temas").is_visible(), "celular: al entrar, solo el tema")
+    g.go_back(); g.wait_for_selector(".temas:visible"); ok(g.url.endswith("#configuracion"), "atras vuelve a la lista")
+    for viejo, nuevo in (("ahora", "tv"), ("reglas", "configuracion"), ("nada", "tv")):
+        ver(g, url, viejo); ok(g.evaluate("location.hash") == "#" + nuevo, f"enlace viejo {viejo}")
+    # Cada ajuste llega al TV
+    leer = lambda: g.evaluate("pedir('ajustes')")
+    for t in TEMAS:
+        ver(g, url, "configuracion/" + t)
+        for i in range(g.locator(".detalle > section > .campo .llave").count()):
+            b = g.locator(".detalle > section > .campo .llave").nth(i); a = leer(); antes = b.get_attribute("aria-checked")
+            nombre = b.get_attribute("aria-label"); b.click(); g.wait_for_timeout(300)
+            ok(b.get_attribute("aria-checked") != antes and leer() != a, f"{t}: interruptor {nombre}"); b.click(); g.wait_for_timeout(300)
+            ok(leer() == a, f"{t}: interruptor {nombre}, de vuelta")
+        for i in range(g.locator(".detalle label.campo select").count()):
+            s = g.locator(".detalle label.campo select").nth(i); a, v = leer(), s.input_value()
+            otra = next(x for x in s.locator("option").evaluate_all("l => l.map(x => x.value)") if x != v)
+            s.select_option(otra); g.wait_for_timeout(500); s = g.locator(".detalle label.campo select").nth(i)
+            ok(leer() != a and s.input_value() == otra, f"{t}: lista {i}"); s.select_option(v); g.wait_for_timeout(500)
+            ok(leer() == a, f"{t}: lista {i}, de vuelta")
+    ver(g, url, "configuracion/rapida"); g.locator(".perfiles button").first.click(); g.locator("dialog button.fuerte, dialog button").last.click(); g.wait_for_timeout(600)
+    ok(leer()["perfil"] == 0 and g.locator(".usa .en-uso").count() == 1, "configuracion rapida")
+    ver(g, url, "configuracion/tiempo"); g.locator(".semana select").first.select_option("90"); g.locator(".detalle .enlace", has_text="Copiar").or_(g.locator(".semana + .enlace")).first.click(); g.locator(".guardar").click(); g.wait_for_timeout(400)
+    ok(leer()["tv"] == [90] * 7, "tiempo: un valor para toda la semana")
+    ver(g, url, "configuracion/dormir"); g.locator("input[type=time]").first.fill("19:45"); g.locator(".llave").nth(3).click(); g.locator(".guardar").click(); g.wait_for_timeout(400)
+    ok(leer()["duerme"][0] == 1185 and leer()["duerme"][3] == -1, "dormir: hora y noche apagada")
+    ver(g, url, "configuracion/apps"); g.locator(".lista .abre").last.click(); g.locator(".dentro select:visible").first.select_option("45"); g.locator(".dentro .boton:visible").click(); g.wait_for_timeout(400)
+    ok(sum(1 for x in leer()["apps"] if x["limite"] and x["limite"][0] == 45) == 1, "apps: limite de una")
+    ver(g, url, "configuracion/pantalla"); g.locator("input[type=time]").first.fill("06:30"); g.locator("input[type=time]").first.dispatch_event("change"); g.wait_for_timeout(400)
+    ok(leer()["opciones"]["claroDesde"] == 390, "pantalla: hora del tema claro")
+    ver(g, url, "configuracion/seguridad"); g.locator("input[type=radio]").nth(2).click(); g.wait_for_timeout(600)
+    ok(leer()["opciones"]["acceso"] == 2 and g.locator(".detalle label.campo select").count() == 3, "proteccion: por operacion aparece la dificultad")
+    ver(g, url, "configuracion/contenido"); g.evaluate("pedir('orden', {que: 'opcion', cual: 'modoCanales', valor: 1})"); ver(g, url, "configuracion/contenido")
+    g.locator(".canales input").first.click(); g.wait_for_timeout(300); ok(leer()["canales"][0]["marcado"] == g.locator(".canales input").first.is_checked(), "canales: marcar")
+    ver(g, url, "configuracion/tv"); g.locator("input[type=text]").first.fill("TV Cocina"); g.locator(".detalle .boton").first.click(); g.wait_for_timeout(700)
+    ok(g.locator(".cabeza .tv-nombre").inner_text() == "TV Cocina", "nombre: cambia arriba")
+    # Informe, registro e historial
+    ver(g, url, "informe", 1500)
+    with g.expect_download() as d: g.locator(".informe a.fuerte").click()
+    ok(pathlib.Path(d.value.path()).read_bytes()[:5] == b"%PDF-", "informe: descarga el PDF")
+    ver(g, url, "ayuda"); g.locator("section .boton", has_text="registro").first.click(); g.wait_for_selector(".registro:visible"); total = len(g.locator(".registro").inner_text())
+    g.locator(".marca-solo input").check(); ok(0 < len(g.locator(".registro").inner_text()) < total, "registro: solo problemas")
+    with g.expect_download() as d: g.locator(".registro + .fila .boton").nth(1).click()
+    ok(d.value.suggested_filename.endswith(".txt"), "registro: se descarga")
+    # Acciones y estado en todas las secciones
+    # Con la cuenta del bloqueo arriba, el título más largo sigue en una línea
+    manda("ciclo")
+    for idioma in ("es-PE", "en-US", "pt-BR"):
+        for ancho in (360, 390):
+            h = pagina(w, st, idioma, ancho, 740); ver(h, url, "configuracion")
+            ok(h.evaluate("(() => { const e = document.getElementById('titulo'); return e.offsetHeight < 1.5 * parseFloat(getComputedStyle(e).fontSize) && e.scrollWidth <= e.clientWidth && document.documentElement.scrollWidth <= innerWidth; })()"), f"{idioma} {ancho}: el titulo cabe en una linea con el TV bloqueado")
+            h.context.close()
+    manda("libre")
+    ver(g, url, "tv"); g.locator(".mando > .fuerte").click(); g.wait_for_timeout(500); ok(g.locator(".pildora.mal").count() == 1 and g.locator(".tres .boton").count() == 3, "bloquear")
+    g.locator("nav button[data-k=ayuda]").click(); g.wait_for_timeout(400); ok(g.locator(".pildora.mal").is_visible(), "el estado se ve en las demas secciones")
+    g.locator(".pildora").click(); g.wait_for_selector(".tres"); g.locator(".tres .boton").first.click(); g.wait_for_timeout(500); ok(g.locator(".pildora.mal").count() == 0, "dar 15 minutos")
+    g.locator(".accion").first.click(); g.locator("dialog button").last.click(); g.wait_for_timeout(500); ok(g.locator(".pildora.luz").count() == 1, "suspender")
+    demo.kill(); g.wait_for_timeout(300)
+    w.close()
+shutil.rmtree(dir_, ignore_errors=True)
+print(n, "comprobaciones de la pagina,", len(mal), "fallas")
+sys.exit(bool(mal))
