@@ -2,6 +2,15 @@
 
 Todas son del 27 de diciembre de 2026 y son versiones de prueba. La **directa** se instala desde el TV; la **completa**, con `adb`.
 
+## 3.3
+
+- Límites por app en cuadrícula, con el ícono de cada app, el tiempo que queda y una barra de avance. Primero las que tienen límite y las usadas hoy.
+- Íconos también en Hoy, en el PIN y al editar un límite.
+- Permiso de inicio automático sin PC, desde el propio TV, con la depuración activada por un adulto.
+- Diagnóstico en **Permisos y PIN > Iniciar al encender el TV**.
+
+APK: [completa](apk/TV-Timer-3.3.apk), [directa](apk/TV-Timer-3.3-directa.apk)
+
 ## 3.2
 
 - Entrada animada de 3 segundos al encender: el gato y la osita llegan patinando y cierran el candado. Se salta con cualquier botón y se puede desactivar.
@@ -11,7 +20,7 @@ Todas son del 27 de diciembre de 2026 y son versiones de prueba. La **directa** 
 - Si el equipo no trae la pantalla de un permiso, abre la más cercana. `configurar-inicio` también da los permisos.
 - Baja el ritmo de las animaciones en equipos lentos.
 
-APK: [completa](apk/TV-Timer-3.2.apk), [directa](apk/TV-Timer-3.2-directa.apk)
+APK: [completa](apk/anteriores/TV-Timer-3.2.apk), [directa](apk/anteriores/TV-Timer-3.2-directa.apk)
 
 ## 3.1
 

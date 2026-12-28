@@ -10,7 +10,7 @@ import android.os.Bundle;
 public class Iniciar extends Activity {
     @Override protected void onCreate(Bundle b) {
         super.onCreate(b);
-        if (getIntent().getData() != null) Control.otraVia(this);
+        if (getIntent().getData() != null) { Control.de(this).hito("red"); Control.otraVia(this); }
     }
 
     @Override protected void onResume() {

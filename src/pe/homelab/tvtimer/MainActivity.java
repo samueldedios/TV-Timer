@@ -67,6 +67,7 @@ public class MainActivity extends Activity {
         super.onCreate(b);
         control = Control.de(this);
         r = control.reglas;
+        control.hito("mano");
         Vigia.iniciar(this);
     }
 
@@ -160,10 +161,15 @@ public class MainActivity extends Activity {
         LinearLayout f = new LinearLayout(this);
         f.setGravity(Gravity.CENTER);
         for (String s : l.subList(0, Math.min(3, l.size()))) {
-            LinearLayout c = new LinearLayout(this);
+            LinearLayout tarjeta = new LinearLayout(this), c = new LinearLayout(this);
+            tarjeta.setGravity(Gravity.CENTER_VERTICAL);
+            tarjeta.setBackground(Ui.caja(this, Ui.TARJETA, 12));
+            tarjeta.setPadding(dp(12), dp(8), dp(10), dp(8));
+            LinearLayout.LayoutParams ic = new LinearLayout.LayoutParams(dp(32), dp(32));
+            ic.rightMargin = dp(10);
+            tarjeta.addView(Ui.Iconos.crear(this, s), ic);
             c.setOrientation(LinearLayout.VERTICAL);
-            c.setBackground(Ui.caja(this, Ui.TARJETA, 12));
-            c.setPadding(dp(14), dp(8), dp(14), dp(8));
+            tarjeta.addView(c, new LinearLayout.LayoutParams(0, -2, 1));
             TextView n = Ui.texto(this, control.nombre(s), 15, Ui.TEXTO, true);
             n.setSingleLine(true);
             n.setEllipsize(android.text.TextUtils.TruncateAt.END);
@@ -174,7 +180,7 @@ public class MainActivity extends Activity {
             c.addView(d);
             LinearLayout.LayoutParams q = new LinearLayout.LayoutParams(dp(168), -2);
             q.setMargins(dp(5), 0, dp(5), 0);
-            f.addView(c, q);
+            f.addView(tarjeta, q);
         }
         v.addView(f);
     }
@@ -435,7 +441,7 @@ public class MainActivity extends Activity {
         }
         for (final String p : orden.values()) {
             final String nombre = control.nombre(p);
-            uso(fila(v, nombre, new Al() { void pulsar() { semana(nombre, p, 0, aqui); } }), Reglas.de(r.usado, p), r.limiteApp(t, p), Reglas.de(r.bono, p), r.pausas.get(p));
+            uso(fila(v, nombre, new Al() { void pulsar() { semana(nombre, p, 0, aqui); } }).icono(p), Reglas.de(r.usado, p), r.limiteApp(t, p), Reglas.de(r.bono, p), r.pausas.get(p));
         }
         if (orden.isEmpty()) nota(v, t(R.string.sin_uso), Ui.SUAVE);
     }
@@ -448,18 +454,56 @@ public class MainActivity extends Activity {
         if (lim >= 0) f.barra(tope <= 0 ? 1 : usado / (float) tope);
     }
 
+    private String ultimaApp;
+
+    /** Cuadrícula con los íconos: primero las que tienen límite, luego las usadas hoy y después el resto. */
     private void apps() {
+        List<String> todas = new ArrayList<String>(instaladas().values()), con = new ArrayList<String>(), hoy = new ArrayList<String>(), resto = new ArrayList<String>();
+        for (String p : new java.util.LinkedHashSet<String>(todas))
+            (r.limites.containsKey(p) ? con : Reglas.de(r.usado, p) >= Motor.MIN ? hoy : resto).add(p);
+        java.util.Collections.sort(hoy, new java.util.Comparator<String>() {
+            @Override public int compare(String a, String b) { long x = Reglas.de(r.usado, a), y = Reglas.de(r.usado, b); return x < y ? 1 : x > y ? -1 : 0; }
+        });
         LinearLayout v = base("apps", t(R.string.limites_app), t(R.string.d_apps), alMenu);
-        long ahora = control.ahora();
-        List<String> todas = new ArrayList<String>(instaladas().values()), orden = new ArrayList<String>();
-        for (String p : todas) if (r.limites.containsKey(p)) orden.add(p);
-        for (String p : todas) if (!r.limites.containsKey(p)) orden.add(p);
-        for (final String p : orden) {
+        medidor(t(R.string.s_con), "" + con.size(), -1);
+        medidor(t(R.string.usado_hoy), dur(r.usadoTv), -1);
+        grupo(v, t(R.string.s_con), con);
+        grupo(v, t(R.string.mas_usadas), hoy);
+        grupo(v, t(R.string.s_todas), resto);
+    }
+
+    private void grupo(LinearLayout v, String titulo, List<String> ps) {
+        if (ps.isEmpty()) return;
+        seccion(v, titulo);
+        long t = control.ahora();
+        LinearLayout linea = null;
+        for (final String p : ps) {
+            if (linea == null || linea.getChildCount() == 4) {
+                linea = new LinearLayout(this);
+                linea.setClipChildren(false);
+                v.addView(linea);
+            }
             final String nombre = control.nombre(p);
-            Ui.Fila f = fila(v, nombre, new Al() { void pulsar() {
+            int lim = r.limiteApp(t, p);
+            long u = Reglas.de(r.usado, p), tope = lim * Motor.MIN + Reglas.de(r.bono, p);
+            boolean usada = u >= Motor.MIN;
+            String s = lim < 0 ? (usada ? dur(u) : t(R.string.sin_limite)) : tope <= 0 ? t(R.string.bloqueada) : usada ? t(R.string.r_quedan, dur(Math.max(0, tope - u))) : limite(lim);
+            Ui.App a = new Ui.App(this, p, nombre, s, lim < 0 ? -1 : tope <= 0 ? 1 : u / (float) tope, lim >= 0 && tope <= u);
+            a.setOnClickListener(new Al() { void pulsar() {
+                ultimaApp = p;
                 semana(nombre, p, 0, new Runnable() { @Override public void run() { apps(); } });
-            }}).valor(limite(r.limiteApp(ahora, p)));
-            if (r.limites.containsKey(p)) f.sub(t(R.string.sin_datos_app));
+            }});
+            // Al ponerle límite, la app cambia de grupo: el foco la sigue.
+            if (p.equals(ultimaApp)) foco.put("apps", cuenta);
+            recordar(a);
+            LinearLayout.LayoutParams q = new LinearLayout.LayoutParams(0, dp(138), 1);
+            q.setMargins(dp(5), dp(5), dp(5), dp(5));
+            linea.addView(a, q);
+        }
+        while (linea.getChildCount() < 4) {
+            LinearLayout.LayoutParams q = new LinearLayout.LayoutParams(0, 1, 1);
+            q.setMargins(dp(5), 0, dp(5), 0);
+            linea.addView(new View(this), q);
         }
     }
 
@@ -487,6 +531,12 @@ public class MainActivity extends Activity {
         }
         final int f = forma;
         LinearLayout v = base("semana", nombre, t(p == null ? R.string.nota_tv : R.string.nota_app) + "\n\n" + t(R.string.d_ajuste), atras);
+        if (p != null) {
+            LinearLayout.LayoutParams q = new LinearLayout.LayoutParams(dp(64), dp(64));
+            q.topMargin = dp(14);
+            lado.addView(Ui.Iconos.crear(this, p), 1, q);
+            medidor(t(R.string.usada_hoy), dur(Reglas.de(r.usado, p)), -1);
+        }
         if (f == 1) dia(v, t(R.string.cada_dia), p, s, 0, 6);
         else if (f == 2) { dia(v, t(R.string.lun_vie), p, s, 0, 4); dia(v, t(R.string.sab_dom), p, s, 5, 6); }
         else for (int i = 0; i < 7; i++) dia(v, Idioma.de(this).getStringArray(R.array.dias)[i], p, s, i, i);
@@ -637,11 +687,43 @@ public class MainActivity extends Activity {
         final android.content.Intent tcl = Permisos.guardiaTcl(this);
         LinearLayout v = base("inicio", t(R.string.p_inicio), t(R.string.inicio_1), new Runnable() { @Override public void run() { permisos(); } });
         nota(v, t(tcl != null ? R.string.inicio_tcl : R.string.inicio_otro), Ui.TEXTO);
-        nota(v, t(R.string.inicio_prueba) + "\n\n" + t(R.string.inicio_alt), Ui.SUAVE);
         if (tcl != null) fila(v, t(R.string.inicio_abrir), new Al() { void pulsar() { abrir(tcl); } });
-        fila(v, t(R.string.inicio_ajustes), new Al() { void pulsar() {
-            abrir(new Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS).setData(android.net.Uri.parse("package:" + getPackageName())));
-        }});
+        final TextView[] res = new TextView[1];
+        final Ui.Fila f = fila(v, t(R.string.inicio_sinpc), new Al() { void pulsar() { sinPc(res[0]); } });
+        f.sub(t(R.string.inicio_sinpc_sub));
+        fila(v, t(R.string.inicio_desa), new Al() { void pulsar() { abrir(new Intent(Settings.ACTION_APPLICATION_DEVELOPMENT_SETTINGS)); } }).sub(t(R.string.inicio_desa_sub));
+        res[0] = nota(v, "", Ui.LUZ);
+        nota(v, t(R.string.inicio_prueba) + "\n\n" + t(R.string.inicio_alt), Ui.SUAVE);
+        TextView d = nota(v, control.diagnostico(), Ui.SUAVE);
+        d.setTextSize(14);
+        d.setTypeface(android.graphics.Typeface.MONOSPACE);
+    }
+
+    private boolean dando;
+
+    /** La app se da los permisos por la depuración de este mismo TV, si un adulto la activó y acepta el aviso. */
+    private void sinPc(final TextView res) {
+        if (dando) return;
+        dando = true;
+        res.setText(t(R.string.adb_espera));
+        new Thread() { @Override public void run() {
+            String s;
+            Adb a = null;
+            try {
+                a = control.adb();
+                a.conectar(5555, 60000);
+                String p = getPackageName();
+                for (String c : new String[]{"appops set " + p + " SYSTEM_ALERT_WINDOW allow", "appops set " + p + " GET_USAGE_STATS allow", "appops set " + p + " AUTO_START allow",
+                        "appops set " + p + " APP_AUTO_START allow", "dumpsys deviceidle whitelist +" + p, "pm grant " + p + " android.permission.POST_NOTIFICATIONS"}) a.orden(c);
+                boolean dado = java.util.regex.Pattern.compile("AUTO_START: allow").matcher(a.orden("appops get " + p)).find();
+                String log = a.orden("logcat -d -t 4000 | grep TclAppBoot | grep tvtimer | tail -n 2");
+                s = t(dado ? R.string.adb_listo : R.string.adb_sin) + (log.length() == 0 ? "" : "\n" + log.substring(0, Math.min(400, log.length())));
+            } catch (Adb.SinPermiso e) { s = t(R.string.adb_negado);
+            } catch (Exception e) { android.util.Log.w("TVTimer", "adb", e); s = t(R.string.adb_cerrado) + "\n(" + e.getMessage() + ")";
+            } finally { if (a != null) a.cerrar(); }
+            final String fin = s;
+            runOnUiThread(new Runnable() { @Override public void run() { dando = false; res.setText(fin); } });
+        }}.start();
     }
 
     private void permiso(LinearLayout v, String s, boolean ok, final String accion) {

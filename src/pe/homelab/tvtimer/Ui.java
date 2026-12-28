@@ -271,6 +271,13 @@ final class Ui {
             return this;
         }
 
+        Fila icono(String paquete) {
+            LayoutParams p = new LayoutParams(dp(getContext(), 36), dp(getContext(), 36));
+            p.rightMargin = dp(getContext(), 16);
+            addView(Iconos.crear(getContext(), paquete), 0, p);
+            return this;
+        }
+
         Fila valor(String s) { valor.setText(s); return this; }
 
         Fila encendido(boolean si, String s) {
@@ -329,6 +336,83 @@ final class Ui {
                 valor.setBackground(caja(c, encendido ? LUZ : f ? 0xFFCBD8DE : CARRIL, 14));
                 valor.setTextColor(encendido || f ? TINTA : TEXTO);
             }
+        }
+    }
+
+    /** Íconos de las apps instaladas. Se leen fuera del hilo de la pantalla y se guardan ya reducidos. */
+    static final class Iconos {
+        private static final java.util.concurrent.ConcurrentHashMap<String, android.graphics.Bitmap> LISTOS = new java.util.concurrent.ConcurrentHashMap<String, android.graphics.Bitmap>();
+        private static final java.util.concurrent.ExecutorService HILO = java.util.concurrent.Executors.newSingleThreadExecutor();
+        private static final android.os.Handler H = new android.os.Handler(android.os.Looper.getMainLooper());
+
+        static android.widget.ImageView crear(Context c, final String paquete) {
+            final android.widget.ImageView v = new android.widget.ImageView(c);
+            android.graphics.Bitmap b = LISTOS.get(paquete);
+            if (b != null) { v.setImageBitmap(b); return v; }
+            v.setBackground(caja(c, CARRIL, 12));
+            final Context a = c.getApplicationContext();
+            final int lado = dp(c, 56);
+            HILO.execute(new Runnable() { @Override public void run() {
+                final android.graphics.Bitmap n = leer(a, paquete, lado);
+                if (n == null) return;
+                LISTOS.put(paquete, n);
+                H.post(new Runnable() { @Override public void run() { v.setBackground(null); v.setImageBitmap(n); } });
+            }});
+            return v;
+        }
+
+        private static android.graphics.Bitmap leer(Context c, String p, int lado) {
+            try {
+                android.graphics.drawable.Drawable d = c.getPackageManager().getApplicationIcon(p);
+                android.graphics.Bitmap b = android.graphics.Bitmap.createBitmap(lado, lado, android.graphics.Bitmap.Config.ARGB_8888);
+                d.setBounds(0, 0, lado, lado);
+                d.draw(new Canvas(b));
+                return b;
+            } catch (Exception | OutOfMemoryError e) { return null; }
+        }
+    }
+
+    /** Tarjeta de una app en la cuadrícula de límites: ícono, nombre, límite de hoy y avance. */
+    static final class App extends LinearLayout {
+        private final TextView nombre, limite;
+        private final int color;
+        App(Context c, String paquete, String n, String l, float avance, boolean bloqueada) {
+            super(c);
+            color = bloqueada ? ALERTA : avance >= 0 ? LUZ : SUAVE;
+            setOrientation(VERTICAL);
+            setGravity(Gravity.CENTER_HORIZONTAL);
+            setFocusable(true);
+            setClickable(true);
+            setPadding(dp(c, 10), dp(c, 12), dp(c, 10), dp(c, 8));
+            setContentDescription(n + ", " + l);
+            addView(Iconos.crear(c, paquete), new LayoutParams(dp(c, 46), dp(c, 46)));
+            nombre = texto(c, n, 14, TEXTO, true);
+            nombre.setGravity(Gravity.CENTER);
+            nombre.setMaxLines(2);
+            nombre.setEllipsize(android.text.TextUtils.TruncateAt.END);
+            addView(nombre, new LayoutParams(-1, dp(c, 40)));
+            limite = texto(c, l, 13, color, avance >= 0);
+            limite.setGravity(Gravity.CENTER);
+            limite.setSingleLine(true);
+            limite.setEllipsize(android.text.TextUtils.TruncateAt.END);
+            addView(limite, new LayoutParams(-1, -2));
+            if (avance >= 0) {
+                LayoutParams p = new LayoutParams(-1, dp(c, 6));
+                p.topMargin = dp(c, 5);
+                addView(new Barra(c, avance), p);
+            }
+            pintar(false);
+        }
+        @Override protected void onFocusChanged(boolean f, int d, android.graphics.Rect r) {
+            super.onFocusChanged(f, d, r);
+            pintar(f);
+            animate().scaleX(f ? 1.07f : 1).scaleY(f ? 1.07f : 1).setDuration(120);
+            setZ(f ? 1 : 0);
+        }
+        private void pintar(boolean f) {
+            setBackground(caja(getContext(), f ? FOCO : TARJETA, 14));
+            nombre.setTextColor(f ? TINTA : TEXTO);
+            limite.setTextColor(f ? TINTA2 : color);
         }
     }
 

@@ -172,6 +172,40 @@ final class Control {
 
     private int numero() { return Settings.Global.getInt(cx.getContentResolver(), "boot_count", 0); }
 
+    /** Anota cuándo llegó cada aviso en este encendido, en segundos desde que arrancó el TV. */
+    void hito(String n) {
+        if (Build.VERSION.SDK_INT < 24) return;
+        if (datos.p.getInt("hitoN", -1) != numero()) datos.p.edit().putInt("hitoN", numero()).putString("hitos", "").apply();
+        String h = datos.p.getString("hitos", "");
+        if (!h.contains(n)) datos.p.edit().putString("hitos", h + " " + n + "=" + SystemClock.elapsedRealtime() / 1000 + "s").apply();
+    }
+
+    /** Una sola foto de estas líneas basta para saber qué falla. No incluye datos personales. */
+    String diagnostico() {
+        String v = "?";
+        try { v = cx.getPackageManager().getPackageInfo(cx.getPackageName(), 0).versionName; } catch (PackageManager.NameNotFoundException e) { /* imposible */ }
+        return "TV Timer " + v + (Permisos.completa(cx) ? " completa" : " directa") + " | Android " + Build.VERSION.RELEASE + " | " + Build.MANUFACTURER + " " + Build.MODEL
+                + "\nPIN=" + si(datos.hayPin()) + " sobre=" + si(Permisos.superponer(cx)) + " uso=" + si(Permisos.uso(cx)) + " fondo=" + si(Permisos.sinAhorro(cx)) + " listo=" + si(Permisos.configurada(cx, datos))
+                + " guard=" + si(Permisos.guardiaTcl(cx) != null) + " pedir=" + alEncender()
+                + "\nencendido " + (Build.VERSION.SDK_INT < 24 ? 0 : numero()) + ":" + datos.p.getString("hitos", "") + " | ahora=" + SystemClock.elapsedRealtime() / 1000 + "s";
+    }
+
+    private static String si(boolean x) { return x ? "1" : "0"; }
+
+    /** Clave propia para la depuración local; se crea una vez y no sale de la app. */
+    Adb adb() throws java.security.GeneralSecurityException {
+        String n = datos.p.getString("adbN", null), d = datos.p.getString("adbD", null);
+        if (n == null || d == null) {
+            java.security.KeyPairGenerator g = java.security.KeyPairGenerator.getInstance("RSA");
+            g.initialize(new java.security.spec.RSAKeyGenParameterSpec(2048, java.math.BigInteger.valueOf(65537)));
+            java.security.KeyPair k = g.generateKeyPair();
+            n = ((java.security.interfaces.RSAPublicKey) k.getPublic()).getModulus().toString(16);
+            d = ((java.security.interfaces.RSAPrivateKey) k.getPrivate()).getPrivateExponent().toString(16);
+            datos.p.edit().putString("adbN", n).putString("adbD", d).apply();
+        }
+        return new Adb(new java.math.BigInteger(n, 16), new java.math.BigInteger(d, 16));
+    }
+
     /** Android avisó que el TV terminó de arrancar. */
     void avisoArranque() {
         if (Build.VERSION.SDK_INT >= 24) datos.p.edit().putInt("inicioAviso", numero()).apply();

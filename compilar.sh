@@ -12,6 +12,9 @@ javac -nowarn -encoding UTF-8 -source 8 -target 8 -bootclasspath "$J" -d build/c
 javac -nowarn -encoding UTF-8 -d build/t src/pe/homelab/tvtimer/{Motor,Pin,Intentos,Reglas,Reloj,Contenido,Equipo}.java test/Prueba.java
 java -cp build/t pe.homelab.tvtimer.Prueba
 python3 test/idiomas.py
+mkdir -p build/adb
+javac -nowarn -encoding UTF-8 -d build/adb src/pe/homelab/tvtimer/Adb.java test/adb/PruebaAdb.java
+python3 test/adb/prueba_adb.py
 mkdir -p build/g
 javac -nowarn -encoding UTF-8 -cp "$JSON" -d build/g test/grafico/android/graphics/*.java src/pe/homelab/tvtimer/{Dibujo,Lottie}.java test/grafico/Previa.java
 java -Djava.awt.headless=true -cp "build/g:$JSON" pe.homelab.tvtimer.Previa res/raw
