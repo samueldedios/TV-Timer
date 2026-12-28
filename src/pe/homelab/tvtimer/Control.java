@@ -150,6 +150,9 @@ final class Control {
         vistos = datos.conjunto("vistos");
     }
 
+    /** Reconoce por el nombre las copias de SmartTube o TizenTube con otro identificador. */
+    void reconocer(String p) { if (p.length() > 0 && !Equipo.esYoutube(p) && Equipo.nombreYoutube(nombre(p))) Equipo.POR_NOMBRE.add(p); }
+
     private boolean auto(String k) { return Settings.Global.getInt(cx.getContentResolver(), k, 1) == 1; }
 
     /** Hora protegida contra cambios manuales del reloj y de la zona horaria. */
@@ -247,6 +250,7 @@ final class Control {
 
     void paso(Anfitrion a, String actual) {
         n++;
+        if (!actual.equals(app)) reconocer(actual);
         app = actual;
         boolean activo = energia.isInteractive() && !protector && !app.contains("dream") && !app.contains("screensaver");
         boolean yt = esYoutube(app);

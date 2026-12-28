@@ -194,6 +194,11 @@
     <string name="adb_negado">No se aceptó el aviso del TV. Vuelve a intentarlo.</string>
     <string name="adb_listo">Permiso dado. Ahora desactiva la depuración, desenchufa el TV 10 segundos y comprueba.</string>
     <string name="adb_sin">Conectó, pero este TV no tiene ese permiso. Los demás permisos quedaron dados.</string>
+    <string name="hereda_yt">Usa el límite de YouTube y suma su tiempo. Si lo cambias, tendrá uno propio.</string>
+    <string name="juntas_yt">Incluir SmartTube y TizenTube</string>
+    <string name="juntas_yt_sub">Comparten este límite y su tiempo. Kids y Music van aparte.</string>
+    <string name="ciclo_apps">Incluye SmartTube, TizenTube y similares.</string>
+    <string name="volver_yt">Volver a usar el límite de YouTube</string>
     <plurals name="con_limite">
         <item quantity="one">%d con límite</item>
         <item quantity="other">%d con límite</item>

@@ -39,9 +39,32 @@ final class Reglas {
     int hoy(long pared) { return semana(diaDe(pared)); }
 
     int limiteApp(long pared, String app) {
-        int[] l = limites.get(app);
+        int[] l = limites.get(clave(app));
         return l == null ? -1 : l[hoy(pared)];
     }
+
+    /** El límite de YouTube vale también para SmartTube, TizenTube y similares, salvo que tengan uno propio. */
+    boolean juntas = true;
+
+    /** App cuyo límite, uso y tiempo extra se aplican a esta: ella misma o, si lo hereda, YouTube. */
+    String clave(String app) {
+        if (!juntas || !Equipo.heredaYoutube(app) || limites.containsKey(app)) return app;
+        String r = app;
+        for (String k : limites.keySet())
+            if (Equipo.oficial(k) && Equipo.heredaYoutube(k) && (r == app || k.compareTo(r) < 0)) r = k;
+        return r;
+    }
+
+    /** Uso de hoy que cuenta para el límite de esta app. YouTube y las que heredan su límite suman juntas. */
+    long usadoApp(String app) {
+        String c = clave(app);
+        if (!juntas || !limites.containsKey(c) || !Equipo.oficial(c) || !Equipo.heredaYoutube(c)) return de(usado, app);
+        long t = 0;
+        for (Map.Entry<String, Long> e : usado.entrySet()) if (clave(e.getKey()).equals(c)) t += e.getValue();
+        return t;
+    }
+
+    long bonoApp(String app) { return de(bono, clave(app)); }
 
     void tick(long pared, long elapsed, String app, boolean activo, boolean youtube) {
         long delta = ultimo < 0 ? 0 : Math.max(0, elapsed - ultimo);
@@ -76,7 +99,7 @@ final class Reglas {
         if ((sinUso || manipulado) && pared >= permisoManip && (sinUso || l >= 0 || (ciclo && youtube))) return MANIPULADO;
         int t = tv[hoy(pared)];
         if (t >= 0 && usadoTv >= t * MIN + bonoTv) { hasta = proximaLibre(pared, null); return TV; }
-        if (l >= 0 && de(usado, app) >= l * MIN + de(bono, app)) { hasta = proximaLibre(pared, app); return APP; }
+        if (l >= 0 && usadoApp(app) >= l * MIN + bonoApp(app)) { hasta = proximaLibre(pared, app); return APP; }
         hasta = 0;
         return LIBRE;
     }
@@ -100,7 +123,7 @@ final class Reglas {
         if (ciclo && youtube) q = Math.min(q, motor.limite - motor.usado);
         int t = tv[hoy(pared)], l = limiteApp(pared, app);
         if (t >= 0) q = Math.min(q, t * MIN + bonoTv - usadoTv);
-        if (l >= 0) q = Math.min(q, l * MIN + de(bono, app) - de(usado, app));
+        if (l >= 0) q = Math.min(q, l * MIN + bonoApp(app) - usadoApp(app));
         return Math.min(q, faltaSueno(pared));
     }
 
@@ -163,6 +186,6 @@ final class Reglas {
         else if (tipo == SUENO) permisoSueno = ms < 0 ? fin : pared + ms;
         else if (tipo == MANIPULADO) permisoManip = ms < 0 ? fin : pared + ms;
         else if (tipo == TV) bonoTv = ms < 0 ? DIA : usadoTv - tv[hoy(pared)] * MIN + ms;
-        else if (tipo == APP) bono.put(app, ms < 0 ? DIA : de(usado, app) - limiteApp(pared, app) * MIN + ms);
+        else if (tipo == APP) bono.put(clave(app), ms < 0 ? DIA : usadoApp(app) - limiteApp(pared, app) * MIN + ms);
     }
 }
