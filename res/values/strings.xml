@@ -19,7 +19,7 @@
     <string name="aviso_shorts">Shorts are blocked</string>
     <string name="aviso_canal">This channel is not allowed</string>
     <string name="quitar_bloqueo">Remove lock</string>
-    <string name="pin_espera">PIN locked. Wait %1$d s</string>
+    <string name="pin_espera">PIN locked. Wait %1$s</string>
     <string name="elige">Choose with left and right. OK confirms.</string>
     <string name="ayuda_pin">Up and down change the number. OK moves on.</string>
     <string name="pin_mal">Wrong PIN</string>
@@ -215,7 +215,7 @@
     <string name="d_op">Enter the result or the value of x.</string>
     <string name="ayuda_op">Enter the result or the value of x. OK moves on.</string>
     <string name="op_mal">Not correct. Try this one</string>
-    <string name="op_espera">Too many errors. Wait %1$d s</string>
+    <string name="op_espera">Too many errors. Wait %1$s</string>
     <string name="k_padres_op">Grown-ups: OK for the math problem</string>
     <string name="k_encender_op">Solve it to use the TV</string>
     <string name="crono">On-screen timer</string>

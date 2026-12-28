@@ -2,12 +2,19 @@
 
 Todas son del 27 de diciembre de 2026 y son versiones de prueba. La **directa** se instala desde el TV; la **completa**, con `adb`.
 
+## 3.8
+
+- Tres errores de PIN o de operación bloquean los intentos por 5 minutos, con cuenta regresiva.
+- Corrige que apagar el TV o cerrar la app borraba la espera.
+
+APK: [completa](apk/TV-Timer-3.8.apk), [directa](apk/TV-Timer-3.8-directa.apk)
+
 ## 3.7
 
 - Tema claro y oscuro en toda la app, las pantallas de bloqueo y las animaciones. Cambia según la hora, con horario ajustable, o se fija uno en **Apariencia**.
 - La pantalla de dormir es siempre oscura.
 
-APK: [completa](apk/TV-Timer-3.7.apk), [directa](apk/TV-Timer-3.7-directa.apk)
+APK: [completa](apk/anteriores/TV-Timer-3.7.apk), [directa](apk/anteriores/TV-Timer-3.7-directa.apk)
 
 ## 3.6
 

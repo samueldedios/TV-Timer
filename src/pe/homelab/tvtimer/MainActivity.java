@@ -120,7 +120,7 @@ public class MainActivity extends Activity {
                 fecha.setText(control.fechaTexto(a));
                 if (modo == ENTRAR) {
                     int falta = control.intentos.espera(SystemClock.elapsedRealtime());
-                    if (falta > 0) esta.setText(t(op < 0 ? R.string.pin_espera : R.string.op_espera, falta));
+                    if (falta > 0) esta.setText(t(op < 0 ? R.string.pin_espera : R.string.op_espera, Equipo.corto(falta * 1000L)));
                     else if (esperaba) esta.setText(t(ingresa));
                     esperaba = falta > 0;
                     ayuda.setText(t(op < 0 ? R.string.ayuda_pin : R.string.ayuda_op) + (control.intentos.fallos > 0 && falta == 0 ? "\n" + t(R.string.intentos_quedan, control.intentos.quedan()) : ""));
@@ -197,7 +197,7 @@ public class MainActivity extends Activity {
             boolean flecha = k >= KeyEvent.KEYCODE_DPAD_UP && k <= KeyEvent.KEYCODE_DPAD_RIGHT;
             int falta = modo == ENTRAR ? control.intentos.espera(SystemClock.elapsedRealtime()) : 0;
             if (e.getRepeatCount() > 0 && !flecha) return true;
-            if (falta > 0) titulo.setText(t(pin.esReto() ? R.string.op_espera : R.string.pin_espera, falta));
+            if (falta > 0) titulo.setText(t(pin.esReto() ? R.string.op_espera : R.string.pin_espera, Equipo.corto(falta * 1000L)));
             else if (pin.tecla(k)) completo(pin.pin.valor());
         }
         return true;
@@ -218,7 +218,7 @@ public class MainActivity extends Activity {
         if (control.probar(pin)) { entrar(); return; }
         pin.limpiar();
         int falta = control.intentos.espera(SystemClock.elapsedRealtime());
-        titulo.setText(falta > 0 ? t(pin.esReto() ? R.string.op_espera : R.string.pin_espera, falta) : t(pin.esReto() ? R.string.op_mal : R.string.pin_mal));
+        titulo.setText(falta > 0 ? t(pin.esReto() ? R.string.op_espera : R.string.pin_espera, Equipo.corto(falta * 1000L)) : t(pin.esReto() ? R.string.op_mal : R.string.pin_mal));
     }
 
     private void entrar() { control.aceptarHora(); modo = DENTRO; if (getIntent().hasExtra("servidor")) servidor(); else menu(); }

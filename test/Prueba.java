@@ -117,8 +117,9 @@ public class Prueba {
         q.bloquear(M); ok(q.total == M, "la barra usa la duracion real del bloqueo");
         r = nueva(); r.sinUso = true; ok(r.decidir(lunes(10), "", false) == Reglas.MANIPULADO, "sin acceso a uso: bloquea el TV");
         r.extra(Reglas.MANIPULADO, "", -1, lunes(10)); ok(r.decidir(lunes(11), "", false) == Reglas.LIBRE, "un adulto puede entrar a repararlo");
-        Intentos n = new Intentos(); for (int i = 0; i < 4; i++) n.mal(1000); ok(n.espera(1000) == 0, "4 errores: sin espera");
-        n.mal(1000); int uno = n.espera(1000); for (int i = 0; i < 5; i++) n.mal(100000); ok(uno >= 60 && uno < 62 && n.espera(100000) >= 300, "la espera del PIN crece");
+        Intentos n = new Intentos(); n.mal(1000); n.mal(1000); ok(n.espera(1000) == 0 && n.quedan() == 1, "2 errores: sin espera");
+        n.mal(1000); ok(n.espera(1000) == 300 && n.espera(1000 + 299000) == 1 && n.espera(1000 + 300000) == 0, "al tercer error, 5 minutos"); for (int i = 0; i < 3; i++) n.mal(400000); ok(n.espera(400000) == 300, "otros 3 errores, otros 5 minutos");
+        Intentos n2 = new Intentos(); n2.retomar(1000000, 880000, 50); ok(n2.espera(50) == 120, "la espera sigue tras reiniciar el TV"); n2 = new Intentos(); n2.retomar(1000000, 5, 0); ok(n2.espera(0) == 300, "con la hora atrasada no pasa de 5 minutos"); n2 = new Intentos(); n2.retomar(1000, 2000, 0); ok(n2.espera(0) == 0, "una espera vencida no vuelve");
         n.bien(); ok(n.espera(100000) == 0, "el PIN correcto borra la espera");
 
         ok(!Reglas.pedirAlArrancar(2, -1, 7) && Reglas.pedirAlArrancar(1, 7, 8) && !Reglas.pedirAlArrancar(2, 8, 8) && !Reglas.pedirAlArrancar(0, 7, 8), "PIN al arrancar: una vez por arranque y no al instalar");
@@ -127,7 +128,7 @@ public class Prueba {
         r.extra(Reglas.MANUAL, "a", -1, lunes(10)); ok(r.decidir(lunes(10), "a", false) == Reglas.LIBRE, "el PIN lo libera");
         ok(Reglas.inicio(7, -1, 7, 9 * M) == 0 && Reglas.inicio(7, 7, 8, M) == 0 && Reglas.inicio(7, 7, 8, 9 * M) == 2 && Reglas.inicio(7, 8, 8, M) == 1, "detecta si el TV impide el inicio automático");
         r = nueva(); r.duerme = new int[]{1230, 1320}; ok(r.duermeHoy(lunes(10)) == 1230 && r.duermeHoy(lunes(10) + 4 * 24 * H) == 1320, "hora de dormir de esta noche");
-        Intentos in = new Intentos(); in.mal(0); in.mal(0); ok(in.quedan() == 3, "intentos que quedan antes de la espera");
+        Intentos in = new Intentos(); in.mal(0); in.mal(0); ok(in.quedan() == 1, "intentos que quedan antes de la espera");
         ok(Reglas.trasCorte(2, 0, 3 * M) && !Reglas.trasCorte(2, 0, M) && !Reglas.trasCorte(1, 0, 9 * M) && !Reglas.trasCorte(2, -1, 9 * M) && !Reglas.trasCorte(2, 9 * M, M), "pide el PIN si la app estuvo cerrada");
         ok(Equipo.densidad(1920, 1080) == 320 && Equipo.densidad(1280, 720) == 213 && Equipo.densidad(3840, 2160) == 640 && Equipo.densidad(1080, 1920) == 320 && Equipo.densidad(1024, 768) == 170, "la pantalla mide 960 x 540 dp en cualquier equipo");
         ok(Equipo.esYoutube("com.google.android.youtube.tvkids") && Equipo.esYoutube("com.amazon.firetv.youtube") && !Equipo.esYoutube("com.netflix.ninja"), "reconoce YouTube en TV, TV box y Fire TV");
@@ -157,7 +158,6 @@ public class Prueba {
         for (int i = 0; i < 2000 && bien; i++) { Reto rt = Reto.nuevo(az, Reto.BASICO); String[] z = rt.texto.split("\\D+"); bien = Integer.parseInt(z[0]) * Integer.parseInt(z[1]) == rt.respuesta && rt.respuesta > 9 && rt.respuesta < 100; }
         ok(bien, "multiplicaciones de dos cifras");
         Pin p2 = new Pin(2); ok(!p2.numero(4) && p2.numero(7) && p2.valor().equals("47"), "resultado de dos cifras");
-        Intentos i3 = new Intentos(); i3.cada = 3; i3.mal(0); i3.mal(0); ok(i3.espera(0) == 0 && i3.quedan() == 1, "operaciones: dos errores sin espera"); i3.mal(0); ok(i3.espera(0) > 0, "operaciones: al tercero, espera");
         ok(Equipo.cronometro(1, true, true, 30 * M) && !Equipo.cronometro(1, false, true, 30 * M) && Equipo.cronometro(2, false, true, 30 * M) && !Equipo.cronometro(0, true, true, 30 * M)
                 && !Equipo.cronometro(1, true, false, 30 * M) && !Equipo.cronometro(1, true, true, Reglas.INF) && !Equipo.cronometro(1, true, true, 0), "cronometro: solo en YouTube, con limite y con el TV en uso");
         ok(Equipo.corto(24 * M + 35000).equals("24:35") && Equipo.corto(48000).equals("0:48") && Equipo.corto(65 * M).equals("1:05:00"), "formato del cronometro");

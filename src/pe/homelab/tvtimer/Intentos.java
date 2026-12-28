@@ -1,20 +1,22 @@
 package pe.homelab.tvtimer;
 
-/** Límite de intentos de PIN, común a los ajustes y al bloqueo. Cada cinco errores (tres en las operaciones) la espera crece. */
+/** Límite de intentos, común al PIN y a la operación, en los ajustes y en el bloqueo: tres errores, cinco minutos. */
 final class Intentos {
-    private static final int[] MINUTOS = {1, 5, 15, 30};
-    int fallos, cada = 5;
+    static final int CADA = 3;
+    static final long ESPERA = 5 * 60000L;
+    int fallos;
     private long hasta;
 
     /** Segundos que faltan para volver a intentar; 0 si ya se puede. */
-    int espera(long elapsed) { return elapsed >= hasta ? 0 : (int) ((hasta - elapsed) / 1000 + 1); }
+    int espera(long elapsed) { return elapsed >= hasta ? 0 : (int) ((hasta - elapsed + 999) / 1000); }
 
-    void mal(long elapsed) {
-        if (++fallos % cada == 0) hasta = elapsed + MINUTOS[Math.min(MINUTOS.length, fallos / cada) - 1] * 60000L;
-    }
+    void mal(long elapsed) { if (++fallos % CADA == 0) hasta = elapsed + ESPERA; }
 
     /** Errores que faltan para la próxima espera. */
-    int quedan() { return cada - fallos % cada; }
+    int quedan() { return CADA - fallos % CADA; }
 
     void bien() { fallos = 0; hasta = 0; }
+
+    /** Retoma la espera tras cerrarse la app o apagarse el TV. fin y pared son horas de reloj; nunca pasa de cinco minutos. */
+    void retomar(long fin, long pared, long elapsed) { if (fin > pared) hasta = elapsed + Math.min(ESPERA, fin - pared); }
 }
