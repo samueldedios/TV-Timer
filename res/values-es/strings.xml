@@ -19,7 +19,7 @@
     <string name="aviso_shorts">Los Shorts están bloqueados</string>
     <string name="aviso_canal">Este canal no está permitido</string>
     <string name="quitar_bloqueo">Quitar bloqueo</string>
-    <string name="pin_espera">PIN bloqueado. Espera %1$d s</string>
+    <string name="pin_espera">PIN bloqueado. Espera %1$s</string>
     <string name="elige">Elige con izquierda y derecha. OK confirma.</string>
     <string name="ayuda_pin">Arriba y abajo cambian el número. OK avanza.</string>
     <string name="pin_mal">PIN incorrecto</string>
@@ -215,7 +215,7 @@
     <string name="d_op">Escribe el resultado o el valor de x.</string>
     <string name="ayuda_op">Escribe el resultado o el valor de x. OK avanza.</string>
     <string name="op_mal">No es correcto. Prueba con esta</string>
-    <string name="op_espera">Demasiados errores. Espera %1$d s</string>
+    <string name="op_espera">Demasiados errores. Espera %1$s</string>
     <string name="k_padres_op">Adultos: OK para la operación</string>
     <string name="k_encender_op">Resuelve para usar el TV</string>
     <string name="crono">Cronómetro en pantalla</string>

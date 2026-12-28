@@ -111,6 +111,7 @@ final class Control {
         long t = ahora();
         reglas.motor.reanudar(t, SystemClock.elapsedRealtime());
         intentos.fallos = datos.p.getInt("fallosPin", 0);
+        intentos.retomar(datos.p.getLong("esperaPin", 0), t, SystemClock.elapsedRealtime());
         // El protector de pantalla no cambia la app en primer plano; sin esto seguiría contando.
         IntentFilter f = new IntentFilter(Intent.ACTION_DREAMING_STARTED);
         f.addAction(Intent.ACTION_DREAMING_STOPPED);
@@ -437,10 +438,11 @@ final class Control {
 
     /** Comprueba el PIN o la operación y lleva la cuenta de errores. */
     boolean probar(PinVista v) {
-        intentos.cada = v.esReto() ? 3 : 5;
         boolean ok = v.esReto() ? v.retoCorrecto() : datos.pinCorrecto(v.pin.valor());
         if (ok) intentos.bien(); else intentos.mal(SystemClock.elapsedRealtime());
-        datos.p.edit().putInt("fallosPin", intentos.fallos).apply();
+        int falta = intentos.espera(SystemClock.elapsedRealtime());
+        // Se escribe al momento: desenchufar el TV no debe borrar la espera.
+        datos.p.edit().putInt("fallosPin", intentos.fallos).putLong("esperaPin", falta > 0 ? ahora() + falta * 1000L : 0).commit();
         return ok;
     }
 
@@ -679,7 +681,7 @@ final class Control {
         boolean p = pin.getVisibility() == View.VISIBLE, o = opciones.getVisibility() == View.VISIBLE;
         if ((o || (p && !encendido)) && e - ultimaTecla > (p && pin.esReto() ? 90000 : 20000)) { pin.setVisibility(View.GONE); opciones.setVisibility(View.GONE); p = o = false; }
         barraHora.setVisibility(p && pin.esReto() && pin.conNumeros() ? View.GONE : View.VISIBLE);
-        if (intentos.espera(e) > 0) ayuda.setText(t(pin.esReto() ? R.string.op_espera : R.string.pin_espera, intentos.espera(e)));
+        if (intentos.espera(e) > 0) ayuda.setText(t(pin.esReto() ? R.string.op_espera : R.string.pin_espera, Equipo.corto(intentos.espera(e) * 1000L)));
         else if (o) ayuda.setText(t(R.string.elige));
         else if (p) ayuda.setText((pinMal ? t(pin.esReto() ? R.string.op_mal : R.string.pin_mal) + ". " : "") + t(pin.esReto() ? R.string.ayuda_op : R.string.ayuda_pin));
         else ayuda.setText(t(pin.esReto() ? R.string.k_padres_op : R.string.k_padres) + (soloApp() ? "  \u00b7  " + t(R.string.ir_inicio) : ""));
