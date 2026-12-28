@@ -35,6 +35,18 @@ final class PruebaWeb {
         File c = Files.createTempDirectory("tv").toFile();
         historial(new File(c, "h"));
         ordenes(new File(c, "o"));
+        Demo e = new Demo(new File(c, "i"), 1798497600000L);
+        for (int i = 0; i <= 600; i += 30) {
+            long t = 1798497600000L + i * 1000;
+            e.historial.anotar(9, t, 'u', i < 300 ? "demo.inicio" : "demo.cuentos", null, null);
+        }
+        org.json.JSONObject x =
+                e.ordenes.estadisticas(e.historial, 9, 1, 0).getJSONArray("dias").getJSONObject(0);
+        ok(
+                x.getJSONObject("apps").length() == 1
+                        && x.getJSONObject("apps").getLong("demo.cuentos") == 300000
+                        && e.ordenes.dia(e.historial, 9).getJSONArray("tramos").length() == 1,
+                "estadisticas: la pantalla de inicio no cuenta");
         ok(
                 tipo("RIFF....WEBPVP8 ").equals("image/webp")
                         && tipo("\u0089PNG........").equals("image/png")

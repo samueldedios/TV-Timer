@@ -216,6 +216,10 @@ final class Demo implements Web.Fuente, Ordenes.Aparato {
         return nombres.keySet();
     }
 
+    public boolean esApp(String p) {
+        return Equipo.cuenta(p, java.util.Collections.singleton("demo.inicio"), "demo.timer");
+    }
+
     public boolean enUso() {
         return enUso;
     }
@@ -253,7 +257,7 @@ final class Demo implements Web.Fuente, Ordenes.Aparato {
     }
 
     public String version() {
-        return "3.30";
+        return "3.31";
     }
 
     public String[] contenido() {

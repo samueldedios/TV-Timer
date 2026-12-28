@@ -123,7 +123,7 @@ final class Control {
     /** App que quedó detrás de la pantalla propia. */
     private String tapada = "";
 
-    private String inicioTv;
+    private volatile Set<String> inicios;
     private long calladoDesde, tapadoEn;
     private boolean vioAjustes;
     private long ajustesDesde;
@@ -140,6 +140,7 @@ final class Control {
         reloj.desfase = datos.prefs.getLong("desfase", 0);
         datos.cargar(reglas);
         cargarContenido();
+        descontarInicio();
         enlace = new Enlace(c, this);
         historial = new Historial(new File(c.getFilesDir(), "historial"));
         capturas = new Capturas(this);
@@ -401,7 +402,7 @@ final class Control {
                         && !app.contains("screensaver");
         boolean yt = esYoutube(app);
         long t = ahora();
-        reglas.tick(t, SystemClock.elapsedRealtime(), app, activo, yt);
+        reglas.tick(t, SystemClock.elapsedRealtime(), app, activo && esApp(app), yt);
         if (pendiente) {
             if (reglas.vigente(t) == Reglas.LIBRE) {
                 bloquearEncendido();
@@ -446,7 +447,7 @@ final class Control {
     }
 
     private void anotarHistorial(long t, boolean activo) {
-        if (!activo || app.length() == 0 || app.equals(contexto.getPackageName())) {
+        if (!activo || (tipo == Reglas.LIBRE && !esApp(app))) {
             historial.cortar();
         } else if (tipo == Reglas.LIBRE) {
             // Los títulos solo se guardan si un adulto lo pidió.
@@ -712,7 +713,7 @@ final class Control {
         if (calladoDesde == 0) calladoDesde = e;
         if (!energia.isInteractive() || protector) return;
         boolean suena = audio.isMusicActive();
-        int que = Equipo.callar(e - calladoDesde, hayAlgoDetras(), suena, Cubierta.actual != null);
+        int que = Equipo.callar(e - calladoDesde, esApp(app), suena, Cubierta.actual != null);
         if ((que & Equipo.PAUSAR) != 0) pausar();
         // No se cambia de pantalla mientras alguien escribe el PIN o se ve la entrada.
         boolean ocupado =
@@ -727,18 +728,35 @@ final class Control {
         if ((que & Equipo.SILENCIAR) != 0) silenciar();
     }
 
-    /** Hay una app abierta, no la pantalla de inicio del TV. */
-    private boolean hayAlgoDetras() {
-        if (inicioTv == null) {
-            ResolveInfo i =
-                    contexto.getPackageManager()
-                            .resolveActivity(
-                                    new Intent(Intent.ACTION_MAIN)
-                                            .addCategory(Intent.CATEGORY_HOME),
-                                    PackageManager.MATCH_DEFAULT_ONLY);
-            inicioTv = i == null ? "" : i.activityInfo.packageName;
+    /** Es una app, no la pantalla de inicio del TV ni esta. Se usa también desde otros hilos. */
+    boolean esApp(String p) {
+        return Equipo.cuenta(p, inicios(), contexto.getPackageName());
+    }
+
+    /** Las pantallas de inicio instaladas; un TV puede tener más de una. */
+    private Set<String> inicios() {
+        Set<String> r = inicios;
+        if (r != null) return r;
+        r = new HashSet<String>();
+        Intent i = new Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_HOME);
+        for (ResolveInfo x : contexto.getPackageManager().queryIntentActivities(i, 0)) {
+            String p = x.activityInfo.packageName;
+            // Los ajustes de Android traen una pantalla de inicio de reserva, que nunca se ve.
+            if (!p.contains("settings")) r.add(p);
         }
-        return app.length() > 0 && !app.equals(inicioTv) && !app.equals(contexto.getPackageName());
+        // Recién encendido puede venir vacía: se pregunta otra vez.
+        if (!r.isEmpty()) inicios = r;
+        return r;
+    }
+
+    /** Lo que las versiones anteriores a la 3.31 sumaron hoy sin ser uso de una app. */
+    private void descontarInicio() {
+        for (String p : new ArrayList<String>(reglas.usado.keySet())) {
+            if (!esApp(p)) reglas.descontar(p);
+        }
+        for (String p : new ArrayList<String>(reglas.previo.keySet())) {
+            if (!esApp(p)) reglas.descontar(p);
+        }
     }
 
     /** Último recurso: el TV sin sonido hasta que termine el bloqueo. */

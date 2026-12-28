@@ -137,6 +137,14 @@ final class Reglas {
         bonoTv = 0;
     }
 
+    /** Descuenta del día lo que se había sumado a algo que no es una app. */
+    void descontar(String app) {
+        usadoTv = Math.max(0, usadoTv - de(usado, app));
+        previoTv = Math.max(0, previoTv - de(previo, app));
+        usado.remove(app);
+        previo.remove(app);
+    }
+
     /** Todo lo visto hoy en una app, aunque el contador se haya puesto en cero. */
     long vistoApp(String app) {
         return de(usado, app) + de(previo, app);

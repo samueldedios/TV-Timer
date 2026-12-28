@@ -745,6 +745,21 @@ public class Prueba {
                 "contador en cero: lo visto en el dia no se pierde");
         r.tick(lunes(12) + 24 * H, 3000000, "a", false, false);
         ok(r.vistoTv() == 0 && r.vistoApp("a") == 0, "contador en cero: al dia siguiente, nada");
+        java.util.HashSet<String> casa =
+                new java.util.HashSet<String>(java.util.Arrays.asList("tv.inicio"));
+        ok(
+                Equipo.cuenta("com.app", casa, "yo")
+                        && !Equipo.cuenta("tv.inicio", casa, "yo")
+                        && !Equipo.cuenta("yo", casa, "yo")
+                        && !Equipo.cuenta("", casa, "yo")
+                        && !Equipo.cuenta("com.android.systemui", casa, "yo"),
+                "uso: cuentan las apps, no el TV encendido");
+        r = nueva();
+        r.usado.put("tv.inicio", 40 * M);
+        r.usado.put("com.app", 20 * M);
+        r.usadoTv = 60 * M;
+        r.descontar("tv.inicio");
+        ok(r.usadoTv == 20 * M && r.usado.size() == 1, "uso: se descuenta lo sumado de mas");
         for (int conColor = 0; conColor < 2; conColor++) {
             // 960 x 542: cada bloque de 2 x 2 tiene un color; la mitad inferior es azul.
             java.nio.ByteBuffer bb =
