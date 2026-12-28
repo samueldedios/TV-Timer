@@ -119,6 +119,17 @@ final class Reglas {
     }
 
     /**
+     * Bloqueo de todo el TV que sigue corriendo por tiempo (descanso, dormir o límite del día), sin contar el de un adulto.
+     * LIBRE si no hay ninguno.
+     */
+    int vigente(long pared) {
+        if (motor.restante > 0) return CICLO;
+        if (finSueno(pared) > 0 && pared >= permisoSueno) return SUENO;
+        int t = tv[hoy(pared)];
+        return t >= 0 && usadoTv >= t * MIN + bonoTv ? TV : LIBRE;
+    }
+
+    /**
      * Cuándo se podrá usar de verdad lo que está bloqueado: un descanso que termina de noche espera a la mañana, y un
      * límite gastado, al día siguiente. app es null si el bloqueo es de todo el TV. -1 si depende de un adulto.
      */

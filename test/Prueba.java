@@ -150,6 +150,15 @@ public class Prueba {
         boolean[][] qr = Qr.crear("http://192.168.88.250:8090/4839"); StringBuilder dib = new StringBuilder(); for (boolean[] fl : qr) for (boolean x1 : fl) dib.append(x1 ? 1 : 0);
         if (System.getenv("QR") != null) System.out.println("QR " + dib);
         ok(dib.length() == 841 && Integer.toHexString(dib.toString().hashCode()).equals("5baf4f7e"), "código QR igual al que leyó un lector");
+        {
+            // Lunes 5 de enero de 1970, en hora UTC.
+            long lu = 4 * Reglas.DIA; Reglas vg = new Reglas(); vg.dia = vg.diaDe(lu + 12 * Reglas.HORA);
+            ok(vg.vigente(lu + 12 * Reglas.HORA) == Reglas.LIBRE, "sin nada en curso, al encender se pide el PIN");
+            vg.motor.restante = Reglas.HORA; vg.manual = true; ok(vg.vigente(lu + 12 * Reglas.HORA) == Reglas.CICLO, "apagar y prender conserva el descanso"); vg.motor.restante = 0;
+            vg.duerme = new int[]{1230, 1320}; ok(vg.vigente(lu + 21 * Reglas.HORA) == Reglas.SUENO && vg.vigente(lu + 12 * Reglas.HORA) == Reglas.LIBRE, "y la hora de dormir");
+            vg.permisoSueno = lu + 22 * Reglas.HORA; ok(vg.vigente(lu + 21 * Reglas.HORA) == Reglas.LIBRE, "salvo que un adulto diera más tiempo");
+            vg.tv = new int[]{60, 60, 60, 60, 60, 60, 60}; vg.usadoTv = Reglas.HORA; ok(vg.vigente(lu + 12 * Reglas.HORA) == Reglas.TV, "y el límite del día");
+        }
         ok(Equipo.reposo(119999, 2) == 0 && Equipo.reposo(120000, 2) == 1 && Equipo.reposo(419999, 2) == 1 && Equipo.reposo(420000, 2) == 2 && Equipo.reposo(9999999, 0) == 0, "reposo de la pantalla: normal, tenue, negra, nunca");
         java.util.HashSet<Integer> zonas = new java.util.HashSet<Integer>(); boolean dentro = true; for (int i = 0; i < 60; i++) { float lx = Equipo.lugar(i, false), ly = Equipo.lugar(i, true); dentro &= lx >= 0 && lx < 1 && ly >= 0 && ly < 1; zonas.add((int) (lx * 4) * 4 + (int) (ly * 4)); } ok(dentro && zonas.size() == 16, "en una hora, la hora tenue pasa por toda la pantalla");
         for (final int tv : new int[]{0, 1, 2}) try {

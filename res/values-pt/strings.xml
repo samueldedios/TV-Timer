@@ -249,6 +249,7 @@
     <string name="gu_probar">Testar 1 minuto</string>
     <string name="gu_hoy">Hoje dá para ver TV</string>
     <string name="gu_dar">Dar as permissões</string>
+    <string name="gu_boton">Assistente</string>
     <string name="gu_t0">Boas-vindas!</string>
     <string name="gu_t1">Escolha um perfil</string>
     <string name="gu_t2">Dê as permissões</string>
@@ -263,7 +264,7 @@
     <string name="gu_continuar">Continuar</string>
     <string name="gu_a_mano">À mão</string>
     <string name="gu_terminar">Terminar</string>
-    <string name="gu_repetir">Configuração guiada</string>
+    <string name="gu_repetir">Assistente de configuração</string>
     <string name="gu_repetir_sub">Os quatro passos, com o gato e a ursinha.</string>
     <string name="as_titulo">Dar permissões com um botão</string>
     <string name="as_menu_sub">Sem PC. Dá as permissões e verifica cada uma.</string>
@@ -395,6 +396,7 @@
         <item>Capacete e joelheiras: vamos patinar!</item>
     </string-array>
     <string-array name="ac_cambios">
+        <item>3.22|Ao desligar e ligar a TV, a pausa em curso continua. Botão do assistente no menu.</item>
         <item>3.21|Guia inicial com cartões e ícones. Segundos na hora do bloqueio.</item>
         <item>3.20|Configuração guiada em quatro passos, com o gato e a ursinha.</item>
         <item>3.19|Corrigido: o app fechava 30 segundos depois de iniciar e o bloqueio se perdia.</item>

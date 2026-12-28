@@ -96,6 +96,8 @@ final class Control {
     private boolean encendido;
     /** Falta mostrar la entrada animada de este encendido. */
     private boolean faltaIntro;
+    /** Al apagarse había un bloqueo por tiempo. Si termina antes de prender el TV, entonces sí se pide el PIN. */
+    private boolean pendiente;
     private Ui.Intro intro;
     /** Cubierta negra que cuida la pantalla en bloqueos largos, y la hora tenue que lleva encima. */
     private FrameLayout reposo;
@@ -297,6 +299,11 @@ final class Control {
 
     private void bloquearEncendido() {
         if (!datos.hayPin() || !Permisos.configurada(cx, datos)) return;
+        // Apagar y prender no reemplaza lo que ya estaba en curso: se conserva su pantalla, su cuenta y desde cuándo.
+        if (reglas.manual && !encendido) { Registro.nota("encendido: sigue el bloqueo de un adulto"); return; }
+        int v = reglas.vigente(ahora());
+        if (v != Reglas.LIBRE) { pendiente = true; Registro.nota("encendido: sigue el bloqueo en curso, " + MOTIVOS[v]); return; }
+        pendiente = false;
         reglas.bloquearAlEncender();
         encendido = true;
         quieto = SystemClock.elapsedRealtime();
@@ -321,6 +328,10 @@ final class Control {
         boolean yt = esYoutube(app);
         long t = ahora();
         reglas.tick(t, SystemClock.elapsedRealtime(), app, activo, yt);
+        if (pendiente) {
+            if (reglas.vigente(t) == Reglas.LIBRE) bloquearEncendido();
+            else if (energia.isInteractive()) pendiente = false;
+        }
         tipo = reglas.decidir(t, app, yt);
         // El bloqueo de una sola app no la usa: taparía también el resto del TV.
         boolean todo = tipo != Reglas.LIBRE && tipo != Reglas.APP && !(tipo == Reglas.MANIPULADO && !reglas.sinUso);

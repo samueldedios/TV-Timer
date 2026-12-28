@@ -8,7 +8,7 @@
 
 Você define a regra uma vez e a TV cumpre: avisa antes de acabar, mostra uma tela de "Volte em 2 horas" e só desbloqueia com o seu PIN. Para Android TV e Google TV. Sem conta e sem anúncios. Os dados ficam na TV, a menos que você ative o envio para o seu próprio servidor.
 
-> Versão 3.21, em testes. Em uma TCL com Google TV, a instalação, o bloqueio e a tela escurecida já foram vistos funcionando. O início automático também funciona nessa TV e o bloqueio se mantém; falta testar uma queda de energia. Outros modelos não foram testados. As regras de tempo têm testes automáticos. O que cada versão trouxe: [CHANGELOG.md](CHANGELOG.md) (em espanhol).
+> Versão 3.22, em testes. Em uma TCL com Google TV, a instalação, o bloqueio e a tela escurecida já foram vistos funcionando. O início automático também funciona nessa TV e o bloqueio se mantém; falta testar uma queda de energia. Outros modelos não foram testados. As regras de tempo têm testes automáticos. O que cada versão trouxe: [CHANGELOG.md](CHANGELOG.md) (em espanhol).
 
 ## Telas para crianças
 
@@ -24,7 +24,7 @@ Você define a regra uma vez e a TV cumpre: avisa antes de acabar, mostra uma te
 
 ## Primeira configuração
 
-Ao instalar, o gato e a ursinha guiam os pais: boas-vindas, PIN e quatro passos. Dá para sair e continuar depois, ou repetir em **Configuração rápida > Configuração guiada**.
+Ao instalar, o gato e a ursinha guiam os pais: boas-vindas, PIN e quatro passos. Dá para sair e continuar depois, ou repetir com o botão **Assistente** do menu.
 
 | | |
 |:---:|:---:|
@@ -57,7 +57,7 @@ Ao instalar, o gato e a ursinha guiam os pais: boas-vindas, PIN e quatro passos.
 - **Cronômetro na tela:** enquanto o YouTube está aberto, o tempo restante aparece no canto superior direito. Fica amarelo aos 5 minutos e vermelho no último. Também pode aparecer em todos os apps ou ser desativado.
 - **Registro de erros:** em **Sobre > Registro de erros** aparece o que o app fez, quando um alto-falante se conectou, se algo cobriu o bloqueio e por que a TV fechou o app. O código QR dessa tela abre o registro no celular, na mesma rede, para copiar, baixar ou enviar por WhatsApp ou e-mail. Não guarda o PIN nem quais vídeos são vistos. Anota qual app estava aberto durante um bloqueio. Os textos estão em espanhol.
 - **PIN ou conta de matemática:** escolha em **Permissões e PIN > Acesso de adultos**. PIN para tudo, conta para desbloquear e PIN para as configurações, ou só conta. Há dois níveis: uma multiplicação, como no YouTube Kids, ou uma equação para maiores de 12 anos. Cada erro muda a conta. Com PIN ou conta, no terceiro erro é preciso esperar 5 minutos, mesmo desligando a TV.
-- **PIN ao ligar:** a TV começa bloqueada até um adulto digitar o PIN. Dá para pedir sempre, só ao reiniciar ou nunca. Depois de reiniciar, a tela aparece quando o Android termina de carregar os apps, não antes.
+- **PIN ao ligar:** a TV começa bloqueada até um adulto digitar o PIN. Dá para pedir sempre, só ao reiniciar ou nunca. Depois de reiniciar, a tela aparece quando o Android termina de carregar os apps, não antes. Se houver uma pausa, a hora de dormir ou o limite do dia em curso, desligar e ligar não substitui: a contagem continua.
 - **SmartTube e TizenTube incluídos:** o limite do YouTube também vale para eles e o tempo é somado. YouTube Kids e Music ficam à parte no limite diário.
 - **YouTube em sessões:** 30 minutos de uso e 2 horas de pausa com a TV inteira bloqueada. Os dois tempos podem ser alterados.
 - **Limite diário por app**, de 15 em 15 minutos. Em zero, o app fica bloqueado. O horário pode ser igual todos os dias, dividido entre semana e fim de semana, ou diferente a cada dia.
@@ -77,7 +77,7 @@ Ao instalar, o gato e a ursinha guiam os pais: boas-vindas, PIN e quatro passos.
 
 ## Baixar
 
-| | [Direta](https://github.com/samueldedios/TV-Timer/raw/main/apk/TV-Timer-3.21-directa.apk) | [Completa](https://github.com/samueldedios/TV-Timer/raw/main/apk/TV-Timer-3.21.apk) |
+| | [Direta](https://github.com/samueldedios/TV-Timer/raw/main/apk/TV-Timer-3.22-directa.apk) | [Completa](https://github.com/samueldedios/TV-Timer/raw/main/apk/TV-Timer-3.22.apk) |
 |---|---|---|
 | Instalação | Na TV, sem computador | Com computador e `adb` |
 | Limites, hora de dormir, sessões, PIN e tempo extra | Sim | Sim |
@@ -96,7 +96,7 @@ O app se chamava Pausa TV. Desde a 3.0 ele tem outro identificador e outra assin
 
 ## Instalar a edição direta
 
-1. Na TV, abra `TV-Timer-3.21-directa.apk` com um gerenciador de arquivos.
+1. Na TV, abra `TV-Timer-3.22-directa.apk` com um gerenciador de arquivos.
 2. Abra o TV Timer, crie o PIN e entre em **Permissões e PIN**.
 3. Ative **Sobrepor a outros apps** e **Acesso ao uso**. Ative também **Continuar ativo em segundo plano** se a TV permitir. No Android 15 ou posterior, se aparecerem bloqueados, abra Configurações > Apps > TV Timer e escolha **Permitir configurações restritas**; se a TV não oferecer essa opção, use `configurar-tv`. O menu deve mostrar "Proteção ativa".
    Ou deixe o app fazer: **Dar permissões com um botão** dá as três e verifica.
