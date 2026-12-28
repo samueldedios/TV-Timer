@@ -27,6 +27,12 @@
 > [!NOTE]
 > **Versión 3.37, en pruebas.** Se ha visto funcionar en un TCL con Google TV: instalación, bloqueo, pantalla atenuada e inicio automático. Falta probar un corte de luz y otros modelos. Las novedades recientes tienen pruebas automáticas, pero no todas se han comprobado en un TV. [Cambios](CHANGELOG.md)
 
+## Por qué existe
+
+Una madrugada encontré a mi hijo de seis años dormido frente al televisor. Había sacado el control de mi cuarto sin que nadie lo notara, y su hermanita de cinco ya lo estaba copiando. Soy papá e ingeniero, así que hice lo que sé hacer: programé TV Timer, y con la ayuda de la IA terminamos el proyecto. No es para quitarles la pantalla, sino para que aprendan con ella y, cuando se apague, nos quede tiempo para jugar, leer y estar juntos.
+
+Qué mejor manera de compartir mi trabajo que con el código abierto, algo que me apasiona. Si te ayuda, [deja una estrella](https://github.com/samueldedios/TV-Timer) ⭐ y [colabora con tus aportes](CONTRIBUTING.md).
+
 ## Qué hace
 
 <table>

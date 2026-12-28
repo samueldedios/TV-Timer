@@ -27,6 +27,12 @@
 > [!NOTE]
 > **Version 3.37, in testing.** Seen working on a TCL with Google TV: installation, locking, dimmed screen and automatic startup. A power cut and other models have not been tested yet. Recent additions have automated tests, but not all have been checked on a TV. [Changes](CHANGELOG.md)
 
+## Why it exists
+
+One night, in the small hours, I found my six-year-old son asleep in front of the TV. He had taken the remote from my room without anyone noticing, and his five-year-old sister was already copying him. I am a dad and an engineer, so I did what I know how to do: I programmed TV Timer, and with the help of AI we finished the project. It is not meant to take the screen away from them, but to let them learn with it and, when it turns off, leave us time to play, read and be together.
+
+What better way to share my work than open source, something I am passionate about. If it helps you, [leave a star](https://github.com/samueldedios/TV-Timer) ⭐ and [contribute](CONTRIBUTING.md).
+
 ## What it does
 
 <table>
