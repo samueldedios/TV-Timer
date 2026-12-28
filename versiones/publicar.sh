@@ -1,0 +1,29 @@
+#!/bin/sh
+# Crea en GitHub Releases todas las versiones, con sus APK. Necesita GitHub CLI: https://cli.github.com
+# Una vez: gh auth login. Después: ./versiones/publicar.sh   Si una versión ya existe, solo le agrega los APK.
+cd "$(dirname "$0")/.." || exit 1
+gh auth status >/dev/null 2>&1 || { echo "Primero ejecuta: gh auth login"; exit 1; }
+R=samueldedios/TV-Timer
+publicar() {
+  v=$1; c=$2; u=$3; shift 3
+  if gh release view "v$v" -R $R >/dev/null 2>&1; then
+    [ $# -eq 0 ] || gh release upload "v$v" "$@" -R $R --clobber || exit 1
+  else
+    gh release create "v$v" "$@" -R $R --target "$c" --title "TV Timer $v" --notes-file "versiones/$v.md" --latest=$u || exit 1
+  fi
+  echo "Lista: $v"
+}
+publicar 2.0 0c8c949134f6b6f252c0069a9c60741e2845eb08 false
+publicar 2.1 986df330b94ce50bd2940ad09719018890416032 false apk/anteriores/PausaTV-2.1.apk apk/anteriores/PausaTV-2.1.apk.sha256
+publicar 2.2 c894ddff4367c1eac1369019b68e8f2a8c83a25d false apk/anteriores/PausaTV-2.2.apk apk/anteriores/PausaTV-2.2.apk.sha256
+publicar 2.3 46d2ecd5319ab47fa7a0648a7b183c523023eb60 false apk/anteriores/PausaTV-2.3-directa.apk apk/anteriores/PausaTV-2.3-directa.apk.sha256 apk/anteriores/PausaTV-2.3.apk apk/anteriores/PausaTV-2.3.apk.sha256
+publicar 2.6 eed9f1a342a9c5ae37388be4bc640f44276994a0 false apk/anteriores/PausaTV-2.6-directa.apk apk/anteriores/PausaTV-2.6-directa.apk.sha256 apk/anteriores/PausaTV-2.6.apk apk/anteriores/PausaTV-2.6.apk.sha256
+publicar 2.7 944c9b0a457e7bed4a6c664f568aeee435deca7f false apk/anteriores/PausaTV-2.7-directa.apk apk/anteriores/PausaTV-2.7-directa.apk.sha256 apk/anteriores/PausaTV-2.7.apk apk/anteriores/PausaTV-2.7.apk.sha256
+publicar 2.8 98624f44d182897ced71bde83126d640c992b1e5 false apk/anteriores/PausaTV-2.8-directa.apk apk/anteriores/PausaTV-2.8-directa.apk.sha256 apk/anteriores/PausaTV-2.8.apk apk/anteriores/PausaTV-2.8.apk.sha256
+publicar 2.9 5546101560a5356eb184c7e72e5f74a1e4143808 false apk/anteriores/PausaTV-2.9-directa.apk apk/anteriores/PausaTV-2.9-directa.apk.sha256 apk/anteriores/PausaTV-2.9.apk apk/anteriores/PausaTV-2.9.apk.sha256
+publicar 2.10 9dc1457e8f5823948a68b77d6a3f82540b69bfd3 false apk/anteriores/PausaTV-2.10-directa.apk apk/anteriores/PausaTV-2.10-directa.apk.sha256 apk/anteriores/PausaTV-2.10.apk apk/anteriores/PausaTV-2.10.apk.sha256
+publicar 2.11 6763179745d98fa9f7bcf90115b92e58ec85f5ba false apk/anteriores/PausaTV-2.11-directa.apk apk/anteriores/PausaTV-2.11-directa.apk.sha256 apk/anteriores/PausaTV-2.11.apk apk/anteriores/PausaTV-2.11.apk.sha256
+publicar 2.12 846d8aff5ccc73381b531b24233bee07584ce881 false apk/anteriores/PausaTV-2.12-directa.apk apk/anteriores/PausaTV-2.12-directa.apk.sha256 apk/anteriores/PausaTV-2.12.apk apk/anteriores/PausaTV-2.12.apk.sha256
+publicar 2.13 f04229966c074b5c5d5074900191f3e37967da59 false apk/anteriores/PausaTV-2.13-directa.apk apk/anteriores/PausaTV-2.13-directa.apk.sha256 apk/anteriores/PausaTV-2.13.apk apk/anteriores/PausaTV-2.13.apk.sha256
+publicar 2.14 c24c8ba7db190fae65f5199d7b18d4c151c61675 false apk/anteriores/TV-Timer-2.14-directa.apk apk/anteriores/TV-Timer-2.14-directa.apk.sha256 apk/anteriores/TV-Timer-2.14.apk apk/anteriores/TV-Timer-2.14.apk.sha256
+publicar 3.0 beca31588d1ddd43785c8b42f4df52030dc81987 true apk/TV-Timer-3.0-directa.apk apk/TV-Timer-3.0-directa.apk.sha256 apk/TV-Timer-3.0.apk apk/TV-Timer-3.0.apk.sha256

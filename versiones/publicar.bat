@@ -1,0 +1,48 @@
+@echo off
+rem Crea en GitHub Releases todas las versiones, con sus APK. Necesita GitHub CLI: https://cli.github.com
+rem Una vez: gh auth login. Despues: versiones\publicar.bat   Si una version ya existe, solo le agrega los APK.
+cd /d "%~dp0.."
+gh auth status >nul 2>&1 || (echo Primero ejecuta: gh auth login & exit /b 1)
+set R=samueldedios/TV-Timer
+gh release view v2.0 -R %R% >nul 2>&1 && (ver >nul) || gh release create v2.0  -R %R% --target 0c8c949134f6b6f252c0069a9c60741e2845eb08 --title "TV Timer 2.0" --notes-file versiones\2.0.md --latest=false
+if errorlevel 1 exit /b 1
+echo Lista: 2.0
+gh release view v2.1 -R %R% >nul 2>&1 && (gh release upload v2.1 apk\anteriores\PausaTV-2.1.apk apk\anteriores\PausaTV-2.1.apk.sha256 -R %R% --clobber) || gh release create v2.1 apk\anteriores\PausaTV-2.1.apk apk\anteriores\PausaTV-2.1.apk.sha256 -R %R% --target 986df330b94ce50bd2940ad09719018890416032 --title "TV Timer 2.1" --notes-file versiones\2.1.md --latest=false
+if errorlevel 1 exit /b 1
+echo Lista: 2.1
+gh release view v2.2 -R %R% >nul 2>&1 && (gh release upload v2.2 apk\anteriores\PausaTV-2.2.apk apk\anteriores\PausaTV-2.2.apk.sha256 -R %R% --clobber) || gh release create v2.2 apk\anteriores\PausaTV-2.2.apk apk\anteriores\PausaTV-2.2.apk.sha256 -R %R% --target c894ddff4367c1eac1369019b68e8f2a8c83a25d --title "TV Timer 2.2" --notes-file versiones\2.2.md --latest=false
+if errorlevel 1 exit /b 1
+echo Lista: 2.2
+gh release view v2.3 -R %R% >nul 2>&1 && (gh release upload v2.3 apk\anteriores\PausaTV-2.3-directa.apk apk\anteriores\PausaTV-2.3-directa.apk.sha256 apk\anteriores\PausaTV-2.3.apk apk\anteriores\PausaTV-2.3.apk.sha256 -R %R% --clobber) || gh release create v2.3 apk\anteriores\PausaTV-2.3-directa.apk apk\anteriores\PausaTV-2.3-directa.apk.sha256 apk\anteriores\PausaTV-2.3.apk apk\anteriores\PausaTV-2.3.apk.sha256 -R %R% --target 46d2ecd5319ab47fa7a0648a7b183c523023eb60 --title "TV Timer 2.3" --notes-file versiones\2.3.md --latest=false
+if errorlevel 1 exit /b 1
+echo Lista: 2.3
+gh release view v2.6 -R %R% >nul 2>&1 && (gh release upload v2.6 apk\anteriores\PausaTV-2.6-directa.apk apk\anteriores\PausaTV-2.6-directa.apk.sha256 apk\anteriores\PausaTV-2.6.apk apk\anteriores\PausaTV-2.6.apk.sha256 -R %R% --clobber) || gh release create v2.6 apk\anteriores\PausaTV-2.6-directa.apk apk\anteriores\PausaTV-2.6-directa.apk.sha256 apk\anteriores\PausaTV-2.6.apk apk\anteriores\PausaTV-2.6.apk.sha256 -R %R% --target eed9f1a342a9c5ae37388be4bc640f44276994a0 --title "TV Timer 2.6" --notes-file versiones\2.6.md --latest=false
+if errorlevel 1 exit /b 1
+echo Lista: 2.6
+gh release view v2.7 -R %R% >nul 2>&1 && (gh release upload v2.7 apk\anteriores\PausaTV-2.7-directa.apk apk\anteriores\PausaTV-2.7-directa.apk.sha256 apk\anteriores\PausaTV-2.7.apk apk\anteriores\PausaTV-2.7.apk.sha256 -R %R% --clobber) || gh release create v2.7 apk\anteriores\PausaTV-2.7-directa.apk apk\anteriores\PausaTV-2.7-directa.apk.sha256 apk\anteriores\PausaTV-2.7.apk apk\anteriores\PausaTV-2.7.apk.sha256 -R %R% --target 944c9b0a457e7bed4a6c664f568aeee435deca7f --title "TV Timer 2.7" --notes-file versiones\2.7.md --latest=false
+if errorlevel 1 exit /b 1
+echo Lista: 2.7
+gh release view v2.8 -R %R% >nul 2>&1 && (gh release upload v2.8 apk\anteriores\PausaTV-2.8-directa.apk apk\anteriores\PausaTV-2.8-directa.apk.sha256 apk\anteriores\PausaTV-2.8.apk apk\anteriores\PausaTV-2.8.apk.sha256 -R %R% --clobber) || gh release create v2.8 apk\anteriores\PausaTV-2.8-directa.apk apk\anteriores\PausaTV-2.8-directa.apk.sha256 apk\anteriores\PausaTV-2.8.apk apk\anteriores\PausaTV-2.8.apk.sha256 -R %R% --target 98624f44d182897ced71bde83126d640c992b1e5 --title "TV Timer 2.8" --notes-file versiones\2.8.md --latest=false
+if errorlevel 1 exit /b 1
+echo Lista: 2.8
+gh release view v2.9 -R %R% >nul 2>&1 && (gh release upload v2.9 apk\anteriores\PausaTV-2.9-directa.apk apk\anteriores\PausaTV-2.9-directa.apk.sha256 apk\anteriores\PausaTV-2.9.apk apk\anteriores\PausaTV-2.9.apk.sha256 -R %R% --clobber) || gh release create v2.9 apk\anteriores\PausaTV-2.9-directa.apk apk\anteriores\PausaTV-2.9-directa.apk.sha256 apk\anteriores\PausaTV-2.9.apk apk\anteriores\PausaTV-2.9.apk.sha256 -R %R% --target 5546101560a5356eb184c7e72e5f74a1e4143808 --title "TV Timer 2.9" --notes-file versiones\2.9.md --latest=false
+if errorlevel 1 exit /b 1
+echo Lista: 2.9
+gh release view v2.10 -R %R% >nul 2>&1 && (gh release upload v2.10 apk\anteriores\PausaTV-2.10-directa.apk apk\anteriores\PausaTV-2.10-directa.apk.sha256 apk\anteriores\PausaTV-2.10.apk apk\anteriores\PausaTV-2.10.apk.sha256 -R %R% --clobber) || gh release create v2.10 apk\anteriores\PausaTV-2.10-directa.apk apk\anteriores\PausaTV-2.10-directa.apk.sha256 apk\anteriores\PausaTV-2.10.apk apk\anteriores\PausaTV-2.10.apk.sha256 -R %R% --target 9dc1457e8f5823948a68b77d6a3f82540b69bfd3 --title "TV Timer 2.10" --notes-file versiones\2.10.md --latest=false
+if errorlevel 1 exit /b 1
+echo Lista: 2.10
+gh release view v2.11 -R %R% >nul 2>&1 && (gh release upload v2.11 apk\anteriores\PausaTV-2.11-directa.apk apk\anteriores\PausaTV-2.11-directa.apk.sha256 apk\anteriores\PausaTV-2.11.apk apk\anteriores\PausaTV-2.11.apk.sha256 -R %R% --clobber) || gh release create v2.11 apk\anteriores\PausaTV-2.11-directa.apk apk\anteriores\PausaTV-2.11-directa.apk.sha256 apk\anteriores\PausaTV-2.11.apk apk\anteriores\PausaTV-2.11.apk.sha256 -R %R% --target 6763179745d98fa9f7bcf90115b92e58ec85f5ba --title "TV Timer 2.11" --notes-file versiones\2.11.md --latest=false
+if errorlevel 1 exit /b 1
+echo Lista: 2.11
+gh release view v2.12 -R %R% >nul 2>&1 && (gh release upload v2.12 apk\anteriores\PausaTV-2.12-directa.apk apk\anteriores\PausaTV-2.12-directa.apk.sha256 apk\anteriores\PausaTV-2.12.apk apk\anteriores\PausaTV-2.12.apk.sha256 -R %R% --clobber) || gh release create v2.12 apk\anteriores\PausaTV-2.12-directa.apk apk\anteriores\PausaTV-2.12-directa.apk.sha256 apk\anteriores\PausaTV-2.12.apk apk\anteriores\PausaTV-2.12.apk.sha256 -R %R% --target 846d8aff5ccc73381b531b24233bee07584ce881 --title "TV Timer 2.12" --notes-file versiones\2.12.md --latest=false
+if errorlevel 1 exit /b 1
+echo Lista: 2.12
+gh release view v2.13 -R %R% >nul 2>&1 && (gh release upload v2.13 apk\anteriores\PausaTV-2.13-directa.apk apk\anteriores\PausaTV-2.13-directa.apk.sha256 apk\anteriores\PausaTV-2.13.apk apk\anteriores\PausaTV-2.13.apk.sha256 -R %R% --clobber) || gh release create v2.13 apk\anteriores\PausaTV-2.13-directa.apk apk\anteriores\PausaTV-2.13-directa.apk.sha256 apk\anteriores\PausaTV-2.13.apk apk\anteriores\PausaTV-2.13.apk.sha256 -R %R% --target f04229966c074b5c5d5074900191f3e37967da59 --title "TV Timer 2.13" --notes-file versiones\2.13.md --latest=false
+if errorlevel 1 exit /b 1
+echo Lista: 2.13
+gh release view v2.14 -R %R% >nul 2>&1 && (gh release upload v2.14 apk\anteriores\TV-Timer-2.14-directa.apk apk\anteriores\TV-Timer-2.14-directa.apk.sha256 apk\anteriores\TV-Timer-2.14.apk apk\anteriores\TV-Timer-2.14.apk.sha256 -R %R% --clobber) || gh release create v2.14 apk\anteriores\TV-Timer-2.14-directa.apk apk\anteriores\TV-Timer-2.14-directa.apk.sha256 apk\anteriores\TV-Timer-2.14.apk apk\anteriores\TV-Timer-2.14.apk.sha256 -R %R% --target c24c8ba7db190fae65f5199d7b18d4c151c61675 --title "TV Timer 2.14" --notes-file versiones\2.14.md --latest=false
+if errorlevel 1 exit /b 1
+echo Lista: 2.14
+gh release view v3.0 -R %R% >nul 2>&1 && (gh release upload v3.0 apk\TV-Timer-3.0-directa.apk apk\TV-Timer-3.0-directa.apk.sha256 apk\TV-Timer-3.0.apk apk\TV-Timer-3.0.apk.sha256 -R %R% --clobber) || gh release create v3.0 apk\TV-Timer-3.0-directa.apk apk\TV-Timer-3.0-directa.apk.sha256 apk\TV-Timer-3.0.apk apk\TV-Timer-3.0.apk.sha256 -R %R% --target beca31588d1ddd43785c8b42f4df52030dc81987 --title "TV Timer 3.0" --notes-file versiones\3.0.md --latest=true
+if errorlevel 1 exit /b 1
+echo Lista: 3.0
