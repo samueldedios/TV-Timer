@@ -18,6 +18,7 @@ python3 test/adb/prueba_adb.py
 mkdir -p build/g
 javac -nowarn -encoding UTF-8 -cp "$JSON" -d build/g test/grafico/android/graphics/*.java src/pe/homelab/tvtimer/{Dibujo,Lottie}.java test/grafico/Previa.java
 java -Djava.awt.headless=true -cp "build/g:$JSON" pe.homelab.tvtimer.Previa res/raw
+mkdir -p build/claro; java -Djava.awt.headless=true -cp "build/g:$JSON" pe.homelab.tvtimer.Previa res/raw build/claro assets/nunito.ttf claro
 dalvik-exchange --dex --output=build/classes.dex build/cls
 
 # armar MANIFIESTO RECURSOS SALIDA

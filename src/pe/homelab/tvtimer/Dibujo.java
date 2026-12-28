@@ -13,7 +13,8 @@ final class Dibujo {
     /** Duración del bucle, en milisegundos. */
     static final long BUCLE = 4800;
 
-    private static final int LUZ = 0xFFFFC857, TINTA = 0xFF0F2230, CARRIL = 0xFF2C4A5E, GLOBO = 0xFF1B2E3B, BORDE = 0xFF3A5A70, BLANCO = 0xFFF2F6F7;
+    static boolean claro;
+    private static final int LUZ = 0xFFFFC857, TINTA = 0xFF0F2230, BLANCO = 0xFFF2F6F7;
 
     private final Paint p = new Paint(Paint.ANTI_ALIAS_FLAG);
     private final RectF r = new RectF();
@@ -34,7 +35,7 @@ final class Dibujo {
     /** Barra gruesa que se vacía. Un brillo la recorre en cada bucle. */
     void barra(Canvas k, float a, float h, float f, long t) {
         r.set(0, 0, a, h);
-        lleno(CARRIL, 1);
+        lleno(claro ? 0xFFC9D8E4 : 0xFF2C4A5E, 1);
         k.drawRoundRect(r, h / 2, h / 2, p);
         if (f <= 0) return;
         float l = Math.max(h, a * f), v = fase(t, BUCLE);
@@ -70,9 +71,9 @@ final class Dibujo {
         camino.lineTo(q, i + e);
         camino.quadTo(q, i, q + e, i);
         camino.close();
-        lleno(GLOBO, 1);
+        lleno(claro ? 0xFFFFFFFF : 0xFF1B2E3B, 1);
         k.drawPath(camino, p);
-        trazo(BORDE, b);
+        trazo(claro ? 0xFF9DC0DC : 0xFF3A5A70, b);
         k.drawPath(camino, p);
     }
 

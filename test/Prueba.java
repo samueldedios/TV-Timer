@@ -163,5 +163,6 @@ public class Prueba {
         ok(Equipo.corto(24 * M + 35000).equals("24:35") && Equipo.corto(48000).equals("0:48") && Equipo.corto(65 * M).equals("1:05:00"), "formato del cronometro");
         ok(Equipo.urgencia(6 * M) == 0 && Equipo.urgencia(5 * M) == 1 && Equipo.urgencia(M) == 2, "colores del cronometro");
         r = nueva(); r.limites.put(YT, new int[]{20, 20, 20, 20, 20, 20, 20}); ok(r.queda(lunes(10), YT, true) == 20 * M, "cronometro: manda el limite mas cercano");
+        ok(Equipo.esClaro(0, 360, 360, 1080) && !Equipo.esClaro(0, 359, 360, 1080) && !Equipo.esClaro(0, 1080, 360, 1080) && Equipo.esClaro(1, 0, 360, 1080) && !Equipo.esClaro(2, 720, 360, 1080) && Equipo.esClaro(0, 30, 1200, 60) && !Equipo.esClaro(0, 720, 1200, 60), "tema segun la hora");
     }
 }

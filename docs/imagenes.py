@@ -89,12 +89,13 @@ def pantallas(carpeta):
     med = lambda a, b: f'<div class="m">{a}</div><div class="n">{b}</div>'
     return {
         "apps": paneles(S["limites_app"], S["d_apps"], cuad, med(S["s_con"], 4) + med(S["usado_hoy"], dur(65))),
+        "tema": paneles(S["tema"], S["d_tema"], fila(S["tema_hora"], "✓", f=True) + fila(S["tema_claro"]) + fila(S["tema_oscuro"]) + fila(S["claro_desde"], "06:00") + fila(S["oscuro_desde"], "18:00")),
         "acceso": paneles(S["acceso"], S["d_acceso"], fila(S["acc_pin"], "", S["acc_pin_d"]) + fila(S["acc_mixto"], "✓", S["acc_mixto_d"], True) + fila(S["acc_op"], "", S["acc_op_d"]) + f'<div class="s">{S["dificultad"]}</div>' + fila(S["dif_1"], "✓", "7x − 12 = 4x + 72") + fila(S["dif_0"], "", "7 × 8 = ?") + f'<div class="g" style="font-size:16px;padding:6px 4px">{S["nota_op"]}</div>'),
         "pin": paneles(S["pin_ingresa"], S["d_pin"], entrada, lado, False),
         "menu": paneles("TV Timer", S["d_menu"], '<div class="c">' + ficha("hoy", S["f_hoy"], dur(65)) + ficha("unamas", S["una_mas_t"]) + ficha("bloquear", S["f_bloquear"])
                 + ficha("youtube", "YouTube", "30 / 120 min", True) + ficha("apps", S["f_apps"], pl("con_limite", 3)) + ficha("tv", S["f_tv"], dur(120))
                 + ficha("dormir", S["f_dormir"], "20:30 / 22:00") + ficha("rapida", S["rapida"]) + ficha("permisos", S["f_permisos"], S["listo"])
-                + ficha("idioma", S["idioma"], S["f_auto"]) + ficha("servidor", S["f_servidor"], off) + "</div>", lado, False),
+                + ficha("idioma", S["idioma"], S["f_auto"]) + ficha("tema", S["tema"], S["tema_hora"]) + ficha("servidor", S["f_servidor"], off) + "</div>", lado, False),
         "rapida": paneles(S["rapida"], S["d_rapida"], perfil(1, 20, 180, "20:00", "21:00") + perfil(2, 30, 120, "20:30", "22:00", True) + perfil(3, 60, 60, "22:00", "23:00") + fila(S["perfil_no"])),
         "youtube": paneles(S["yt_sesion"], S["ciclo_nota"] + "\n\n" + S["d_ajuste"], fila(S["yt_sesion"], on, on=True) + fila(S["sesion"], dur(30), f=True, ajuste=True) + fila(S["descanso"], dur(120)) + fila(S["probar"]) + fila(S["sesion_cero"])),
         "limites": paneles("YouTube", S["nota_app"] + "\n\n" + S["d_ajuste"], fila(S["lun_vie"], dur(60), f=True, ajuste=True) + fila(S["sab_dom"], dur(90)) + fila(S["horario"], S["horario_2"])),
@@ -121,12 +122,21 @@ def banner(lema, sub):
 <div style="width:470px;height:420px;margin-right:-72px;background:radial-gradient(circle at 50% 56%,#3A7EC9 190px,#2C6CB5 191px);display:flex;align-items:flex-end;justify-content:center"><img style="height:400px" src="data:image/png;base64,{PAREJA}"></div></div>"""
 
 
+def aclarar(h):
+    """Mismos colores que Ui.tema(true)."""
+    for a, b in ((".l{width:330px;flex:none;background:#0F2230", ".l{width:330px;flex:none;background:#DCE9F4"), ("body{", "body{/*claro*/"), ("background:#14222C;color:#F2F6F7", "background:#EEF5FB;color:#14222C"),
+                 (".foco{background:#F2F6F7!important;color:#0F2230", ".foco{background:#1F5FA8!important;color:#fff"), (".foco small{color:#48606E", ".foco small{color:#D6E6F7"), (".foco span:not(.si){color:#0F2230", ".foco span:not(.si){color:#fff"),
+                 ("#1A3141", "#FFFFFF"), ("#2C4A5D", "#C9D8E4"), ("#B9CCD8", "#465B69"), ("#48606E", "#D6E6F7"), ("#FF9B85", "#B3261E"), ("color:#FFC857", "color:#1F5FA8"), ("stroke:#FFC857", "stroke:#1F5FA8"), ("background:#1B3242;color:#fff", "background:#fff;color:#14222C"), ("#3A5568", "#9DB4C6")):
+        h = h.replace(a, b)
+    return h.replace(".k.foco svg{stroke:#0F2230}", ".k.foco svg{stroke:#fff}")
+
+
 with sync_playwright() as p:
     n = p.chromium.launch()
-    for nombre, html, w, h, e in [(f"{i}/{k}", v, 960, 540, 1.5) for i, c in (("es", "values-es"), ("en", "values"), ("pt-BR", "values-pt")) for k, v in pantallas(c).items()] + [(f"banner-{k}", banner(*v), 1280, 420, 1.5) for k, v in LEMAS.items()]:
+    for nombre, html, w, h, e in [(f"{i}/{k}", v, 960, 540, 1.5) for i, c in (("es", "values-es"), ("en", "values"), ("pt-BR", "values-pt")) for k, v in pantallas(c).items()] + [(f"{i}/{k}-claro", v, 960, 540, 1.5) for i, c in (("es", "values-es"), ("en", "values"), ("pt-BR", "values-pt")) for k, v in pantallas(c).items() if k in ("menu", "apps", "tema")] + [(f"banner-{k}", banner(*v), 1280, 420, 1.5) for k, v in LEMAS.items()]:
         if len(sys.argv) > 1 and not nombre.startswith(sys.argv[1]): continue
         g = n.new_page(viewport={"width": w, "height": h}, device_scale_factor=e)
-        g.set_content('<meta charset="utf-8">' + BASE % (w, h) + html)
+        g.set_content('<meta charset="utf-8">' + (aclarar if nombre.endswith("-claro") else str)(BASE % (w, h) + html))
         g.evaluate("document.fonts.ready")
         (SALIDA / nombre).parent.mkdir(exist_ok=True)
         g.screenshot(path=str(SALIDA / f"{nombre}.png"))

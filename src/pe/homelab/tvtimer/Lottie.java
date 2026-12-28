@@ -20,6 +20,20 @@ import org.json.JSONObject;
  * texto ni expresiones: si un archivo los usa, abrir() falla en vez de dibujarlo mal.
  */
 final class Lottie {
+    /** Con fondo claro, el piso y los detalles se aclaran y los trazos casi blancos se oscurecen. */
+    static boolean claro;
+    private static int tono(int c, boolean trazo) {
+        if (!claro) return c;
+        switch (c) {
+            case 0x22394A: return 0xC5D9E8;
+            case 0x2C4A5E: return 0xB4CFE3;
+            case 0x4A6B80: return 0x8FB3CC;
+            case 0xEAF1F6: return 0x8FA6B5;
+            case 0xFFF3DF: return trazo ? 0xC98B4E : c;
+            default: return c;
+        }
+    }
+
     final float ancho, alto;
     private final float cuadros, porSegundo;
     private final Grupo[] capas;
@@ -216,7 +230,7 @@ final class Lottie {
                 p.setStrokeWidth(t.grosor);
                 p.setStrokeCap(Paint.Cap.ROUND);
                 p.setStrokeJoin(Paint.Join.ROUND);
-                p.setColor(Math.round(255 * Math.max(0, Math.min(1, alfa * t.opacidad.en(f)[0] / 100))) << 24 | t.color);
+                p.setColor(Math.round(255 * Math.max(0, Math.min(1, alfa * t.opacidad.en(f)[0] / 100))) << 24 | tono(t.color, t.grosor > 0));
                 k.drawPath(t.camino, p);
             }
             k.restore();
