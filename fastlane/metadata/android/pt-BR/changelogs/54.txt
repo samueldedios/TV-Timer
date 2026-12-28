@@ -1,0 +1,1 @@
+Vincule a TV ao TV Timer Server, seu próprio painel para ver quanto cada TV é usada. A TV mostra um código e um QR, e você confirma com seu PIN. O painel só recebe dados e não pode controlar a TV.

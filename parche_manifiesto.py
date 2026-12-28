@@ -38,4 +38,7 @@ origen, destino = sys.argv[1:]
 with zipfile.ZipFile(origen) as e, zipfile.ZipFile(destino, "w") as s:
     for i in e.infolist():
         d = e.read(i)
-        s.writestr(i, parchar(d) if i.filename == "AndroidManifest.xml" else d, compress_type=i.compress_type)
+        # Fecha fija: el mismo código da siempre el mismo APK, y F-Droid puede comprobarlo.
+        n = zipfile.ZipInfo(i.filename)
+        n.compress_type = i.compress_type
+        s.writestr(n, parchar(d) if i.filename == "AndroidManifest.xml" else d)

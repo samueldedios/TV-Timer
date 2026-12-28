@@ -1,0 +1,33 @@
+TV Timer lets children enjoy the TV and learn with it, and leaves time to play, read and be together. You set the rule once and the TV keeps it.
+
+<b>Limits</b>
+<ul>
+<li>YouTube in sessions, for example 30 minutes of use and a 2-hour break. SmartTube and TizenTube count too.</li>
+<li>Time per app and for the whole TV, for each day of the week.</li>
+<li>Bedtime, with different times for school nights and weekends.</li>
+<li>One more episode, extra time or a pause, always with your PIN.</li>
+</ul>
+<b>For children</b>
+<ul>
+<li>A friendly lock screen with a cat and a bear that suggest things to do.</li>
+<li>Warnings 5 minutes and 1 minute before the time runs out.</li>
+</ul>
+<b>For parents</b>
+<ul>
+<li>Optional web control from a phone or PC on your home network, with a password.</li>
+<li>History, statistics and a PDF report to talk about as a family.</li>
+<li>Optional link to TV Timer Server, a free server that you host yourself.</li>
+</ul>
+<b>Private</b>
+<ul>
+<li>No account, ads, analytics or trackers.</li>
+<li>Data stays on the TV unless you turn on the web control or link your own server.</li>
+</ul>
+<b>Permissions</b>
+<ul>
+<li>Usage access: to know which app is on screen and count its time.</li>
+<li>Display over other apps: to show the lock screen and the countdown.</li>
+</ul>
+This is the direct edition: it does not use Accessibility or device administrator. It cannot block Shorts or channels; that needs the full edition, available in the project repository.
+
+It is designed for the TV remote and is available in Spanish, English and Portuguese. A child with access to the TV settings can remove permissions; the guide explains how to protect them.

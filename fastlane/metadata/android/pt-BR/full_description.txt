@@ -1,0 +1,33 @@
+O TV Timer permite que as crianças aproveitem a TV e aprendam com ela, e deixa tempo para brincar, ler e ficar juntos. Você define a regra uma vez e a TV cumpre.
+
+<b>Limites</b>
+<ul>
+<li>YouTube por sessões, por exemplo 30 minutos de uso e 2 horas de descanso. SmartTube e TizenTube também contam.</li>
+<li>Tempo por app e para toda a TV, conforme o dia da semana.</li>
+<li>Hora de dormir, diferente para dias de escola e fins de semana.</li>
+<li>Mais um episódio, tempo extra ou uma pausa, sempre com seu PIN.</li>
+</ul>
+<b>Para as crianças</b>
+<ul>
+<li>Uma tela de bloqueio amigável, com um gato e uma ursinha que sugerem o que fazer.</li>
+<li>Avisos 5 minutos e 1 minuto antes de o tempo acabar.</li>
+</ul>
+<b>Para os pais</b>
+<ul>
+<li>Controle web opcional pelo celular ou PC, dentro da sua rede e com senha.</li>
+<li>Histórico, estatísticas e relatório em PDF para conversar em família.</li>
+<li>Vínculo opcional com o TV Timer Server, um servidor livre que você mesmo instala.</li>
+</ul>
+<b>Privado</b>
+<ul>
+<li>Sem contas, anúncios, análises nem rastreadores.</li>
+<li>Os dados ficam na TV, a menos que você ative o controle web ou vincule seu próprio servidor.</li>
+</ul>
+<b>Permissões</b>
+<ul>
+<li>Acesso ao uso: para saber qual app está na tela e contar o tempo.</li>
+<li>Exibir sobre outros apps: para a tela de bloqueio e o cronômetro.</li>
+</ul>
+Esta é a edição direta: não usa Acessibilidade nem administrador do dispositivo. Não pode bloquear Shorts nem canais; para isso existe a edição completa, no repositório do projeto.
+
+Foi pensada para o controle remoto e está disponível em espanhol, inglês e português. Uma criança com acesso às configurações da TV pode retirar permissões; o guia explica como protegê-las.

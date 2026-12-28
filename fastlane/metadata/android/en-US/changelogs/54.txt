@@ -1,0 +1,1 @@
+Link the TV to TV Timer Server, your own panel to see how each TV is used. The TV shows a code and a QR, and you confirm with your PIN. The panel only receives data and cannot control the TV.

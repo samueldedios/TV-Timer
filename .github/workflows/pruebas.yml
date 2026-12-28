@@ -35,6 +35,27 @@ jobs:
           aapt dump xmltree TV-Timer-directa.apk AndroidManifest.xml > manifiesto.txt
           ! grep -E 'BIND_ACCESSIBILITY_SERVICE|BIND_NOTIFICATION_LISTENER_SERVICE|BIND_DEVICE_ADMIN' manifiesto.txt
 
+  fdroid:
+    name: Edición de F-Droid en Debian, sin firma y repetible
+    runs-on: ubuntu-24.04
+    container: debian:trixie
+    timeout-minutes: 15
+    steps:
+      - run: apt-get update -q && apt-get install -yq --no-install-recommends git ca-certificates
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - run: apt-get install -yq --no-install-recommends $(cat fdroid/paquetes.txt)
+      - name: Armar dos veces y comparar
+        run: |
+          for n in 1 2; do
+            SIN_FIRMA=1 ./compilar.sh
+            sha256sum TV-Timer-directa-sin-firma.apk | tee "suma$n"
+            sleep 3
+          done
+          cmp suma1 suma2
+          aapt dump badging TV-Timer-directa-sin-firma.apk | head -1
+
   servidor:
     runs-on: ubuntu-24.04
     timeout-minutes: 10

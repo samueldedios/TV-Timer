@@ -5,6 +5,7 @@
 #
 # Variables opcionales:
 #   ALMACEN, CLAVE_ALMACEN, ALIAS   almacén de firma. Sin ellas usa clave.jks, y la crea si no existe.
+#   SIN_FIRMA=1   arma solo la edición directa, sin pruebas ni firma, para F-Droid: TV-Timer-directa-sin-firma.apk
 #   ANDROID_JAR, FRAMEWORK_RES, JSON_JAR   rutas de las herramientas, si no son las de Ubuntu.
 set -euo pipefail
 F=${FRAMEWORK_RES:-/usr/share/android-framework-res/framework-res.apk}
@@ -16,16 +17,21 @@ ALMACEN=${ALMACEN:-clave.jks}
 export CLAVE_ALMACEN=${CLAVE_ALMACEN:-tvtimer}
 ALIAS=${ALIAS:-tvtimer}
 
+export LC_ALL=C.UTF-8 TZ=UTC
+SIN_FIRMA=${SIN_FIRMA:-}
+
 rm -rf build; mkdir -p build/gen build/cls build/t
-[ -f "$ALMACEN" ] || keytool -genkeypair -keystore "$ALMACEN" -storepass:env CLAVE_ALMACEN -keypass:env CLAVE_ALMACEN -alias "$ALIAS" -keyalg RSA -keysize 2048 -validity 10000 -dname "CN=TV Timer"
+[ -n "$SIN_FIRMA" ] || [ -f "$ALMACEN" ] || keytool -genkeypair -keystore "$ALMACEN" -storepass:env CLAVE_ALMACEN -keypass:env CLAVE_ALMACEN -alias "$ALIAS" -keyalg RSA -keysize 2048 -validity 10000 -dname "CN=TV Timer"
 # 1. Código de la app
 aapt package -f -m -J build/gen -M AndroidManifest.xml -S res -I "$F"
-javac -nowarn -encoding UTF-8 -source 8 -target 8 -bootclasspath "$J" -d build/cls $(find src build/gen -name '*.java')
+javac -nowarn -encoding UTF-8 -source 8 -target 8 -bootclasspath "$J" -d build/cls $(find src build/gen -name '*.java' | sort)
 
+if [ -z "$SIN_FIRMA" ]; then
 # 2. Pruebas: reglas, idiomas, cliente adb y animaciones. Corren en la PC, sin Android
 javac -nowarn -encoding UTF-8 -d build/t src/pe/homelab/tvtimer/{Motor,Pin,Intentos,Reglas,Reloj,Contenido,Equipo,Reto,Ayudante,Registro,Compartir,Qr,Adb,Cuadro,NombreRed,Web,Acceso}.java test/Prueba.java
 java -cp build/t pe.homelab.tvtimer.Prueba
 python3 test/idiomas.py
+python3 test/ficha.py
 mkdir -p build/adb
 javac -nowarn -encoding UTF-8 -d build/adb src/pe/homelab/tvtimer/{Adb,Ayudante}.java test/adb/PruebaAdb.java
 python3 test/adb/prueba_adb.py
@@ -40,6 +46,7 @@ mkdir -p build/g
 javac -nowarn -encoding UTF-8 -cp "$JSON" -d build/g test/grafico/android/graphics/*.java src/pe/homelab/tvtimer/{Dibujo,Lottie}.java test/grafico/Previa.java
 java -Djava.awt.headless=true -cp "build/g:$JSON" pe.homelab.tvtimer.Previa res/raw
 mkdir -p build/claro; java -Djava.awt.headless=true -cp "build/g:$JSON" pe.homelab.tvtimer.Previa res/raw build/claro assets/nunito.ttf claro
+fi
 
 # 3. Las dos ediciones comparten el mismo código y cambian el manifiesto
 dalvik-exchange --dex --output=build/classes.dex build/cls
@@ -50,14 +57,15 @@ armar() {
   (cd build && aapt add a.apk classes.dex)
   python3 parche_manifiesto.py build/a.apk build/p.apk
   zipalign -f -p 4 build/p.apk build/b.apk
+  if [ -n "$SIN_FIRMA" ]; then cp build/b.apk "$3"; return; fi
   apksigner sign --ks "$ALMACEN" --ks-pass env:CLAVE_ALMACEN --ks-key-alias "$ALIAS" --out "$3" build/b.apk
   apksigner verify -v --min-sdk-version 21 "$3"
 }
-armar AndroidManifest.xml res TV-Timer.apk
+[ -n "$SIN_FIRMA" ] || armar AndroidManifest.xml res TV-Timer.apk
 
 # Edición directa: sin Accesibilidad, notificaciones ni administrador
 mkdir -p build/directa
 sed '/<!--completa-->/,/<!--\/completa-->/d' AndroidManifest.xml > build/directa/AndroidManifest.xml
 cp -r res build/directa/res
 rm build/directa/res/xml/accesibilidad.xml build/directa/res/xml/admin.xml
-armar build/directa/AndroidManifest.xml build/directa/res TV-Timer-directa.apk
+armar build/directa/AndroidManifest.xml build/directa/res "TV-Timer-directa${SIN_FIRMA:+-sin-firma}.apk"
