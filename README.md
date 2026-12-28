@@ -20,6 +20,8 @@
   <a href="https://github.com/samueldedios/TV-Timer/raw/main/apk/TV-Timer-3.37.apk"><img height="52" alt="Edición completa. Con PC y adb" src="docs/img/es/boton-completa.svg"></a>
   <a href="docs/guias/es/instalar.md"><img height="52" alt="Cómo instalar. Guía paso a paso" src="docs/img/es/boton-instalar.svg"></a>
   <a href="docs/guias/es/control-web.md"><img height="52" alt="Control web. Desde el celular o la PC" src="docs/img/es/boton-web.svg"></a>
+  <br>
+  <a href="https://github.com/samueldedios/TV-Timer-Server"><img height="52" alt="Servidor local: TV Timer Server. Panel propio para ver todos tus TV" src="docs/img/es/boton-servidor.svg"></a>
 </p>
 
 > [!NOTE]
