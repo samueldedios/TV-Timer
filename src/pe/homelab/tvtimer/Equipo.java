@@ -64,8 +64,8 @@ final class Equipo {
     /** 150 es "2 h 30 min": cabe en las tarjetas y se lee igual en los tres idiomas. */
     static String breve(int min) { return min < 60 ? min + " min" : min / 60 + " h" + (min % 60 == 0 ? "" : " " + min % 60 + " min"); }
 
-    /** El bloqueo perdió la pantalla y hay que recuperarla. Espera 2 segundos, por si es un aviso que se va solo. */
-    static boolean recuperar(long sinFoco, long desdeIntento) { return sinFoco >= 2000 && desdeIntento >= 4000; }
+    /** El bloqueo perdió la pantalla y hay que recuperarla. Espera 2 segundos, por si es un aviso que se va solo; con la entrada animada, 8. */
+    static boolean recuperar(long sinFoco, long desdeIntento, boolean entrada) { return sinFoco >= (entrada ? 8000 : 2000) && desdeIntento >= 4000; }
 
     /** Minutos sin tocar el control antes de atenuar un bloqueo; 0 es nunca. */
     static final int[] REPOSO = {0, 1, 2, 5, 10};

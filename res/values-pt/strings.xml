@@ -351,6 +351,7 @@
         <item>Capacete e joelheiras: vamos patinar!</item>
     </string-array>
     <string-array name="ac_cambios">
+        <item>3.19|Corrigido: o app fechava 30 segundos depois de iniciar e o bloqueio se perdia.</item>
         <item>3.18|Código QR para ler o registro no celular e enviá-lo por WhatsApp ou e-mail.</item>
         <item>3.17|Registro de erros dentro do app, que também pode ser lido no celular.</item>
         <item>3.16|O bloqueio volta sozinho se um aviso da TV, como o de Bluetooth, o esconder.</item>

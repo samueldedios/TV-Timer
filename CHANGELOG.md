@@ -2,12 +2,20 @@
 
 Todas son del 27 de diciembre de 2026 y son versiones de prueba. La **directa** se instala desde el TV; la **completa**, con `adb`.
 
+## 3.19
+
+- **Corrige un cierre de la app a los 30 segundos de arrancar**, que hacía desaparecer el bloqueo. Android exige confirmar el servicio cada vez que se pide, y la app solo lo hacía la primera. Se vio en el registro de un TCL con Android 14; lo atribuido al Bluetooth en la 3.16 era una coincidencia.
+- La entrada animada ya no se corta mientras el TV termina de cargar.
+- El registro dice si Android mantiene el servicio en primer plano y ya no marca como problema el primer instante del bloqueo.
+
+APK: [completa](apk/TV-Timer-3.19.apk), [directa](apk/TV-Timer-3.19-directa.apk)
+
 ## 3.18
 
 - El registro de errores muestra un **código QR**: al escanearlo se abre en el celular, en la misma red.
 - Desde el celular se puede copiar, descargar o mandar por WhatsApp o correo. El TV no manda nada por su cuenta.
 
-APK: [completa](apk/TV-Timer-3.18.apk), [directa](apk/TV-Timer-3.18-directa.apk)
+APK: [completa](apk/anteriores/TV-Timer-3.18.apk), [directa](apk/anteriores/TV-Timer-3.18-directa.apk)
 
 ## 3.17
 

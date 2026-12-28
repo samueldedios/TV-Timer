@@ -32,5 +32,7 @@ for f, s in codigo.items():
                 errores += [f"texto fijo en {f.name}:{i}: {m}" for m in re.findall(r'"([^"]*)"', l) if re.search(r"[A-Za-zÁ-ú]{4,}", re.sub(r"\\u[0-9a-f]{4}", "", m)) and m not in PROPIOS]
 ver = re.search(r'versionName="([^"]+)"', (R / "AndroidManifest.xml").read_text())[1]
 errores += [f"{d}: las novedades no empiezan por {ver}" for d in ("values", "values-es", "values-pt") if not leer(d)["ac_cambios:0"].startswith(ver + "|")]
+vig = (R / "src/pe/homelab/tvtimer/Vigia.java").read_text()
+if "alFrente()" not in vig[vig.index("int onStartCommand"):][:200]: errores.append("Vigia.onStartCommand debe llamar a startForeground: sin eso Android cierra la app a los 30 s")
 print("\n".join(errores) or f"idiomas: {len(base)} textos en es, en y pt")
 sys.exit(bool(errores))
