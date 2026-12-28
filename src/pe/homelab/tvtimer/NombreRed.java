@@ -58,10 +58,10 @@ final class NombreRed {
     }
 
     /** Lo que escribió la persona, sin nada que no sea letra, número o separador. */
-    static String limpiar(String s) {
-        String r = s.replaceAll("[^\\p{L}\\p{N} _.-]", "").replaceAll("\\s+", " ").trim();
+    static String limpiar(String s, String inicial) {
+        String r = s.replaceAll("[^\\p{L}\\p{N} @_.-]", "").replaceAll("\\s+", " ").trim();
         r = r.length() > LARGO ? r.substring(0, LARGO).trim() : r;
-        return r.length() == 0 ? INICIAL : r;
+        return r.length() == 0 ? inicial : r;
     }
 
     /** "TV Niños" pasa a "tv-ninos". */

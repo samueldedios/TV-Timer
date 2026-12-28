@@ -147,8 +147,20 @@ final class Mando implements Web.Fuente, Ordenes.Aparato, Mandos.Imagenes {
     }
 
     @Override
+    public String usuario() {
+        return control.datos.prefs.getString("webUsuario", Acceso.USUARIO);
+    }
+
+    @Override
+    public void ponerUsuario(String s) {
+        String n = NombreRed.limpiar(s, Acceso.USUARIO);
+        control.datos.prefs.edit().putString("webUsuario", n).apply();
+        Registro.nota("control web: cambia el usuario");
+    }
+
+    @Override
     public void ponerNombre(String s) {
-        String n = NombreRed.limpiar(s);
+        String n = NombreRed.limpiar(s, NombreRed.INICIAL);
         Registro.nota("el TV se llama " + n);
         control.datos.prefs.edit().putString("nombreTv", n).apply();
         revisarNombre();

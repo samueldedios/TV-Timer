@@ -30,6 +30,7 @@ final class Acceso {
         void escribir(String clave, String valor);
     }
 
+    static final String USUARIO = "admin";
     static final int VUELTAS = 20000, MAX_SESIONES = 10, LARGO_CODIGO = 8;
     static final long DURA_RETO = 2 * 60000L,
             DURA_CODIGO = 10 * 60000L,

@@ -192,6 +192,6 @@ p.mal:empty { display: none; }
 @media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
 
 /* Nombre del TV y suspensión */
-.oculto{position:absolute;width:1px;height:1px;opacity:0;pointer-events:none}
+.entrada input[readonly]{border-style:dashed;opacity:.8}
 .direccion{overflow-wrap:anywhere;user-select:all}
 .suspendida{font-weight:700}

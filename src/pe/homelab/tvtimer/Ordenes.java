@@ -90,6 +90,8 @@ final class Ordenes {
         String nombreTv();
 
         void ponerNombre(String s);
+
+        void ponerUsuario(String s);
     }
 
     /** Un valor que no vale; el texto es la clave del mensaje en la página. */
@@ -263,7 +265,8 @@ final class Ordenes {
         int sesion = o.has("sesion") ? entero(o, "sesion", 1, 480) : 0,
                 descanso = o.has("descanso") ? entero(o, "descanso", 1, 1440) : 0;
         int suspension = o.has("suspension") ? entero(o, "suspension", 5, 720) : 0;
-        String nombre = o.has("nombre") ? o.getString("nombre") : null;
+        String nombre = o.has("nombre") ? o.getString("nombre") : null,
+                usuario = o.has("usuario") ? o.getString("usuario") : null;
         int[] d = duerme == null ? reglas.duerme : duerme,
                 p = despierta == null ? reglas.despierta : despierta;
         for (int i = 0; i < 4; i++) if (d[i] >= 0 && d[i] == p[i]) throw new Mal("horas");
@@ -300,6 +303,7 @@ final class Ordenes {
         tv.guardarConfig();
         if (suspension > 0) tv.ponerSuspension(suspension);
         if (nombre != null) tv.ponerNombre(nombre);
+        if (usuario != null) tv.ponerUsuario(usuario);
         if (shorts != null) tv.ponerShorts(shorts);
         if (capturas != null) tv.ponerCapturas(capturas);
     }

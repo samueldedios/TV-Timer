@@ -16,6 +16,7 @@ TV Timer está hecha para que un niño con el control remoto no se salte la regl
 | La clave de la depuración local se crea en el TV y no sale de él | Es la que usa **Dar permisos con un botón**, que solo se conecta a `127.0.0.1`. Al terminar conviene apagar la depuración |
 | El control web viene apagado y solo atiende a la red de casa | Nadie de fuera llega, salvo que abras el puerto. No lo hagas: usa una VPN |
 | La contraseña del control web nunca viaja ni se guarda | El navegador demuestra que la sabe con el esquema de SCRAM (RFC 5802, PBKDF2 de 20 000 vueltas). El TV guarda un resumen que no sirve para entrar |
+| El usuario del control web se muestra antes de entrar | Sirve para reconocer la cuenta y para el gestor de contraseñas. No es un secreto: lo que protege es la contraseña |
 | Tres contraseñas equivocadas desde un equipo lo hacen esperar 5 minutos | Impide probar muchas |
 | La contraseña se crea con un código del TV, detrás del PIN, de un solo uso y 10 minutos | Solo un adulto con acceso al TV puede ponerla o cambiarla |
 | Se exige la dirección IP o el nombre de este TV, el mismo origen y una cabecera propia | Una página web ajena no puede dar órdenes al TV a través de tu navegador |

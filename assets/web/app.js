@@ -6,7 +6,7 @@
 'use strict';
 
 const MIN = 60000, HORA = 60 * MIN, DIA = 24 * HORA;
-let T = TEXTOS.es, IDIOMA = 'es', pestana = 'ahora', estado = null, reloj = 0, rango = 7, diaVisto = null, aparato = {nombre: 'TV Timer', red: ''};
+let T = TEXTOS.es, IDIOMA = 'es', pestana = 'ahora', estado = null, reloj = 0, rango = 7, diaVisto = null, aparato = {nombre: 'TV Timer', usuario: '', red: ''};
 
 // ---- Piezas ----
 
@@ -128,6 +128,10 @@ function entrada(crear, codigo) {
       // Deja que se pinte "Comprobando": el cálculo ocupa el navegador un instante.
       await new Promise(x => setTimeout(x, 30));
       await pedir(crear ? 'crear' : 'entrar', crear ? Cifrado.crear(clave.value, cod.value.trim().toUpperCase(), r) : Cifrado.entrar(clave.value, r));
+      if (crear && usuario.value.trim() !== aparato.usuario) {
+        await pedir('orden', {que: 'ajustes', usuario: usuario.value});
+        await conocer();
+      }
       await empezar();
     } catch (e) {
       mal.textContent = mensaje(e);
@@ -135,12 +139,13 @@ function entrada(crear, codigo) {
       boton.textContent = t(crear ? 'guardar_clave' : 'entrar');
     }
   }
-  // El navegador guarda la contraseña con el nombre de este TV.
-  const usuario = el('input', {type: 'text', autocomplete: 'username', valor: aparato.nombre, readonly: true, tabindex: '-1', 'aria-hidden': 'true', class: 'oculto'});
+  // Queda fijo al entrar: se elige al crear la contraseña o en Reglas.
+  const usuario = el('input', {type: 'text', name: 'username', autocomplete: 'username', autocapitalize: 'none', spellcheck: 'false', maxlength: 30, valor: aparato.usuario, readonly: !crear});
   document.getElementById('raiz').replaceChildren(el('main.entrada', {}, el('form', {onsubmit: enviar, novalidate: true},
-    el('img', {src: 'icono.png', alt: ''}), el('h1', {}, t(crear ? 'crea' : 'entra', aparato.nombre)), usuario,
+    el('img', {src: 'icono.png', alt: ''}), el('h1', {}, t(crear ? 'crea' : 'entra', aparato.nombre)),
     crear && el('p.chico', {}, t('donde_codigo')),
     crear && el('label', {}, t('codigo'), cod),
+    el('label', {}, t('usuario'), usuario),
     el('label', {}, t(crear ? 'nueva' : 'contrasena'), clave),
     crear && el('label', {}, t('repite'), otra),
     mal, boton,
@@ -513,6 +518,13 @@ async function verReglas(v) {
     ir('reglas');
   };
 
+  const usuario = el('input', {type: 'text', maxlength: 30, autocomplete: 'off', autocapitalize: 'none', spellcheck: 'false', valor: aparato.usuario});
+  const guardarUsuario = async b => {
+    if (!usuario.value.trim() || !await guardar({usuario: usuario.value}, b)) return;
+    await conocer();
+    usuario.value = aparato.usuario;
+  };
+
   v.replaceChildren(
     el('section', {}, el('h2', {}, t('r_nombre')), el('p.chico', {}, t('r_nombre_d')), el('label.campo', {}, el('span', {}, t('nombre')), nombre),
       el('p', {}, t('fija'), ' ', el('b.direccion', {}, direccion())), el('div.fila', {}, el('button.boton', {onclick: ev => guardarNombre(ev.currentTarget)}, t('guardar')), !porNombre() && el('button.boton', {onclick: pasar}, t('abrir_fija')))),
@@ -526,7 +538,7 @@ async function verReglas(v) {
       llave(t('capturas'), t('capturas_d'), a.capturas, n => guardar({capturas: n})),
       a.completa ? llave(t('shorts'), '', a.sinShorts, n => guardar({sinShorts: n})) : el('p.chico', {}, t('directa')),
       el('button.boton.rojo', {onclick: () => confirmar(t('borrar'), t('borrar_d'), () => ordenar({que: 'borrarHistorial'}, t('borrado')))}, t('borrar'))),
-    el('section', {}, el('h2', {}, t('r_sesion')), el('p.chico', {}, t('cambiar_clave')), el('div.fila', {}, ['salir', 'salir_todas'].map(k => el('button.boton', {onclick: async () => { try { await pedir(k.replace('_', '-'), {}); } catch (e) { avisar(mensaje(e)); return; } entrada(); }}, t(k))))));
+    el('section', {}, el('h2', {}, t('r_sesion')), el('label.campo', {}, el('span', {}, t('usuario')), usuario), el('button.boton', {onclick: ev => guardarUsuario(ev.currentTarget)}, t('guardar_usuario')), el('p.chico', {}, t('cambiar_clave')), el('div.fila', {}, ['salir', 'salir_todas'].map(k => el('button.boton', {onclick: async () => { try { await pedir(k.replace('_', '-'), {}); } catch (e) { avisar(mensaje(e)); return; } entrada(); }}, t(k))))));
   for (const b of v.querySelectorAll('section > .boton, .dentro + .boton')) b.style.marginTop = '10px';
 }
 
@@ -549,7 +561,7 @@ const porNombre = () => location.hostname === aparato.red;
 
 async function conocer() {
   const s = await pedir('sesion');
-  aparato = {nombre: s.nombre, red: s.red};
+  aparato = {nombre: s.nombre, usuario: s.usuario, red: s.red};
   document.title = s.nombre;
   return s;
 }

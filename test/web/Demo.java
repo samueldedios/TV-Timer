@@ -35,7 +35,7 @@ final class Demo implements Web.Fuente, Ordenes.Aparato {
     final Map<String, String> nombres = new LinkedHashMap<String, String>();
     final Map<String, String> guardado = new HashMap<String, String>();
     boolean capturas = true, shorts, enUso = true, completa = true, sinPermisos;
-    String vivo = "no", nombreTv = "TV Sala";
+    String vivo = "no", nombreTv = "TV Sala", usuario = Acceso.USUARIO;
     int suspension = 180;
     boolean negro, adb;
     int cuadros;
@@ -258,7 +258,7 @@ final class Demo implements Web.Fuente, Ordenes.Aparato {
     }
 
     public String version() {
-        return "3.33";
+        return "3.34";
     }
 
     public String[] contenido() {
@@ -319,8 +319,16 @@ final class Demo implements Web.Fuente, Ordenes.Aparato {
         return NombreRed.enRed(nombreTv);
     }
 
+    public String usuario() {
+        return usuario;
+    }
+
+    public void ponerUsuario(String s) {
+        usuario = NombreRed.limpiar(s, Acceso.USUARIO);
+    }
+
     public void ponerNombre(String s) {
-        nombreTv = NombreRed.limpiar(s);
+        nombreTv = NombreRed.limpiar(s, NombreRed.INICIAL);
     }
 
     public void borrarHistorial() {

@@ -5,7 +5,7 @@ if "%1"=="" (echo Uso: configurar-tv.bat IP_DEL_TV:PUERTO & exit /b 1)
 set P=pe.homelab.tvtimer
 cd /d "%~dp0"
 set APK=TV-Timer.apk
-if not exist %APK% set APK=apk\TV-Timer-3.33.apk
+if not exist %APK% set APK=apk\TV-Timer-3.34.apk
 adb connect %1
 adb -s %1 install -r %APK% || exit /b 1
 adb -s %1 shell appops set %P% ACCESS_RESTRICTED_SETTINGS allow

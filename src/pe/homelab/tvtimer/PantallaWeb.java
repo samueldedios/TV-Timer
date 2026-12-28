@@ -10,6 +10,13 @@ import android.widget.TextView;
 /** Encender el control web y vincular un celular con el código QR. */
 final class PantallaWeb extends Pantalla {
     private String codigo;
+    private final Runnable alWeb =
+            new Runnable() {
+                @Override
+                public void run() {
+                    web();
+                }
+            };
 
     PantallaWeb(MainActivity act) {
         super(act);
@@ -73,6 +80,16 @@ final class PantallaWeb extends Pantalla {
                         })
                 .sub(t(R.string.nt_sub, x.direccionFija()))
                 .valor(x.nombreTv());
+        fila(
+                        v,
+                        t(R.string.us_titulo),
+                        new AlPulsar() {
+                            void pulsar() {
+                                usuario();
+                            }
+                        })
+                .sub(t(R.string.us_sub))
+                .valor(x.usuario());
         ponerVivo(v, x);
         final boolean cap = control.datos.prefs.getBoolean("capturas", false);
         if (x.puedeCapturas()) {
@@ -134,17 +151,7 @@ final class PantallaWeb extends Pantalla {
 
     /** Nombre fijo del TV: se escribe o se elige uno de la lista. */
     private void nombre() {
-        LinearLayout v =
-                base(
-                        "nombre",
-                        t(R.string.nt_titulo),
-                        t(R.string.nt_nota),
-                        new Runnable() {
-                            @Override
-                            public void run() {
-                                web();
-                            }
-                        });
+        LinearLayout v = base("nombre", t(R.string.nt_titulo), t(R.string.nt_nota), alWeb);
         final EditText e = campo(v, t(R.string.nt_titulo), control.mando.nombreTv(), false);
         fila(
                 v,
@@ -166,6 +173,21 @@ final class PantallaWeb extends Pantalla {
                             })
                     .sub(NombreRed.enRed(s) + ".local");
         }
+    }
+
+    private void usuario() {
+        LinearLayout v = base("usuario", t(R.string.us_titulo), t(R.string.us_nota), alWeb);
+        final EditText e = campo(v, t(R.string.us_titulo), control.mando.usuario(), false);
+        fila(
+                v,
+                t(R.string.guardar),
+                new AlPulsar() {
+                    void pulsar() {
+                        control.mando.ponerUsuario(e.getText().toString());
+                        avisar(t(R.string.guardado));
+                        web();
+                    }
+                });
     }
 
     private void guardarNombre(String s) {

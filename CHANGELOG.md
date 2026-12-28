@@ -2,6 +2,13 @@
 
 Son del 27 y 28 de diciembre de 2026 y son versiones de prueba. La **directa** se instala desde el TV; la **completa**, con `adb`.
 
+## 3.34
+
+- **Usuario del control web:** se elige al crear la contraseña y se cambia en **Reglas** o en el TV, en **Control web > Usuario de la web**. Queda guardado en el TV y aparece ya escrito al entrar, así que solo se pone la contraseña. Al inicio es `admin`.
+- Cambiarlo no cierra las sesiones ni cambia la contraseña.
+
+APK: [completa](apk/TV-Timer-3.34.apk), [directa](apk/TV-Timer-3.34-directa.apk)
+
 ## 3.33
 
 - **Suspender la protección:** botón en la pantalla de bloqueo, con PIN. El TV queda sin límites ni bloqueos por 3 horas y después las reglas vuelven solas, con un aviso 5 minutos antes. El tiempo se elige en **Permisos y PIN** o en la web, de 15 minutos a 12 horas. También se suspende y se reanuda desde ahí.
@@ -10,7 +17,7 @@ Son del 27 y 28 de diciembre de 2026 y son versiones de prueba. La **directa** s
 - La web pasa de la IP a la dirección fija sin pedir otra vez la contraseña.
 - Permiso nuevo: `CHANGE_WIFI_MULTICAST_STATE`, para responder por ese nombre en la red. Android lo da solo.
 
-APK: [completa](apk/TV-Timer-3.33.apk), [directa](apk/TV-Timer-3.33-directa.apk)
+APK: [completa](apk/anteriores/TV-Timer-3.33.apk), [directa](apk/anteriores/TV-Timer-3.33-directa.apk)
 
 ## 3.32
 
