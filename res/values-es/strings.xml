@@ -397,6 +397,7 @@
         <item>Con casco y rodilleras, ¡a patinar!</item>
     </string-array>
     <string-array name="ac_cambios">
+        <item>3.24|Código reordenado y con guías para otros programadores. No cambia el uso.</item>
         <item>3.23|Engranaje en la pantalla de bloqueo para entrar a los ajustes con el PIN.</item>
         <item>3.22|Al apagar y prender el TV se conserva el descanso en curso. Botón del asistente en el menú.</item>
         <item>3.21|Guía inicial con tarjetas e íconos. Segundos en la hora del bloqueo.</item>

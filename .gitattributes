@@ -1,0 +1,7 @@
+* text=auto
+*.sh text eol=lf
+*.bat -text
+*.apk binary
+*.lottie binary
+*.ttf binary
+apk/** linguist-vendored

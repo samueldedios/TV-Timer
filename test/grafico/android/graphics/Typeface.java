@@ -1,2 +1,3 @@
 package android.graphics;
-public class Typeface { }
+
+public class Typeface {}

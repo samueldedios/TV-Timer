@@ -9,8 +9,11 @@ final class Reloj {
 
     long ahora(long pared, long elapsed, boolean automatica) {
         long b = pared - elapsed;
-        if (automatica) desfase = 0;
-        else if (base != Long.MIN_VALUE && Math.abs(b - base) > 60000) desfase += b - base;
+        if (automatica) {
+            desfase = 0;
+        } else if (base != Long.MIN_VALUE && Math.abs(b - base) > 60000) {
+            desfase += b - base;
+        }
         base = b;
         return pared - desfase;
     }

@@ -2,7 +2,9 @@
 // Copyright (C) 2026 Samuel Dedios
 package pe.homelab.tvtimer;
 
+import java.util.ArrayList;
 import java.util.HashMap;
+import java.util.List;
 import java.util.Map;
 
 /** Todas las reglas de bloqueo, sin dependencias de Android. Días: 0 = lunes ... 6 = domingo. */
@@ -16,6 +18,7 @@ final class Reglas {
     final Map<String, int[]> limites = new HashMap<String, int[]>();
     int[] tv = {-1, -1, -1, -1, -1, -1, -1};
     int reinicio = 4;
+
     /** [0] noches de domingo a jueves, [1] viernes y sábado; en minutos del día. */
     int[] duerme = {-1, -1}, despierta = {7 * 60, 8 * 60};
 
@@ -23,50 +26,86 @@ final class Reglas {
     final Map<String, Long> usado = new HashMap<String, Long>(), bono = new HashMap<String, Long>();
     final Map<String, Integer> pausas = new HashMap<String, Integer>();
     long usadoTv, bonoTv, dia, unaMas, permisoSueno, permisoManip, zona;
+
     /** sinUso: la edición directa perdió "Acceso a uso" y ya no sabe qué app está en pantalla. */
     boolean manual, manipulado, sinUso;
 
     /** Hora de reapertura del último decidir(); -1 si depende de un adulto. */
     long hasta;
+
     private long ultimo = -1;
 
-    static long de(Map<String, Long> m, String k) { Long v = m.get(k); return v == null ? 0 : v; }
+    static long de(Map<String, Long> m, String k) {
+        Long v = m.get(k);
+        return v == null ? 0 : v;
+    }
 
     /** División hacia abajo; Math.floorDiv exige Android 7. */
-    static long div(long a, long b) { long q = a / b; return a % b < 0 ? q - 1 : q; }
+    static long div(long a, long b) {
+        long q = a / b;
+        return a % b < 0 ? q - 1 : q;
+    }
 
-    long diaDe(long pared) { return div(pared + zona - reinicio * HORA, DIA); }
-    long finDia(long pared) { return (diaDe(pared) + 1) * DIA + reinicio * HORA - zona; }
-    static int semana(long d) { return (int) (d + 3 - 7 * div(d + 3, 7)); }
-    int hoy(long pared) { return semana(diaDe(pared)); }
+    long diaDe(long pared) {
+        return div(pared + zona - reinicio * HORA, DIA);
+    }
+
+    long finDia(long pared) {
+        return (diaDe(pared) + 1) * DIA + reinicio * HORA - zona;
+    }
+
+    static int semana(long d) {
+        return (int) (d + 3 - 7 * div(d + 3, 7));
+    }
+
+    int hoy(long pared) {
+        return semana(diaDe(pared));
+    }
 
     int limiteApp(long pared, String app) {
         int[] l = limites.get(clave(app));
         return l == null ? -1 : l[hoy(pared)];
     }
 
-    /** El límite de YouTube vale también para SmartTube, TizenTube y similares, salvo que tengan uno propio. */
+    /**
+     * El límite de YouTube vale también para SmartTube, TizenTube y similares, salvo que tengan uno
+     * propio.
+     */
     boolean juntas = true;
 
-    /** App cuyo límite, uso y tiempo extra se aplican a esta: ella misma o, si lo hereda, YouTube. */
+    /**
+     * App cuyo límite, uso y tiempo extra se aplican a esta: ella misma o, si lo hereda, YouTube.
+     */
     String clave(String app) {
         if (!juntas || !Equipo.heredaYoutube(app) || limites.containsKey(app)) return app;
-        String r = app;
-        for (String k : limites.keySet())
-            if (Equipo.oficial(k) && Equipo.heredaYoutube(k) && (r == app || k.compareTo(r) < 0)) r = k;
-        return r;
+        String r = null;
+        for (String k : limites.keySet()) {
+            if (Equipo.oficial(k) && Equipo.heredaYoutube(k) && (r == null || k.compareTo(r) < 0)) {
+                r = k;
+            }
+        }
+        return r == null ? app : r;
     }
 
-    /** Uso de hoy que cuenta para el límite de esta app. YouTube y las que heredan su límite suman juntas. */
+    /**
+     * Uso de hoy que cuenta para el límite de esta app. YouTube y las que heredan su límite suman
+     * juntas.
+     */
     long usadoApp(String app) {
         String c = clave(app);
-        if (!juntas || !limites.containsKey(c) || !Equipo.oficial(c) || !Equipo.heredaYoutube(c)) return de(usado, app);
+        if (!juntas || !limites.containsKey(c) || !Equipo.oficial(c) || !Equipo.heredaYoutube(c)) {
+            return de(usado, app);
+        }
         long t = 0;
-        for (Map.Entry<String, Long> e : usado.entrySet()) if (clave(e.getKey()).equals(c)) t += e.getValue();
+        for (Map.Entry<String, Long> e : usado.entrySet()) {
+            if (clave(e.getKey()).equals(c)) t += e.getValue();
+        }
         return t;
     }
 
-    long bonoApp(String app) { return de(bono, clave(app)); }
+    long bonoApp(String app) {
+        return de(bono, clave(app));
+    }
 
     void tick(long pared, long elapsed, String app, boolean activo, boolean youtube) {
         long delta = ultimo < 0 ? 0 : Math.max(0, elapsed - ultimo);
@@ -74,12 +113,18 @@ final class Reglas {
         long d = diaDe(pared);
         if (d > dia) {
             dia = d;
-            usado.clear(); bono.clear(); pausas.clear();
-            usadoTv = 0; bonoTv = 0;
+            usado.clear();
+            bono.clear();
+            pausas.clear();
+            usadoTv = 0;
+            bonoTv = 0;
         }
         if (unaMas > 0) {
             unaMas -= delta;
-            if (unaMas <= 0) { unaMas = 0; manual = true; }
+            if (unaMas <= 0) {
+                unaMas = 0;
+                manual = true;
+            }
         }
         boolean cuenta = activo && decidir(pared, app, youtube) == LIBRE;
         motor.tick(pared, elapsed, zona - reinicio * HORA, ciclo && cuenta && youtube);
@@ -93,20 +138,39 @@ final class Reglas {
     int decidir(long pared, String app, boolean youtube) {
         hasta = -1;
         if (manual) return MANUAL;
-        if (motor.restante > 0) { hasta = pared + motor.restante; return CICLO; }
+        if (motor.restante > 0) {
+            hasta = pared + motor.restante;
+            return CICLO;
+        }
         long f = finSueno(pared);
-        if (f > 0 && pared >= permisoSueno) { hasta = f; return SUENO; }
+        if (f > 0 && pared >= permisoSueno) {
+            hasta = f;
+            return SUENO;
+        }
         hasta = finDia(pared);
         int l = limiteApp(pared, app);
-        if ((sinUso || manipulado) && pared >= permisoManip && (sinUso || l >= 0 || (ciclo && youtube))) return MANIPULADO;
+        if ((sinUso || manipulado)
+                && pared >= permisoManip
+                && (sinUso || l >= 0 || (ciclo && youtube))) {
+            return MANIPULADO;
+        }
         int t = tv[hoy(pared)];
-        if (t >= 0 && usadoTv >= t * MIN + bonoTv) { hasta = proximaLibre(pared, null); return TV; }
-        if (l >= 0 && usadoApp(app) >= l * MIN + bonoApp(app)) { hasta = proximaLibre(pared, app); return APP; }
+        if (t >= 0 && usadoTv >= t * MIN + bonoTv) {
+            hasta = proximaLibre(pared, null);
+            return TV;
+        }
+        if (l >= 0 && usadoApp(app) >= l * MIN + bonoApp(app)) {
+            hasta = proximaLibre(pared, app);
+            return APP;
+        }
         hasta = 0;
         return LIBRE;
     }
 
-    /** Primer momento en que habrá tiempo de verdad: después de dormir y en un día con límite mayor que cero. -1 si no lo hay en una semana. */
+    /**
+     * Primer momento en que habrá tiempo de verdad: después de dormir y en un día con límite mayor
+     * que cero. -1 si no lo hay en una semana.
+     */
     private long proximaLibre(long pared, String app) {
         long c = finDia(pared);
         for (int i = 0; i < 8; i++) {
@@ -119,8 +183,8 @@ final class Reglas {
     }
 
     /**
-     * Bloqueo de todo el TV que sigue corriendo por tiempo (descanso, dormir o límite del día), sin contar el de un adulto.
-     * LIBRE si no hay ninguno.
+     * Bloqueo de todo el TV que sigue corriendo por tiempo (descanso, dormir o límite del día), sin
+     * contar el de un adulto. LIBRE si no hay ninguno.
      */
     int vigente(long pared) {
         if (motor.restante > 0) return CICLO;
@@ -130,26 +194,37 @@ final class Reglas {
     }
 
     /**
-     * Cuándo se podrá usar de verdad lo que está bloqueado: un descanso que termina de noche espera a la mañana, y un
-     * límite gastado, al día siguiente. app es null si el bloqueo es de todo el TV. -1 si depende de un adulto.
+     * Cuándo se podrá usar de verdad lo que está bloqueado: un descanso que termina de noche espera
+     * a la mañana, y un límite gastado, al día siguiente. app es null si el bloqueo es de todo el
+     * TV. -1 si depende de un adulto.
      */
     long abre(long pared, int tipo, String app) {
         if (tipo == LIBRE || tipo == MANUAL || tipo == MANIPULADO) return -1;
         long c = tipo == CICLO ? pared + motor.restante : pared, hoy = diaDe(pared);
         for (int i = 0; i < 20; i++) {
             long s = finSueno(c);
-            if (s > 0 && c >= permisoSueno) { c = s; continue; }
+            if (s > 0 && c >= permisoSueno) {
+                c = s;
+                continue;
+            }
             int t = tv[hoy(c)], l = app == null ? -1 : limiteApp(c, app);
             boolean mismo = diaDe(c) == hoy;
-            if ((t >= 0 && (mismo ? usadoTv >= t * MIN + bonoTv : t == 0)) || (l >= 0 && (mismo ? usadoApp(app) >= l * MIN + bonoApp(app) : l == 0))) { c = finDia(c); continue; }
+            if ((t >= 0 && (mismo ? usadoTv >= t * MIN + bonoTv : t == 0))
+                    || (l >= 0 && (mismo ? usadoApp(app) >= l * MIN + bonoApp(app) : l == 0))) {
+                c = finDia(c);
+                continue;
+            }
             return c;
         }
         return -1;
     }
 
-    /** Horario de la semana, con los días iguales y seguidos juntos: {primer día, último, abre, cierra, límite}, en minutos. */
-    java.util.List<int[]> semanal(String app) {
-        java.util.List<int[]> r = new java.util.ArrayList<int[]>();
+    /**
+     * Horario de la semana, con los días iguales y seguidos juntos: {primer día, último, abre,
+     * cierra, límite}, en minutos.
+     */
+    List<int[]> semanal(String app) {
+        List<int[]> r = new ArrayList<int[]>();
         int[] l = app == null ? null : limites.get(clave(app));
         for (int d = 0; d < 7; d++) {
             // La noche anterior decide a qué hora abre; la de hoy, a qué hora cierra.
@@ -157,7 +232,11 @@ final class Reglas {
             int x = duerme[a] < 0 ? 0 : despierta[a], y = duerme[g] < 0 ? 1440 : duerme[g];
             int m = l == null || tv[d] == 0 ? tv[d] : l[d];
             int[] u = r.isEmpty() ? null : r.get(r.size() - 1);
-            if (u != null && u[2] == x && u[3] == y && u[4] == m) u[1] = d; else r.add(new int[]{d, d, x, y, m});
+            if (u != null && u[2] == x && u[3] == y && u[4] == m) {
+                u[1] = d;
+            } else {
+                r.add(new int[] {d, d, x, y, m});
+            }
         }
         return r;
     }
@@ -187,51 +266,77 @@ final class Reglas {
 
     private long faltaSueno(long pared) {
         long local = pared + zona, d = div(local, DIA);
-        if (finSueno(pared) > 0) return permisoSueno > pared && permisoSueno < finSueno(pared) ? permisoSueno - pared : INF;
+        if (finSueno(pared) > 0) {
+            return permisoSueno > pared && permisoSueno < finSueno(pared)
+                    ? permisoSueno - pared
+                    : INF;
+        }
         long falta = duerme[noche(d)] < 0 ? -1 : d * DIA + duerme[noche(d)] * MIN - local;
         return falta > 0 ? falta : INF;
     }
 
     /** Hora de apagado de esta noche, en minutos del día; -1 si no hay. */
-    int duermeHoy(long pared) { return duerme[noche(div(pared + zona, DIA))]; }
+    int duermeHoy(long pared) {
+        return duerme[noche(div(pared + zona, DIA))];
+    }
 
-    private static int noche(long d) { int s = semana(d); return s == 4 || s == 5 ? 1 : 0; }
+    private static int noche(long d) {
+        int s = semana(d);
+        return s == 4 || s == 5 ? 1 : 0;
+    }
 
     private long finNoche(long d, int g) {
         return d * DIA + despierta[g] * MIN + (despierta[g] <= duerme[g] ? DIA : 0);
     }
 
     /**
-     * modo: 0 nunca, 1 al reiniciar, 2 también al salir de la espera. visto es el último arranque atendido (-1 si
-     * es la primera vez), para pedir el PIN una sola vez por arranque.
+     * modo: 0 nunca, 1 al reiniciar, 2 también al salir de la espera. visto es el último arranque
+     * atendido (-1 si es la primera vez), para pedir el PIN una sola vez por arranque.
      */
-    static boolean pedirAlArrancar(int modo, int visto, int actual) { return modo > 0 && visto >= 0 && visto != actual; }
+    static boolean pedirAlArrancar(int modo, int visto, int actual) {
+        return modo > 0 && visto >= 0 && visto != actual;
+    }
 
     /**
-     * Si el TV avisa a la app cuando arranca: 0 sin comprobar, 1 sí, 2 no. Algunos fabricantes, como TCL, lo impiden.
-     * base es el arranque en que se instaló; recibido, el último avisado.
+     * Si el TV avisa a la app cuando arranca: 0 sin comprobar, 1 sí, 2 no. Algunos fabricantes,
+     * como TCL, lo impiden. base es el arranque en que se instaló; recibido, el último avisado.
      */
     static int inicio(int base, int recibido, int actual, long encendido) {
         return recibido == actual ? 1 : actual == base || encendido < 3 * MIN ? 0 : 2;
     }
 
     /**
-     * Si la app estuvo cerrada más de dos minutos sin que el TV se reiniciara, no pudo ver el apagado con el control:
-     * se trata como un encendido. latido es el último momento en que estuvo activa.
+     * Si la app estuvo cerrada más de dos minutos sin que el TV se reiniciara, no pudo ver el
+     * apagado con el control: se trata como un encendido. latido es el último momento en que estuvo
+     * activa.
      */
-    static boolean trasCorte(int modo, long latido, long ahora) { return modo == 2 && latido >= 0 && ahora - latido > 2 * MIN; }
+    static boolean trasCorte(int modo, long latido, long ahora) {
+        return modo == 2 && latido >= 0 && ahora - latido > 2 * MIN;
+    }
 
     /** Deja el TV bloqueado hasta que un adulto ingrese el PIN. */
-    void bloquearAlEncender() { unaMas = 0; manual = true; }
+    void bloquearAlEncender() {
+        unaMas = 0;
+        manual = true;
+    }
 
     /** Tiempo extra autorizado con PIN. ms < 0 quita el bloqueo por completo. */
     void extra(int tipo, String app, long ms, long pared) {
         long fin = hasta;
-        if (tipo == MANUAL) { manual = false; unaMas = Math.max(0, ms); }
-        else if (tipo == CICLO) { motor.liberar(); if (ms > 0) motor.usado = motor.limite - ms; }
-        else if (tipo == SUENO) permisoSueno = ms < 0 ? fin : pared + ms;
-        else if (tipo == MANIPULADO) permisoManip = ms < 0 ? fin : pared + ms;
-        else if (tipo == TV) bonoTv = ms < 0 ? DIA : usadoTv - tv[hoy(pared)] * MIN + ms;
-        else if (tipo == APP) bono.put(clave(app), ms < 0 ? DIA : usadoApp(app) - limiteApp(pared, app) * MIN + ms);
+        if (tipo == MANUAL) {
+            manual = false;
+            unaMas = Math.max(0, ms);
+        } else if (tipo == CICLO) {
+            motor.liberar();
+            if (ms > 0) motor.usado = motor.limite - ms;
+        } else if (tipo == SUENO) {
+            permisoSueno = ms < 0 ? fin : pared + ms;
+        } else if (tipo == MANIPULADO) {
+            permisoManip = ms < 0 ? fin : pared + ms;
+        } else if (tipo == TV) {
+            bonoTv = ms < 0 ? DIA : usadoTv - tv[hoy(pared)] * MIN + ms;
+        } else if (tipo == APP) {
+            bono.put(clave(app), ms < 0 ? DIA : usadoApp(app) - limiteApp(pared, app) * MIN + ms);
+        }
     }
 }

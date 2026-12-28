@@ -2,6 +2,8 @@
 // Copyright (C) 2026 Samuel Dedios
 package pe.homelab.tvtimer;
 
+import java.util.Locale;
+
 /** Reglas de tiempo, sin dependencias de Android para poder probarlas. */
 final class Motor {
     static final int NADA = 0, BLOQUEAR = 1, LIBERAR = 2, AVISO_5 = 5, AVISO_1 = 6;
@@ -9,6 +11,7 @@ final class Motor {
 
     long limite = 30 * MIN, bloqueo = 120 * MIN;
     long usado, restante, reloj, dia;
+
     /** Duración completa del bloqueo en curso y último momento con YouTube en pantalla. */
     long total, ultimoUso;
 
@@ -39,7 +42,10 @@ final class Motor {
         ultimo = elapsed;
         ajustarReloj(pared, elapsed);
         long hoy = (pared + desfaseZona) / 86400000L;
-        if (hoy > dia) { dia = hoy; usado = 0; }
+        if (hoy > dia) {
+            dia = hoy;
+            usado = 0;
+        }
 
         if (restante > 0) {
             restante -= delta;
@@ -54,20 +60,32 @@ final class Motor {
         long antes = limite - usado;
         usado += Math.min(delta, 5000);
         long quedan = limite - usado;
-        if (quedan <= 0) { bloquear(bloqueo); return BLOQUEAR; }
+        if (quedan <= 0) {
+            bloquear(bloqueo);
+            return BLOQUEAR;
+        }
         if (antes > 5 * MIN && quedan <= 5 * MIN) return AVISO_5;
         if (antes > MIN && quedan <= MIN) return AVISO_1;
         return NADA;
     }
 
-    void bloquear(long ms) { restante = total = ms; usado = 0; }
-    void liberar() { restante = 0; usado = 0; }
+    void bloquear(long ms) {
+        restante = total = ms;
+        usado = 0;
+    }
+
+    void liberar() {
+        restante = 0;
+        usado = 0;
+    }
 
     /** Minutos redondeados hacia arriba, para mostrar. */
-    static long minutos(long ms) { return (ms + MIN - 1) / MIN; }
+    static long minutos(long ms) {
+        return (ms + MIN - 1) / MIN;
+    }
 
     static String cuenta(long ms) {
         long s = (ms + 999) / 1000;
-        return String.format(java.util.Locale.ROOT, "%d:%02d:%02d", s / 3600, s / 60 % 60, s % 60);
+        return String.format(Locale.ROOT, "%d:%02d:%02d", s / 3600, s / 60 % 60, s % 60);
     }
 }

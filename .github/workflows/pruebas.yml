@@ -1,0 +1,49 @@
+name: Pruebas
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+# Solo lee el código: no publica nada ni usa secretos.
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  app:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Formato del código
+        run: ./herramientas/formato.sh --revisar
+      - name: Instalar herramientas de Android
+        run: |
+          sudo apt-get update -q
+          sudo apt-get install -yq --no-install-recommends $(cat herramientas/paquetes.txt)
+      - name: Probar y armar las dos ediciones
+        # Firma con una clave temporal: estos APK no actualizan la app publicada.
+        run: ./compilar.sh
+      - name: La edición directa no pide permisos sensibles
+        run: |
+          aapt dump xmltree TV-Timer-directa.apk AndroidManifest.xml > manifiesto.txt
+          ! grep -E 'BIND_ACCESSIBILITY_SERVICE|BIND_NOTIFICATION_LISTENER_SERVICE|BIND_DEVICE_ADMIN' manifiesto.txt
+
+  servidor:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install -r servidor/requirements.txt pytest httpx
+      - run: python -m pytest -q servidor/pruebas

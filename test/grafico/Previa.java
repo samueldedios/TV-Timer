@@ -1,30 +1,107 @@
 package pe.homelab.tvtimer;
-import java.awt.*; import java.awt.image.BufferedImage; import java.io.*; import java.util.function.Consumer; import javax.imageio.ImageIO;
-/** Reproduce los .lottie con Lottie.java, comprueba que los bucles empalmen y, si se pide, guarda los cuadros. Uso: Previa res/raw [salida fuente.ttf] */
+
+import java.awt.*;
+import java.awt.image.BufferedImage;
+import java.io.*;
+import java.util.function.Consumer;
+
+import javax.imageio.ImageIO;
+
+/**
+ * Reproduce los .lottie con Lottie.java, comprueba que los bucles empalmen y, si se pide, guarda
+ * los cuadros. Uso: Previa res/raw [salida fuente.ttf]
+ */
 public class Previa {
-    static final String[] N = {"pelota", "libro", "baile", "pintar", "bicicleta", "patines", "dormir", "candado", "reloj", "intro"};
-    static BufferedImage cuadro(int w, int h, Consumer<android.graphics.Canvas> f) { BufferedImage b = new BufferedImage(w, h, BufferedImage.TYPE_INT_ARGB); Graphics2D g = b.createGraphics(); f.accept(new android.graphics.Canvas(g)); g.dispose(); return b; }
+    static final String[] N = {
+        "pelota",
+        "libro",
+        "baile",
+        "pintar",
+        "bicicleta",
+        "patines",
+        "dormir",
+        "candado",
+        "reloj",
+        "intro"
+    };
+
+    static BufferedImage cuadro(int w, int h, Consumer<android.graphics.Canvas> f) {
+        BufferedImage b = new BufferedImage(w, h, BufferedImage.TYPE_INT_ARGB);
+        Graphics2D g = b.createGraphics();
+        f.accept(new android.graphics.Canvas(g));
+        g.dispose();
+        return b;
+    }
+
     /** Diferencia media por canal entre dos imágenes. */
-    static double dif(BufferedImage a, BufferedImage b) { long s = 0; int n = a.getWidth() * a.getHeight(); for (int i = 0; i < n; i++) { int x = a.getRGB(i % a.getWidth(), i / a.getWidth()), y = b.getRGB(i % a.getWidth(), i / a.getWidth()); int ax = x >>> 24, ay = y >>> 24; for (int c = 0; c < 24; c += 8) s += Math.abs((x >> c & 255) * ax - (y >> c & 255) * ay) / 255; s += Math.abs(ax - ay); } return s / 4.0 / n; }
+    static double dif(BufferedImage a, BufferedImage b) {
+        long s = 0;
+        int n = a.getWidth() * a.getHeight();
+        for (int i = 0; i < n; i++) {
+            int x = a.getRGB(i % a.getWidth(), i / a.getWidth()),
+                    y = b.getRGB(i % a.getWidth(), i / a.getWidth());
+            int ax = x >>> 24, ay = y >>> 24;
+            for (int c = 0; c < 24; c += 8)
+                s += Math.abs((x >> c & 255) * ax - (y >> c & 255) * ay) / 255;
+            s += Math.abs(ax - ay);
+        }
+        return s / 4.0 / n;
+    }
+
     public static void main(String[] a) throws Exception {
         Dibujo d = new Dibujo();
-        final boolean cl = a.length > 3; Dibujo.claro = cl;
-        if (a.length > 2) android.graphics.Canvas.fuente = Font.createFont(Font.TRUETYPE_FONT, new File(a[2]));
+        final boolean cl = a.length > 3;
+        Dibujo.claro = cl;
+        if (a.length > 2)
+            android.graphics.Canvas.fuente = Font.createFont(Font.TRUETYPE_FONT, new File(a[2]));
         for (String n : N) {
-            Lottie l; try (InputStream i = new FileInputStream(a[0] + "/" + n + ".lottie")) { l = Lottie.abrir(i); }
+            Lottie l;
+            try (InputStream i = new FileInputStream(a[0] + "/" + n + ".lottie")) {
+                l = Lottie.abrir(i);
+            }
             int w = (int) l.ancho, h = (int) l.alto;
             if (l.duracion() != Dibujo.BUCLE) throw new AssertionError(n + ": duración");
             Lottie.claro = cl && !n.equals("dormir") && !n.equals("intro") && !n.equals("reloj");
-            // El último cuadro debe parecerse al primero tanto como dos cuadros seguidos cualesquiera.
-            double corte = dif(cuadro(w, h, c -> l.dibujar(c, 1, 4767)), cuadro(w, h, c -> l.dibujar(c, 1, 0)));
-            if (corte > 3 && !n.equals("intro")) throw new AssertionError(n + ": el bucle salta " + corte);
-            if (a.length > 1) for (int i = 0; i < 144; i++) { final long t = Math.round(i * 1000 / 30.0); ImageIO.write(cuadro(w, h, c -> l.dibujar(c, 1, t)), "png", new File(a[1], String.format("%s_%03d.png", n, i))); }
+            // El último cuadro debe parecerse al primero tanto como dos cuadros seguidos
+            // cualesquiera.
+            double corte =
+                    dif(
+                            cuadro(w, h, c -> l.dibujar(c, 1, 4767)),
+                            cuadro(w, h, c -> l.dibujar(c, 1, 0)));
+            if (corte > 3 && !n.equals("intro"))
+                throw new AssertionError(n + ": el bucle salta " + corte);
+            if (a.length > 1)
+                for (int i = 0; i < 144; i++) {
+                    final long t = Math.round(i * 1000 / 30.0);
+                    ImageIO.write(
+                            cuadro(w, h, c -> l.dibujar(c, 1, t)),
+                            "png",
+                            new File(a[1], String.format("%s_%03d.png", n, i)));
+                }
         }
-        System.out.println("animaciones: " + N.length + " archivos dotLottie válidos, con bucle continuo");
-        if (a.length > 1) for (int i = 0; i < 144; i++) { final long t = Math.round(i * 1000 / 30.0), q = 4800 - t;
-            ImageIO.write(cuadro(386, 22, c -> d.barra(c, 386, 22, .7f, t)), "png", new File(a[1], String.format("b_%03d.png", i)));
-            if (i == 0) for (int h : new int[]{109, 147}) ImageIO.write(cuadro(400, h, c -> d.globo(c, 400, h, 1)), "png", new File(a[1], "globo" + h + ".png"));
-            ImageIO.write(cuadro(200, 200, c -> d.segundos(c, 200, q, 10000, "" + (q + 999) / 1000)), "png", new File(a[1], String.format("s_%03d.png", i)));
-            ImageIO.write(cuadro(36, 36, c -> d.contador(c, 36, 60000 - t, 60000)), "png", new File(a[1], String.format("c_%03d.png", i))); }
+        System.out.println(
+                "animaciones: " + N.length + " archivos dotLottie válidos, con bucle continuo");
+        if (a.length > 1)
+            for (int i = 0; i < 144; i++) {
+                final long t = Math.round(i * 1000 / 30.0), q = 4800 - t;
+                ImageIO.write(
+                        cuadro(386, 22, c -> d.barra(c, 386, 22, .7f, t)),
+                        "png",
+                        new File(a[1], String.format("b_%03d.png", i)));
+                if (i == 0)
+                    for (int h : new int[] {109, 147})
+                        ImageIO.write(
+                                cuadro(400, h, c -> d.globo(c, 400, h, 1)),
+                                "png",
+                                new File(a[1], "globo" + h + ".png"));
+                ImageIO.write(
+                        cuadro(200, 200, c -> d.segundos(c, 200, q, 10000, "" + (q + 999) / 1000)),
+                        "png",
+                        new File(a[1], String.format("s_%03d.png", i)));
+                ImageIO.write(
+                        cuadro(36, 36, c -> d.contador(c, 36, 60000 - t, 60000)),
+                        "png",
+                        new File(a[1], String.format("c_%03d.png", i)));
+            }
     }
 }

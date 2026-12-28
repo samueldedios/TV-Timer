@@ -25,11 +25,28 @@ for d in ("values-es", "values-pt"):
 codigo = {f: f.read_text() for f in (R / "src").rglob("*.java")}
 usados = set(re.findall(r"R\.(?:string|plurals|array)\.(\w+)", " ".join(codigo.values()))) | {"app", "descripcion"}
 errores += [f"sin usar: {k}" for k in {k.split(":")[0] for k in base} - usados]
+
+def argumentos(s, i):
+    """Lo que va entre paréntesis, aunque ocupe varias líneas. i apunta justo después del que abre."""
+    n, ini, comillas = 1, i, False
+    while n:
+        c = s[i]
+        if comillas and c == "\\": i += 1
+        elif c == '"': comillas = not comillas
+        elif not comillas: n += (c == "(") - (c == ")")
+        i += 1
+    return s[ini:i - 1]
+
+
+LLAMADA = re.compile(r"(?<!new )(?<!Registro\.)\b(?:texto|ficha|nota|seccion|fila|ajuste|base|medidor|avisar|setText|campo|setContentDescription)\(")
 for f, s in codigo.items():
-    if f.name in ("MainActivity.java", "Control.java"):
-        for i, l in enumerate(s.splitlines(), 1):
-            if re.search(r"\b(texto|ficha|nota|seccion|fila|ajuste|base|medidor|avisar|setText|campo)\(", l) and "Log." not in l and "Registro." not in l:
-                errores += [f"texto fijo en {f.name}:{i}: {m}" for m in re.findall(r'"([^"]*)"', l) if re.search(r"[A-Za-zÁ-ú]{4,}", re.sub(r"\\u[0-9a-f]{4}", "", m)) and m not in PROPIOS]
+    if not re.match(r"(MainActivity|Control|Pantalla\w*|AvisosEnPantalla|Guia)\.java", f.name): continue
+    for c in LLAMADA.finditer(s):
+        # El cuerpo de un botón no es texto de esta llamada
+        a = re.sub(r"new (?:Pantalla\.)?(?:AlPulsar|Runnable|Ui\.Ajuste|View\.OnClickListener)\(\).*", "", argumentos(s, c.end()), flags=re.S)
+        for m in re.findall(r'"((?:\\.|[^"\\])*)"', a):
+            if re.search(r"[A-Za-zÁ-ú]{4,}", re.sub(r"\\u[0-9a-f]{4}", "", m)) and m not in PROPIOS:
+                errores.append(f"texto fijo en {f.name}:{s.count(chr(10), 0, c.start()) + 1}: {m}")
 ver = re.search(r'versionName="([^"]+)"', (R / "AndroidManifest.xml").read_text())[1]
 errores += [f"{d}: las novedades no empiezan por {ver}" for d in ("values", "values-es", "values-pt") if not leer(d)["ac_cambios:0"].startswith(ver + "|")]
 vig = (R / "src/pe/homelab/tvtimer/Vigia.java").read_text()
