@@ -2,6 +2,14 @@
 
 Todas son del 27 de diciembre de 2026 y son versiones de prueba. La **directa** se instala desde el TV; la **completa**, con `adb`.
 
+## 3.13
+
+- **Inicio automático**, en Permisos y PIN, para los equipos que no lo restringen: abre los permisos de Android que falten, uno por uno, sin adb ni PC. El mismo botón lo apaga.
+- La app reconoce si el equipo es un TCL y dice cuál de los dos botones corresponde.
+- Tras encender el equipo, al abrir TV Timer se muestra si el inicio funcionó.
+
+APK: [completa](apk/TV-Timer-3.13.apk), [directa](apk/TV-Timer-3.13-directa.apk)
+
 ## 3.12
 
 - **Dar permisos con un botón**, en Permisos y PIN: la app se da los permisos por adb en el mismo TV, sin PC, vuelve a leer cada uno y marca ✓ o ✗. Si falta la depuración, lleva a activarla y continúa al volver.
@@ -10,7 +18,7 @@ Todas son del 27 de diciembre de 2026 y son versiones de prueba. La **directa** 
 - **Terminar y apagar la depuración** la desactiva desde la app.
 - Avisa si el PIN al encender está en «nunca», porque entonces no se vería el bloqueo.
 
-APK: [completa](apk/TV-Timer-3.12.apk), [directa](apk/TV-Timer-3.12-directa.apk)
+APK: [completa](apk/anteriores/TV-Timer-3.12.apk), [directa](apk/anteriores/TV-Timer-3.12-directa.apk)
 
 ## 3.11
 

@@ -81,7 +81,7 @@ public class MainActivity extends Activity {
         if (modo == DENTRO && clave.equals("asistente") && (vuelve || dando)) {
             asistente();
             if (seguir && depura(Settings.Global.ADB_ENABLED)) trabajar(true);
-        } else if (vuelve) permisos(); else pedirPin(control.datos.hayPin() ? ENTRAR : CREAR);
+        } else if (vuelve && pedido > 0) activarInicio(); else if (vuelve) permisos(); else pedirPin(control.datos.hayPin() ? ENTRAR : CREAR);
     }
 
     @Override public void onBackPressed() {
@@ -352,7 +352,7 @@ public class MainActivity extends Activity {
         boolean ok = Permisos.activa(this);
         datosLado();
         int lim = r.tv[r.hoy(control.ahora())];
-        if (ok && control.inicio() == 2) fila(v, t(R.string.inicio_no), new Al() { void pulsar() { asistente(); } }).sub(t(R.string.inicio_no_sub));
+        if (ok && Permisos.autoInicio(this) && control.inicio() == 2) fila(v, t(R.string.inicio_no), new Al() { void pulsar() { asistente(); } }).sub(t(R.string.inicio_no_sub));
         if (!ok) fila(v, t(R.string.completar), new Al() { void pulsar() { permisos(); } }).sub(t(R.string.completar_sub));
         renglon = null;
         ficha(v, R.drawable.i_hoy, t(R.string.f_hoy), dur(r.usadoTv), new Al() { void pulsar() { hoy(); } });
@@ -705,6 +705,9 @@ public class MainActivity extends Activity {
     private void permisos() {
         LinearLayout v = base("permisos", t(R.string.permisos_pin), t(R.string.d_permisos), alMenu);
         final boolean completa = Permisos.completa(this);
+        final boolean on = autoListo();
+        fila(v, t(R.string.au_titulo), new Al() { void pulsar() { if (on) apagarInicio(); else { pedido = 0; activarInicio(); } } })
+                .sub(avisoAuto.length() > 0 ? avisoAuto : t(Permisos.restringe(this) ? R.string.au_tcl : R.string.au_libre)).encendido(on, siNo(on));
         fila(v, t(R.string.as_titulo), new Al() { void pulsar() { asistente(); } }).sub(t(R.string.as_menu_sub));
         boolean acc = BloqueoService.instancia != null;
         if (completa) fila(v, t(R.string.p_acc), new Al() { void pulsar() { consentir(); } }).encendido(acc, siNo(acc));
@@ -907,6 +910,7 @@ public class MainActivity extends Activity {
     /** Tras el reinicio de prueba, lo primero que se ve es el resultado. */
     private boolean verPrueba() {
         int de = control.datos.p.getInt("probando", -1), ini = control.inicio();
+        avisoAuto = "";
         if (de < 0 || de == control.numero() || ini == 0) return false;
         control.datos.p.edit().remove("probando").apply();
         mensaje = t(ini == 1 ? R.string.as_prueba_si : ini == 3 ? R.string.as_prueba_otra : R.string.as_prueba_no);
@@ -932,6 +936,44 @@ public class MainActivity extends Activity {
                     .sub(Reto.nuevo(z, i).texto).valor(control.nivelReto() == i ? "\u2713" : "");
         }
         nota(v, t(R.string.nota_op), Ui.SUAVE);
+    }
+
+    /** Permiso de Android que se acaba de pedir para el inicio automático; 0 si ninguno. */
+    private int pedido;
+    private String avisoAuto = "";
+
+    /** En un TCL no basta con los permisos de Android: hace falta el suyo, o que ya haya iniciado solo. */
+    private boolean autoListo() { return (!Permisos.restringe(this) || control.datos.p.getBoolean("inicioDado", false) || control.inicio() == 1) && Permisos.autoInicio(this) && Permisos.superponer(this) && Permisos.uso(this) && control.alEncender() > 0; }
+
+    /** Para equipos sin restricciones: abre, uno por uno, los permisos de Android que falten. No usa adb. */
+    private void activarInicio() {
+        android.content.SharedPreferences.Editor e = control.datos.p.edit().putBoolean("autoInicio", true);
+        if (control.alEncender() == 0) e.putInt("alEncender", 1);
+        e.apply();
+        int falta = !Permisos.superponer(this) ? 1 : !Permisos.uso(this) ? 2 : !Permisos.sinAhorro(this) ? 3 : 0;
+        // El tercero solo se recomienda: se pide una vez.
+        if (falta == 3 && pedido == 3) falta = 0;
+        if (falta > 0 && falta != pedido) {
+            pedido = falta;
+            avisar(t(R.string.au_activa, t(falta == 1 ? R.string.as_sobre : falta == 2 ? R.string.as_uso : R.string.as_fondo)));
+            abrir(new Intent(falta == 1 ? "android.settings.action.MANAGE_OVERLAY_PERMISSION" : falta == 2 ? Settings.ACTION_USAGE_ACCESS_SETTINGS : "android.settings.IGNORE_BATTERY_OPTIMIZATION_SETTINGS")
+                    .setData(falta == 1 ? android.net.Uri.parse("package:" + getPackageName()) : null));
+            return;
+        }
+        pedido = 0;
+        if (falta > 0) avisoAuto = t(R.string.au_falta);
+        else {
+            Vigia.iniciar(this);
+            control.datos.p.edit().putInt("probando", control.numero()).apply();
+            avisoAuto = t(Permisos.restringe(this) ? R.string.au_listo_tcl : R.string.au_listo);
+        }
+        permisos();
+    }
+
+    private void apagarInicio() {
+        control.datos.p.edit().putBoolean("autoInicio", false).remove("probando").apply();
+        avisoAuto = t(R.string.au_apagado);
+        permisos();
     }
 
     private void permiso(LinearLayout v, String s, boolean ok, final String accion) {

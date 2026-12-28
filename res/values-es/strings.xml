@@ -186,6 +186,14 @@
     <string name="usada_hoy">Usada hoy</string>
     <string name="inicio_desa">Abrir opciones de desarrollador</string>
     <string name="inicio_desa_sub">Si no aparecen: Ajustes > Sistema > Información, y pulsa 7 veces Compilación.</string>
+    <string name="au_titulo">Inicio automático</string>
+    <string name="au_libre">Recomendado para este equipo. Sin adb ni PC.</string>
+    <string name="au_tcl">Este TV lo restringe: usa también Dar permisos con un botón.</string>
+    <string name="au_activa">Activa TV Timer en «%1$s» y vuelve con Atrás.</string>
+    <string name="au_falta">Falta un permiso obligatorio. Actívalo abajo o usa Dar permisos con un botón.</string>
+    <string name="au_listo">Listo. Apaga y enciende el equipo; al abrir TV Timer verás si funcionó.</string>
+    <string name="au_listo_tcl">Falta un paso en este TV: Dar permisos con un botón.</string>
+    <string name="au_apagado">Apagado. Tras reiniciar, no habrá límites hasta que abras TV Timer.</string>
     <string name="as_titulo">Dar permisos con un botón</string>
     <string name="as_menu_sub">Sin PC. Da los permisos y comprueba cada uno.</string>
     <string name="as_d">TV Timer se da los permisos por adb en este mismo TV y vuelve a leer cada uno.</string>

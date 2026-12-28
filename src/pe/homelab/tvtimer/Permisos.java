@@ -47,6 +47,12 @@ final class Permisos {
         return i != null ? i : m.getLaunchIntentForPackage("com.tcl.guard");
     }
 
+    /** TV que decide qué apps se inician solas. Los demás solo necesitan los permisos de Android. */
+    static boolean restringe(Context c) { return guardiaTcl(c) != null || "TCL".equalsIgnoreCase(Build.MANUFACTURER) || "TCL".equalsIgnoreCase(Build.BRAND); }
+
+    /** Un adulto puede apagar el inicio automático. Se lee sin crear Control, para no iniciar nada. */
+    static boolean autoInicio(Context c) { return c.getSharedPreferences("tvtimer", Context.MODE_PRIVATE).getBoolean("autoInicio", true); }
+
     static boolean uso(Context c) {
         return ((AppOpsManager) c.getSystemService(Context.APP_OPS_SERVICE)).checkOpNoThrow(
                 "android:get_usage_stats", Process.myUid(), c.getPackageName()) == AppOpsManager.MODE_ALLOWED;
