@@ -8,7 +8,7 @@
 
 Você define a regra uma vez e a TV cumpre: avisa antes de acabar, mostra uma tela de "Volte em 2 horas" e só desbloqueia com o seu PIN. Para Android TV e Google TV. Sem conta e sem anúncios. Os dados ficam na TV, a menos que você ative o envio para o seu próprio servidor.
 
-> Versão 3.4, em testes. As regras de tempo têm testes automáticos, mas o app ainda não foi validado em uma TV real.
+> Versão 3.5, em testes. As regras de tempo têm testes automáticos, mas o app ainda não foi validado em uma TV real.
 
 ## Telas para crianças
 
@@ -28,6 +28,7 @@ Você define a regra uma vez e a TV cumpre: avisa antes de acabar, mostra uma te
 | ![Início](docs/img/pt-BR/menu.png)<br>Início | ![Configuração rápida](docs/img/pt-BR/rapida.png)<br>Configuração rápida |
 | ![YouTube: sessão e pausa](docs/img/pt-BR/youtube.png)<br>YouTube: sessão e pausa | ![Resumo de hoje](docs/img/pt-BR/hoy.png)<br>Resumo de hoje |
 | ![Limites por app, com seus ícones](docs/img/pt-BR/apps.png)<br>Limites por app, com seus ícones | ![Tempo extra com PIN](docs/img/pt-BR/n-extra.png)<br>Tempo extra com PIN |
+| ![Conta no lugar do PIN](docs/img/pt-BR/n-operacion.png)<br>Conta no lugar do PIN | ![PIN ou conta](docs/img/pt-BR/acceso.png)<br>PIN ou conta |
 
 <sub>As animações e os desenhos vêm do código do app; as outras telas são recriações com dados de exemplo. Não são capturas de uma TV.</sub>
 
@@ -35,6 +36,7 @@ Você define a regra uma vez e a TV cumpre: avisa antes de acabar, mostra uma te
 
 - **Telas para crianças:** um gato e uma ursinha convidam a brincar, pintar, andar de bicicleta, patinar, ler, dançar ou dormir, com 10 frases que se alternam. Também mostram a hora e a data. São 10 animações Lottie originais, em `animaciones/` (JSON) e `res/raw/` (dotLottie).
 - **Configuração rápida:** três perfis prontos: Rígido, Equilibrado e Flexível.
+- **PIN ou conta de matemática:** escolha em **Permissões e PIN > Acesso de adultos**. PIN para tudo, conta para desbloquear e PIN para as configurações, ou só conta. Há dois níveis: uma multiplicação, como no YouTube Kids, ou uma equação para maiores de 12 anos. Cada erro muda a conta e, no terceiro, é preciso esperar.
 - **PIN ao ligar:** a TV começa bloqueada até um adulto digitar o PIN. Dá para pedir sempre, só ao reiniciar ou nunca. Depois de reiniciar, a tela aparece quando o Android termina de carregar os apps, não antes.
 - **SmartTube e TizenTube incluídos:** o limite do YouTube também vale para eles e o tempo é somado. YouTube Kids e Music ficam à parte no limite diário.
 - **YouTube em sessões:** 30 minutos de uso e 2 horas de pausa com a TV inteira bloqueada. Os dois tempos podem ser alterados.
@@ -55,7 +57,7 @@ Você define a regra uma vez e a TV cumpre: avisa antes de acabar, mostra uma te
 
 ## Baixar
 
-| | [Direta](https://github.com/samueldedios/TV-Timer/raw/main/apk/TV-Timer-3.4-directa.apk) | [Completa](https://github.com/samueldedios/TV-Timer/raw/main/apk/TV-Timer-3.4.apk) |
+| | [Direta](https://github.com/samueldedios/TV-Timer/raw/main/apk/TV-Timer-3.5-directa.apk) | [Completa](https://github.com/samueldedios/TV-Timer/raw/main/apk/TV-Timer-3.5.apk) |
 |---|---|---|
 | Instalação | Na TV, sem computador | Com computador e `adb` |
 | Limites, hora de dormir, sessões, PIN e tempo extra | Sim | Sim |
@@ -73,7 +75,7 @@ O app se chamava Pausa TV. Desde a 3.0 ele tem outro identificador e outra assin
 
 ## Instalar a edição direta
 
-1. Na TV, abra `TV-Timer-3.4-directa.apk` com um gerenciador de arquivos.
+1. Na TV, abra `TV-Timer-3.5-directa.apk` com um gerenciador de arquivos.
 2. Abra o TV Timer, crie o PIN e entre em **Permissões e PIN**.
 3. Ative **Sobrepor a outros apps** e **Acesso ao uso**. Ative também **Continuar ativo em segundo plano** se a TV permitir. No Android 15 ou posterior, se aparecerem bloqueados, abra Configurações > Apps > TV Timer e escolha **Permitir configurações restritas**; se a TV não oferecer essa opção, use `configurar-tv`. O menu deve mostrar "Proteção ativa".
 4. Teste em **YouTube: sessão e pausa > Testar bloqueio de 1 minuto**.

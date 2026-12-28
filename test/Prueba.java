@@ -144,5 +144,19 @@ public class Prueba {
         r.limites.put(ST, new int[]{-1, -1, -1, -1, -1, -1, -1}); ok(r.decidir(lunes(10), ST, true) == Reglas.LIBRE && r.usadoApp(YT) == 40 * M, "un limite propio la separa");
         r = nueva(); r.ciclo = false; r.juntas = false; r.limites.put(YT, new int[]{0, 0, 0, 0, 0, 0, 0}); ok(r.decidir(lunes(10), ST, true) == Reglas.LIBRE, "se puede desactivar");
         r = nueva(); r.limites.put(ST, new int[]{0, 0, 0, 0, 0, 0, 0}); ok(r.decidir(lunes(10), YT, true) == Reglas.LIBRE, "bloquear SmartTube no bloquea YouTube");
+        java.util.Random az = new java.util.Random(7); boolean bien = true; java.util.Set<Integer> vistas = new java.util.HashSet<Integer>();
+        for (int i = 0; i < 20000 && bien; i++) {
+            Reto rt = Reto.nuevo(az, Reto.SECUNDARIA); vistas.add(rt.respuesta);
+            // Se vuelve a resolver desde el texto, sin usar los números con que se creó.
+            java.util.regex.Matcher m = java.util.regex.Pattern.compile("(\\d+)x \u2212 (\\d+) = (\\d+)x \\+ (\\d+)").matcher(rt.texto), w = java.util.regex.Pattern.compile("(\\d+)\\(x \\+ (\\d+)\\) = (\\d+)x \\+ (\\d+)").matcher(rt.texto);
+            java.util.regex.Matcher g = m.matches() ? m : w.matches() ? w : null; if (g == null) { bien = false; break; }
+            int A = Integer.parseInt(g.group(1)), B = Integer.parseInt(g.group(2)), C = Integer.parseInt(g.group(3)), D = Integer.parseInt(g.group(4)), num = g == m ? D + B : D - A * B;
+            bien = A > C && num % (A - C) == 0 && num / (A - C) == rt.respuesta && rt.respuesta > 9 && rt.respuesta < 100 && rt.correcto("" + rt.respuesta) && !rt.correcto("00");
+        }
+        ok(bien && vistas.size() == 49, "ecuaciones con una sola respuesta de dos cifras");
+        for (int i = 0; i < 2000 && bien; i++) { Reto rt = Reto.nuevo(az, Reto.BASICO); String[] z = rt.texto.split("\\D+"); bien = Integer.parseInt(z[0]) * Integer.parseInt(z[1]) == rt.respuesta && rt.respuesta > 9 && rt.respuesta < 100; }
+        ok(bien, "multiplicaciones de dos cifras");
+        Pin p2 = new Pin(2); ok(!p2.numero(4) && p2.numero(7) && p2.valor().equals("47"), "resultado de dos cifras");
+        Intentos i3 = new Intentos(); i3.cada = 3; i3.mal(0); i3.mal(0); ok(i3.espera(0) == 0 && i3.quedan() == 1, "operaciones: dos errores sin espera"); i3.mal(0); ok(i3.espera(0) > 0, "operaciones: al tercero, espera");
     }
 }
