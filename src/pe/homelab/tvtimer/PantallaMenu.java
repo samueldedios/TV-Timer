@@ -72,11 +72,7 @@ final class PantallaMenu extends Pantalla {
                 new AlPulsar() {
                     void pulsar() {
                         if (!lista()) return;
-                        reglas.unaMas = 0;
-                        reglas.manual = true;
-                        control.finAjustes();
-                        control.sinEncendido();
-                        control.guardar();
+                        control.bloquear();
                     }
                 });
         ficha(
@@ -193,12 +189,12 @@ final class PantallaMenu extends Pantalla {
                 });
         ficha(
                 v,
-                R.drawable.i_servidor,
-                t(R.string.f_servidor),
-                siNo(control.enlace.activo()),
+                R.drawable.i_web,
+                t(R.string.w_titulo),
+                siNo(control.mando.activo()),
                 new AlPulsar() {
                     void pulsar() {
-                        act.pantallaServidor.servidor();
+                        act.pantallaWeb.web();
                     }
                 });
         while (renglon.getChildCount() < 3) renglon.addView(new View(act), hueco());

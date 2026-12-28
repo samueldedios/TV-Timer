@@ -1,0 +1,130 @@
+"""El servidor del control web de verdad, con un TV simulado: entrada, sesiones y peticiones hostiles."""
+import hashlib, hmac, json, os, pathlib, shutil, socket, subprocess, sys, tempfile, time
+
+CP, RAIZ = sys.argv[1], pathlib.Path(__file__).resolve().parents[2]
+dir_ = tempfile.mkdtemp()
+D = subprocess.Popen(["java", "-Djava.awt.headless=true", "-cp", CP, "pe.homelab.tvtimer.Demo", dir_, "0", "lleno", "fijo"],
+                     stdin=subprocess.PIPE, stdout=subprocess.PIPE, stderr=subprocess.DEVNULL, text=True, cwd=RAIZ)
+puerto, codigo = D.stdout.readline().split()
+puerto, n = int(puerto), 0
+
+
+def manda(x):
+    D.stdin.write(x + "\n"); D.stdin.flush()
+    return D.stdout.readline().strip()
+
+
+def crudo(b, espera=12):
+    s = socket.create_connection(("127.0.0.1", puerto), espera)
+    s.sendall(b)
+    r = b""
+    try:
+        while x := s.recv(65536): r += x
+    except OSError: pass
+    s.close()
+    return r
+
+
+def pide(ruta, cuerpo=None, galleta=None, host=None, origen=None, marca=True, metodo=None):
+    c = f"{metodo or ('GET' if cuerpo is None else 'POST')} {ruta} HTTP/1.1\r\nHost: {host or f'127.0.0.1:{puerto}'}\r\n"
+    if galleta: c += f"Cookie: otra=1; tvtimer={galleta}\r\n"
+    if origen: c += f"Origin: {origen}\r\n"
+    d = b"" if cuerpo is None else (cuerpo if isinstance(cuerpo, str) else json.dumps(cuerpo)).encode()
+    if cuerpo is not None: c += f"Content-Length: {len(d)}\r\n" + ("X-TVTimer: 1\r\n" if marca else "")
+    r = crudo(c.encode() + b"\r\n" + d)
+    cab, _, resto = r.partition(b"\r\n\r\n")
+    return int(cab.split()[1]) if cab else 0, cab.decode("latin1"), resto
+
+
+def ok(x, s):
+    global n
+    if not x:
+        print("FALLA", s); D.kill(); sys.exit(1)
+    n += 1; print("OK ", s)
+
+
+H = lambda k, m: hmac.new(k, m.encode(), hashlib.sha256).digest()
+xor = lambda a, b: bytes(x ^ y for x, y in zip(a, b))
+galleta = lambda cab: cab.split("tvtimer=")[1].split(";")[0]
+
+
+def reto(): return json.loads(pide("/api/reto", {})[2])
+
+
+def crear(clave, cod):
+    r, sal = reto(), os.urandom(16).hex()
+    h = hashlib.sha256(hashlib.pbkdf2_hmac("sha256", clave.encode(), sal.encode(), r["vueltas"])).digest()
+    k = hashlib.pbkdf2_hmac("sha256", cod.encode(), b"codigo", r["vueltas"])
+    tapada = xor(h, H(k, "tapar" + r["reto"])).hex()
+    return pide("/api/crear", {"reto": r["reto"], "sal": sal, "tapada": tapada, "prueba": H(k, "crear" + r["reto"] + sal + tapada).hex()})
+
+
+def prueba(clave):
+    r = reto()
+    k = hashlib.pbkdf2_hmac("sha256", clave.encode(), r["sal"].encode(), r["vueltas"])
+    return {"reto": r["reto"], "prueba": xor(k, H(hashlib.sha256(k).digest(), "entrar" + r["reto"])).hex()}
+
+
+# Sin sesión
+privadas = ["estado", "ajustes", "historial?dia=1", "estadisticas?dias=7", "captura?id=1", "icono?app=a"]
+ok(all(pide("/api/" + x)[0] == 401 for x in privadas), "sin sesion no se lee nada")
+ok(pide("/api/orden", {"que": "bloquear"})[0] == 401, "sin sesion no se ordena nada")
+c, cab, b = pide("/")
+ok(c == 200 and b"<div id=\"raiz\">" in b and "default-src 'none'" in cab and "no-store" in cab, "la pagina llega con sus protecciones")
+ok(all(pide(x)[0] == 404 for x in ["/../AndroidManifest.xml", "/web/app.js", "/%2e%2e/x", "/registro.txt", "/app.js/", "//etc/passwd"]), "no se puede pedir otro archivo")
+# Crear la contraseña
+ok(json.loads(pide("/api/entrar", {"reto": "a", "prueba": "b"})[2])["error"] == "sin_clave", "aun no hay clave")
+ok(crear("lima-2026-tele", "AAAAAAAA")[0] == 403, "codigo equivocado")
+c, cab, _ = crear("lima-2026-tele", codigo)
+s1 = galleta(cab)
+ok(c == 200 and "HttpOnly" in cab and "SameSite=Strict" in cab and len(s1) == 64, "crear la clave abre sesion")
+ok(crear("otra-clave-mas", codigo)[0] == 409, "el codigo sirve una sola vez")
+ok(pide("/api/estado", galleta=s1)[0] == 200 and pide("/api/estado", galleta="0" * 64)[0] == 401, "la sesion vale y una inventada no")
+# Entrar
+p = prueba("lima-2026-tele")
+c, cab, _ = pide("/api/entrar", p)
+s2 = galleta(cab)
+ok(c == 200 and s2 != s1, "entrar con la clave")
+ok(pide("/api/entrar", p)[0] == 403, "repetir una respuesta copiada no sirve")
+ok(pide("/api/entrar", prueba("lima-2026-tele"))[0] == 200, "acertar borra los errores")
+ok([pide("/api/entrar", prueba("mala" + str(i)))[0] for i in range(3)] == [403, 403, 429], "tres errores")
+ok(pide("/api/entrar", prueba("lima-2026-tele"))[0] == 429, "y ni la clave correcta entra durante la espera")
+ok(pide("/api/estado", galleta=s1)[0] == 200, "las sesiones abiertas siguen")
+# Peticiones desde otra página
+o = {"que": "bloquear"}
+ok(pide("/api/orden", o, s1, marca=False)[0] == 403, "sin la cabecera propia se rechaza")
+ok(pide("/api/orden", o, s1, origen="http://malo.example")[0] == 403, "otro origen se rechaza")
+ok(pide("/api/estado", galleta=s1, host="malo.example")[0] == 421, "un nombre ajeno apuntado al TV se rechaza")
+ok(pide("/api/orden", galleta=s1)[0] == 404 and pide("/api/estado", galleta=s1, metodo="PUT")[0] == 405, "leer no ordena")
+# Con sesión
+ok(pide("/api/orden", o, s1, origen=f"http://127.0.0.1:{puerto}")[0] == 200, "bloquear")
+e = json.loads(pide("/api/estado", galleta=s1)[2])
+ok(e["bloqueo"] == "manual" and e["abre"] == -1, "el estado lo refleja")
+ok(pide("/api/orden", {"que": "conceder", "min": -1}, s1)[0] == 200 and json.loads(pide("/api/estado", galleta=s1)[2])["bloqueo"] == "ninguno", "desbloquear")
+st = json.loads(pide("/api/estadisticas?dias=31", galleta=s1)[2])
+ok(len(st["dias"]) == 31 and sum(st["horas"]) == sum(sum(d["apps"].values()) for d in st["dias"]), "las horas suman lo mismo que los dias")
+ok(json.loads(pide(f"/api/historial?dia={e['dia']}", galleta=s1)[2])["tramos"], "historial de hoy")
+ok(pide(f"/api/captura?id={e['foto']}", galleta=s1)[2][:2] == b"\xff\xd8" and pide("/api/icono?app=demo.cuentos", galleta=s1)[2][:4] == b"\x89PNG", "imagenes")
+ok(all(pide("/api/" + x, galleta=s1)[0] in (400, 404) for x in ["captura?id=../../x", "captura?id=", "icono?app=../x", "historial?dia=x", "historial", "estadisticas?dias=99", "estadisticas?dias=-1", "nada"]), "parametros raros")
+ok(all(pide("/api/orden", x, s1)[0] == 400 for x in ["{" * 5000, "[" * 9000, "{", "nada"]), "JSON roto o muy anidado")
+# Peticiones hostiles
+ok(b" 400 " in crudo(b"GET / HTTP/1.1\r\nX: " + b"a" * 9000 + b"\r\n\r\n")[:20], "cabeceras enormes")
+ok(b" 400 " in crudo(f"POST /api/reto HTTP/1.1\r\nHost: 127.0.0.1\r\nContent-Length: 99999999\r\n\r\n".encode())[:20], "cuerpo enorme")
+ok(all(b" 400 " in crudo(x)[:20] for x in [b"\r\n\r\n", b"GET\r\n\r\n", b"GET x HTTP/1.1\r\n\r\n"]), "peticiones mal hechas")
+lentas = [socket.create_connection(("127.0.0.1", puerto)) for _ in range(4)]
+t = time.time()
+ok(pide("/api/sesion")[0] == 200 and time.time() - t < 6, "cuatro visitas mudas no dejan fuera a las demas")
+for x in lentas: x.close()
+# Salir
+ok(pide("/api/salir", {}, s2)[0] == 200 and pide("/api/estado", galleta=s2)[0] == 401 and pide("/api/estado", galleta=s1)[0] == 200, "cerrar una sesion")
+ok(pide("/api/salir-todas", {}, s1)[0] == 200 and pide("/api/estado", galleta=s1)[0] == 401, "cerrar todas")
+for _ in range(130): reto()
+ok(pide("/api/sesion")[0] == 200, "pedir muchos retos no lo llena")
+# El cifrado de la página da lo mismo que el de aquí
+if shutil.which("node"):
+    js = "const C=require('./assets/web/cifrado.js');console.log(C.hex(C.derivar(C.texto('niño 2026'),C.texto('ab12'),500)))"
+    r = subprocess.run(["node", "-e", js], cwd=RAIZ, capture_output=True, text=True).stdout.strip()
+    ok(r == hashlib.pbkdf2_hmac("sha256", "niño 2026".encode(), b"ab12", 500).hex(), "el cifrado de la pagina es el estandar")
+D.kill()
+shutil.rmtree(dir_)
+print(n, "pruebas del servidor web correctas")

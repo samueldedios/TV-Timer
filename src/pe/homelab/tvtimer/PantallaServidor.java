@@ -34,9 +34,17 @@ final class PantallaServidor extends Pantalla {
         return e;
     }
 
+    private final Runnable alWeb =
+            new Runnable() {
+                @Override
+                public void run() {
+                    act.pantallaWeb.web();
+                }
+            };
+
     void servidor() {
         final Enlace x = control.enlace;
-        LinearLayout v = base("servidor", t(R.string.servidor), t(R.string.srv_nota), act.alMenu);
+        LinearLayout v = base("servidor", t(R.string.servidor), t(R.string.srv_nota), alWeb);
         final TextView est = Ui.texto(act, x.estado(), 16, Ui.TEXTO, true);
         est.setPadding(0, dp(18), 0, 0);
         act.lado.addView(est);

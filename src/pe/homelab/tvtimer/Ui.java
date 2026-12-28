@@ -667,7 +667,7 @@ final class Ui {
             return v;
         }
 
-        private static Bitmap leer(Context c, String p, int lado) {
+        static Bitmap leer(Context c, String p, int lado) {
             try {
                 Drawable d = c.getPackageManager().getApplicationIcon(p);
                 Bitmap b = Bitmap.createBitmap(lado, lado, Bitmap.Config.ARGB_8888);

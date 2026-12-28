@@ -49,6 +49,7 @@ public class MainActivity extends Activity {
     PantallaGuia pantallaGuia;
     PantallaAcerca pantallaAcerca;
     PantallaServidor pantallaServidor;
+    PantallaWeb pantallaWeb;
     Reglas reglas;
     int modo;
     private String nuevo;
@@ -91,6 +92,7 @@ public class MainActivity extends Activity {
         reglas = control.reglas;
         pantallaMenu = new PantallaMenu(this);
         pantallaServidor = new PantallaServidor(this);
+        pantallaWeb = new PantallaWeb(this);
         pantallaTiempos = new PantallaTiempos(this);
         pantallaPermisos = new PantallaPermisos(this);
         pantallaGuia = new PantallaGuia(this);
@@ -164,6 +166,7 @@ public class MainActivity extends Activity {
     protected void onStop() {
         if (actual == this) visible = false;
         pantallaAcerca.dejarDeCompartir();
+        pantallaWeb.dejarDeVincular();
         super.onStop();
     }
 
@@ -455,6 +458,7 @@ public class MainActivity extends Activity {
         volver = atras;
         clave = id;
         if (!id.equals("registro")) pantallaAcerca.dejarDeCompartir();
+        if (!id.equals("web")) pantallaWeb.dejarDeVincular();
         cuenta = 0;
         LinearLayout raiz = new LinearLayout(this);
         raiz.setBackgroundColor(Ui.FONDO);

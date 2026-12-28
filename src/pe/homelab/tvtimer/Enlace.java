@@ -233,7 +233,7 @@ final class Enlace {
                                 c.get(Calendar.MONTH) + 1,
                                 c.get(Calendar.DAY_OF_MONTH)))
                 .put("app_actual", app)
-                .put("bloqueo", Control.MOTIVOS[tipo])
+                .put("bloqueo", Reglas.MOTIVOS[tipo])
                 .put(
                         "tv",
                         new JSONObject()

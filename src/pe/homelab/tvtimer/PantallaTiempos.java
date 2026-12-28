@@ -2,9 +2,6 @@
 // Copyright (C) 2026 Samuel Dedios
 package pe.homelab.tvtimer;
 
-import android.content.Intent;
-import android.content.pm.PackageManager;
-import android.content.pm.ResolveInfo;
 import android.view.View;
 import android.widget.LinearLayout;
 
@@ -14,7 +11,6 @@ import java.util.Comparator;
 import java.util.HashSet;
 import java.util.LinkedHashSet;
 import java.util.List;
-import java.util.Locale;
 import java.util.TreeMap;
 
 /** Uso de hoy, límites por app, sesiones de YouTube, hora de dormir y contenido. */
@@ -105,7 +101,7 @@ final class PantallaTiempos extends Pantalla {
      * resto.
      */
     void apps() {
-        List<String> todas = new ArrayList<String>(instaladas().values()),
+        List<String> todas = new ArrayList<String>(control.instaladas().values()),
                 con = new ArrayList<String>(),
                 hoy = new ArrayList<String>(),
                 resto = new ArrayList<String>();
@@ -191,44 +187,6 @@ final class PantallaTiempos extends Pantalla {
             q.setMargins(dp(5), 0, dp(5), 0);
             linea.addView(new View(act), q);
         }
-    }
-
-    /** Etiqueta -> paquete, en orden alfabético. */
-    TreeMap<String, String> instaladas() {
-        TreeMap<String, String> m = new TreeMap<String, String>();
-        List<String> ps = new ArrayList<String>(reglas.limites.keySet());
-        for (String c :
-                new String[] {Intent.CATEGORY_LEANBACK_LAUNCHER, Intent.CATEGORY_LAUNCHER}) {
-            for (ResolveInfo i :
-                    act.getPackageManager()
-                            .queryIntentActivities(
-                                    new Intent(Intent.ACTION_MAIN).addCategory(c), 0)) {
-                ps.add(i.activityInfo.packageName);
-            }
-        }
-        for (String p :
-                new String[] {
-                    "com.android.tv.settings",
-                    "com.android.settings",
-                    "com.droidlogic.tv.settings",
-                    "com.xiaomi.mitv.settings",
-                    "com.amazon.tv.settings",
-                    "com.amazon.tv.settings.v2"
-                }) {
-            try {
-                act.getPackageManager().getApplicationInfo(p, 0);
-                ps.add(p);
-            } catch (PackageManager.NameNotFoundException e) {
-                /* no está */
-            }
-        }
-        for (String p : ps) control.reconocer(p);
-        for (String p : ps) {
-            if (!p.equals(act.getPackageName())) {
-                m.put(control.nombre(p).toLowerCase(Locale.ROOT) + " " + p, p);
-            }
-        }
-        return m;
     }
 
     /**

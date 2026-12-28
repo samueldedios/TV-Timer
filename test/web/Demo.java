@@ -1,0 +1,316 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
+// Copyright (C) 2026 Samuel Dedios
+package pe.homelab.tvtimer;
+
+import java.awt.Color;
+import java.awt.Font;
+import java.awt.GradientPaint;
+import java.awt.Graphics2D;
+import java.awt.RenderingHints;
+import java.awt.geom.Ellipse2D;
+import java.awt.image.BufferedImage;
+import java.io.ByteArrayOutputStream;
+import java.io.File;
+import java.io.FileInputStream;
+import java.io.IOException;
+import java.io.InputStream;
+import java.util.Collection;
+import java.util.HashMap;
+import java.util.LinkedHashMap;
+import java.util.Map;
+import java.util.Random;
+
+import javax.imageio.ImageIO;
+
+/**
+ * El control web con un TV simulado: el servidor, el acceso, las reglas y el historial son los de
+ * la app. Uso: Demo carpeta puerto [vacio]. Imprime el código para crear la contraseña.
+ */
+final class Demo implements Web.Fuente, Ordenes.Aparato {
+    static final String YT = "com.google.android.youtube.tv";
+    static final long ZONA = -5 * Reglas.HORA;
+    final Reglas reglas = new Reglas();
+    final Historial historial;
+    final Ordenes ordenes = new Ordenes(reglas, this);
+    final Map<String, String> nombres = new LinkedHashMap<String, String>();
+    final Map<String, String> guardado = new HashMap<String, String>();
+    boolean capturas = true, shorts, enUso = true, completa = true, sinPermisos;
+    String app = YT, ultima = "";
+    final long inicio;
+
+    Demo(File carpeta, long ahora) {
+        inicio = ahora;
+        reglas.zona = ZONA;
+        historial = new Historial(carpeta);
+        nombres.put(YT, "YouTube");
+        nombres.put("demo.cuentos", "Cuentos en casa");
+        nombres.put("demo.dibujos", "Dibujos TV");
+        nombres.put("demo.pelis", "Cine familiar");
+        nombres.put("demo.musica", "Música");
+        nombres.put("demo.juegos", "Juegos de memoria");
+        nombres.put("com.android.tv.settings", "Ajustes");
+    }
+
+    void llenar() {
+        String[] titulos = {
+            "Cómo se forman los volcanes", "Canción de los planetas", "Dibujamos un dinosaurio",
+            "Animales de la selva peruana", "Experimentos con agua", "Cuento: el zorro y el cóndor"
+        };
+        String[] canales = {"Ciencia curiosa", "Canta conmigo", "Taller de papel"};
+        String[] apps = nombres.keySet().toArray(new String[0]);
+        Random z = new Random(7);
+        long hoy = reglas.diaDe(inicio);
+        for (long d = hoy - 27; d <= hoy; d++) {
+            long base = d * Reglas.DIA - ZONA;
+            boolean finde = Reglas.semana(d) > 4;
+            for (int k = 0; k < (finde ? 6 : 4); k++) {
+                long t =
+                        base
+                                + (finde ? 9 + 2 * k : 15 + k + k / 2) * Reglas.HORA
+                                + z.nextInt(20) * Reglas.MIN;
+                String a = z.nextInt(5) < 2 ? YT : apps[1 + z.nextInt(5)];
+                int videos = a.equals(YT) ? 3 : 1;
+                for (int i = 0; i < videos; i++) {
+                    int n = z.nextInt(6);
+                    long fin =
+                            t + (a.equals(YT) ? 6 + z.nextInt(9) : 15 + z.nextInt(30)) * Reglas.MIN;
+                    if (fin > inicio) break;
+                    boolean con = a.equals(YT) || a.equals("demo.pelis");
+                    for (long x = t; x <= fin; x += 30000) {
+                        historial.anotar(
+                                d,
+                                x,
+                                Historial.USO,
+                                a,
+                                con ? titulos[n] : null,
+                                con ? canales[n % 3] : null);
+                        if (con && (x - t) % (5 * Reglas.MIN) == 60000)
+                            historial.foto(ultima = String.valueOf(x / 1000));
+                        if (d == hoy) {
+                            reglas.usado.put(a, Reglas.de(reglas.usado, a) + 30000);
+                            reglas.usadoTv += 30000;
+                        }
+                    }
+                    t = fin + 1000;
+                }
+                if (a.equals(YT) && t < inicio - Reglas.HORA) {
+                    for (long x = t; x < t + 10 * Reglas.MIN; x += 30000)
+                        historial.anotar(d, x, Historial.BLOQUEO, "ciclo", null, null);
+                }
+            }
+        }
+        historial.anotar(hoy, inicio, Historial.USO, YT, titulos[3], canales[0]);
+        historial.foto(ultima = String.valueOf(inicio / 1000));
+        reglas.dia = hoy;
+        reglas.tv = new int[] {120, 120, 120, 120, 120, 180, 180};
+        reglas.duerme = new int[] {20 * 60 + 30, 22 * 60};
+        reglas.limites.put(YT, new int[] {60, 60, 60, 60, 60, 90, 90});
+        reglas.limites.put("com.android.tv.settings", new int[7]);
+        reglas.motor.usado = 12 * Reglas.MIN;
+    }
+
+    public static void main(String[] a) throws Exception {
+        File c = new File(a[0]);
+        // Un martes a las 17:40 en Lima.
+        final long fijo = 1798497600000L + 22 * Reglas.HORA + 40 * Reglas.MIN;
+        final Demo d = new Demo(c, a.length > 3 ? fijo : System.currentTimeMillis());
+        if (!(a.length > 2 && a[2].equals("vacio"))) d.llenar();
+        Acceso x =
+                new Acceso(
+                        new Acceso.Almacen() {
+                            public String leer(String k) {
+                                return d.guardado.get(k);
+                            }
+
+                            public void escribir(String k, String v) {
+                                d.guardado.put(k, v);
+                            }
+                        });
+        Web w = new Web(Integer.parseInt(a[1]), x, d);
+        System.out.println(w.puerto() + " " + x.nuevoCodigo(d.reloj()));
+        System.out.flush();
+        // Órdenes de la prueba: código nuevo, o cambiar el TV simulado.
+        java.util.Scanner s = new java.util.Scanner(System.in);
+        while (s.hasNextLine()) {
+            String l = s.nextLine();
+            if (l.equals("codigo")) System.out.println(x.nuevoCodigo(d.reloj()));
+            if (l.equals("directa")) d.completa = d.capturas = false;
+            if (l.equals("apagado")) d.enUso = false;
+            if (l.equals("ciclo")) d.reglas.motor.bloquear(83 * Reglas.MIN);
+            if (l.equals("libre")) d.reglas.motor.liberar();
+            if (!l.equals("codigo")) System.out.println("ok");
+            System.out.flush();
+        }
+        w.cerrar();
+    }
+
+    public InputStream abrir(String n) throws IOException {
+        return new FileInputStream(n.endsWith(".ttf") ? "assets/" + n : "assets/web/" + n);
+    }
+
+    public synchronized Web.Respuesta atender(boolean escribe, String ruta, String q, String cuerpo)
+            throws Exception {
+        return Mandos.atender(
+                escribe,
+                ruta,
+                q,
+                cuerpo,
+                ordenes,
+                historial,
+                reglas,
+                new Mandos.Imagenes() {
+                    public byte[] captura(String id) throws IOException {
+                        return escena(Long.parseLong(id));
+                    }
+
+                    public byte[] icono(String p) throws IOException {
+                        return dibujo(p);
+                    }
+                });
+    }
+
+    public long reloj() {
+        return System.currentTimeMillis();
+    }
+
+    public String idioma() {
+        return "es";
+    }
+
+    public long ahora() {
+        return inicio;
+    }
+
+    public String app() {
+        return app;
+    }
+
+    public String nombre(String p) {
+        String n = nombres.get(p);
+        return n == null ? p : n;
+    }
+
+    public Collection<String> instaladas() {
+        return nombres.keySet();
+    }
+
+    public boolean enUso() {
+        return enUso;
+    }
+
+    public boolean protegido() {
+        return !sinPermisos;
+    }
+
+    public boolean completa() {
+        return completa;
+    }
+
+    public boolean capturas() {
+        return capturas;
+    }
+
+    public boolean sinShorts() {
+        return shorts;
+    }
+
+    public String version() {
+        return "3.25";
+    }
+
+    public String[] contenido() {
+        return capturas
+                ? new String[] {"Animales de la selva peruana", "Ciencia curiosa", ultima}
+                : new String[] {"", "", ""};
+    }
+
+    public void bloquear() {
+        reglas.manual = true;
+    }
+
+    public void conceder(int tipo, long ms) {
+        reglas.extra(tipo, app, ms, inicio);
+    }
+
+    public void guardarEstado() {}
+
+    public void guardarConfig() {}
+
+    public void ponerShorts(boolean x) {
+        shorts = x;
+    }
+
+    public void ponerCapturas(boolean x) {
+        capturas = x;
+    }
+
+    public boolean capturar() {
+        return true;
+    }
+
+    public boolean apagar() {
+        return true;
+    }
+
+    public void borrarHistorial() {
+        historial.borrar();
+    }
+
+    /** Paisaje inventado, en lugar de un video real. */
+    static byte[] escena(long n) throws IOException {
+        BufferedImage b = new BufferedImage(480, 270, BufferedImage.TYPE_INT_RGB);
+        Graphics2D g = b.createGraphics();
+        g.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON);
+        Random z = new Random(n);
+        float h = z.nextFloat();
+        g.setPaint(
+                new GradientPaint(
+                        0,
+                        0,
+                        Color.getHSBColor(h, .45f, .95f),
+                        0,
+                        270,
+                        Color.getHSBColor(h + .1f, .3f, 1)));
+        g.fillRect(0, 0, 480, 270);
+        g.setColor(new Color(0xFFF3C4));
+        g.fill(new Ellipse2D.Float(60 + z.nextInt(300), 30, 60, 60));
+        for (int i = 0; i < 3; i++) {
+            g.setColor(Color.getHSBColor(.35f + z.nextFloat() * .1f, .5f, .75f - i * .18f));
+            for (int k = -1; k < 4; k++)
+                g.fill(new Ellipse2D.Float(k * 150 + z.nextInt(80), 130 + i * 40, 260, 260));
+        }
+        g.dispose();
+        return bytes(b, "jpg");
+    }
+
+    private byte[] dibujo(String p) throws IOException {
+        BufferedImage b = new BufferedImage(96, 96, BufferedImage.TYPE_INT_ARGB);
+        Graphics2D g = b.createGraphics();
+        g.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON);
+        g.setRenderingHint(
+                RenderingHints.KEY_TEXT_ANTIALIASING, RenderingHints.VALUE_TEXT_ANTIALIAS_ON);
+        int i = new java.util.ArrayList<String>(nombres.keySet()).indexOf(p);
+        g.setColor(
+                new Color(
+                        new int[] {
+                                    0x8E5BD0, 0x2F9E77, 0xD9822B, 0x3E6FB5, 0xC2557A, 0x5E7D2E,
+                                    0x5B6B77, 0x5B6B77
+                                }
+                                [i < 0 ? 7 : i]));
+        g.fillRoundRect(0, 0, 96, 96, 26, 26);
+        g.setColor(Color.WHITE);
+        g.setFont(new Font("SansSerif", Font.BOLD, 52));
+        g.drawString(
+                nombre(p).substring(0, 1),
+                48 - g.getFontMetrics().stringWidth(nombre(p).substring(0, 1)) / 2,
+                67);
+        g.dispose();
+        return bytes(b, "png");
+    }
+
+    private static byte[] bytes(BufferedImage b, String f) throws IOException {
+        ByteArrayOutputStream o = new ByteArrayOutputStream();
+        ImageIO.write(b, f, o);
+        return o.toByteArray();
+    }
+}

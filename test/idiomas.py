@@ -47,6 +47,16 @@ for f, s in codigo.items():
         for m in re.findall(r'"((?:\\.|[^"\\])*)"', a):
             if re.search(r"[A-Za-zÁ-ú]{4,}", re.sub(r"\\u[0-9a-f]{4}", "", m)) and m not in PROPIOS:
                 errores.append(f"texto fijo en {f.name}:{s.count(chr(10), 0, c.start()) + 1}: {m}")
+# Textos del control web: las mismas claves y los mismos huecos en los tres idiomas
+web, web_js = {}, (R / "assets/web/textos.js").read_text()
+for d, cuerpo in re.findall(r"^(es|en|pt): \{\n(.*?)^\},", web_js, re.S | re.M):
+    web[d] = {k: v for k, v in re.findall(r"(\w+): ('(?:[^'\\]|\\.)*'|\"[^\"]*\")", cuerpo)}
+app_js = (R / "assets/web/app.js").read_text()
+for d in ("en", "pt"):
+    errores += [f"web {d}: {k}" for k in web["es"].keys() ^ web[d].keys()]
+    errores += [f"web {d}: huecos distintos en {k}" for k in web["es"].keys() & web[d].keys() if sorted(re.findall(r"\{\d\}", web["es"][k])) != sorted(re.findall(r"\{\d\}", web[d][k]))]
+errores += [f"web sin usar: {k}" for k in web["es"] if not re.match(r"[eb]_", k) and f"'{k}'" not in app_js]
+errores += [f"web sin texto: {k}" for k in re.findall(r"\bt\('(\w+)'", app_js) if k not in web["es"] and not k.endswith("_")]
 ver = re.search(r'versionName="([^"]+)"', (R / "AndroidManifest.xml").read_text())[1]
 errores += [f"{d}: las novedades no empiezan por {ver}" for d in ("values", "values-es", "values-pt") if not leer(d)["ac_cambios:0"].startswith(ver + "|")]
 vig = (R / "src/pe/homelab/tvtimer/Vigia.java").read_text()

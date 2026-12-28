@@ -1,0 +1,72 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
+// Copyright (C) 2026 Samuel Dedios
+package pe.homelab.tvtimer;
+
+import org.json.JSONException;
+
+import java.io.IOException;
+
+/** Rutas del control web que exigen sesión. Sin dependencias de Android. */
+final class Mandos {
+    /** De dónde salen las imágenes; null si no existe. */
+    interface Imagenes {
+        byte[] captura(String id) throws IOException;
+
+        byte[] icono(String app) throws IOException;
+    }
+
+    private Mandos() {}
+
+    static Web.Respuesta atender(
+            boolean escribe,
+            String ruta,
+            String consulta,
+            String cuerpo,
+            Ordenes o,
+            Historial h,
+            Reglas r,
+            Imagenes i)
+            throws JSONException, IOException {
+        if (escribe) {
+            if (!ruta.equals("orden")) return null;
+            try {
+                o.aplicar(cuerpo);
+                return Web.Respuesta.json(200, "{}");
+            } catch (Ordenes.Mal e) {
+                return Web.Respuesta.error(400, e.getMessage());
+            }
+        }
+        if (ruta.equals("estado")) return Web.Respuesta.json(200, o.estado().toString());
+        if (ruta.equals("ajustes")) return Web.Respuesta.json(200, o.ajustes().toString());
+        if (ruta.equals("historial")) {
+            String d = Web.Peticion.parametro(consulta, "dia");
+            if (!d.matches("-?\\d{1,7}")) return Web.Respuesta.error(400, "valor");
+            return Web.Respuesta.json(200, o.dia(h, Long.parseLong(d)).toString());
+        }
+        if (ruta.equals("estadisticas")) {
+            String d = Web.Peticion.parametro(consulta, "dias");
+            if (!d.matches("[1-9]\\d?") || Integer.parseInt(d) > Historial.DIAS) {
+                return Web.Respuesta.error(400, "valor");
+            }
+            return Web.Respuesta.json(
+                    200, o.estadisticas(h, r.dia, Integer.parseInt(d), r.zona).toString());
+        }
+        if (ruta.equals("captura")) {
+            String id = Web.Peticion.parametro(consulta, "id");
+            // Solo cifras: así nadie puede pedir otro archivo de la app.
+            return id.matches("\\d{1,12}") ? imagen(i.captura(id), "image/jpeg") : null;
+        }
+        if (ruta.equals("icono")) {
+            String p = Web.Peticion.parametro(consulta, "app");
+            return p.matches("[A-Za-z0-9_.]{1,150}") ? imagen(i.icono(p), "image/png") : null;
+        }
+        return null;
+    }
+
+    private static Web.Respuesta imagen(byte[] b, String tipo) {
+        if (b == null) return null;
+        Web.Respuesta r = new Web.Respuesta(200, tipo, b);
+        r.guardable = true;
+        return r;
+    }
+}

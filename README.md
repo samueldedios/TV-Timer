@@ -8,7 +8,7 @@
 
 Tú pones la regla una vez y el TV la cumple: avisa antes de terminar, muestra una pantalla de "Vuelve en 2 horas" y solo se desbloquea con tu PIN. Para Android TV y Google TV. Sin cuenta y sin anuncios. Los datos se quedan en el TV, salvo que actives el envío a tu propio servidor.
 
-> Versión 3.24, en pruebas. En un TCL con Google TV se ha visto funcionar la instalación, el bloqueo y la pantalla atenuada. El inicio automático también funciona en ese TV y el bloqueo se mantiene; falta probar un corte de luz. No se han probado otros modelos. Las reglas de tiempo tienen pruebas automáticas. Qué trajo cada versión: [CHANGELOG.md](CHANGELOG.md).
+> Versión 3.25, en pruebas. En un TCL con Google TV se ha visto funcionar la instalación, el bloqueo y la pantalla atenuada. El inicio automático también funciona en ese TV y el bloqueo se mantiene; falta probar un corte de luz. No se han probado otros modelos. Las reglas de tiempo tienen pruebas automáticas. Qué trajo cada versión: [CHANGELOG.md](CHANGELOG.md).
 
 ## Pantallas para niños
 
@@ -47,6 +47,29 @@ Al instalarla, el gato y la osita guían a los padres: bienvenida, PIN y cuatro 
 
 <sub>Las animaciones y el dibujo salen del código de la app; las demás pantallas son recreaciones con datos de ejemplo. No son capturas de un TV.</sub>
 
+## Control web
+
+Se maneja desde el celular o la PC, sin tocar el TV y sin instalar nada: la página la sirve la propia app.
+
+![Control web en el celular: ahora, bloqueado, historial y reglas](docs/img/es/web-celular.png)
+
+| | |
+|:---:|:---:|
+| ![Activarlo en el TV y escanear el código](docs/img/es/web.png)<br>Activarlo en el TV y escanear el código | ![Estadísticas de un mes en la PC](docs/img/es/web-pc.png)<br>Estadísticas de un mes en la PC |
+
+1. En el TV, entra a **Control web** y actívalo. Viene apagado.
+2. Escanea el código QR con el celular, en la misma red, y crea una contraseña de 8 caracteres o más.
+3. Guarda la dirección, como `http://192.168.1.50:8787`. Para que no cambie, reserva la IP del TV en tu router.
+
+- **Ahora:** qué se está viendo y cuánto queda. Bloquear, desbloquear, dar 15, 30 o 60 minutos, o poner «un programa más».
+- **Estadísticas:** tiempo por día, por app y por hora, de 7 o 31 días.
+- **Historial:** cada día en una línea de tiempo, con lo que se vio, a qué hora y los bloqueos. Se guarda 31 días en el TV, desde que instalas la 3.25.
+- **Reglas:** tiempo de TV, sesiones de YouTube, hora de dormir, límite por app y Shorts.
+
+**Títulos y capturas.** Son opcionales y vienen apagados. Guardan el título, el canal y una miniatura cada 5 minutos y en cada video nuevo, solo mientras una app reproduce algo. Al encender el TV, un aviso se lo dice a quien lo ve. Necesitan la **edición completa**; las capturas de pantalla, además, Android 11. Si el TV entrega el video en negro, se usa la carátula que publica la app. Para pasar de la directa a la completa sin perder tus ajustes, ejecuta `configurar-tv` encima.
+
+**Fuera de casa** no responde, y no conviene abrir el puerto en el router. Entra con una VPN a tu red, como WireGuard. Con el TV desconectado de la red, la página tampoco responde. Más en [SECURITY.md](SECURITY.md).
+
 ## Funciones
 
 - **Pantallas para niños:** un gato y una osita invitan a jugar, pintar, montar bicicleta, patinar, leer, bailar o dormir, con 10 frases que van cambiando. También muestran la hora y la fecha. Son 10 animaciones Lottie originales, en `animaciones/` (JSON) y `res/raw/` (dotLottie).
@@ -55,7 +78,7 @@ Al instalarla, el gato y la osita guían a los padres: bienvenida, PIN y cuatro 
 - **Información en el bloqueo:** cuenta regresiva hasta que se desbloquea, la hora de vuelta, el motivo y el horario permitido de la semana, con el día de hoy resaltado. Sin horarios puestos, muestra lo visto hoy.
 - **Cuida la pantalla:** tras 2 minutos sin tocar el control, el bloqueo queda en negro con la hora tenue, que cambia de lugar cada minuto. A los 5 minutos siguientes queda negro del todo y la edición completa pone el TV en espera (Android 9 o posterior). Cualquier botón enciende la pantalla. El tiempo se cambia en **Apariencia**.
 - **Cronómetro en pantalla:** mientras se ve YouTube, arriba a la derecha se muestra el tiempo que queda. Se pone amarillo a los 5 minutos y rojo en el último. Se puede mostrar en todas las apps o quitar.
-- **Registro de errores:** en **Acerca de > Registro de errores** se ve qué hizo la app, cuándo se conectó un parlante, si algo tapó el bloqueo y por qué el TV la cerró. Con el código QR de esa pantalla se abre en el celular, en la misma red, para copiarlo, descargarlo o mandarlo por WhatsApp o correo. No guarda el PIN ni qué videos se ven. Anota qué app estaba abierta durante un bloqueo.
+- **Registro de errores:** en **Acerca de > Registro de errores** se ve qué hizo la app, cuándo se conectó un parlante, si algo tapó el bloqueo y por qué el TV la cerró. Con el código QR de esa pantalla se abre en el celular, en la misma red, para copiarlo, descargarlo o mandarlo por WhatsApp o correo. No guarda el PIN ni qué videos se ven: eso va en el historial, y solo si lo activas. Anota qué app estaba abierta durante un bloqueo.
 - **Engranaje en el bloqueo:** con derecha y OK se abren los ajustes, siempre con el PIN. El bloqueo se aparta mientras se ven y vuelve al salir, o si nadie toca nada.
 - **PIN u operación matemática:** se elige en **Permisos y PIN > Acceso de adultos**. Puede ser PIN en todo, operación para desbloquear y PIN para los ajustes, o solo operación. Hay dos dificultades: una multiplicación, como en YouTube Kids, o una ecuación para mayores de 12 años. Cada error cambia la operación. Con PIN u operación, al tercer error hay que esperar 5 minutos, aunque se apague el TV.
 - **PIN al encender:** el TV arranca bloqueado hasta que un adulto ingresa el PIN. Se puede pedir siempre, solo al reiniciar o nunca. Si hay un descanso, la hora de dormir o el límite del día en curso, apagar y prender no lo reemplaza: sigue su cuenta. Tras un reinicio, la pantalla aparece cuando Android termina de cargar las apps, no antes.
@@ -78,7 +101,7 @@ Al instalarla, el gato y la osita guían a los padres: bienvenida, PIN y cuatro 
 
 ## Descargar
 
-| | [Directa](https://github.com/samueldedios/TV-Timer/raw/main/apk/TV-Timer-3.24-directa.apk) | [Completa](https://github.com/samueldedios/TV-Timer/raw/main/apk/TV-Timer-3.24.apk) |
+| | [Directa](https://github.com/samueldedios/TV-Timer/raw/main/apk/TV-Timer-3.25-directa.apk) | [Completa](https://github.com/samueldedios/TV-Timer/raw/main/apk/TV-Timer-3.25.apk) |
 |---|---|---|
 | Instalación | En el TV, sin PC | Con una PC y `adb` |
 | Límites, dormir, sesiones, PIN y tiempo extra | Sí | Sí |
@@ -97,7 +120,7 @@ La app se llamaba Pausa TV. Desde la 3.0 tiene otro identificador y otra firma, 
 
 ## Instalar la edición directa
 
-1. En el TV, abre `TV-Timer-3.24-directa.apk` con un administrador de archivos.
+1. En el TV, abre `TV-Timer-3.25-directa.apk` con un administrador de archivos.
 2. Abre TV Timer, crea el PIN y entra a **Permisos y PIN**.
 3. Activa **Mostrar sobre otras apps** y **Acceso a uso**. Activa también **Seguir activa en segundo plano** si tu TV lo permite. En Android 15 o posterior, si salen bloqueados, abre Ajustes > Apps > TV Timer y elige **Permitir ajustes restringidos**; si el TV no ofrece esa opción, usa `configurar-tv`. El menú debe decir "Protección activa".
    O deja que la app lo haga: **Dar permisos con un botón** da los tres y los comprueba.
@@ -147,7 +170,7 @@ Google Play Protect [bloquea](https://developers.google.com/android/play-protect
 | Accesibilidad | Saber qué app está en pantalla y mostrar el bloqueo |
 | Mostrar sobre otras apps y Acceso a uso | Respaldo si se desactiva Accesibilidad |
 | Notificaciones | Ver título y canal de lo que suena en YouTube. No lee notificaciones |
-| Internet | Solo se usa si activas el envío a tu servidor. Apagado por defecto |
+| Internet | Control web dentro de tu red y envío a tu servidor. Los dos vienen apagados |
 | Administrador (opcional) | Dificultar la desinstalación |
 
 ## Compatibilidad

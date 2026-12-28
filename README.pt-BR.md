@@ -8,7 +8,7 @@
 
 Você define a regra uma vez e a TV cumpre: avisa antes de acabar, mostra uma tela de "Volte em 2 horas" e só desbloqueia com o seu PIN. Para Android TV e Google TV. Sem conta e sem anúncios. Os dados ficam na TV, a menos que você ative o envio para o seu próprio servidor.
 
-> Versão 3.24, em testes. Em uma TCL com Google TV, a instalação, o bloqueio e a tela escurecida já foram vistos funcionando. O início automático também funciona nessa TV e o bloqueio se mantém; falta testar uma queda de energia. Outros modelos não foram testados. As regras de tempo têm testes automáticos. O que cada versão trouxe: [CHANGELOG.md](CHANGELOG.md) (em espanhol).
+> Versão 3.25, em testes. Em uma TCL com Google TV, a instalação, o bloqueio e a tela escurecida já foram vistos funcionando. O início automático também funciona nessa TV e o bloqueio se mantém; falta testar uma queda de energia. Outros modelos não foram testados. As regras de tempo têm testes automáticos. O que cada versão trouxe: [CHANGELOG.md](CHANGELOG.md) (em espanhol).
 
 ## Telas para crianças
 
@@ -47,6 +47,29 @@ Ao instalar, o gato e a ursinha guiam os pais: boas-vindas, PIN e quatro passos.
 
 <sub>As animações e os desenhos vêm do código do app; as outras telas são recriações com dados de exemplo. Não são capturas de uma TV.</sub>
 
+## Controle web
+
+Controle pelo celular ou PC, sem tocar na TV e sem instalar nada: a página é servida pelo próprio app.
+
+![Controle web no celular: agora, bloqueada, histórico e regras](docs/img/pt-BR/web-celular.png)
+
+| | |
+|:---:|:---:|
+| ![Ativar na TV e escanear o código](docs/img/pt-BR/web.png)<br>Ativar na TV e escanear o código | ![Estatísticas de um mês no PC](docs/img/pt-BR/web-pc.png)<br>Estatísticas de um mês no PC |
+
+1. Na TV, abra **Controle web** e ative. Vem desligado.
+2. Escaneie o código QR com o celular, na mesma rede, e crie uma senha de 8 caracteres ou mais.
+3. Guarde o endereço, como `http://192.168.1.50:8787`. Para que não mude, reserve o IP da TV no roteador.
+
+- **Agora:** o que está passando e quanto resta. Bloquear, desbloquear, dar 15, 30 ou 60 minutos, ou «mais um programa».
+- **Estatísticas:** tempo por dia, por app e por hora, de 7 ou 31 dias.
+- **Histórico:** cada dia em uma linha do tempo, com o que se viu, a que horas e os bloqueios. Fica na TV por 31 dias, desde que você instala a 3.25.
+- **Regras:** tempo de TV, sessões do YouTube, hora de dormir, limite por app e Shorts.
+
+**Títulos e capturas.** São opcionais e vêm desligados. Guardam o título, o canal e uma miniatura a cada 5 minutos e em cada vídeo novo, só enquanto um app reproduz algo. Ao ligar a TV, um aviso informa quem assiste. Precisam da **edição completa**; as capturas de tela, também do Android 11. Se a TV entregar o vídeo em preto, usa-se a capa publicada pelo app. Para passar da direta à completa sem perder os ajustes, execute `configurar-tv` por cima.
+
+**Fora de casa** não responde, e não convém abrir a porta no roteador. Entre por uma VPN na sua rede, como o WireGuard. Com a TV fora da rede, a página também não responde. Mais em [SECURITY.md](SECURITY.md).
+
 ## Recursos
 
 - **Telas para crianças:** um gato e uma ursinha convidam a brincar, pintar, andar de bicicleta, patinar, ler, dançar ou dormir, com 10 frases que se alternam. Também mostram a hora e a data. São 10 animações Lottie originais, em `animaciones/` (JSON) e `res/raw/` (dotLottie).
@@ -78,7 +101,7 @@ Ao instalar, o gato e a ursinha guiam os pais: boas-vindas, PIN e quatro passos.
 
 ## Baixar
 
-| | [Direta](https://github.com/samueldedios/TV-Timer/raw/main/apk/TV-Timer-3.24-directa.apk) | [Completa](https://github.com/samueldedios/TV-Timer/raw/main/apk/TV-Timer-3.24.apk) |
+| | [Direta](https://github.com/samueldedios/TV-Timer/raw/main/apk/TV-Timer-3.25-directa.apk) | [Completa](https://github.com/samueldedios/TV-Timer/raw/main/apk/TV-Timer-3.25.apk) |
 |---|---|---|
 | Instalação | Na TV, sem computador | Com computador e `adb` |
 | Limites, hora de dormir, sessões, PIN e tempo extra | Sim | Sim |
@@ -97,7 +120,7 @@ O app se chamava Pausa TV. Desde a 3.0 ele tem outro identificador e outra assin
 
 ## Instalar a edição direta
 
-1. Na TV, abra `TV-Timer-3.24-directa.apk` com um gerenciador de arquivos.
+1. Na TV, abra `TV-Timer-3.25-directa.apk` com um gerenciador de arquivos.
 2. Abra o TV Timer, crie o PIN e entre em **Permissões e PIN**.
 3. Ative **Sobrepor a outros apps** e **Acesso ao uso**. Ative também **Continuar ativo em segundo plano** se a TV permitir. No Android 15 ou posterior, se aparecerem bloqueados, abra Configurações > Apps > TV Timer e escolha **Permitir configurações restritas**; se a TV não oferecer essa opção, use `configurar-tv`. O menu deve mostrar "Proteção ativa".
    Ou deixe o app fazer: **Dar permissões com um botão** dá as três e verifica.
@@ -147,7 +170,7 @@ O Google Play Protect [bloqueia](https://developers.google.com/android/play-prot
 | Acessibilidade | Saber qual app está na tela e mostrar o bloqueio |
 | Sobrepor a outros apps e Acesso ao uso | Reserva caso a Acessibilidade seja desativada |
 | Notificações | Ver o título e o canal do que toca no YouTube. Não lê notificações |
-| Internet | Usada só se você ativar o envio para o seu servidor. Desativada por padrão |
+| Internet | Controle web dentro da sua rede e envio ao seu servidor. Os dois vêm desligados |
 | Administrador (opcional) | Dificultar a desinstalação |
 
 ## Compatibilidade

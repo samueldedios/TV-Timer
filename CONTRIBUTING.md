@@ -46,9 +46,18 @@ Lee [docs/ARQUITECTURA.md](docs/ARQUITECTURA.md). Lo esencial:
 | Textos en tres idiomas y textos fijos | `test/idiomas.py` |
 | Cliente `adb`, contra un TV simulado | `test/adb/` |
 | Animaciones | `test/grafico/` |
+| Control web: historial, órdenes, entrada y peticiones hostiles | `test/web/` |
 | Servidor, con el cliente Java real | `servidor/pruebas/` |
 
 Un arreglo en las reglas lleva una prueba que falle sin él. La pantalla de bloqueo, el foco y el arranque **no tienen prueba automática**: si los cambias, pruébalo en un TV y di cuál.
+
+Para trabajar en la página del control web sin TV, tras `./compilar.sh`:
+
+```
+java -cp build/web:/usr/share/java/json-android.jar pe.homelab.tvtimer.Demo /tmp/demo 8787
+```
+
+Imprime el puerto y el código para crear la contraseña. Lee `assets/web/` en cada visita: basta con recargar.
 
 ## Enviar un cambio
 
