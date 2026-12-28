@@ -207,10 +207,15 @@
     <string name="ac_dev_d">Samuel Dedios\nEngenheiro de sistemas e informática\nLima, Peru\n\nCódigo, ajuda e sugestões:\ngithub.com/samueldedios/TV-Timer</string>
     <string name="ac_tec_d">App: Java e Android SDK, do Android 5.0 ao 16. Sem bibliotecas externas.\n\nAnimações: Lottie, com desenhos e reprodutor próprios.\n\nFonte: Nunito, sob a licença SIL Open Font.\n\nPermissões sem PC: cliente adb próprio, só para esta TV.\n\nServidor opcional: Python, FastAPI, SQLite, Prometheus e Docker.</string>
     <string name="ac_lic_d">Copyright © 2026 Samuel Dedios\n\nO TV Timer é software livre: você pode usar, estudar, compartilhar e modificar segundo a Licença Pública Geral GNU (GPL), versão 3 ou posterior. Se distribuir uma versão modificada, deve usar a mesma licença e entregar o código.\n\nÉ oferecido sem nenhuma garantia.\n\nTexto completo: gnu.org/licenses/gpl-3.0\nCódigo: github.com/samueldedios/TV-Timer</string>
+    <string name="rg_d">O mais novo primeiro; problemas em vermelho. Não guarda o PIN nem quais vídeos são vistos. Textos em espanhol.</string>
+    <string name="rg_celular">Escaneie com o celular, na mesma wifi, para ler ou enviar:</string>
+    <string name="rg_copiar">Copiar tudo</string>
+    <string name="rg_copiado">Copiado</string>
+    <string name="rg_descargar">Baixar arquivo</string>
+    <string name="rg_whatsapp">Enviar por WhatsApp</string>
+    <string name="rg_correo">Enviar por e-mail</string>
+    <string name="rg_sinred">Conecte a TV à sua rede para ler no celular.</string>
     <string name="rg_titulo">Registro de erros</string>
-    <string name="rg_d">O que o app fez, do mais novo ao mais antigo. Os problemas aparecem em vermelho. Não guarda o PIN nem quais vídeos são vistos. Os textos estão em espanhol.</string>
-    <string name="rg_celular">Para ler no celular</string>
-    <string name="rg_misma">Digite no navegador, na mesma rede wifi. Funciona enquanto você vê esta tela.</string>
     <string name="rg_tv">Adicionar o que a TV anotou</string>
     <string name="rg_tv_sub">Mostra quem fechou o app. Precisa da Depuração USB.</string>
     <string name="rg_borrar">Apagar o registro</string>
@@ -346,6 +351,7 @@
         <item>Capacete e joelheiras: vamos patinar!</item>
     </string-array>
     <string-array name="ac_cambios">
+        <item>3.18|Código QR para ler o registro no celular e enviá-lo por WhatsApp ou e-mail.</item>
         <item>3.17|Registro de erros dentro do app, que também pode ser lido no celular.</item>
         <item>3.16|O bloqueio volta sozinho se um aviso da TV, como o de Bluetooth, o esconder.</item>
         <item>3.15|Tela Sobre, com as novidades e a licença livre GPL.</item>

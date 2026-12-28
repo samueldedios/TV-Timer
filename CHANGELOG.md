@@ -2,13 +2,20 @@
 
 Todas son del 27 de diciembre de 2026 y son versiones de prueba. La **directa** se instala desde el TV; la **completa**, con `adb`.
 
+## 3.18
+
+- El registro de errores muestra un **código QR**: al escanearlo se abre en el celular, en la misma red.
+- Desde el celular se puede copiar, descargar o mandar por WhatsApp o correo. El TV no manda nada por su cuenta.
+
+APK: [completa](apk/TV-Timer-3.18.apk), [directa](apk/TV-Timer-3.18-directa.apk)
+
 ## 3.17
 
 - **Registro de errores**, en Acerca de: arranques, bloqueos, avisos que lo tapan, conexión de parlantes, fallos de la app y el motivo de cada cierre según Android. Se escribe al momento, así que queda aunque el TV cierre la app.
 - Se puede leer en el celular, en la misma red, mientras se ve esa pantalla. La dirección lleva un código y es de solo lectura.
 - **Agregar lo que anotó el TV** copia, por adb, las líneas del sistema sobre TV Timer.
 
-APK: [completa](apk/TV-Timer-3.17.apk), [directa](apk/TV-Timer-3.17-directa.apk)
+APK: [completa](apk/anteriores/TV-Timer-3.17.apk), [directa](apk/anteriores/TV-Timer-3.17-directa.apk)
 
 ## 3.16
 

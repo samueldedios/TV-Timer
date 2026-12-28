@@ -232,6 +232,18 @@ final class Ui {
         }
     }
 
+    /** Código QR sobre blanco, con su margen, para que el celular lo lea también en el tema oscuro. */
+    static final class CodigoQr extends View {
+        private final boolean[][] m;
+        private final Paint p = new Paint();
+        CodigoQr(Context c, String s) { super(c); m = Qr.crear(s); setBackgroundColor(0xFFFFFFFF); p.setColor(0xFF000000); }
+        @Override protected void onDraw(Canvas k) {
+            // Puntos de tamaño entero, para que los bordes salgan nítidos.
+            int u = Math.max(1, getWidth() / (m.length + 8)), x0 = (getWidth() - u * m.length) / 2, y0 = (getHeight() - u * m.length) / 2;
+            for (int y = 0; y < m.length; y++) for (int x = 0; x < m.length; x++) if (m[y][x]) k.drawRect(x0 + x * u, y0 + y * u, x0 + (x + 1) * u, y0 + (y + 1) * u, p);
+        }
+    }
+
     /** Botón plano con borde inferior grueso. */
     static android.graphics.drawable.Drawable boton(Context c, int color, int borde) {
         android.graphics.drawable.LayerDrawable l = new android.graphics.drawable.LayerDrawable(new android.graphics.drawable.Drawable[]{caja(c, borde, 16), caja(c, color, 16)});
