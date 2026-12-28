@@ -398,6 +398,7 @@
         <item>Helmet and knee pads on, let\'s skate!</item>
     </string-array>
     <string-array name="ac_cambios">
+        <item>3.30|Button to reset the daily counter, keeping statistics.</item>
         <item>3.29|Live view without the Android notice.</item>
         <item>3.28|Fixed: YouTube could keep playing sound behind the lock.</item>
         <item>3.27|One capture per minute in the history. Red PIN button. Restart the TV from the web. Bedtime by day.</item>
@@ -446,4 +447,9 @@
     <string name="v_siempre_sub">With "Grant permissions with one button". It does not ask again.</string>
     <string name="v_aviso">An adult is viewing this screen</string>
     <string name="v_notificacion">Live view ready for web control</string>
+    <string name="cero">Reset the counter to zero</string>
+    <string name="cero_sub">Today gets its full time again. Statistics are kept.</string>
+    <string name="cero_seguro">Are you sure? Press OK again.</string>
+    <string name="cero_listo">Counter at zero</string>
+    <string name="cero_visto">Total watched today: %1$s.</string>
 </resources>

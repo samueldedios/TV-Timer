@@ -467,6 +467,13 @@ final class Control {
         guardar();
     }
 
+    /** El contador de hoy en cero; el historial y las estadísticas no cambian. */
+    void ponerEnCero() {
+        Registro.nota("contador del día en cero, llevaba " + reglas.usadoTv / Reglas.MIN + " min");
+        reglas.ponerEnCero();
+        guardar();
+    }
+
     /** Tiempo extra para el bloqueo de ahora; ms menor que cero lo quita. */
     void conceder(int cual, long ms) {
         reglas.extra(cual, app, ms, ahora());

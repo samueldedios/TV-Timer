@@ -74,6 +74,8 @@ final class Ordenes {
         boolean apagar();
 
         void borrarHistorial();
+
+        void ponerEnCero();
     }
 
     /** Un valor que no vale; el texto es la clave del mensaje en la página. */
@@ -135,6 +137,7 @@ final class Ordenes {
                 .put("abre", reglas.abre(t, tipo, tipo == Reglas.APP ? app : null))
                 .put("queda", tiempo(tipo == Reglas.LIBRE ? reglas.queda(t, app, yt) : 0))
                 .put("usadoTv", reglas.usadoTv)
+                .put("vistoTv", reglas.vistoTv())
                 .put("limiteTv", reglas.tv[reglas.hoy(t)])
                 .put("extraTv", Math.max(0, reglas.bonoTv))
                 .put("unaMas", reglas.unaMas)
@@ -195,6 +198,8 @@ final class Ordenes {
                 if (aviso) tv.pedirAviso();
             } else if (que.equals("apagar")) {
                 if (!tv.completa() || !tv.apagar()) throw new Mal("sin_apagar");
+            } else if (que.equals("ponerEnCero")) {
+                tv.ponerEnCero();
             } else if (que.equals("borrarHistorial")) {
                 tv.borrarHistorial();
             } else {

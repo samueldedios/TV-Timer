@@ -721,6 +721,30 @@ public class Prueba {
                         && Equipo.callar(9000, false, true, true)
                                 == Equipo.PAUSAR + Equipo.SILENCIAR,
                 "sonido: si nada lo para, se silencia el TV");
+        r = nueva();
+        r.tv = new int[] {30, 30, 30, 30, 30, 30, 30};
+        r.tick(lunes(12), 0, "a", true, false);
+        for (int seg = 1; seg <= 31 * 60; seg++) {
+            r.tick(lunes(12) + seg * 1000L, seg * 1000L, "a", true, false);
+        }
+        int bloqueado = r.decidir(lunes(13), "a", false);
+        long llevaba = r.usadoTv;
+        r.ponerEnCero();
+        ok(
+                bloqueado == Reglas.TV
+                        && r.decidir(lunes(13), "a", false) == Reglas.LIBRE
+                        && r.usadoTv == 0
+                        && r.queda(lunes(13), "a", false) == 30 * M,
+                "contador en cero: vuelve el tiempo completo");
+        r.tick(lunes(13), 2000000, "a", true, false);
+        r.tick(lunes(13) + 1000, 2001000, "a", true, false);
+        ok(
+                r.vistoTv() == llevaba + r.usadoTv
+                        && r.usadoTv > 0
+                        && r.vistoApp("a") == r.vistoTv(),
+                "contador en cero: lo visto en el dia no se pierde");
+        r.tick(lunes(12) + 24 * H, 3000000, "a", false, false);
+        ok(r.vistoTv() == 0 && r.vistoApp("a") == 0, "contador en cero: al dia siguiente, nada");
         for (int conColor = 0; conColor < 2; conColor++) {
             // 960 x 542: cada bloque de 2 x 2 tiene un color; la mitad inferior es azul.
             java.nio.ByteBuffer bb =

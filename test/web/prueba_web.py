@@ -107,6 +107,12 @@ ok(json.loads(pide(f"/api/historial?dia={e['dia']}", galleta=s1)[2])["tramos"], 
 ok(pide(f"/api/captura?id={e['foto']}", galleta=s1)[2][:2] == b"\xff\xd8" and pide("/api/icono?app=demo.cuentos", galleta=s1)[2][:4] == b"\x89PNG", "imagenes")
 ok(all(pide("/api/" + x, galleta=s1)[0] in (400, 404) for x in ["captura?id=../../x", "captura?id=", "icono?app=../x", "historial?dia=x", "historial", "estadisticas?dias=99", "estadisticas?dias=-1", "nada"]), "parametros raros")
 ok(all(pide("/api/orden", x, s1)[0] == 400 for x in ["{" * 5000, "[" * 9000, "{", "nada"]), "JSON roto o muy anidado")
+# Contador del día en cero, sin perder estadísticas
+a, sa = json.loads(pide("/api/estado", galleta=s1)[2]), pide("/api/estadisticas?dias=31", galleta=s1)[2]
+c = pide("/api/orden", {"que": "ponerEnCero"}, s1)[0]
+b = json.loads(pide("/api/estado", galleta=s1)[2])
+ok(c == 200 and a["usadoTv"] > 0 and b["usadoTv"] == 0 and b["apps"] == [] and b["vistoTv"] == a["usadoTv"], "contador del dia en cero")
+ok(pide("/api/estadisticas?dias=31", galleta=s1)[2] == sa, "las estadisticas no cambian al ponerlo en cero")
 # Reinicio
 ok(pide("/api/reiniciar", {})[0] == 401 and pide("/api/reiniciar", {}, s1, marca=False)[0] == 403 and pide("/api/reiniciar", galleta=s1)[0] == 404, "reiniciar: exige sesion, cabecera y POST")
 ok(json.loads(pide("/api/reiniciar", {}, s1)[2])["error"] == "sin_adb", "reiniciar: avisa si la depuracion esta apagada")

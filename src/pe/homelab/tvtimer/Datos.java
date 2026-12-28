@@ -42,13 +42,18 @@ final class Datos {
         m.ultimoUso = prefs.getLong("ultimoUso", 0);
         r.usadoTv = prefs.getLong("usadoTv", 0);
         r.bonoTv = prefs.getLong("bonoTv", 0);
+        r.previoTv = prefs.getLong("previoTv", 0);
         r.dia = prefs.getLong("diaReglas", 0);
         r.unaMas = prefs.getLong("unaMas", 0);
         r.permisoSueno = prefs.getLong("permisoSueno", 0);
         r.permisoManip = prefs.getLong("permisoManip", 0);
         r.manual = prefs.getBoolean("manual", false);
         try {
-            JSONObject u = json("apps"), b = json("bonos"), z = json("pausas");
+            JSONObject u = json("apps"), b = json("bonos"), z = json("pausas"), v = json("previo");
+            for (Iterator<String> i = v.keys(); i.hasNext(); ) {
+                String k = i.next();
+                r.previo.put(k, v.getLong(k));
+            }
             for (Iterator<String> i = u.keys(); i.hasNext(); ) {
                 String k = i.next();
                 r.usado.put(k, u.getLong(k));
@@ -77,6 +82,8 @@ final class Datos {
                 .putLong("ultimoUso", m.ultimoUso)
                 .putLong("usadoTv", r.usadoTv)
                 .putLong("bonoTv", r.bonoTv)
+                .putLong("previoTv", r.previoTv)
+                .putString("previo", new JSONObject(r.previo).toString())
                 .putLong("diaReglas", r.dia)
                 .putLong("unaMas", r.unaMas)
                 .putLong("permisoSueno", r.permisoSueno)

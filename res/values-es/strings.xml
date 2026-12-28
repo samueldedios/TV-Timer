@@ -398,6 +398,7 @@
         <item>Con casco y rodilleras, ¡a patinar!</item>
     </string-array>
     <string-array name="ac_cambios">
+        <item>3.30|Botón para poner en cero el contador del día, sin perder estadísticas.</item>
         <item>3.29|Vista en vivo sin el aviso de Android.</item>
         <item>3.28|Corregido: YouTube podía seguir sonando detrás del bloqueo.</item>
         <item>3.27|Una captura por minuto en el historial. Botón del PIN en rojo. Reiniciar el TV desde la web. Hora de dormir por día.</item>
@@ -446,4 +447,9 @@
     <string name="v_siempre_sub">Con «Dar permisos con un botón». No vuelve a preguntar.</string>
     <string name="v_aviso">Un adulto está viendo esta pantalla</string>
     <string name="v_notificacion">Vista en vivo lista para el control web</string>
+    <string name="cero">Poner el contador en cero</string>
+    <string name="cero_sub">Hoy vuelve a tener su tiempo completo. Las estadísticas se conservan.</string>
+    <string name="cero_seguro">¿Seguro? Pulsa OK otra vez.</string>
+    <string name="cero_listo">Contador en cero</string>
+    <string name="cero_visto">Visto hoy en total: %1$s.</string>
 </resources>

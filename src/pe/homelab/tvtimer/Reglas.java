@@ -33,6 +33,11 @@ final class Reglas {
 
     // Estado
     final Map<String, Long> usado = new HashMap<String, Long>(), bono = new HashMap<String, Long>();
+
+    /** Lo visto hoy antes de poner el contador en cero. */
+    final Map<String, Long> previo = new HashMap<String, Long>();
+
+    long previoTv;
     final Map<String, Integer> pausas = new HashMap<String, Integer>();
     long usadoTv, bonoTv, dia, unaMas, permisoSueno, permisoManip, zona;
 
@@ -116,17 +121,40 @@ final class Reglas {
         return de(bono, clave(app));
     }
 
+    /**
+     * El contador del día empieza de nuevo, con el tiempo completo. Lo ya visto pasa a previo: los
+     * límites lo olvidan, las estadísticas no. No toca la sesión ni el descanso de YouTube.
+     */
+    void ponerEnCero() {
+        for (Map.Entry<String, Long> e : usado.entrySet()) {
+            previo.put(e.getKey(), de(previo, e.getKey()) + e.getValue());
+        }
+        previoTv += usadoTv;
+        usado.clear();
+        bono.clear();
+        pausas.clear();
+        usadoTv = 0;
+        bonoTv = 0;
+    }
+
+    /** Todo lo visto hoy en una app, aunque el contador se haya puesto en cero. */
+    long vistoApp(String app) {
+        return de(usado, app) + de(previo, app);
+    }
+
+    long vistoTv() {
+        return usadoTv + previoTv;
+    }
+
     void tick(long pared, long elapsed, String app, boolean activo, boolean youtube) {
         long delta = ultimo < 0 ? 0 : Math.max(0, elapsed - ultimo);
         ultimo = elapsed;
         long d = diaDe(pared);
         if (d > dia) {
             dia = d;
-            usado.clear();
-            bono.clear();
-            pausas.clear();
-            usadoTv = 0;
-            bonoTv = 0;
+            ponerEnCero();
+            previo.clear();
+            previoTv = 0;
         }
         if (unaMas > 0) {
             unaMas -= delta;

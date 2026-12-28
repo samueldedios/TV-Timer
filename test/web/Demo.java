@@ -253,7 +253,7 @@ final class Demo implements Web.Fuente, Ordenes.Aparato {
     }
 
     public String version() {
-        return "3.29";
+        return "3.30";
     }
 
     public String[] contenido() {
@@ -288,6 +288,10 @@ final class Demo implements Web.Fuente, Ordenes.Aparato {
 
     public boolean apagar() {
         return true;
+    }
+
+    public void ponerEnCero() {
+        reglas.ponerEnCero();
     }
 
     public void borrarHistorial() {
