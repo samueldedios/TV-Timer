@@ -16,10 +16,10 @@
 </p>
 
 <p align="center">
-  <a href="https://github.com/samueldedios/TV-Timer/raw/main/apk/TV-Timer-3.36-directa.apk"><img height="60" alt="Download for the TV. Direct edition, no PC" src="docs/img/en/boton-descargar.svg"></a>
-  <a href="https://github.com/samueldedios/TV-Timer/raw/main/apk/TV-Timer-3.36.apk"><img height="60" alt="Full edition. With a PC and adb" src="docs/img/en/boton-completa.svg"></a>
-  <a href="docs/guias/en/instalar.md"><img height="60" alt="How to install. Step by step guide" src="docs/img/en/boton-instalar.svg"></a>
-  <a href="docs/guias/en/control-web.md"><img height="60" alt="Web control. From a phone or PC" src="docs/img/en/boton-web.svg"></a>
+  <a href="https://github.com/samueldedios/TV-Timer/raw/main/apk/TV-Timer-3.36-directa.apk"><img height="52" alt="Download for the TV. Direct edition, no PC" src="docs/img/en/boton-descargar.svg"></a>
+  <a href="https://github.com/samueldedios/TV-Timer/raw/main/apk/TV-Timer-3.36.apk"><img height="52" alt="Full edition. With a PC and adb" src="docs/img/en/boton-completa.svg"></a>
+  <a href="docs/guias/en/instalar.md"><img height="52" alt="How to install. Step by step guide" src="docs/img/en/boton-instalar.svg"></a>
+  <a href="docs/guias/en/control-web.md"><img height="52" alt="Web control. From a phone or PC" src="docs/img/en/boton-web.svg"></a>
 </p>
 
 > [!NOTE]
