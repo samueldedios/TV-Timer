@@ -131,7 +131,7 @@ public class Prueba {
             hh.duerme = new int[]{-1, -1}; hh.limites.put("a", new int[]{30, 30, 30, 30, 30, 90, 90}); ok(hh.semanal(null).size() == 1 && hh.semanal("a").size() == 2 && hh.semanal("a").get(1)[4] == 90, "horario de una app");
             ok(Equipo.breve(150).equals("2 h 30 min") && Equipo.breve(120).equals("2 h") && Equipo.breve(45).equals("45 min"), "duración breve");
         }
-        ok(!Equipo.recuperar(1999, 9999) && Equipo.recuperar(2000, 4000) && !Equipo.recuperar(9000, 3999), "recupera el bloqueo tapado, sin insistir de más");
+        ok(!Equipo.recuperar(1999, 9999, false) && Equipo.recuperar(2000, 4000, false) && !Equipo.recuperar(9000, 3999, false) && !Equipo.recuperar(7999, 9999, true), "recupera el bloqueo tapado, sin insistir de más");
         try {
             java.io.File dir = java.nio.file.Files.createTempDirectory("reg").toFile(); Registro.abrir(dir); Registro.encendido = 7;
             Registro.nota("uno"); Registro.problema("dos\nlíneas"); Registro.error("tres", new RuntimeException("x", new java.io.IOException("raíz")));

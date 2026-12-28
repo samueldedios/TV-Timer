@@ -351,6 +351,7 @@
         <item>Con casco y rodilleras, ¡a patinar!</item>
     </string-array>
     <string-array name="ac_cambios">
+        <item>3.19|Corregido: la app se cerraba a los 30 segundos de arrancar y se perdía el bloqueo.</item>
         <item>3.18|Código QR para leer el registro en el celular y mandarlo por WhatsApp o correo.</item>
         <item>3.17|Registro de errores dentro de la app, que también se lee en el celular.</item>
         <item>3.16|El bloqueo vuelve solo si un aviso del TV, como el de Bluetooth, lo oculta.</item>

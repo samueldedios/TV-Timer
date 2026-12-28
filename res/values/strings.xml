@@ -351,6 +351,7 @@
         <item>Helmet and knee pads on, let\'s skate!</item>
     </string-array>
     <string-array name="ac_cambios">
+        <item>3.19|Fixed: the app crashed 30 seconds after starting and the lock was lost.</item>
         <item>3.18|QR code to read the log on a phone and send it by WhatsApp or email.</item>
         <item>3.17|Error log inside the app, which can also be read on a phone.</item>
         <item>3.16|The lock comes back by itself if a system prompt, such as Bluetooth, hides it.</item>

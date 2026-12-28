@@ -32,6 +32,9 @@ public class Vigia extends Service implements Anfitrion {
 
     /** conPantalla: si Android niega el servicio en segundo plano, lo intenta desde una pantalla invisible. */
     static void iniciar(Context c, boolean conPantalla) {
+        // Ya está en marcha: pedirlo otra vez solo actualiza la notificación, sin abrir otro plazo de Android.
+        Vigia v = instancia;
+        if (vivo && v != null) { v.alFrente(); return; }
         Intent i = new Intent(c, Vigia.class);
         try {
             // startForegroundService existe desde Android 8; el proyecto compila con la API 23.
@@ -112,29 +115,47 @@ public class Vigia extends Service implements Anfitrion {
         ((android.app.AlarmManager) getSystemService(ALARM_SERVICE)).setInexactRepeating(android.app.AlarmManager.ELAPSED_REALTIME,
                 SystemClock.elapsedRealtime() + 60000, 60000, android.app.PendingIntent.getBroadcast(this, 1, new Intent(this, Arranque.class),
                         android.app.PendingIntent.FLAG_UPDATE_CURRENT | (Build.VERSION.SDK_INT >= 23 ? android.app.PendingIntent.FLAG_IMMUTABLE : 0)));
-        try {
-            startForeground(1, aviso());
-        } catch (RuntimeException e) {
-            // Desde Android 12 el sistema puede negarlo si reinicia el servicio en segundo plano.
-            // En la edición completa, Accesibilidad sigue activa. En la directa se reintenta con la alarma.
-            Registro.error("Android no permitió el servicio", e);
-            stopSelf();
-            return;
-        }
+        if (!alFrente()) { stopSelf(); return; }
+        instancia = this;
         iniciado = true;
         vivo = true;
         h.post(ciclo);
     }
 
+    private static Vigia instancia;
+
+    /**
+     * Android exige esta llamada tras CADA startForegroundService, aunque el servicio ya esté en marcha; si falta, cierra la
+     * app a los 30 segundos. También actualiza el texto de la notificación al cambiar el idioma.
+     */
+    private boolean alFrente() {
+        try { startForeground(1, aviso()); return true; }
+        catch (RuntimeException e) {
+            // Desde Android 12 el sistema puede negarlo si reinicia el servicio en segundo plano.
+            // En la edición completa, Accesibilidad sigue activa. En la directa se reintenta con la alarma.
+            Registro.error("Android no permitió el servicio", e);
+            return false;
+        }
+    }
+
+    /** Si Android de verdad lo tiene en primer plano; algunos TV lo ignoran sin avisar. */
+    private boolean enPrimerPlano() {
+        for (android.app.ActivityManager.RunningServiceInfo r : ((android.app.ActivityManager) getSystemService(ACTIVITY_SERVICE)).getRunningServices(50))
+            if (r.service.getClassName().equals(Vigia.class.getName())) return r.foreground;
+        return false;
+    }
+
     @Override public int onStartCommand(Intent i, int f, int id) {
-        // Al cambiar el idioma se vuelve a llamar: actualiza el texto de la notificación.
-        if (iniciado) ((android.app.NotificationManager) getSystemService(NOTIFICATION_SERVICE)).notify(1, aviso());
+        boolean ok = alFrente();
+        Registro.nota("servicio pedido, en primer plano=" + (enPrimerPlano() ? 1 : 0));
+        if (!ok && !iniciado) stopSelf();
         return START_STICKY;
     }
     @Override public void onTaskRemoved(Intent i) { Registro.problema("se quitó la app de las recientes"); }
     @Override public void onTrimMemory(int n) { if (n >= 10) Registro.nota("el TV pide liberar memoria, nivel " + n); }
     @Override public void onDestroy() {
         Registro.problema("servicio detenido");
+        if (instancia == this) instancia = null;
         h.removeCallbacks(ciclo);
         if (iniciado) { vivo = false; control.guardar(); }
         control.soltar(this); super.onDestroy(); }

@@ -349,13 +349,16 @@ final class Control {
     }
 
     private long sinFoco, intento, puesta;
+    private boolean perdida;
 
     /** Si otra ventana tapa u oculta el bloqueo, lo pasa a una pantalla propia y la trae al frente. */
     private void vigilar(Anfitrion a) {
         long e = SystemClock.elapsedRealtime();
-        if (capa == null || capa.hasWindowFocus() || !energia.isInteractive() || protector) { if (sinFoco > 0) Registro.nota("el bloqueo recuperó la pantalla tras " + (e - sinFoco) / 1000 + " s"); sinFoco = 0; return; }
-        if (sinFoco == 0) { sinFoco = e; Registro.problema("el bloqueo perdió la pantalla: " + estadoCapa()); }
-        if (!Equipo.recuperar(e - sinFoco, e - intento)) return;
+        if (capa == null || capa.hasWindowFocus() || !energia.isInteractive() || protector) { if (sinFoco > 0 && perdida) Registro.nota("el bloqueo recuperó la pantalla tras " + (e - sinFoco) / 1000 + " s"); sinFoco = 0; return; }
+        // Recién puesto tarda un instante en tomar la pantalla: eso no es un problema.
+        if (sinFoco == 0) { sinFoco = e; perdida = false; return; }
+        if (!perdida && e - sinFoco >= 900) { perdida = true; Registro.problema("el bloqueo perdió la pantalla: " + estadoCapa()); }
+        if (!Equipo.recuperar(e - sinFoco, e - intento, intro != null)) return;
         intento = e;
         Registro.problema("se intenta recuperar el bloqueo con una pantalla propia");
         datos.p.edit().putInt("tapado", datos.p.getInt("tapado", 0) + 1).putString("tapadoPor", app + " " + horaTexto(ahora())).apply();
