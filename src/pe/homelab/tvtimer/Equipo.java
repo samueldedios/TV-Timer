@@ -33,6 +33,23 @@ final class Equipo {
         return s.contains("tizentube") || s.contains("smarttube") || s.equals("youtube") || s.startsWith("youtuberevanced") || s.startsWith("youtubevanced");
     }
 
+    /** 24:35, o 1:05:00 si falta una hora o más. */
+    static String corto(long ms) {
+        long s = (ms + 999) / 1000;
+        return s < 3600 ? String.format(java.util.Locale.ROOT, "%d:%02d", s / 60, s % 60) : Motor.cuenta(ms);
+    }
+
+    /** Color del cronómetro: 0 normal, 1 quedan 5 minutos o menos, 2 el último minuto. */
+    static int urgencia(long ms) { return ms <= 60000 ? 2 : ms <= 300000 ? 1 : 0; }
+
+    /**
+     * Si se muestra el cronómetro. modo: 0 nunca, 1 en YouTube y similares, 2 en cualquier app. falta es lo que queda
+     * hasta el próximo bloqueo; sin ningún límite no hay nada que contar.
+     */
+    static boolean cronometro(int modo, boolean youtube, boolean activo, long falta) {
+        return activo && falta > 0 && falta < Reglas.DIA && (modo == 2 || (modo == 1 && youtube));
+    }
+
     /** App vacía que Android TV pone donde falta una pantalla de ajustes. */
     static boolean hueca(String p) { return p != null && p.endsWith("frameworkpackagestubs"); }
 }

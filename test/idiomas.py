@@ -4,7 +4,7 @@ import xml.etree.ElementTree as ET
 R = pathlib.Path(__file__).resolve().parents[1]
 
 # Nombres propios y claves internas
-PROPIOS = {"nivelReto", "acceso", "mano", "inicio", "rapida", "Shorts", "\\u2039  TV Timer", "menu", "idiomas", "apps", "semana", "ciclo", "dormir", "unaMas", "contenido", "permisos", "consentir", "servidor", "sans-serif-medium", "OVERLAY_PERMISSION", "package:", "TV Timer", "limite", "YouTube"}
+PROPIOS = {"cronometro", "nivelReto", "acceso", "mano", "inicio", "rapida", "Shorts", "\\u2039  TV Timer", "menu", "idiomas", "apps", "semana", "ciclo", "dormir", "unaMas", "contenido", "permisos", "consentir", "servidor", "sans-serif-medium", "OVERLAY_PERMISSION", "package:", "TV Timer", "limite", "YouTube"}
 
 
 def leer(d):

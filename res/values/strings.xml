@@ -218,6 +218,10 @@
     <string name="op_espera">Too many errors. Wait %1$d s</string>
     <string name="k_padres_op">Grown-ups: OK for the math problem</string>
     <string name="k_encender_op">Solve it to use the TV</string>
+    <string name="crono">On-screen timer</string>
+    <string name="crono_0">Do not show</string>
+    <string name="crono_1">On YouTube</string>
+    <string name="crono_2">In every app</string>
     <plurals name="con_limite">
         <item quantity="one">%d with a limit</item>
         <item quantity="other">%d with limits</item>

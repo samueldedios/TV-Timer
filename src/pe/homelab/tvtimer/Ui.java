@@ -211,6 +211,56 @@ final class Ui {
         return l;
     }
 
+    /** Cuenta regresiva sobre el video. Se redibuja una vez por segundo, para no quitarle fluidez. */
+    static final class Cronometro extends LinearLayout {
+        private final TextView texto;
+        private final View aro;
+        private final Paint p = new Paint(Paint.ANTI_ALIAS_FLAG);
+        private final RectF r = new RectF();
+        private float parte = 1;
+        private int nivel = -1, color = TEXTO;
+        Cronometro(Context c) {
+            super(c);
+            setGravity(Gravity.CENTER_VERTICAL);
+            setPadding(dp(c, 10), dp(c, 6), dp(c, 14), dp(c, 6));
+            aro = new View(c) {
+                @Override protected void onDraw(Canvas k) {
+                    float a = getWidth(), g = a * .16f;
+                    p.setStyle(Paint.Style.STROKE);
+                    p.setStrokeWidth(g);
+                    p.setStrokeCap(Paint.Cap.ROUND);
+                    r.set(g / 2, g / 2, a - g / 2, a - g / 2);
+                    p.setColor(color & 0x00FFFFFF | 0x40000000);
+                    k.drawArc(r, 0, 360, false, p);
+                    p.setColor(color);
+                    k.drawArc(r, -90, 360 * parte, false, p);
+                }
+            };
+            LayoutParams l = new LayoutParams(dp(c, 22), dp(c, 22));
+            l.rightMargin = dp(c, 9);
+            addView(aro, l);
+            texto = new TextView(c);
+            texto.setTypeface(redonda(c));
+            texto.setTextSize(21);
+            texto.setFontFeatureSettings("tnum");
+            texto.setGravity(Gravity.CENTER);
+            texto.setMinWidth((int) texto.getPaint().measureText("00:00") + dp(c, 2));
+            addView(texto);
+        }
+        void poner(long ms, long tope) {
+            texto.setText(Equipo.corto(ms));
+            parte = Math.max(0, Math.min(1, ms / (float) Math.max(tope, 1)));
+            int n = Equipo.urgencia(ms);
+            if (n != nivel) {
+                nivel = n;
+                color = n == 0 ? TEXTO : n == 1 ? TINTA : 0xFFFFFFFF;
+                texto.setTextColor(color);
+                setBackground(caja(getContext(), n == 0 ? 0xB314222C : n == 1 ? 0xE6FFC857 : 0xF0D8232F, 22));
+            }
+            aro.invalidate();
+        }
+    }
+
     /** Tiempo que falta para el próximo bloqueo. */
     static final class Contador extends Animada {
         private final long fin, tope;

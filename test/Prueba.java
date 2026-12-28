@@ -158,5 +158,10 @@ public class Prueba {
         ok(bien, "multiplicaciones de dos cifras");
         Pin p2 = new Pin(2); ok(!p2.numero(4) && p2.numero(7) && p2.valor().equals("47"), "resultado de dos cifras");
         Intentos i3 = new Intentos(); i3.cada = 3; i3.mal(0); i3.mal(0); ok(i3.espera(0) == 0 && i3.quedan() == 1, "operaciones: dos errores sin espera"); i3.mal(0); ok(i3.espera(0) > 0, "operaciones: al tercero, espera");
+        ok(Equipo.cronometro(1, true, true, 30 * M) && !Equipo.cronometro(1, false, true, 30 * M) && Equipo.cronometro(2, false, true, 30 * M) && !Equipo.cronometro(0, true, true, 30 * M)
+                && !Equipo.cronometro(1, true, false, 30 * M) && !Equipo.cronometro(1, true, true, Reglas.INF) && !Equipo.cronometro(1, true, true, 0), "cronometro: solo en YouTube, con limite y con el TV en uso");
+        ok(Equipo.corto(24 * M + 35000).equals("24:35") && Equipo.corto(48000).equals("0:48") && Equipo.corto(65 * M).equals("1:05:00"), "formato del cronometro");
+        ok(Equipo.urgencia(6 * M) == 0 && Equipo.urgencia(5 * M) == 1 && Equipo.urgencia(M) == 2, "colores del cronometro");
+        r = nueva(); r.limites.put(YT, new int[]{20, 20, 20, 20, 20, 20, 20}); ok(r.queda(lunes(10), YT, true) == 20 * M, "cronometro: manda el limite mas cercano");
     }
 }

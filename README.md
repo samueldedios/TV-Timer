@@ -8,7 +8,7 @@
 
 Tú pones la regla una vez y el TV la cumple: avisa antes de terminar, muestra una pantalla de "Vuelve en 2 horas" y solo se desbloquea con tu PIN. Para Android TV y Google TV. Sin cuenta y sin anuncios. Los datos se quedan en el TV, salvo que actives el envío a tu propio servidor.
 
-> Versión 3.5, en pruebas. Las reglas de tiempo tienen pruebas automáticas; aún no se ha validado en un TV real.
+> Versión 3.6, en pruebas. Las reglas de tiempo tienen pruebas automáticas; aún no se ha validado en un TV real.
 
 ## Pantallas para niños
 
@@ -19,6 +19,7 @@ Tú pones la regla una vez y el TV la cumple: avisa antes de terminar, muestra u
 | ![Leer un cuento](docs/img/es/n-libro.gif)<br>Leer un cuento | ![Bailar](docs/img/es/n-baile.gif)<br>Bailar |
 | ![Hora de dormir](docs/img/es/n-dormir.gif)<br>Hora de dormir | ![Pedir ayuda a un adulto](docs/img/es/n-adulto.png)<br>Pedir ayuda a un adulto |
 | ![Cuenta final de 10 segundos](docs/img/es/n-final.gif)<br>Cuenta final de 10 segundos | ![Entrada al encender el TV](docs/img/es/n-intro.gif)<br>Entrada al encender el TV |
+| ![Cronómetro sobre YouTube](docs/img/es/n-cronometro.png)<br>Cronómetro sobre YouTube | ![Cronómetro en los últimos 5 minutos](docs/img/es/n-cronometro-5.png)<br>Cronómetro en los últimos 5 minutos |
 
 ## Pantallas para adultos
 
@@ -36,6 +37,7 @@ Tú pones la regla una vez y el TV la cumple: avisa antes de terminar, muestra u
 
 - **Pantallas para niños:** un gato y una osita invitan a jugar, pintar, montar bicicleta, patinar, leer, bailar o dormir, con 10 frases que van cambiando. También muestran la hora y la fecha. Son 10 animaciones Lottie originales, en `animaciones/` (JSON) y `res/raw/` (dotLottie).
 - **Configuración rápida:** tres perfiles listos: Estricto, Equilibrado y Flexible.
+- **Cronómetro en pantalla:** mientras se ve YouTube, arriba a la derecha se muestra el tiempo que queda. Se pone amarillo a los 5 minutos y rojo en el último. Se puede mostrar en todas las apps o quitar.
 - **PIN u operación matemática:** se elige en **Permisos y PIN > Acceso de adultos**. Puede ser PIN en todo, operación para desbloquear y PIN para los ajustes, o solo operación. Hay dos dificultades: una multiplicación, como en YouTube Kids, o una ecuación para mayores de 12 años. Cada error cambia la operación y al tercero hay que esperar.
 - **PIN al encender:** el TV arranca bloqueado hasta que un adulto ingresa el PIN. Se puede pedir siempre, solo al reiniciar o nunca. Tras un reinicio, la pantalla aparece cuando Android termina de cargar las apps, no antes.
 - **SmartTube y TizenTube incluidos:** el límite de YouTube vale también para ellas y suman el mismo tiempo. YouTube Kids y Music van aparte en el límite diario.
@@ -57,7 +59,7 @@ Tú pones la regla una vez y el TV la cumple: avisa antes de terminar, muestra u
 
 ## Descargar
 
-| | [Directa](https://github.com/samueldedios/TV-Timer/raw/main/apk/TV-Timer-3.5-directa.apk) | [Completa](https://github.com/samueldedios/TV-Timer/raw/main/apk/TV-Timer-3.5.apk) |
+| | [Directa](https://github.com/samueldedios/TV-Timer/raw/main/apk/TV-Timer-3.6-directa.apk) | [Completa](https://github.com/samueldedios/TV-Timer/raw/main/apk/TV-Timer-3.6.apk) |
 |---|---|---|
 | Instalación | En el TV, sin PC | Con una PC y `adb` |
 | Límites, dormir, sesiones, PIN y tiempo extra | Sí | Sí |
@@ -75,7 +77,7 @@ La app se llamaba Pausa TV. Desde la 3.0 tiene otro identificador y otra firma, 
 
 ## Instalar la edición directa
 
-1. En el TV, abre `TV-Timer-3.5-directa.apk` con un administrador de archivos.
+1. En el TV, abre `TV-Timer-3.6-directa.apk` con un administrador de archivos.
 2. Abre TV Timer, crea el PIN y entra a **Permisos y PIN**.
 3. Activa **Mostrar sobre otras apps** y **Acceso a uso**. Activa también **Seguir activa en segundo plano** si tu TV lo permite. En Android 15 o posterior, si salen bloqueados, abre Ajustes > Apps > TV Timer y elige **Permitir ajustes restringidos**; si el TV no ofrece esa opción, usa `configurar-tv`. El menú debe decir "Protección activa".
 4. Prueba con **YouTube: sesión y descanso > Probar bloqueo de 1 minuto**.

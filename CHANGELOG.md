@@ -2,13 +2,20 @@
 
 Todas son del 27 de diciembre de 2026 y son versiones de prueba. La **directa** se instala desde el TV; la **completa**, con `adb`.
 
+## 3.6
+
+- Cronómetro en cuenta regresiva arriba a la derecha mientras se ve YouTube, SmartTube o TizenTube. Amarillo a los 5 minutos y rojo en el último.
+- Se puede mostrar en todas las apps o quitar en **YouTube: sesión y descanso**.
+
+APK: [completa](apk/TV-Timer-3.6.apk), [directa](apk/TV-Timer-3.6-directa.apk)
+
 ## 3.5
 
 - Acceso de adultos con PIN, con operación matemática o con ambos: operación para desbloquear y PIN para los ajustes.
 - Dos dificultades: una multiplicación, como en YouTube Kids, o una ecuación para mayores de 12 años.
 - Cada error propone otra operación; al tercero hay que esperar.
 
-APK: [completa](apk/TV-Timer-3.5.apk), [directa](apk/TV-Timer-3.5-directa.apk)
+APK: [completa](apk/anteriores/TV-Timer-3.5.apk), [directa](apk/anteriores/TV-Timer-3.5-directa.apk)
 
 ## 3.4
 
