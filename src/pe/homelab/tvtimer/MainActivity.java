@@ -383,11 +383,18 @@ public class MainActivity extends Activity {
         ficha(v, R.drawable.i_tema, t(R.string.tema), t(new int[]{R.string.tema_hora, R.string.tema_claro, R.string.tema_oscuro}[control.tema()]), new Al() { void pulsar() { temas(); } });
         ficha(v, R.drawable.i_servidor, t(R.string.f_servidor), siNo(control.enlace.activo()), new Al() { void pulsar() { servidor(); } });
         while (renglon.getChildCount() < 3) renglon.addView(new View(this), hueco());
-        // Las 12 tarjetas llenan la pantalla: esta va abajo, en el panel izquierdo.
+        // Las 12 tarjetas llenan la pantalla: el asistente y Acerca de van abajo, en el panel izquierdo.
         lado.addView(new View(this), new LinearLayout.LayoutParams(1, 0, 1));
-        Ui.Fila ac = new Ui.Fila(this, t(R.string.ac_titulo));
-        ac.setOnClickListener(new Al() { void pulsar() { acerca(); } });
-        lado.addView(ac.valor(control.version()), new LinearLayout.LayoutParams(-1, -2));
+        LinearLayout dos = new LinearLayout(this);
+        for (final boolean guiar : new boolean[]{true, false}) {
+            Ui.Fila f = new Ui.Fila(this, t(guiar ? R.string.gu_boton : R.string.ac_titulo));
+            f.setPadding(dp(12), dp(8), 0, dp(8));
+            f.setOnClickListener(new Al() { void pulsar() { if (guiar) repetirGuia(); else acerca(); } });
+            LinearLayout.LayoutParams p = new LinearLayout.LayoutParams(0, -2, 1);
+            if (guiar) p.rightMargin = dp(8);
+            dos.addView(f, p);
+        }
+        lado.addView(dos, new LinearLayout.LayoutParams(-1, -2));
     }
 
     private LinearLayout renglon;
@@ -449,7 +456,7 @@ public class MainActivity extends Activity {
                 if (Permisos.activa(MainActivity.this)) menu(); else permisos();
             }}).sub(detallePerfil(i));
         }
-        fila(v, t(R.string.gu_repetir), new Al() { void pulsar() { guia(1); } }).sub(t(R.string.gu_repetir_sub));
+        fila(v, t(R.string.gu_repetir), new Al() { void pulsar() { repetirGuia(); } }).sub(t(R.string.gu_repetir_sub));
         fila(v, t(R.string.perfil_no), new Al() { void pulsar() { if (Permisos.activa(MainActivity.this)) menu(); else permisos(); } });
     }
 
@@ -808,7 +815,7 @@ public class MainActivity extends Activity {
      */
     private LinearLayout pasoGuia(final int n) {
         Ui.tema(control.claro());
-        volver = n < 2 ? null : new Runnable() { @Override public void run() { guia(n - 1); } };
+        volver = n == 0 || (n == 1 && !control.datos.p.getBoolean("guiaRepite", false)) ? null : n == 1 ? new Runnable() { @Override public void run() { salirGuia(); } } : new Runnable() { @Override public void run() { guia(n - 1); } };
         clave = "guia" + n;
         cuenta = 0;
         dejarDeCompartir();
@@ -901,6 +908,15 @@ public class MainActivity extends Activity {
             x.texto(t(que[i]), 15, true);
         }
         botonGuia(t(R.string.gu_empezar), true, new Al() { void pulsar() { pedirPin(CREAR); } });
+    }
+
+    /** Desde el menú: en el primer paso, Atrás vuelve al menú en vez de cerrar la app. */
+    private void repetirGuia() { control.datos.p.edit().putBoolean("guiaRepite", true).apply(); guia(1); }
+
+    private void salirGuia() {
+        guia = 0;
+        control.datos.p.edit().remove("guia").remove("guiaRepite").apply();
+        menu();
     }
 
     private void guia(int n) {
@@ -1050,9 +1066,7 @@ public class MainActivity extends Activity {
         }
         botonGuia(t(R.string.gu_probar), listo, new Al() { void pulsar() { if (lista()) { foco.put("guia4", 5); r.motor.bloquear(Motor.MIN); control.guardar(); } } });
         botonGuia(t(R.string.gu_terminar), false, new Al() { void pulsar() {
-            guia = 0;
-            control.datos.p.edit().remove("guia").apply();
-            menu();
+            salirGuia();
         }});
         if (listo) Vigia.iniciar(this);
     }

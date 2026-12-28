@@ -249,6 +249,7 @@
     <string name="gu_probar">Test for 1 minute</string>
     <string name="gu_hoy">TV time today</string>
     <string name="gu_dar">Grant permissions</string>
+    <string name="gu_boton">Setup</string>
     <string name="gu_t0">Welcome!</string>
     <string name="gu_t1">Choose a profile</string>
     <string name="gu_t2">Grant permissions</string>
@@ -263,7 +264,7 @@
     <string name="gu_continuar">Continue</string>
     <string name="gu_a_mano">Set by hand</string>
     <string name="gu_terminar">Finish</string>
-    <string name="gu_repetir">Guided setup</string>
+    <string name="gu_repetir">Setup assistant</string>
     <string name="gu_repetir_sub">The four steps, with the cat and the bear.</string>
     <string name="as_titulo">Grant permissions with one button</string>
     <string name="as_menu_sub">No PC. Grants the permissions and checks each one.</string>
@@ -395,6 +396,7 @@
         <item>Helmet and knee pads on, let\'s skate!</item>
     </string-array>
     <string-array name="ac_cambios">
+        <item>3.22|Turning the TV off and on keeps the current break. Setup assistant button in the menu.</item>
         <item>3.21|Setup guide with cards and icons. Seconds on the lock screen clock.</item>
         <item>3.20|Guided setup in four steps, with the cat and the bear.</item>
         <item>3.19|Fixed: the app crashed 30 seconds after starting and the lock was lost.</item>

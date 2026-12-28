@@ -8,7 +8,7 @@
 
 You set the rule once and the TV keeps it: it warns before time runs out, shows a "Come back in 2 hours" screen, and unlocks only with your PIN. For Android TV and Google TV. No account and no ads. Data stays on the TV unless you turn on sending to your own server.
 
-> Version 3.21, in testing. On a TCL with Google TV, installation, the lock and the dimmed screen have been seen working. Automatic startup also works on that TV and the lock stays on; a power cut is still untested. Other models are untested. The time rules have automated tests. What each version added: [CHANGELOG.md](CHANGELOG.md) (in Spanish).
+> Version 3.22, in testing. On a TCL with Google TV, installation, the lock and the dimmed screen have been seen working. Automatic startup also works on that TV and the lock stays on; a power cut is still untested. Other models are untested. The time rules have automated tests. What each version added: [CHANGELOG.md](CHANGELOG.md) (in Spanish).
 
 ## Screens for children
 
@@ -24,7 +24,7 @@ You set the rule once and the TV keeps it: it warns before time runs out, shows 
 
 ## First-time setup
 
-After installation, the cat and the bear guide parents: a welcome, the PIN and four steps. You can leave and continue later, or repeat it from **Quick setup > Guided setup**.
+After installation, the cat and the bear guide parents: a welcome, the PIN and four steps. You can leave and continue later, or repeat it with the **Setup** button in the menu.
 
 | | |
 |:---:|:---:|
@@ -57,7 +57,7 @@ After installation, the cat and the bear guide parents: a welcome, the PIN and f
 - **On-screen timer:** while YouTube is on, the time left shows at the top right. It turns yellow at 5 minutes and red in the last one. It can also show in every app, or be turned off.
 - **Error log:** **About > Error log** shows what the app did, when a speaker connected, whether something covered the lock and why the TV closed the app. The QR code on that screen opens it on a phone on the same network, to copy it, download it or send it by WhatsApp or email. It does not store the PIN or which videos are watched. It records which app was open during a lock. Entries are in Spanish.
 - **PIN or math problem:** choose it in **Permissions and PIN > Grown-up access**. PIN for everything, math to unlock and PIN for the settings, or math only. There are two levels: a multiplication, like YouTube Kids, or an equation for people over 12. Each mistake changes the problem. With either one, three mistakes mean a 5-minute wait, even if the TV is turned off.
-- **PIN at power-on:** the TV starts locked until a grown-up enters the PIN. Ask always, only after a restart, or never. After a restart, the screen appears once Android finishes loading apps, not before.
+- **PIN at power-on:** the TV starts locked until a grown-up enters the PIN. Ask always, only after a restart, or never. After a restart, the screen appears once Android finishes loading apps, not before. If a break, bedtime or the daily limit is under way, turning the TV off and on does not replace it: its countdown goes on.
 - **SmartTube and TizenTube included:** the YouTube limit also applies to them and they share the same time. YouTube Kids and Music are separate in the daily limit.
 - **YouTube in sessions:** 30 minutes of viewing, then a 2-hour break with the whole TV locked. You can change both.
 - **Daily limit per app**, in 15-minute steps. Zero blocks the app. Use the same schedule every day, weekdays and weekend, or a different one each day.
@@ -77,7 +77,7 @@ After installation, the cat and the bear guide parents: a welcome, the PIN and f
 
 ## Download
 
-| | [Direct](https://github.com/samueldedios/TV-Timer/raw/main/apk/TV-Timer-3.21-directa.apk) | [Full](https://github.com/samueldedios/TV-Timer/raw/main/apk/TV-Timer-3.21.apk) |
+| | [Direct](https://github.com/samueldedios/TV-Timer/raw/main/apk/TV-Timer-3.22-directa.apk) | [Full](https://github.com/samueldedios/TV-Timer/raw/main/apk/TV-Timer-3.22.apk) |
 |---|---|---|
 | Installation | On the TV, no computer | With a computer and `adb` |
 | Limits, bedtime, sessions, PIN and extra time | Yes | Yes |
@@ -96,7 +96,7 @@ The app used to be called Pausa TV. Since 3.0 it has a new identifier and signat
 
 ## Set up the direct edition
 
-1. On the TV, open `TV-Timer-3.21-directa.apk` with a file manager.
+1. On the TV, open `TV-Timer-3.22-directa.apk` with a file manager.
 2. Open TV Timer, create the PIN and go to **Permissions and PIN**.
 3. Turn on **Display over other apps** and **Usage access**. Also turn on **Keep running in the background** if your TV allows it. On Android 15 or later, if they are blocked, open Settings > Apps > TV Timer and choose **Allow restricted settings**; if the TV does not offer it, use `configurar-tv`. The menu should say "Protection is on".
    Or let the app do it: **Grant permissions with one button** grants all three and checks them.
