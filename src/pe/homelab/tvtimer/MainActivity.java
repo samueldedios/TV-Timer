@@ -423,9 +423,15 @@ public class MainActivity extends Activity {
             final int k = i;
             fila(v, t(n[i]), new Al() { void pulsar() { control.datos.p.edit().putInt("tema", k).apply(); temas(); } }).valor(control.tema() == i ? "\u2713" : "");
         }
-        if (control.tema() != 0) return;
-        hora(v, R.string.claro_desde, "claroDesde", control.temaDesde());
-        hora(v, R.string.oscuro_desde, "oscuroDesde", control.temaHasta());
+        if (control.tema() == 0) {
+            hora(v, R.string.claro_desde, "claroDesde", control.temaDesde());
+            hora(v, R.string.oscuro_desde, "oscuroDesde", control.temaHasta());
+        }
+        ajuste(v, t(R.string.reposo), new Ui.Ajuste() {
+            @Override public String texto() { int m = control.minutosReposo(); return m == 0 ? t(R.string.nunca) : dur(m * Motor.MIN); }
+            @Override public void mover(int k) { control.datos.p.edit().putInt("reposo", siguiente(Equipo.REPOSO, control.minutosReposo(), k)).apply(); }
+        });
+        nota(v, t(R.string.reposo_nota), Ui.SUAVE);
     }
 
     private void hora(LinearLayout v, int nombre, final String k, final int inicial) {

@@ -151,5 +151,6 @@ public class Vigia extends Service implements Anfitrion {
         app = "";
         startActivity(new Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_HOME).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK));
     }
+    @Override public boolean apagar() { return false; }
     @Override public void atras() { inicio(); }
 }

@@ -92,6 +92,12 @@ final class Control {
     /** Falta mostrar la entrada animada de este encendido. */
     private boolean faltaIntro;
     private Ui.Intro intro;
+    /** Cubierta negra que cuida la pantalla en bloqueos largos, y la hora tenue que lleva encima. */
+    private FrameLayout reposo;
+    private TextView horaTenue;
+    private int fase;
+    private long quieto;
+    private WindowManager.LayoutParams lugarCapa;
 
     private final AudioManager.OnAudioFocusChangeListener foco = new AudioManager.OnAudioFocusChangeListener() {
         @Override public void onAudioFocusChange(int c) { }
@@ -126,6 +132,7 @@ final class Control {
                 if (alEncender() == 2 && (apaga || (prende && !vioApagado))) bloquearEncendido();
                 if (apaga || prende) vioApagado = apaga;
                 if (prende && intro != null) intro.invalidate();
+                if (prende || Intent.ACTION_DREAMING_STOPPED.equals(i.getAction())) despertar();
             }
         }, f);
         encendido = reglas.manual && datos.p.getBoolean("encendido", false);
@@ -240,6 +247,7 @@ final class Control {
         if (!datos.hayPin() || !Permisos.configurada(cx, datos)) return;
         reglas.bloquearAlEncender();
         encendido = true;
+        quieto = SystemClock.elapsedRealtime();
         faltaIntro = datos.p.getBoolean("intro", true);
         // Si ya había un bloqueo en pantalla, se rehace con la entrada.
         if (faltaIntro && capa != null && intro == null) { Anfitrion a = dueno; quitarCapa(); tipo = Reglas.MANUAL; mostrarCapa(a); actualizar(); }
@@ -264,11 +272,13 @@ final class Control {
             quitarCronometro();
             if (capa != null && (dueno != a || tipoCapa != tipo)) quitarCapa();
             // Al pasar de día a noche se redibuja, si nadie está escribiendo.
-            if (capa != null && intro == null && capaClara != (claro() && tipo != Reglas.SUENO) && pin.pin.pos == 0 && opciones.getVisibility() != View.VISIBLE) quitarCapa();
+            if (capa != null && intro == null && fase == 0 && capaClara != (claro() && tipo != Reglas.SUENO) && pin.pin.pos == 0 && opciones.getVisibility() != View.VISIBLE) quitarCapa();
             if (capa == null) { mostrarCapa(a); guardar(); enlace.evento("bloqueo", MOTIVOS[tipo], 0); enlace.enviar(app, tipo); }
             actualizar();
+            descansar(a);
             if (audio.isMusicActive()) pausar();
         } else {
+            quieto = 0;
             if (capa != null) { quitarCapa(); guardar(); enlace.evento("libre", MOTIVOS[tipoCapa], 0); enlace.enviar(app, tipo); }
             if (activo) avisar(a, t, yt);
             cronometro(a, reglas.queda(t, app, yt), yt, activo);
@@ -477,12 +487,13 @@ final class Control {
             @Override public boolean dispatchTouchEvent(android.view.MotionEvent e) {
                 pin.puntero();
                 if (intro != null) { intro.terminar(); return true; }
+                if (fase > 0) { if (e.getAction() == android.view.MotionEvent.ACTION_UP) despertar(); return true; }
                 if (pin.getVisibility() == VISIBLE || opciones.getVisibility() == VISIBLE) return super.dispatchTouchEvent(e) || true;
                 if (e.getAction() == android.view.MotionEvent.ACTION_UP) pulsar(KeyEvent.KEYCODE_DPAD_CENTER);
                 return true;
             }
             @Override public boolean dispatchGenericMotionEvent(android.view.MotionEvent e) {
-                if (e.isFromSource(android.view.InputDevice.SOURCE_CLASS_POINTER)) pin.puntero();
+                if (e.isFromSource(android.view.InputDevice.SOURCE_CLASS_POINTER)) { pin.puntero(); if (fase > 0) despertar(); }
                 return super.dispatchGenericMotionEvent(e);
             }
         };
@@ -572,11 +583,69 @@ final class Control {
         lp.setTitle("TV Timer");
         wm(a).addView(f, lp);
         capa = f;
+        lugarCapa = lp;
+        // Si el bloqueo es el mismo y solo se redibuja, sigue contando desde la última tecla.
+        if (quieto == 0 || tipo != tipoCapa) quieto = SystemClock.elapsedRealtime();
         dueno = a;
         tipoCapa = tipo;
         f.requestFocus();
         audio.requestAudioFocus(foco, AudioManager.STREAM_MUSIC, AudioManager.AUDIOFOCUS_GAIN);
         pausar();
+    }
+
+    int minutosReposo() { return datos.p.getInt("reposo", 2); }
+
+    /**
+     * Cuida la pantalla si nadie toca el control. Primero la deja negra con la hora tenue, que cambia de lugar cada minuto;
+     * después, negra del todo, y pide el apagado al TV. El negro apaga los puntos en OLED y baja la luz en LED con atenuación por zonas.
+     */
+    private void descansar(Anfitrion a) {
+        if (capa == null) return;
+        long e = SystemClock.elapsedRealtime();
+        if (intro != null || !energia.isInteractive()) quieto = e;
+        int x = Equipo.reposo(e - quieto, minutosReposo());
+        if (x == 0) { if (fase > 0) despertar(); return; }
+        if (reposo == null) {
+            final FrameLayout r = reposo = new FrameLayout(tele);
+            r.setBackgroundColor(0xFF000000);
+            horaTenue = new TextView(tele);
+            horaTenue.setTypeface(Ui.redonda(tele));
+            horaTenue.setTextSize(26);
+            horaTenue.setTextColor(0xFF56646E);
+            r.addView(horaTenue, new FrameLayout.LayoutParams(-2, -2, Gravity.TOP | Gravity.LEFT));
+            capa.addView(r, new FrameLayout.LayoutParams(-1, -1));
+            r.setAlpha(x == 2 ? 1 : 0);
+            // Al terminar se oculta lo de abajo, y con eso se detienen las animaciones.
+            r.animate().alpha(1).setDuration(2000).withEndAction(new Runnable() { @Override public void run() { if (reposo == r) centro.setVisibility(View.INVISIBLE); } });
+        }
+        if (x == 1) {
+            horaTenue.setText(hora.getText() + "\n" + mensaje.getText());
+            horaTenue.setTranslationX(dp(48) + Equipo.lugar(e / 60000, false) * Math.max(0, capa.getWidth() - dp(96) - horaTenue.getWidth()));
+            horaTenue.setTranslationY(dp(27) + Equipo.lugar(e / 60000, true) * Math.max(0, capa.getHeight() - dp(54) - horaTenue.getHeight()));
+        }
+        if (x == fase) return;
+        fase = x;
+        // Algunos TV aceptan que una ventana baje su brillo; los demás lo ignoran.
+        brillo(x == 1 ? .4f : .01f);
+        if (x == 2) {
+            horaTenue.setVisibility(View.GONE);
+            if (!a.apagar()) Log.i("TVTimer", "este servicio no puede apagar el TV; queda en negro");
+        }
+    }
+
+    private void despertar() {
+        quieto = SystemClock.elapsedRealtime();
+        if (fase == 0 || capa == null) return;
+        fase = 0;
+        centro.setVisibility(View.VISIBLE);
+        if (reposo != null) { reposo.animate().cancel(); capa.removeView(reposo); reposo = null; }
+        brillo(-1);
+        actualizar();
+    }
+
+    private void brillo(float b) {
+        lugarCapa.screenBrightness = b;
+        try { wm(dueno).updateViewLayout(capa, lugarCapa); } catch (RuntimeException x) { Log.w("TVTimer", "brillo", x); }
     }
 
     private TextView texto(Context c, LinearLayout v, int sp, int color) {
@@ -596,6 +665,8 @@ final class Control {
         capa = null;
         dueno = null;
         intro = null;
+        reposo = null;
+        fase = 0;
         Ui.tema(claro());
         audio.abandonAudioFocus(foco);
     }
@@ -708,6 +779,9 @@ final class Control {
         // Cualquier botón salta la entrada.
         if (intro != null) { intro.terminar(); return true; }
         long e = SystemClock.elapsedRealtime();
+        // Con la pantalla en negro, el primer botón solo la enciende.
+        if (fase > 0) { despertar(); return true; }
+        quieto = e;
         boolean p = pin.getVisibility() == View.VISIBLE, o = opciones.getVisibility() == View.VISIBLE;
         if (soloApp() && (k == KeyEvent.KEYCODE_HOME || (k == KeyEvent.KEYCODE_BACK && !p && !o))) {
             final Anfitrion a = dueno;

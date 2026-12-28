@@ -117,6 +117,8 @@ public class Prueba {
         q.bloquear(M); ok(q.total == M, "la barra usa la duracion real del bloqueo");
         r = nueva(); r.sinUso = true; ok(r.decidir(lunes(10), "", false) == Reglas.MANIPULADO, "sin acceso a uso: bloquea el TV");
         r.extra(Reglas.MANIPULADO, "", -1, lunes(10)); ok(r.decidir(lunes(11), "", false) == Reglas.LIBRE, "un adulto puede entrar a repararlo");
+        ok(Equipo.reposo(119999, 2) == 0 && Equipo.reposo(120000, 2) == 1 && Equipo.reposo(419999, 2) == 1 && Equipo.reposo(420000, 2) == 2 && Equipo.reposo(9999999, 0) == 0, "reposo de la pantalla: normal, tenue, negra, nunca");
+        java.util.HashSet<Integer> zonas = new java.util.HashSet<Integer>(); boolean dentro = true; for (int i = 0; i < 60; i++) { float lx = Equipo.lugar(i, false), ly = Equipo.lugar(i, true); dentro &= lx >= 0 && lx < 1 && ly >= 0 && ly < 1; zonas.add((int) (lx * 4) * 4 + (int) (ly * 4)); } ok(dentro && zonas.size() == 16, "en una hora, la hora tenue pasa por toda la pantalla");
         ok(Equipo.iniciaSola("Uid mode: X: allow\nAUTO_START: allow; time=+1s") && Equipo.iniciaSola("APP_AUTO_START: allow") && !Equipo.iniciaSola("AUTO_START: ignore\nASSOC_START: allow"), "permiso de inicio del TCL");
         ok(Equipo.permisosInicio("CAMERA: allow\nAUTO_START: ignore; rejectTime=+2m\nASSOC_START: allow").equals("AUTO_START ignore, ASSOC_START allow") && Equipo.permisosInicio("").equals("-"), "resumen de permisos de inicio");
         Intentos n = new Intentos(); n.mal(1000); n.mal(1000); ok(n.espera(1000) == 0 && n.quedan() == 1, "2 errores: sin espera");

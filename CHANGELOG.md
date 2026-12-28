@@ -2,13 +2,21 @@
 
 Todas son del 27 de diciembre de 2026 y son versiones de prueba. La **directa** se instala desde el TV; la **completa**, con `adb`.
 
+## 3.10
+
+- Cuida la pantalla durante un bloqueo: a los 2 minutos sin tocar el control queda en negro con la hora tenue, que cambia de lugar cada minuto; 5 minutos después, negro del todo.
+- La edición completa además pone el TV en espera, desde Android 9.
+- Cualquier botón enciende la pantalla. El tiempo se cambia o se quita en **Apariencia > Atenuar al estar bloqueado**.
+
+APK: [completa](apk/TV-Timer-3.10.apk), [directa](apk/TV-Timer-3.10-directa.apk)
+
 ## 3.9
 
 - "Dar el permiso ahora, sin PC" guarda los permisos en disco al momento, para que no se pierdan al desenchufar el TV, y agrega ASSOC_START, que piden algunos TCL.
 - Muestra cómo estaba el permiso antes y después, y avisa si el TV lo quitó al reiniciar.
 - `configurar-inicio` hace lo mismo desde una PC.
 
-APK: [completa](apk/TV-Timer-3.9.apk), [directa](apk/TV-Timer-3.9-directa.apk)
+APK: [completa](apk/anteriores/TV-Timer-3.9.apk), [directa](apk/anteriores/TV-Timer-3.9-directa.apk)
 
 ## 3.8
 

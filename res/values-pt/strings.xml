@@ -226,6 +226,8 @@
     <string name="crono_2">Em todos os apps</string>
     <string name="tema">Aparência</string>
     <string name="d_tema">Cores do app e das telas de bloqueio. A de dormir é sempre escura.</string>
+    <string name="reposo">Escurecer quando bloqueada</string>
+    <string name="reposo_nota">Se ninguém tocar no controle, o bloqueio fica preto com a hora fraca. 5 minutos depois, preto total. Qualquer botão acende a tela.</string>
     <string name="tema_hora">Conforme a hora</string>
     <string name="tema_claro">Clara</string>
     <string name="tema_oscuro">Escura</string>

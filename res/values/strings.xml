@@ -226,6 +226,8 @@
     <string name="crono_2">In every app</string>
     <string name="tema">Appearance</string>
     <string name="d_tema">Colors of the app and the lock screens. The bedtime screen is always dark.</string>
+    <string name="reposo">Dim the screen when locked</string>
+    <string name="reposo_nota">If nobody touches the remote, the lock screen turns black with a faint clock. 5 minutes later it goes fully black. Any button brings it back.</string>
     <string name="tema_hora">By time of day</string>
     <string name="tema_claro">Light</string>
     <string name="tema_oscuro">Dark</string>
