@@ -337,6 +337,7 @@
         <item>Con casco y rodilleras, ¡a patinar!</item>
     </string-array>
     <string-array name="ac_cambios">
+        <item>3.16|El bloqueo vuelve solo si un aviso del TV, como el de Bluetooth, lo oculta.</item>
         <item>3.15|Pantalla Acerca de, con las novedades y la licencia libre GPL.</item>
         <item>3.14|Logo, nombre y lema en la pantalla de bloqueo.</item>
         <item>3.13|Botón de inicio automático para equipos sin restricciones.</item>

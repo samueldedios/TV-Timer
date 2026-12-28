@@ -103,9 +103,9 @@ public class Vigia extends Service implements Anfitrion {
         super.onCreate();
         control = Control.de(this);
         Repaso.programar(this);
-        // Cada 15 minutos comprueba que el servicio siga vivo, por si el sistema lo cerró.
+        // Cada minuto comprueba que el servicio siga vivo, por si el sistema lo cerró en medio de un bloqueo.
         ((android.app.AlarmManager) getSystemService(ALARM_SERVICE)).setInexactRepeating(android.app.AlarmManager.ELAPSED_REALTIME,
-                SystemClock.elapsedRealtime() + 900000, 900000, android.app.PendingIntent.getBroadcast(this, 1, new Intent(this, Arranque.class),
+                SystemClock.elapsedRealtime() + 60000, 60000, android.app.PendingIntent.getBroadcast(this, 1, new Intent(this, Arranque.class),
                         android.app.PendingIntent.FLAG_UPDATE_CURRENT | (Build.VERSION.SDK_INT >= 23 ? android.app.PendingIntent.FLAG_IMMUTABLE : 0)));
         try {
             startForeground(1, aviso());

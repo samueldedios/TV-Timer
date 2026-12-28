@@ -12,6 +12,7 @@ public class Arranque extends BroadcastReceiver {
         boolean enciende = String.valueOf(i.getAction()).contains("BOOT");
         if (enciende && !Permisos.autoInicio(c)) return;
         if (Intent.ACTION_BOOT_COMPLETED.equals(i.getAction()) || String.valueOf(i.getAction()).endsWith("QUICKBOOT_POWERON")) { Control.de(c).hito("normal"); Control.de(c).avisoArranque(); }
-        Vigia.iniciar(c);
+        // La alarma de cada minuto no hace nada si el servicio sigue vivo.
+        if (i.getAction() != null || !Vigia.vivo) Vigia.iniciar(c);
     }
 }

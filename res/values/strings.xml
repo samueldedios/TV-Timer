@@ -337,6 +337,7 @@
         <item>Helmet and knee pads on, let\'s skate!</item>
     </string-array>
     <string-array name="ac_cambios">
+        <item>3.16|The lock comes back by itself if a system prompt, such as Bluetooth, hides it.</item>
         <item>3.15|About screen, with what’s new and the free GPL license.</item>
         <item>3.14|Logo, name and tagline on the lock screen.</item>
         <item>3.13|Automatic startup button for devices without restrictions.</item>

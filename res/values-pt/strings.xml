@@ -337,6 +337,7 @@
         <item>Capacete e joelheiras: vamos patinar!</item>
     </string-array>
     <string-array name="ac_cambios">
+        <item>3.16|O bloqueio volta sozinho se um aviso da TV, como o de Bluetooth, o esconder.</item>
         <item>3.15|Tela Sobre, com as novidades e a licença livre GPL.</item>
         <item>3.14|Logo, nome e lema na tela de bloqueio.</item>
         <item>3.13|Botão de início automático para aparelhos sem restrições.</item>
