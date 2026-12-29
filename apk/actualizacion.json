@@ -1,21 +1,21 @@
 {
   "formato": "tvtimer-version",
-  "codigo": 70,
-  "version": "3.46.1",
+  "codigo": 71,
+  "version": "3.47",
   "minimo": 21,
   "notas": {
-    "es": "La animación de entrada lleva el logo nuevo, en los colores de cada TV: clara de día y oscura de noche.",
-    "en": "The opening animation has the new logo, in each TV's colors: light by day and dark at night.",
-    "pt": "A animação de abertura traz o logo novo, nas cores de cada TV: clara de dia e escura à noite."
+    "es": "La pantalla del PIN muestra un código QR, el nombre y la IP para entrar al control web desde el celular.",
+    "en": "The PIN screen shows a QR code, the name and the IP to open web control from your phone.",
+    "pt": "A tela do PIN mostra um código QR, o nome e o IP para abrir o controle web pelo celular."
   },
   "completa": {
-    "archivo": "TV-Timer-3.46.1.apk",
-    "sha256": "19679c34c7276e86007f531f878426cf2a4904642a5ac78989664912e6a153aa",
+    "archivo": "TV-Timer-3.47.apk",
+    "sha256": "f2699a929af99564cf2753c28099a8c163fd3b8fec99967c55411c8899ff63b1",
     "bytes": 789881
   },
   "directa": {
-    "archivo": "TV-Timer-3.46.1-directa.apk",
-    "sha256": "dc239a92ecd1deb4d3dd78bc5e6238e96bd83a4c7036b479be4ca4259ab2456e",
+    "archivo": "TV-Timer-3.47-directa.apk",
+    "sha256": "3331061ba6cd8ecc649825b6b9d6dc3c701e8f13db8fd5675b6c4da3bd36cd36",
     "bytes": 785576
   }
 }
