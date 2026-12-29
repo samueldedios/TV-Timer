@@ -41,7 +41,8 @@ Se maneja desde el celular o la PC, sin tocar el TV y sin instalar nada: la pág
 - **Historial:** un calendario como el de un grabador de cámaras. Los días con información llevan una esquina de color; al tocar uno sale su línea de tiempo, con lo que se vio, a qué hora y los bloqueos. El detalle se guarda 31 días en el TV; de los días más antiguos queda el resumen, hasta 3 años.
 - **Informe:** lo principal del periodo y el PDF para ver o descargar.
 - **Configuración:** configuración rápida, tiempo de TV, YouTube, límites por app, hora de dormir, contenido y canales, pantalla e idioma, protección, nombre y cuenta. Cada tema muestra su valor actual.
-- **Ayuda / Acerca de TV Timer:** permisos que faltan, preguntas frecuentes, registro de la app, novedades y licencia.
+- **Ayuda:** permisos que faltan, preguntas frecuentes y registro de la app.
+- **Acerca de:** versión, datos del dispositivo, novedades y licencia. En la PC está abajo a la izquierda; en el celular, al final de cada página.
 
 **Solo en el TV.** El PIN, los permisos, el vínculo con el panel y la clave de medición se cambian con el control remoto. La página viaja sin cifrar por la red de casa, así que esas claves no pasan por ella.
 

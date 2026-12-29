@@ -5,7 +5,7 @@ from playwright.sync_api import sync_playwright
 
 RAIZ, CP = pathlib.Path(__file__).resolve().parents[2], "build/web:/usr/share/java/json-android.jar"
 TEMAS = "tiempo youtube apps dormir rapida ninos seguridad contenido pantalla tv copia conexiones".split()
-SECCIONES = ["tv", "estadisticas", "informe", "historial", "configuracion", "ayuda"]
+SECCIONES = ["tv", "estadisticas", "informe", "historial", "configuracion", "ayuda", "acerca"]
 mal, n = [], 0
 
 
@@ -65,7 +65,11 @@ with sync_playwright() as p:
             g.context.close()
     # Navegación
     g = pagina(w, st, "es-PE", 390, 844); ver(g, url, "tv")
-    ok([b.inner_text().strip() for b in g.locator("nav button").all()] == ["TV", "Estadísticas", "Informe", "Historial", "Configuración", "Ayuda"], "los seis botones")
+    ok([b.inner_text().strip() for b in g.locator("nav button:visible").all()] == ["TV", "Estadísticas", "Informe", "Historial", "Configuración", "Ayuda"], "los seis botones")
+    g.locator("footer .acerca-de").click(); g.wait_for_selector(".creditos"); ok(g.locator("#titulo").inner_text() == "Acerca de" and g.locator(".datos").count() == 1 and g.locator("nav [aria-current]").count() == 1, "celular: acerca de, al final de la pagina")
+    h = pagina(w, st, "es-PE", 1280, 720); ver(h, url, "ayuda"); a = h.locator("nav .acerca-de"); c = a.bounding_box()
+    ok("TV Timer 3." in a.inner_text() and c["x"] < 60 and c["y"] + c["height"] > 660 and not h.locator("footer").is_visible() and h.locator("nav [data-k=ayuda]").inner_text().strip() == "Ayuda", "PC: ayuda sola y acerca de abajo a la izquierda")
+    a.click(); h.wait_for_selector(".creditos"); ok(a.get_attribute("aria-current") == "page" and h.locator(".creditos").count() == 1, "PC: acerca de"); h.context.close()
     g.locator("nav button[data-k=configuracion]").click(); g.wait_for_selector(".temas"); ok(not g.locator(".detalle").is_visible(), "celular: primero la lista")
     g.locator(".temas button").nth(3).click(); g.wait_for_selector(".noche"); ok(not g.locator(".temas").is_visible(), "celular: al entrar, solo el tema")
     g.go_back(); g.wait_for_selector(".temas:visible"); ok(g.url.endswith("#configuracion"), "atras vuelve a la lista")
@@ -145,7 +149,7 @@ with sync_playwright() as p:
     ver(g, url, "informe", 1500)
     with g.expect_download() as d: g.locator(".informe a.fuerte").click()
     ok(pathlib.Path(d.value.path()).read_bytes()[:5] == b"%PDF-", "informe: descarga el PDF")
-    ver(g, url, "ayuda"); g.evaluate("document.addEventListener('copy', () => { window.copiado = getSelection().toString() || document.activeElement.value; })")
+    ver(g, url, "acerca"); g.evaluate("document.addEventListener('copy', () => { window.copiado = getSelection().toString() || document.activeElement.value; })")
     g.locator(".datos + .boton").click(); g.wait_for_timeout(200); c = g.evaluate("window.copiado")
     ok(c and "TCL" in c and "Android" in c and "192.168" not in c, "dispositivo: se copia sin la direccion de red")
     ver(g, url, "ayuda"); g.locator("section .boton", has_text="registro").first.click(); g.wait_for_selector(".registro:visible"); total = len(g.locator(".registro").inner_text())
@@ -169,7 +173,7 @@ with sync_playwright() as p:
     for idioma in ("es-PE", "en-US", "pt-BR"):
         h = pagina(w, st, idioma, 390, 740); ver(h, url, "configuracion"); temas = [x.get_attribute("data-k") for x in h.locator(".temas button").all()]
         ok(len(temas) == 12 and all(x.inner_text().strip() for x in h.locator(".temas .para").all()), f"{idioma}: la lista explica los 12 temas")
-        for k in ["tv", "tv/control", "estadisticas", "historial", "informe", "configuracion", "ayuda"] + ["configuracion/" + x for x in temas]:
+        for k in ["tv", "tv/control", "estadisticas", "historial", "informe", "configuracion", "ayuda", "acerca"] + ["configuracion/" + x for x in temas]:
             ver(h, url, k); dice = h.locator(".para-que" if "configuracion/" in k else ".informe .tarjeta p" if k == "informe" else "#que-es").first.inner_text().strip()
             ok(dice and not re.search(r"\bq[abc]?_[a-z]", h.locator("body").inner_text()), f"{idioma} {k}: dice para que sirve")
             faltan = h.evaluate("[...document.querySelectorAll('.accion, .poderes .boton, .botones li')].filter(e => !e.querySelector('small')?.textContent.trim()).map(e => e.textContent)")

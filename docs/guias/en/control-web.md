@@ -41,7 +41,8 @@ Manage it from a phone or PC without touching the TV or installing anything: the
 - **History:** a calendar like the one on a camera recorder. Days with information have a colored corner; tap one to see its timeline, with what was watched, when, and the locks. Details are kept on the TV for 31 days; older days keep a summary, for up to 3 years.
 - **Report:** the main points of the period and the PDF to view or download.
 - **Settings:** quick setup, TV time, YouTube, app limits, bedtime, content and channels, screen and language, protection, name and account. Each topic shows its current value.
-- **Help / About TV Timer:** missing permissions, frequent questions, app log, what's new and license.
+- **Help:** missing permissions, frequent questions and app log.
+- **About:** version, device details, what's new and license. On a PC it is at the bottom left; on a phone, at the end of every page.
 
 **Only on the TV.** The PIN, permissions, the link with the panel and the metrics key are changed with the remote. The page travels unencrypted over your home network, so those keys never go through it.
 

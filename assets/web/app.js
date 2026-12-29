@@ -168,7 +168,7 @@ function entrada(crear, codigo) {
 
 // ---- Marco ----
 
-const PESTANAS = {tv: verTv, estadisticas: verEstadisticas, informe: verInforme, historial: verHistorial, configuracion: verConfiguracion, ayuda: verAyuda};
+const PESTANAS = {tv: verTv, estadisticas: verEstadisticas, informe: verInforme, historial: verHistorial, configuracion: verConfiguracion, ayuda: verAyuda, acerca: verAcerca};
 
 /** Los enlaces guardados de antes de la 3.39 siguen sirviendo. */
 const ANTES = {ahora: 'tv', reglas: 'configuracion'};
@@ -177,12 +177,15 @@ function marco() {
   document.getElementById('raiz').replaceChildren(
     el('nav', {'aria-label': 'TV Timer'},
       el('div.marca', {}, el('img', {src: 'icono.png', alt: ''}), el('b.tv-nombre', {}, aparato.nombre)),
-      Object.keys(PESTANAS).map(k => el('button', {onclick: () => ir(k), 'data-k': k}, icono(k), k === 'ayuda' ? [el('span.corto', {}, t(k)), el('span.largo', {}, t('ayuda_larga'))] : el('span', {}, t(k)))),
-      el('small', {id: 'version'}, 'TV Timer ' + estado.version)),
+      Object.keys(PESTANAS).filter(k => k !== 'acerca').map(k => el('button', {onclick: () => ir(k), 'data-k': k}, icono(k), el('span', {}, t(k)))),
+      acercaDe()),
     el('div.app', {},
       el('header.cabeza', {}, el('img', {src: 'icono.png', alt: ''}), el('div.crece', {}, el('small.tv-nombre', {}, aparato.nombre), el('h1', {id: 'titulo'})), el('button.pildora', {id: 'pildora', onclick: () => ir('tv')})),
-      el('p.que-es', {id: 'que-es'}), el('main', {id: 'vista'})));
+      el('p.que-es', {id: 'que-es'}), el('main', {id: 'vista'}), el('footer', {}, acercaDe())));
 }
+
+/** Con la versión, abajo a la izquierda: en la PC, al pie del menú; en el celular, al final de la página. */
+const acercaDe = () => el('button.acerca-de', {onclick: () => ir('acerca'), 'data-k': 'acerca'}, el('b', {}, t('acerca')), el('small', {}, 'TV Timer ' + estado.version));
 
 /** Estado del TV, a la vista en todas las secciones. */
 function pintarPildora(sin) {
@@ -204,11 +207,11 @@ function pintarPildora(sin) {
 function ir(ruta, atras) {
   const [k, dentro] = ruta.split('/');
   pestana = k;
-  for (const b of document.querySelectorAll('nav button')) {
+  for (const b of document.querySelectorAll('nav button, footer button')) {
     if (b.dataset.k === k) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current');
   }
   if (!atras && location.hash !== '#' + ruta) history.pushState(null, '', '#' + ruta);
-  document.getElementById('titulo').textContent = t(k === 'ayuda' ? 'ayuda_larga' : ruta === 'tv/control' ? 'ct_titulo' : k);
+  document.getElementById('titulo').textContent = t(ruta === 'tv/control' ? 'ct_titulo' : k);
   document.getElementById('que-es').textContent = k === 'informe' || dentro && k === 'configuracion' ? '' : t('q_' + (ruta === 'tv/control' ? 'control' : k));
   window.scrollTo(0, 0);
   const v = document.getElementById('vista');
