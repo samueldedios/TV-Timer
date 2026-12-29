@@ -28,6 +28,6 @@ TV Timer lets children enjoy the TV and learn with it, and leaves time to play, 
 <li>Usage access: to know which app is on screen and count its time.</li>
 <li>Display over other apps: to show the lock screen and the countdown.</li>
 </ul>
-This is the direct edition: it does not use Accessibility or device administrator. It cannot block Shorts or channels; that needs the full edition, available in the project repository.
+This version does not use Accessibility or device admin, and does not block Shorts or single channels.
 
 It is designed for the TV remote and is available in Spanish, English and Portuguese. A child with access to the TV settings can remove permissions; the guide explains how to protect them.

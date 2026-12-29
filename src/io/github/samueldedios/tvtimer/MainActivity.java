@@ -301,7 +301,7 @@ public class MainActivity extends Activity {
         }
         tapada = false;
         if (modo == DENTRO && clave.equals("web")) pantallaWeb.alVolver();
-        if (modo == DENTRO && clave.equals("actualizar")) pantallaActualizar.ver();
+        if (modo == DENTRO) pantallaActualizar.alVolver();
     }
 
     @Override

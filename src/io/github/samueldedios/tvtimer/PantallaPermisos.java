@@ -53,15 +53,28 @@ final class PantallaPermisos extends Pantalla {
                                 ? avisoAuto
                                 : t(Permisos.restringe(act) ? R.string.au_tcl : R.string.au_libre))
                 .encendido(on, siNo(on));
-        fila(
-                        v,
-                        t(R.string.as_titulo),
-                        new AlPulsar() {
-                            void pulsar() {
-                                asistente();
-                            }
-                        })
-                .sub(t(R.string.as_menu_sub));
+        if (Edicion.DEPURACION) {
+            fila(
+                            v,
+                            t(R.string.as_titulo),
+                            new AlPulsar() {
+                                void pulsar() {
+                                    asistente();
+                                }
+                            })
+                    .sub(t(R.string.as_menu_sub));
+        }
+        if (act.pantallaActualizar.puedeCompletar()) {
+            fila(
+                            v,
+                            t(R.string.up_c_titulo),
+                            new AlPulsar() {
+                                void pulsar() {
+                                    act.pantallaActualizar.completar();
+                                }
+                            })
+                    .sub(t(R.string.up_c_corto));
+        }
         boolean acc = BloqueoService.instancia != null;
         if (completa) {
             fila(
@@ -91,7 +104,11 @@ final class PantallaPermisos extends Pantalla {
                     Permisos.sinAhorro(act),
                     "android.settings.IGNORE_BATTERY_OPTIMIZATION_SETTINGS");
         }
-        if (!completa && Permisos.sinSuperponer(act)) nota(v, t(R.string.p_go), Ui.ALERTA);
+        if (!completa && Permisos.sinSuperponer(act))
+            nota(
+                    v,
+                    t(act.pantallaActualizar.puedeCompletar() ? R.string.p_go : R.string.p_go_no),
+                    Ui.ALERTA);
         int ini = control.inicio();
         fila(
                         v,
@@ -225,7 +242,11 @@ final class PantallaPermisos extends Pantalla {
                         new Runnable() {
                             @Override
                             public void run() {
-                                asistente();
+                                if (Edicion.DEPURACION) {
+                                    asistente();
+                                } else {
+                                    permisos();
+                                }
                             }
                         });
         nota(v, t(tcl != null ? R.string.inicio_tcl : R.string.inicio_otro), Ui.TEXTO);
@@ -239,15 +260,20 @@ final class PantallaPermisos extends Pantalla {
                         }
                     });
         }
-        fila(
-                        v,
-                        t(R.string.inicio_desa),
-                        new AlPulsar() {
-                            void pulsar() {
-                                abrir(new Intent(Settings.ACTION_APPLICATION_DEVELOPMENT_SETTINGS));
-                            }
-                        })
-                .sub(t(R.string.inicio_desa_sub));
+        if (Edicion.DEPURACION) {
+            fila(
+                            v,
+                            t(R.string.inicio_desa),
+                            new AlPulsar() {
+                                void pulsar() {
+                                    abrir(
+                                            new Intent(
+                                                    Settings
+                                                            .ACTION_APPLICATION_DEVELOPMENT_SETTINGS));
+                                }
+                            })
+                    .sub(t(R.string.inicio_desa_sub));
+        }
         nota(v, t(R.string.inicio_prueba) + "\n\n" + t(R.string.inicio_alt), Ui.SUAVE);
         TextView d = nota(v, control.diagnostico.texto(), Ui.SUAVE);
         d.setTextSize(14);
@@ -287,6 +313,16 @@ final class PantallaPermisos extends Pantalla {
                         : !Permisos.uso(act) ? 2 : !Permisos.sinAhorro(act) ? 3 : 0;
         // El tercero solo se recomienda: se pide una vez.
         if (falta == 3 && pedido == 3) falta = 0;
+        if (falta == 2 && faltaAceptar()) {
+            aceptarUso(
+                    new Runnable() {
+                        @Override
+                        public void run() {
+                            activarInicio();
+                        }
+                    });
+            return;
+        }
         if (falta > 0 && falta != pedido) {
             pedido = falta;
             avisar(
@@ -332,6 +368,10 @@ final class PantallaPermisos extends Pantalla {
                         s,
                         new AlPulsar() {
                             void pulsar() {
+                                if (accion.equals(Settings.ACTION_USAGE_ACCESS_SETTINGS)) {
+                                    abrirUso();
+                                    return;
+                                }
                                 abrir(
                                         new Intent(accion)
                                                 .setData(
@@ -349,6 +389,62 @@ final class PantallaPermisos extends Pantalla {
     /**
      * Aviso previo que pide Google Play a las apps que usan Accesibilidad sin ser ayudas técnicas.
      */
+    boolean faltaAceptar() {
+        return !control.datos.prefs.getBoolean("aceptaUso", false) && !Permisos.uso(act);
+    }
+
+    /** Qué se mide y dónde queda, justo antes de pedir "Acceso a uso". */
+    void aceptarUso(final Runnable luego) {
+        act.foco.put("aceptarUso", 1);
+        LinearLayout v =
+                base(
+                        "aceptarUso",
+                        t(R.string.us_t),
+                        t(R.string.us_1),
+                        new Runnable() {
+                            @Override
+                            public void run() {
+                                act.trasPermiso();
+                            }
+                        });
+        nota(v, t(R.string.us_2), Ui.TEXTO);
+        nota(v, t(R.string.us_3), Ui.SUAVE);
+        fila(
+                v,
+                t(R.string.us_si),
+                new AlPulsar() {
+                    void pulsar() {
+                        control.datos.prefs.edit().putBoolean("aceptaUso", true).apply();
+                        luego.run();
+                    }
+                });
+        fila(
+                v,
+                t(R.string.acc_no),
+                new AlPulsar() {
+                    void pulsar() {
+                        pedido = 0;
+                        act.trasPermiso();
+                    }
+                });
+    }
+
+    /** Abre "Acceso a uso"; la primera vez, después de explicar para qué. */
+    void abrirUso() {
+        Runnable r =
+                new Runnable() {
+                    @Override
+                    public void run() {
+                        abrir(new Intent(Settings.ACTION_USAGE_ACCESS_SETTINGS));
+                    }
+                };
+        if (faltaAceptar()) {
+            aceptarUso(r);
+        } else {
+            r.run();
+        }
+    }
+
     void consentir() {
         act.foco.put("consentir", 1);
         LinearLayout v =
@@ -401,7 +497,7 @@ final class PantallaPermisos extends Pantalla {
     boolean dando, seguir, confirma;
 
     boolean depura(String k) {
-        return Settings.Global.getInt(act.getContentResolver(), k, 0) == 1;
+        return Edicion.DEPURACION && Settings.Global.getInt(act.getContentResolver(), k, 0) == 1;
     }
 
     /**
@@ -484,6 +580,10 @@ final class PantallaPermisos extends Pantalla {
     }
 
     void asistente() {
+        if (!Edicion.DEPURACION) {
+            inicioSolo();
+            return;
+        }
         LinearLayout v =
                 base(
                         "asistente",
@@ -612,9 +712,14 @@ final class PantallaPermisos extends Pantalla {
             return;
         }
         seguir = true;
+        abrirDepuracion();
+        pintarPasos();
+    }
+
+    /** Lleva a activar la Depuración USB, o antes las opciones de desarrollador. */
+    void abrirDepuracion() {
         boolean des = depura(Settings.Global.DEVELOPMENT_SETTINGS_ENABLED);
         mensaje = t(des ? R.string.as_ve_dep : R.string.as_ve_desa);
-        pintarPasos();
         avisar(mensaje);
         abrir(
                 new Intent(

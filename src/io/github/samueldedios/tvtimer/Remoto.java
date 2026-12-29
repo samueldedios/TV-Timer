@@ -41,9 +41,12 @@ final class Remoto {
     }
 
     private boolean depura() {
-        return Settings.Global.getInt(
-                        control.contexto.getContentResolver(), Settings.Global.ADB_ENABLED, 0)
-                == 1;
+        return Edicion.DEPURACION
+                && Settings.Global.getInt(
+                                control.contexto.getContentResolver(),
+                                Settings.Global.ADB_ENABLED,
+                                0)
+                        == 1;
     }
 
     /** Espera al TV, así que nunca desde el hilo principal. De a una, en el orden en que llegan. */

@@ -39,6 +39,10 @@ rm -f TV-Timer.apk TV-Timer-directa.apk
 paso "reglas, turnos, textos, adb, web, panel, animaciones, firma" ./compilar.sh
 paso "los APK llevan la versión del manifiesto" mismas_versiones
 paso "la edición directa no pide permisos sensibles" directa_limpia
+if [ -f "${BUNDLETOOL:-}" ]; then
+  paso "edición de Google Play" env TIENDA=google ./compilar.sh
+  paso "la edición de Google Play cumple con la tienda" ./tienda/google/revisar.sh
+else echo "  salta  edición de Google Play: falta BUNDLETOOL"; saltos=$((saltos + 1)); fi
 if modulo playwright; then paso "página web, en celular y PC, en tres idiomas" python3 test/web/prueba_pagina.py; else echo "  salta  página web: falta playwright"; saltos=$((saltos + 1)); fi
 if modulo fastapi && modulo pytest; then paso "servidor de medición" python3 -m pytest -q servidor/pruebas; else echo "  salta  servidor de medición: falta pytest o fastapi"; saltos=$((saltos + 1)); fi
 echo "Auditoría"

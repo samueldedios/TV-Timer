@@ -30,11 +30,12 @@ final class PantallaAdb {
     /** La depuración está activada y no acaba de fallar. */
     boolean lista() {
         boolean activa =
-                Settings.Global.getInt(
-                                control.contexto.getContentResolver(),
-                                Settings.Global.ADB_ENABLED,
-                                0)
-                        == 1;
+                Edicion.DEPURACION
+                        && Settings.Global.getInt(
+                                        control.contexto.getContentResolver(),
+                                        Settings.Global.ADB_ENABLED,
+                                        0)
+                                == 1;
         return activa && (fallo == 0 || SystemClock.elapsedRealtime() - fallo > REINTENTO);
     }
 

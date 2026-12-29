@@ -299,7 +299,7 @@ final class Demo implements Web.Fuente, Ordenes.Aparato {
     }
 
     public String version() {
-        return "3.43.4";
+        return "3.44";
     }
 
     public String[] contenido() {
@@ -446,6 +446,7 @@ final class Demo implements Web.Fuente, Ordenes.Aparato {
         org.json.JSONObject o =
                 new org.json.JSONObject()
                         .put("puede", true)
+                        .put("completable", !completa)
                         .put("avisa", avisa)
                         .put("estado", version)
                         .put("avance", 45)

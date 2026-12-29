@@ -111,7 +111,14 @@ final class PantallaWeb extends Pantalla {
                     .sub(t(R.string.w_capturas_sub))
                     .encendido(cap, siNo(cap));
         }
-        if (!Permisos.completa(act)) nota(v, t(R.string.w_directa), Ui.SUAVE);
+        if (!Permisos.completa(act))
+            nota(
+                    v,
+                    t(
+                            act.pantallaActualizar.puedeCompletar()
+                                    ? R.string.w_directa
+                                    : R.string.w_directa_no),
+                    Ui.SUAVE);
         seccion(v, t(R.string.sb_conexiones));
         fila(
                         v,
@@ -268,7 +275,7 @@ final class PantallaWeb extends Pantalla {
                         })
                 .sub(t(R.string.v_sub))
                 .encendido(si, siNo(si));
-        if (e.equals("permiso") || e.equals("adb")) {
+        if (Edicion.DEPURACION && (e.equals("permiso") || e.equals("adb"))) {
             fila(
                             v,
                             t(R.string.v_siempre),

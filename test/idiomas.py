@@ -4,7 +4,7 @@ import xml.etree.ElementTree as ET
 R = pathlib.Path(__file__).resolve().parents[1]
 
 # Nombres propios y claves internas
-PROPIOS = {"ingreso", "permitidas", "clima", "hijo", "dispositivo", "panel", "nombre", "usuario", "YouTube: ", "guia", "YouTube ", "registro", "compartir", "acerca", "desarrollador", "tecnologias", "licencia", "novedades", "GPL-3.0", "TV Timer ", "asistente", "tema", "temas", "claroDesde", "oscuroDesde", "cronometro", "nivelReto", "acceso", "mano", "inicio", "rapida", "Shorts", "\\u2039  TV Timer", "menu", "idiomas", "apps", "semana", "ciclo", "dormir", "unaMas", "contenido", "permisos", "consentir", "servidor", "sans-serif-medium", "OVERLAY_PERMISSION", "package:", "TV Timer", "limite", "YouTube"}
+PROPIOS = {"ingreso", "permitidas", "clima", "hijo", "dispositivo", "panel", "nombre", "usuario", "YouTube: ", "guia", "YouTube ", "registro", "compartir", "acerca", "desarrollador", "tecnologias", "licencia", "novedades", "GPL-3.0", "TV Timer ", "asistente", "tema", "temas", "claroDesde", "oscuroDesde", "cronometro", "nivelReto", "acceso", "mano", "inicio", "rapida", "Shorts", "\\u2039  TV Timer", "menu", "idiomas", "apps", "semana", "ciclo", "dormir", "unaMas", "contenido", "permisos", "consentir", "aceptarUso", "servidor", "sans-serif-medium", "OVERLAY_PERMISSION", "package:", "TV Timer", "limite", "YouTube"}
 
 
 def leer(d):
@@ -55,14 +55,14 @@ app_js = "".join((R / "assets/web" / f).read_text() for f in ("app.js", "remoto.
 for d in ("en", "pt"):
     errores += [f"web {d}: {k}" for k in web["es"].keys() ^ web[d].keys()]
     errores += [f"web {d}: huecos distintos en {k}" for k in web["es"].keys() & web[d].keys() if sorted(re.findall(r"\{\d\}", web["es"][k])) != sorted(re.findall(r"\{\d\}", web[d][k]))]
-errores += [f"web sin usar: {k}" for k in web["es"] if not re.match(r"[eb]_|up_[fc]_|c[tn]_|q[cb]?_|(canales|perfil|inf_l|f)_?\d|acc_\w+_d|pm_", k) and f"'{k}'" not in app_js]
+errores += [f"web sin usar: {k}" for k in web["es"] if not re.match(r"[eb]_|up_[fc]_|\w+_(tienda|no)$|c[tn]_|q[cb]?_|(canales|perfil|inf_l|f)_?\d|acc_\w+_d|pm_", k) and f"'{k}'" not in app_js]
 errores += [f"web sin texto: {k}" for k in re.findall(r"\bt\('(\w+)'", app_js) if k not in web["es"] and not k.endswith("_") and k not in ("f", "inf_l")]
 errores += [f"notas sin escribir en {f}" for f in ("CHANGELOG.md", "res/values/strings.xml", "res/values-es/strings.xml", "res/values-pt/strings.xml") if "PENDIENTE" in (R / f).read_text()]
 ver = re.search(r'versionName="([^"]+)"', (R / "AndroidManifest.xml").read_text())[1]
 errores += [f"{d}: las novedades no empiezan por {ver}" for d in ("values", "values-es", "values-pt") if not leer(d)["ac_cambios:0"].startswith(ver + "|")]
 for f in ("README.md", "README.en.md", "README.pt-BR.md"):
     t_ = (R / f).read_text()
-    if not all(x in t_ for x in (f"-{ver}-1F5FA8", f"/TV-Timer-{ver}-directa.apk", f"/TV-Timer-{ver}.apk")):
+    if not all(x in t_ for x in (f"-{ver}-1F5FA8", f"/TV-Timer-{ver}-directa.apk")):
         errores.append(f"{f}: la etiqueta o los botones no son de la {ver}")
 vig = (R / "src/io/github/samueldedios/tvtimer/Vigia.java").read_text()
 if "alFrente()" not in vig[vig.index("int onStartCommand"):][:200]: errores.append("Vigia.onStartCommand debe llamar a startForeground: sin eso Android cierra la app a los 30 s")

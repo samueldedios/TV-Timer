@@ -20,22 +20,19 @@ AZUL, NOCHE, LUZ, CLARO, VERDE = "#1F5FA8", "#14222C", "#FFC857", "#F2F7FB", "#2
 
 TEXTOS = {
     "es": {
-        "descargar": ("Descargar para el TV", "Edición directa, sin PC"),
-        "completa": ("Edición completa", "Con PC y adb"),
+        "descargar": ("Descargar para el TV", "Un solo archivo, sin PC"),
         "instalar": ("Cómo instalar", "Guía paso a paso"),
         "web": ("Control web", "Desde el celular o la PC"),
         "servidor": ("Servidor local: TV Timer Server", "Panel propio para ver todos tus TV"),
     },
     "en": {
-        "descargar": ("Download for the TV", "Direct edition, no PC"),
-        "completa": ("Full edition", "With a PC and adb"),
+        "descargar": ("Download for the TV", "A single file, no PC"),
         "instalar": ("How to install", "Step by step guide"),
         "web": ("Web control", "From a phone or PC"),
         "servidor": ("Local server: TV Timer Server", "Your own panel to see all your TVs"),
     },
     "pt-BR": {
-        "descargar": ("Baixar para a TV", "Edição direta, sem PC"),
-        "completa": ("Edição completa", "Com PC e adb"),
+        "descargar": ("Baixar para a TV", "Um só arquivo, sem PC"),
         "instalar": ("Como instalar", "Guia passo a passo"),
         "web": ("Controle web", "Pelo celular ou PC"),
         "servidor": ("Servidor local: TV Timer Server", "Painel próprio para ver todas as suas TVs"),
@@ -45,7 +42,6 @@ TEXTOS = {
 # Fondo, texto, y trazo del icono en una caja de 24.
 ESTILO = {
     "descargar": (LUZ, NOCHE, "M12,3v12M7,11l5,5 5,-5M4,21h16"),
-    "completa": (AZUL, "#FFFFFF", "M4,5h16v11H4zM2,20h20"),
     "instalar": (NOCHE, "#FFFFFF", "M5,4h11l3,3v13H5zM9,11h6M9,15h6"),
     "web": (NOCHE, "#FFFFFF", None),
     "servidor": (VERDE, "#FFFFFF", "M4,4h16v7H4zM4,13h16v7H4zM8,7.5h0.01M8,16.5h0.01"),

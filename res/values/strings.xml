@@ -282,7 +282,7 @@
     <string name="intentos_quedan">Attempts before a wait: %1$d</string>
     <string name="inicio_otra">Another way</string>
     <string name="inicio_alt">For an instant lock, turn on Settings > System > Power and energy > Quick start on the TV.\n\nIf none of this is enough, a home server can open TV Timer when the TV turns on: see the README.</string>
-    <string name="p_go">This device has little memory and Android does not allow displaying over other apps. Install the full edition.</string>
+    <string name="p_go">This device has little memory and Android does not allow displaying over other apps. Press Turn on all features.</string>
     <string name="intro">Welcome animation</string>
     <string name="s_con">With a limit</string>
     <string name="s_todas">All apps</string>
@@ -323,6 +323,27 @@
     <string name="up_desarrollo_d">The latest, before the official one. It may have errors</string>
     <string name="up_f_canal">That channel has no versions yet.</string>
     <string name="up_f_espacio">The TV is low on space. Remove an app and try again.</string>
+    <string name="up_c_titulo">Turn on all features</string>
+    <string name="up_c_corto">Shorts, channels and more. Only once, no PC</string>
+    <string name="up_c_d">Done only once, with no PC. TV Timer downloads what is missing and completes itself through this TV\'s own debugging.\n\nThe PIN, the children and the limits are kept.</string>
+    <string name="up_c_gana_t">What it adds</string>
+    <string name="up_c_gana">• Block Shorts and YouTube channels\n• See titles and count pauses correctly\n• Turn the TV off during a long lock\n• The Home button does not leave the lock</string>
+    <string name="up_c_pide_t">Permissions it uses</string>
+    <string name="up_c_pide">Accessibility, to know which app is on screen and show the lock. Notifications, for the title and channel of what is playing. It does not read what you type or send anything out of your home. You can turn debugging off when it finishes.</string>
+    <string name="up_c_boton">Turn on</string>
+    <string name="up_c_boton_d">If USB debugging is off, it takes you there. When you come back, press again</string>
+    <string name="up_c_listo">All features are on. You can turn debugging off now.</string>
+    <string name="us_t">Measuring app use</string>
+    <string name="us_1">TV Timer uses the “Usage access” permission to apply the limits you set.</string>
+    <string name="us_2">• It reads which app is on screen and how long each one is used, even when TV Timer is closed.\n• It reads the list of installed apps, so you can choose their limits.\n• With that it locks on time and builds the history for parents.</string>
+    <string name="us_3">The data stays on this TV. It only leaves if you turn on web control or link it to your own server. It is not sold or shared.</string>
+    <string name="us_si">I agree, open Usage access</string>
+    <string name="pv_titulo">Privacy policy</string>
+    <string name="pv_d">TV Timer has no accounts, no ads and no statistics for the author.\n\nIt stores on this TV which apps are used and for how long, the limits and the names you type. Titles and captures only if you turn them on.\n\nNothing leaves the TV on its own. Web control works inside your home, and data is only sent to a server you link yourself. If you set your city, the temperature is requested from open-meteo.com.\n\nEverything is deleted when you uninstall the app.</string>
+    <string name="pv_celular">The full policy, on your phone</string>
+    <string name="pv_url">https://github.com/samueldedios/TV-Timer/blob/main/docs/PRIVACY.md</string>
+    <string name="p_go_no">This device has little memory and Android does not allow displaying over other apps: limits cannot be applied.</string>
+    <string name="w_directa_no">This version does not show video titles or block Shorts.</string>
     <string name="up_espera">Wait for the update to finish.</string>
     <string name="up_f_red">Could not connect to GitHub. Check the TV\'s internet and try again.</string>
     <string name="up_f_archivo">The file did not arrive correctly and was not installed. Try again in a few minutes.</string>
@@ -352,8 +373,8 @@
     <string name="dv_hasta">supports %1$s</string>
     <string name="dv_cable">Cable</string>
     <string name="dv_sin_red">Not connected</string>
-    <string name="dv_completa">full edition</string>
-    <string name="dv_directa">direct edition</string>
+    <string name="dv_completa">all features</string>
+    <string name="dv_directa">basic features</string>
     <string name="dv_img_no">Off</string>
     <string name="dv_img_acc">Through Accessibility</string>
     <string name="dv_img_permiso">With the Android permission. That is why a red icon shows at the top</string>
@@ -578,6 +599,7 @@
         <item>Purple</item>
     </string-array>
     <string-array name="ac_cambios">
+        <item>3.44|A single download: Turn on all features adds Shorts and channel blocking from the TV, with no PC. Privacy policy in About.</item>
         <item>3.43.4|Remote control on the web, history with a calendar and updates from the app.</item>
         <item>3.42|In the morning, the characters get up and get ready for the day.</item>
         <item>3.41|Each child sees their time and their apps. Settings can be exported and imported.</item>
@@ -628,7 +650,7 @@
     <string name="w_cerrar_sub">Signed-in devices will need the password again.</string>
     <string name="w_capturas">Save titles and captures</string>
     <string name="w_capturas_sub">One thumbnail per minute, 31 days, only on this TV. Viewers are told.</string>
-    <string name="w_directa">Video titles and blocking Shorts need the full edition.</string>
+    <string name="w_directa">Video titles and blocking Shorts need Turn on all features, in Permissions and PIN.</string>
     <string name="w_servidor_sub">Advanced: sends metrics to Prometheus or Home Assistant.</string>
     <string name="w_sinred">Connect the TV to your network to use web control.</string>
     <string name="w_ocupado">Another app is using port 9994. It will retry by itself.</string>

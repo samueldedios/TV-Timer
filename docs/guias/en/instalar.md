@@ -2,9 +2,9 @@
 
 [← Back to the main page](../../../README.en.md)
 
-## Set up the direct edition
+## Install on the TV
 
-1. On the TV, open the **direct edition** APK with a file manager.
+1. On the TV, open the TV Timer APK with a file manager.
 2. Open TV Timer, create the PIN and go to **Permissions and PIN**.
 3. Turn on **Display over other apps** and **Usage access**. Also turn on **Keep running in the background** if your TV allows it. On Android 15 or later, if they are blocked, open Settings > Apps > TV Timer and choose **Allow restricted settings**; if the TV does not offer it, use `configurar-tv`. The menu should say "Protection is on".
    Or let the app do it: **Grant permissions with one button** grants all three and checks them.
@@ -36,7 +36,20 @@ From 3.38 on, the app has a different ID and installs as a new app. Do this once
 4. In the web page of the new app, use **Import** with the file from step 1.
 5. In the menu of the new app press **Remove the previous version** and uninstall it. If it is not allowed, first turn off its device administrator in **Permissions and PIN**.
 
-## Install the full edition
+## Turn on all features
+
+Just installed, TV Timer applies limits, bedtimes and sessions. To block Shorts and channels, see titles, count pauses correctly and turn the TV off during a long lock, one more step is needed, only once:
+
+1. Open **Permissions and PIN > Turn on all features** and press **Turn on**.
+2. If USB debugging is off, it takes you there. When you come back, press **Turn on** again.
+3. When the TV asks, choose **Always allow**.
+4. The app closes and opens again by itself, with the same PIN, children and limits. You can turn debugging off now.
+
+**What that button does.** It downloads the APK with all the features from this repository, checks its SHA-256 and installs it through `adb` on the same TV. There are two files because Android requires an app to declare Accessibility and notification access when it is installed, and Google Play Protect [blocks](https://developers.google.com/android/play-protect/warning-dev-guidance) apps that do so when they are opened from a browser, a chat or a file manager. You do not need to turn Play Protect off.
+
+### With a PC
+
+If the button does not work on your TV, use `adb`:
 
 1. On the TV, turn on developer options and network debugging.
 2. On a computer with `adb`, download this repository and run this inside its folder:
@@ -52,10 +65,6 @@ With "Wireless debugging", pair first with `adb pair IP:PORT` and use the port s
 4. Turn debugging off.
 
 To stop anyone from changing the permissions, set the TV's **Settings** app to zero under **Apps**.
-
-### If you see "App blocked to protect your device"
-
-Google Play Protect [blocks](https://developers.google.com/android/play-protect/warning-dev-guidance) apps opened from a browser, a chat or a file manager when they declare Accessibility or notification access. The full edition needs both, so install it with `configurar-tv` (adb), as described above. You do not need to turn Play Protect off.
 
 ## If you had a 2.x version
 

@@ -2,13 +2,14 @@
 // Copyright (C) 2026 Samuel Dedios
 package io.github.samueldedios.tvtimer;
 
+import android.provider.Settings;
 import android.widget.LinearLayout;
 
 import java.util.Locale;
 
 /** Buscar e instalar una versión nueva de la app. */
 final class PantallaActualizar extends Pantalla {
-    private static final String ID = "actualizar";
+    private static final String ID = "actualizar", COMPLETAR = "completar";
     private final Actualizador a;
     private boolean pidio;
 
@@ -39,7 +40,9 @@ final class PantallaActualizar extends Pantalla {
             new Runnable() {
                 @Override
                 public void run() {
-                    if (!MainActivity.visible || !act.clave.equals(ID)) return;
+                    if (!MainActivity.visible) return;
+                    if (act.clave.equals(COMPLETAR)) completar();
+                    if (!act.clave.equals(ID)) return;
                     // El adulto está delante: se abre de una vez la pregunta de Android.
                     if (pidio && a.estado == Actualizador.CONFIRMAR && a.confirmar != null) {
                         pidio = false;
@@ -132,6 +135,45 @@ final class PantallaActualizar extends Pantalla {
                 .valor(siNo(a.avisa()));
     }
 
+    boolean puedeCompletar() {
+        return a.puedeCompletar();
+    }
+
+    /** Al volver de los ajustes de Android. */
+    void alVolver() {
+        if (act.clave.equals(ID)) ver();
+        if (act.clave.equals(COMPLETAR)) completar();
+    }
+
+    /** De las funciones básicas a todas, con la depuración de este TV. */
+    void completar() {
+        a.alCambiar = alCambiar;
+        LinearLayout v = base(COMPLETAR, t(R.string.up_c_titulo), t(R.string.up_c_d), act.alMenu);
+        seccion(v, t(R.string.up_c_gana_t));
+        nota(v, t(R.string.up_c_gana), Ui.TEXTO).setTextSize(17);
+        seccion(v, t(R.string.up_c_pide_t));
+        nota(v, t(R.string.up_c_pide), Ui.SUAVE);
+        String s = estado();
+        if (a.falla.length() > 0) nota(v, falla(), Ui.ALERTA);
+        if (a.estado == Actualizador.BAJANDO || a.estado == Actualizador.INSTALANDO) {
+            nota(v, s + "\n" + t(R.string.adb_espera), Ui.ACENTO).setTextSize(17);
+            return;
+        }
+        fila(
+                        v,
+                        t(R.string.up_c_boton),
+                        new AlPulsar() {
+                            void pulsar() {
+                                if (act.pantallaPermisos.depura(Settings.Global.ADB_ENABLED)) {
+                                    if (!a.completar()) avisar(t(R.string.up_espera));
+                                } else {
+                                    act.pantallaPermisos.abrirDepuracion();
+                                }
+                            }
+                        })
+                .sub(t(R.string.up_c_boton_d));
+    }
+
     private String estado() {
         switch (a.estado) {
             case Actualizador.BUSCANDO:
@@ -149,6 +191,8 @@ final class PantallaActualizar extends Pantalla {
 
     private String falla() {
         if (a.falla.equals("canal")) return t(R.string.up_f_canal);
+        if (a.falla.equals("adb")) return t(R.string.as_puerto);
+        if (a.falla.equals("permiso")) return t(R.string.adb_negado);
         if (a.falla.equals("espacio")) return t(R.string.up_f_espacio);
         return t(
                 a.falla.equals("red")

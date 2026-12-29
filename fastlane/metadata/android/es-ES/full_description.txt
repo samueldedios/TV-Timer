@@ -28,6 +28,6 @@ TV Timer permite que los niños disfruten del televisor y aprendan con él, y de
 <li>Acceso a uso: para saber qué app está en pantalla y contar su tiempo.</li>
 <li>Mostrar sobre otras apps: para la pantalla de bloqueo y el cronómetro.</li>
 </ul>
-Esta es la edición directa: no usa Accesibilidad ni administrador del dispositivo. No puede bloquear Shorts ni canales; para eso está la edición completa, en el repositorio del proyecto.
+Esta versión no usa Accesibilidad ni administrador del dispositivo, y no bloquea Shorts ni canales sueltos.
 
 Está pensada para el control remoto y disponible en español, inglés y portugués. Un niño con acceso a los ajustes del TV puede quitar permisos; la guía explica cómo protegerlos.

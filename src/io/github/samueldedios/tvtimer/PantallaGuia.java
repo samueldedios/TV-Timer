@@ -5,7 +5,6 @@ package io.github.samueldedios.tvtimer;
 import android.content.Intent;
 import android.graphics.Canvas;
 import android.net.Uri;
-import android.provider.Settings;
 import android.view.Gravity;
 import android.view.View;
 import android.widget.LinearLayout;
@@ -322,7 +321,7 @@ final class PantallaGuia extends Pantalla {
         final AlPulsar inicio =
                 new AlPulsar() {
                     void pulsar() {
-                        if (tcl) {
+                        if (tcl && Edicion.DEPURACION) {
                             act.pantallaPermisos.asistente();
                         } else {
                             act.pantallaPermisos.pedido = 0;
@@ -344,8 +343,12 @@ final class PantallaGuia extends Pantalla {
                 R.string.as_uso,
                 R.string.gu_p2,
                 uso ? 1 : 0,
-                Settings.ACTION_USAGE_ACCESS_SETTINGS,
-                null);
+                null,
+                new AlPulsar() {
+                    void pulsar() {
+                        act.pantallaPermisos.abrirUso();
+                    }
+                });
         if (completa) {
             permisoGuia(
                     v,
@@ -721,7 +724,7 @@ final class PantallaGuia extends Pantalla {
                 solo ? 1 : 2,
                 new AlPulsar() {
                     void pulsar() {
-                        if (Permisos.restringe(act)) {
+                        if (Permisos.restringe(act) && Edicion.DEPURACION) {
                             act.pantallaPermisos.asistente();
                         } else {
                             act.pantallaPermisos.pedido = 0;

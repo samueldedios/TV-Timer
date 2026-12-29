@@ -17,6 +17,7 @@ Se hace antes de publicar cada versión. Tiene dos partes: un comando en la PC y
 | Conexiones | `adb`, vínculo con el panel y servidor de medición |
 | Textos | Completos en tres idiomas; enlaces de la documentación que existen |
 | APK | Firma, versión, y que la edición directa no pida permisos sensibles |
+| Google Play | Con `BUNDLETOOL`: arma el paquete y comprueba permisos, declaraciones, código y gráficos |
 | Claves | Ni archivos de claves ni contraseñas en el historial |
 | Dependencias | Sin fallos conocidos |
 
@@ -39,6 +40,8 @@ Esto no se puede comprobar en la PC. Conviene hacerlo en un TV con la marca que 
 - [ ] **Un programa más:** se da de 10 minutos, se apaga y se prende el TV. Al cumplirse pide el código de un adulto.
 - [ ] **Hora de dormir:** se pone dentro de 5 minutos. El TV se bloquea y salen los personajes durmiendo.
 - [ ] **PIN equivocado** tres veces: hay que esperar 5 minutos, también después de reiniciar.
+- [ ] **Activar todas las funciones:** desde la app recién instalada, con y sin la depuración encendida. Se cierra, vuelve sola, conserva el PIN y los límites, y dice «Todas las funciones están activas».
+- [ ] **Acceso a uso:** la primera vez explica qué mide; con **Ahora no** no abre los ajustes.
 - [ ] **Menú:** entra completo en la pantalla y las flechas llegan a cada botón. Cada submenú baja hasta el final.
 - [ ] **Web:** se entra desde el celular, se bloquea y se desbloquea.
 - [ ] **Control remoto de la web:** en los círculos, en los ajustes, en el inicio del TV y en YouTube. Con el TV bloqueado, nada se mueve detrás.

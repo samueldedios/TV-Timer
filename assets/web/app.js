@@ -10,7 +10,9 @@ let T = TEXTOS.es, IDIOMA = 'es', pestana = 'tv', estado = null, reloj = 0, rang
 
 // ---- Piezas ----
 
-const t = (k, ...v) => (T[k] || k).replace(/\{(\d)\}/g, (_, i) => v[i]);
+/** Lo que esta edición no puede hacer se dice con otras palabras. */
+const segunEdicion = k => estado && (!estado.depurable && T[k + '_tienda'] || !estado.actualizacion.completable && T[k + '_no']);
+const t = (k, ...v) => (segunEdicion(k) || T[k] || k).replace(/\{(\d)\}/g, (_, i) => v[i]);
 
 /** el('p.clase', {atributos}, hijos...) */
 function el(que, attr, ...hijos) {
@@ -351,7 +353,7 @@ function pintarTv(v) {
     accion('cero', t('cero'), 'qb_cero', () => confirmar(t('cero'), t('cero_d'), () => ordenar({que: 'ponerEnCero'}, t('cero_listo'))))),
   el('h2', {}, t('ac_equipo')), el('div.acciones', {},
     s.enUso && s.capturas && libre && accion('foto', t('capturar'), 'qb_capturar', orden({que: 'capturar'}, 'h_captura')),
-    accion('reiniciar', t('reiniciar'), 'qb_reiniciar', () => confirmar(t('reiniciar'), t('reiniciar_d'), reiniciar))));
+    s.depurable && accion('reiniciar', t('reiniciar'), 'qb_reiniciar', () => confirmar(t('reiniciar'), t('reiniciar_d'), reiniciar))));
 
   const apps = s.apps.sort((a, b) => b.ms - a.ms), mayor = Math.max(1, ...apps.map(x => x.ms)), tope = s.limiteTv >= 0 ? s.limiteTv * MIN + s.extraTv : 0;
   const parte = tope > 0 ? s.usadoTv / tope : 0, barra = el('i' + (parte >= 1 ? '.fin' : ''));

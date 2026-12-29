@@ -192,6 +192,17 @@ final class PantallaMenu extends Pantalla {
                             act.pantallaTiempos.contenido();
                         }
                     });
+        } else if (act.pantallaActualizar.puedeCompletar()) {
+            ficha(
+                    v,
+                    R.drawable.i_shorts,
+                    "Shorts",
+                    t(R.string.up_c_boton),
+                    new AlPulsar() {
+                        void pulsar() {
+                            act.pantallaActualizar.completar();
+                        }
+                    });
         }
         ficha(
                 v,

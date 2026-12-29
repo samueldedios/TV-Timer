@@ -55,4 +55,75 @@ final class Ayudante {
         }
         return existe ? NO : NO_HACE_FALTA;
     }
+
+    private static final String TEMPORAL = "/data/local/tmp/tvtimer";
+
+    /**
+     * Lo que hace el TV por su cuenta: instala el APK y, si sale bien, da los permisos que solo
+     * existen con todas las funciones. Android cierra la app al reemplazarla y con ella la
+     * conexión; por eso va en segundo plano y sin atender el aviso de cierre (HUP).
+     */
+    static String guion(String p) {
+        String acc = p + "/" + p + ".BloqueoService";
+        return "T="
+                + TEMPORAL
+                + "; rm -f $T.log; (trap '' HUP; pm install -r $T.apk > $T.log 2>&1; rm -f $T.apk;"
+                + " case \"$(cat $T.log)\" in *Success*)"
+                + " appops set "
+                + p
+                + " ACCESS_RESTRICTED_SETTINGS allow;"
+                + " A=$(settings get secure enabled_accessibility_services);"
+                + " case \"$A\" in *"
+                + acc
+                + "*) N=\"$A\";; ''|null) N="
+                + acc
+                + ";; *) N=\"$A:"
+                + acc
+                + "\";; esac;"
+                + " settings put secure enabled_accessibility_services \"$N\";"
+                + " settings put secure accessibility_enabled 1;"
+                + " cmd notification allow_listener "
+                + p
+                + "/"
+                + p
+                + ".Avisos;"
+                + " am start -n "
+                + p
+                + "/.MainActivity;; esac) > /dev/null 2>&1 < /dev/null &";
+    }
+
+    /**
+     * Instala el APK con la depuración de este mismo TV. Si sale bien, lo normal es que no llegue a
+     * volver: Android cierra la app. Devuelve qué respondió el TV si falló.
+     */
+    static String instalar(Adb c, String p, byte[] apk) throws IOException {
+        c.subir("exec:cat > " + TEMPORAL + ".apk", apk);
+        // "cat" termina un instante después de recibir lo último. Android 5 no trae "wc".
+        String n = "";
+        for (int i = 0; i < 20; i++) {
+            dormir(250);
+            n = c.orden("wc -c < " + TEMPORAL + ".apk");
+            if (n.equals(String.valueOf(apk.length))) break;
+        }
+        if (n.matches("\\d+") && Integer.parseInt(n) != apk.length) {
+            c.orden("rm -f " + TEMPORAL + ".apk");
+            return "la copia llegó incompleta: " + n + " de " + apk.length;
+        }
+        c.orden(guion(p));
+        for (int i = 0; i < 120; i++) {
+            dormir(1000);
+            String r = c.orden("cat " + TEMPORAL + ".log 2>/dev/null");
+            if (r.contains("Success")) return "";
+            if (r.contains("Failure") || r.contains("Error") || r.contains("Exception")) return r;
+        }
+        return "el instalador no contestó";
+    }
+
+    private static void dormir(int ms) throws IOException {
+        try {
+            Thread.sleep(ms);
+        } catch (InterruptedException e) {
+            throw new IOException(e.toString());
+        }
+    }
 }

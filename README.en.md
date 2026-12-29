@@ -9,7 +9,7 @@
 <p align="center"><a href="README.md">Español</a> &nbsp;|&nbsp; <b>English</b> &nbsp;|&nbsp; <a href="README.pt-BR.md">Português</a></p>
 
 <p align="center">
-  <a href="CHANGELOG.md"><img alt="Version: 3.43.4" src="https://img.shields.io/badge/Version-3.43.4-1F5FA8?style=flat-square&labelColor=14222C"></a>
+  <a href="CHANGELOG.md"><img alt="Version: 3.44" src="https://img.shields.io/badge/Version-3.44-1F5FA8?style=flat-square&labelColor=14222C"></a>
   <a href="https://github.com/samueldedios/TV-Timer/actions/workflows/pruebas.yml"><img alt="Tests" src="https://img.shields.io/github/actions/workflow/status/samueldedios/TV-Timer/pruebas.yml?branch=main&style=flat-square&label=Tests&labelColor=14222C"></a>
   <a href="LICENSE"><img alt="License: GPL-3.0" src="https://img.shields.io/badge/License-GPL--3.0-1F5FA8?style=flat-square&labelColor=14222C"></a>
   <a href="docs/guias/en/funciones.md"><img alt="Languages: ES | EN | PT" src="https://img.shields.io/badge/Languages-ES%20%7C%20EN%20%7C%20PT-1F5FA8?style=flat-square&labelColor=14222C"></a>
@@ -18,8 +18,7 @@
 </p>
 
 <p align="center">
-  <a href="https://github.com/samueldedios/TV-Timer/raw/main/apk/TV-Timer-3.43.4-directa.apk"><img height="52" alt="Download for the TV. Direct edition, no PC" src="docs/img/en/boton-descargar.svg"></a>
-  <a href="https://github.com/samueldedios/TV-Timer/raw/main/apk/TV-Timer-3.43.4.apk"><img height="52" alt="Full edition. With a PC and adb" src="docs/img/en/boton-completa.svg"></a>
+  <a href="https://github.com/samueldedios/TV-Timer/raw/main/apk/TV-Timer-3.44-directa.apk"><img height="52" alt="Download for the TV. A single file, no PC" src="docs/img/en/boton-descargar.svg"></a>
   <a href="docs/guias/en/instalar.md"><img height="52" alt="How to install. Step by step guide" src="docs/img/en/boton-instalar.svg"></a>
   <a href="docs/guias/en/control-web.md"><img height="52" alt="Web control. From a phone or PC" src="docs/img/en/boton-web.svg"></a>
   <br>
@@ -27,9 +26,9 @@
 </p>
 
 > [!NOTE]
-> **Version 3.43.4, in testing.** Seen working on a TCL with Google TV: installation, locking, dimmed screen and automatic startup. A power cut and other models have not been tested yet. Recent additions have automated tests, but not all have been checked on a TV. [Changes](CHANGELOG.md)
+> **Version 3.44, in testing.** Seen working on a TCL with Google TV: installation, locking, dimmed screen and automatic startup. A power cut and other models have not been tested yet. Recent additions have automated tests, but not all have been checked on a TV. [Changes](CHANGELOG.md)
 >
-> **[Do you have 3.37 or earlier?](docs/guias/en/instalar.md#moving-from-337-or-earlier)** 3.43.4 does not replace it: follow these steps once.
+> **[Do you have 3.37 or earlier?](docs/guias/en/instalar.md#moving-from-337-or-earlier)** 3.44 does not replace it: follow these steps once.
 
 ## Why it exists
 
@@ -78,21 +77,21 @@ From a phone or PC on your network, with nothing to install. The app itself serv
 
 ## Get started
 
-1. Download the **direct edition** and open it on the TV with a file manager.
+1. Download TV Timer and open it on the TV with a file manager.
 2. Create the PIN. The cat and the bear guide you through permissions and times.
-3. Press **Grant permissions with one button** and check that the menu says protection is on.
-4. Try the 1-minute test lock in the YouTube session settings.
+3. Check that the menu says “Protection is on” and test it with **YouTube: session and break > Test a 1-minute lock**.
+4. To block Shorts and channels, press **Permissions and PIN > Turn on all features**. It is done only once, on the TV and with no PC.
 
-**[Full guide, with automatic startup on TCL and the full edition](docs/guias/en/instalar.md)**
+**[Full guide, with automatic startup on TCL](docs/guias/en/instalar.md)**
 
-| | [Direct](https://github.com/samueldedios/TV-Timer/raw/main/apk/TV-Timer-3.43.4-directa.apk) | [Full](https://github.com/samueldedios/TV-Timer/raw/main/apk/TV-Timer-3.43.4.apk) |
+| | Just installed | With all features |
 |---|---|---|
-| Installation | On the TV, no computer | With a computer and `adb` |
 | Limits, bedtime, sessions, PIN and extra time | Yes | Yes |
-| Shorts, channels and pause count | No | Yes |
-| Turns the TV off during a long lock | No; leaves the screen black | Yes, from Android 9 |
-| Blocks the Home button on the lock screen | No; the screen stays on top | Yes |
+| Shorts, channels and pause counting | No | Yes |
+| Turning the TV off during a long lock | No; the screen goes black | Yes, from Android 9 |
+| Blocking the Home button on the lock screen | No; the lock stays on top | Yes |
 | Permissions | Display over other apps and Usage access | Also Accessibility and notifications |
+| How to turn it on | On install | One button, with the TV's USB debugging |
 
 <details>
 <summary><b>Check the download</b></summary>

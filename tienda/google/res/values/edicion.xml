@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Textos que cambian en la edición de Google Play. El resto sale de res/ -->
+<resources>
+    <string name="inicio_tcl">On TCL TVs the Safety Guard app decides this:\n\n1. Open it and go to permissions.\n2. Look for automatic startup (Auto Launch).\n3. Turn off automatic management.\n4. Allow TV Timer.</string>
+    <string name="inicio_alt">For the lock to show instantly, turn on Settings > System > Power > Quick start on the TV.</string>
+    <string name="au_tcl">This TV restricts it: allow TV Timer in Safety Guard.</string>
+    <string name="au_falta">A required permission is missing. Turn it on below.</string>
+    <string name="au_listo_tcl">One step left on this TV: press Start when the TV turns on.</string>
+    <string name="dv_directa">Google Play</string>
+    <string name="ac_tec_d">App: Java and Android SDK, from Android 5.0 to 16. No external libraries.\n\nAnimations: Lottie, with original artwork and our own player.\n\nTypeface: Nunito, under the SIL Open Font License.\n\nTemperature: Open-Meteo.com, CC BY 4.0.\n\nOptional server: Python, FastAPI, SQLite, Prometheus and Docker.</string>
+</resources>

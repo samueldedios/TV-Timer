@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Textos que cambian en la edición de Google Play. El resto sale de res/ -->
+<resources>
+    <string name="inicio_tcl">Nas TCL quem decide é o app Protetor de Segurança (Safety Guard):\n\n1. Abra-o e entre nas permissões.\n2. Procure o início automático (Auto Launch).\n3. Desligue o gerenciamento automático.\n4. Permita o TV Timer.</string>
+    <string name="inicio_alt">Para o bloqueio aparecer na hora, ative na TV Configurações > Sistema > Energia > Início rápido (Quick start).</string>
+    <string name="au_tcl">Esta TV restringe: permita o TV Timer no Protetor de Segurança.</string>
+    <string name="au_falta">Falta uma permissão obrigatória. Ative abaixo.</string>
+    <string name="au_listo_tcl">Falta um passo nesta TV: pressione Iniciar ao ligar a TV.</string>
+    <string name="dv_directa">Google Play</string>
+    <string name="ac_tec_d">App: Java e Android SDK, do Android 5.0 ao 16. Sem bibliotecas externas.\n\nAnimações: Lottie, com desenhos e reprodutor próprios.\n\nFonte: Nunito, sob a licença SIL Open Font.\n\nTemperatura: Open-Meteo.com, CC BY 4.0.\n\nServidor opcional: Python, FastAPI, SQLite, Prometheus e Docker.</string>
+</resources>

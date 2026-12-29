@@ -14,15 +14,18 @@ import android.os.Build;
 import android.os.Handler;
 import android.os.Looper;
 import android.os.SystemClock;
+import android.provider.Settings;
 
 import org.json.JSONException;
 import org.json.JSONObject;
 
+import java.io.ByteArrayOutputStream;
 import java.io.IOException;
 import java.io.InputStream;
 import java.io.OutputStream;
 import java.net.HttpURLConnection;
 import java.net.URL;
+import java.security.GeneralSecurityException;
 import java.security.MessageDigest;
 import java.security.NoSuchAlgorithmException;
 import java.util.Arrays;
@@ -77,7 +80,7 @@ final class Actualizador {
     /** De 0 a 100, mientras baja. */
     int avance;
 
-    /** Vacía, o "red", "canal", "archivo", "espacio", "cancelada", "instalar". */
+    /** Vacía, o "red", "canal", "archivo", "espacio", "cancelada", "instalar", "adb", "permiso". */
     String falla = "";
 
     /** La pantalla de Android para aceptar la instalación, cuando la pide. */
@@ -130,6 +133,11 @@ final class Actualizador {
     private Version leer(int canal, String s) throws JSONException {
         return Version.leer(
                 canal, s, instalada, Build.VERSION.SDK_INT, Permisos.completa(contexto));
+    }
+
+    /** Se puede pasar de las funciones básicas a todas. */
+    boolean puedeCompletar() {
+        return Edicion.DEPURACION && puede && !Permisos.completa(contexto);
     }
 
     int canal() {
@@ -204,13 +212,27 @@ final class Actualizador {
     /** Tras actualizar, dice en el TV y en la página si la protección volvió. */
     private void comprobar(Anfitrion a) {
         porVer = 0;
-        boolean bien = Permisos.activa(contexto);
+        boolean bien = Permisos.activa(contexto), completar = prefs.getBoolean("aCompleta", false);
         String v = Control.de(contexto).version();
+        if (completar) {
+            prefs.edit().remove("actualizaA").remove("aCompleta").apply();
+            if (!Permisos.completa(contexto)) {
+                Registro.problema("todas las funciones: la app sigue con las básicas");
+                poner(estado, "instalar");
+                return;
+            }
+        }
         prefs.edit()
                 .remove("actualizaA")
                 .putString("actualizada", v + "|" + (bien ? 1 : 0))
                 .apply();
-        String s = Idioma.t(contexto, bien ? R.string.up_quedo : R.string.up_quedo_mal, v);
+        String s =
+                Idioma.t(
+                        contexto,
+                        bien
+                                ? completar ? R.string.up_c_listo : R.string.up_quedo
+                                : R.string.up_quedo_mal,
+                        v);
         if (bien) {
             Registro.nota("actualizada a la " + v + ": la protección está activa");
         } else {
@@ -340,8 +362,7 @@ final class Actualizador {
     /** Vacío si ya se le entregó al instalador; si no, qué falló. */
     private String intentar(Version v) {
         Registro.nota("actualizar a la " + v.nombre + ", canal " + Version.CANALES[v.canal]);
-        // Android guarda una copia, la revisa y la optimiza: hace falta más que el archivo.
-        if (contexto.getFilesDir().getUsableSpace() < 4 * v.bytes + (30L << 20)) return "espacio";
+        if (faltaEspacio(v)) return "espacio";
         try {
             preparar(v);
             return "";
@@ -369,6 +390,114 @@ final class Actualizador {
 
     private static final class Distinto extends IOException {}
 
+    /**
+     * Cambia las funciones básicas por todas, con la depuración de este TV. Los servicios que
+     * faltan deben estar declarados en el APK, y Play Protect no deja abrir uno así desde el TV:
+     * por eso se instala primero el básico. Falso si no hace falta o está ocupado.
+     */
+    boolean completar() {
+        if (!puedeCompletar() || ocupado() || estado == CONFIRMAR) return false;
+        avance = avisado = 0;
+        poner(BAJANDO, "");
+        new Thread("completar") {
+            @Override
+            public void run() {
+                acabar(completarAqui());
+            }
+        }.start();
+        return true;
+    }
+
+    private void acabar(final String mal) {
+        if (mal.length() == 0) return;
+        principal.post(
+                new Runnable() {
+                    @Override
+                    public void run() {
+                        prefs.edit().remove("actualizaA").remove("aCompleta").apply();
+                        poner(nueva == null ? NADA : HAY, mal);
+                    }
+                });
+    }
+
+    private String completarAqui() {
+        Version v = null;
+        boolean leido = false;
+        for (int c = 0; c < Version.CANALES.length && (v == null || c <= canal()); c++) {
+            try {
+                String s = Pronostico.pedir(Version.anuncio(c));
+                leido = true;
+                // Vale la misma versión que está instalada: lo que cambia son las funciones.
+                v =
+                        Version.mejor(
+                                v, Version.leer(c, s, instalada - 1, Build.VERSION.SDK_INT, true));
+            } catch (IOException | JSONException | RuntimeException e) {
+                Registro.problema("todas las funciones, " + Version.CANALES[c] + ": " + e);
+            }
+        }
+        if (v == null) return leido ? "canal" : "red";
+        Registro.nota("todas las funciones: " + v.archivo);
+        return porAdb(v, 60000, true);
+    }
+
+    /** Baja la versión y la instala por la depuración local. Fuera del hilo principal. */
+    private String porAdb(Version v, int esperaMs, boolean completar) {
+        if (faltaEspacio(v)) return "espacio";
+        Adb a = null;
+        try {
+            // Primero la conexión: si el adulto no la acepta, no se baja nada.
+            a = Control.de(contexto).adb();
+            a.conectar(5555, esperaMs);
+            ByteArrayOutputStream b = new ByteArrayOutputStream((int) v.bytes);
+            bajar(v, b);
+            instalando();
+            SharedPreferences.Editor e = prefs.edit().putInt("actualizaA", v.codigo);
+            if (completar) {
+                e.putBoolean("aCompleta", true);
+                // Si Accesibilidad no llegara a activarse, la app nueva bloquea hasta que entre un
+                // adulto, en lugar de quedar abierta.
+                if (prefs.getBoolean("tuvoDirecta", false)) e.putBoolean("tuvoAcceso", true);
+            }
+            e.commit();
+            String r = Ayudante.instalar(a, contexto.getPackageName(), b.toByteArray());
+            if (r.length() == 0) return "";
+            Registro.problema("instalar por la depuración: " + r);
+            return "instalar";
+        } catch (Adb.SinPermiso e) {
+            Registro.error("instalar por la depuración", e);
+            return "permiso";
+        } catch (Adb.SinConexion e) {
+            Registro.error("instalar por la depuración", e);
+            return "adb";
+        } catch (Distinto e) {
+            return "archivo";
+        } catch (Red e) {
+            return "red";
+        } catch (IOException | GeneralSecurityException | RuntimeException e) {
+            Registro.error("instalar por la depuración", e);
+            return "instalar";
+        } finally {
+            if (a != null) a.cerrar();
+        }
+    }
+
+    /** Android guarda una copia, la revisa y la optimiza: hace falta más que el archivo. */
+    private boolean faltaEspacio(Version v) {
+        return contexto.getFilesDir().getUsableSpace() < 4 * v.bytes + (30L << 20);
+    }
+
+    private void instalando() {
+        principal.post(
+                new Runnable() {
+                    @Override
+                    public void run() {
+                        if (estado != BAJANDO) return;
+                        desde = SystemClock.elapsedRealtime();
+                        poner(INSTALANDO, "");
+                    }
+                });
+    }
+
     /** Escribe el APK directo en el instalador, sin dejar copias en el TV. */
     private void preparar(Version v) throws IOException, NoSuchAlgorithmException {
         PackageInstaller i = contexto.getPackageManager().getPackageInstaller();
@@ -383,16 +512,11 @@ final class Actualizador {
         PackageInstaller.Session s = i.openSession(id);
         boolean listo = false;
         try {
-            bajar(v, s);
-            principal.post(
-                    new Runnable() {
-                        @Override
-                        public void run() {
-                            if (estado != BAJANDO) return;
-                            desde = SystemClock.elapsedRealtime();
-                            poner(INSTALANDO, "");
-                        }
-                    });
+            try (OutputStream o = s.openWrite("tvtimer", 0, v.bytes)) {
+                bajar(v, o);
+                s.fsync(o);
+            }
+            instalando();
             // Al terminar, Android cierra la app: se anota antes para comprobarlo después.
             prefs.edit().putInt("actualizaA", v.codigo).commit();
             s.commit(respuesta(id));
@@ -403,8 +527,7 @@ final class Actualizador {
         }
     }
 
-    private void bajar(Version v, PackageInstaller.Session s)
-            throws IOException, NoSuchAlgorithmException {
+    private void bajar(Version v, OutputStream o) throws IOException, NoSuchAlgorithmException {
         MessageDigest h = MessageDigest.getInstance("SHA-256");
         HttpURLConnection c = (HttpURLConnection) new URL(v.url()).openConnection();
         long van = 0;
@@ -416,8 +539,7 @@ final class Actualizador {
             // Sin comprimir: así el tamaño que llega es el del archivo.
             c.setRequestProperty("Accept-Encoding", "identity");
             byte[] x = new byte[32768];
-            try (InputStream e = abrir(c);
-                    OutputStream o = s.openWrite("tvtimer", 0, v.bytes)) {
+            try (InputStream e = abrir(c)) {
                 for (int n; (n = leer(e, x)) > 0; ) {
                     van += n;
                     if (van > v.bytes) throw new Distinto();
@@ -425,7 +547,6 @@ final class Actualizador {
                     h.update(x, 0, n);
                     avanzar((int) (van * 100 / v.bytes));
                 }
-                s.fsync(o);
             }
         } finally {
             c.disconnect();
@@ -501,11 +622,26 @@ final class Actualizador {
         if (que == PackageInstaller.STATUS_SUCCESS) return;
         prefs.edit().remove("actualizaA").apply();
         Registro.problema("actualizar: " + que + " " + detalle);
-        poner(
-                nueva == null ? NADA : HAY,
-                que == PackageInstaller.STATUS_FAILURE_ABORTED
-                        ? "cancelada"
-                        : que == PackageInstaller.STATUS_FAILURE_STORAGE ? "espacio" : "instalar");
+        boolean abortada = que == PackageInstaller.STATUS_FAILURE_ABORTED,
+                lleno = que == PackageInstaller.STATUS_FAILURE_STORAGE;
+        // Si el instalador la rechaza, queda la depuración, solo si ya estaba aceptada.
+        if (!abortada
+                && !lleno
+                && nueva != null
+                && Settings.Global.getInt(contexto.getContentResolver(), "adb_enabled", 0) == 1) {
+            final Version v = nueva;
+            avance = avisado = 0;
+            poner(BAJANDO, "");
+            new Thread("actualizar por adb") {
+                @Override
+                public void run() {
+                    String m = porAdb(v, 0, false);
+                    acabar(m.equals("permiso") || m.equals("adb") ? "instalar" : m);
+                }
+            }.start();
+            return;
+        }
+        poner(nueva == null ? NADA : HAY, abortada ? "cancelada" : lleno ? "espacio" : "instalar");
     }
 
     private void poner(int e, String mal) {
@@ -523,6 +659,7 @@ final class Actualizador {
         JSONObject o =
                 new JSONObject()
                         .put("puede", puede)
+                        .put("completable", puedeCompletar())
                         .put("avisa", avisa())
                         .put("estado", ESTADOS[estado])
                         .put("avance", avance)

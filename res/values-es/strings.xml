@@ -282,7 +282,7 @@
     <string name="intentos_quedan">Intentos antes de una espera: %1$d</string>
     <string name="inicio_otra">Por otra vía</string>
     <string name="inicio_alt">Para que el bloqueo salga al instante, activa en el TV Ajustes > Sistema > Energía > Inicio rápido (Quick start).\n\nSi nada de esto alcanza, un servidor en casa puede abrir TV Timer al encender el TV: mira el README.</string>
-    <string name="p_go">Este equipo tiene poca memoria y Android no permite mostrar sobre otras apps. Instala la edición completa.</string>
+    <string name="p_go">Este equipo tiene poca memoria y Android no permite mostrar sobre otras apps. Pulsa Activar todas las funciones.</string>
     <string name="intro">Animación de entrada</string>
     <string name="s_con">Con límite</string>
     <string name="s_todas">Todas las apps</string>
@@ -323,6 +323,27 @@
     <string name="up_desarrollo_d">Lo último, antes que el oficial. Puede tener errores</string>
     <string name="up_f_canal">Ese canal todavía no tiene versiones.</string>
     <string name="up_f_espacio">Falta espacio en el TV. Borra alguna app y prueba otra vez.</string>
+    <string name="up_c_titulo">Activar todas las funciones</string>
+    <string name="up_c_corto">Shorts, canales y más. Una sola vez, sin PC</string>
+    <string name="up_c_d">Se hace una sola vez y sin PC. TV Timer baja lo que le falta y se completa con la depuración de este mismo TV.\n\nSe conservan el PIN, los hijos y los límites.</string>
+    <string name="up_c_gana_t">Qué agrega</string>
+    <string name="up_c_gana">• Bloquear Shorts y canales de YouTube\n• Ver títulos y contar bien las pausas\n• Apagar el TV en un bloqueo largo\n• El botón Inicio no saca del bloqueo</string>
+    <string name="up_c_pide_t">Qué permisos usa</string>
+    <string name="up_c_pide">Accesibilidad, para saber qué app está en pantalla y mostrar el bloqueo. Notificaciones, para el título y el canal de lo que suena. No lee lo que escribes ni envía nada fuera de casa. Al terminar puedes apagar la depuración.</string>
+    <string name="up_c_boton">Activar</string>
+    <string name="up_c_boton_d">Si falta la Depuración USB, te lleva a activarla. Al volver, pulsa otra vez</string>
+    <string name="up_c_listo">Todas las funciones están activas. Ya puedes apagar la depuración.</string>
+    <string name="us_t">Medir el uso de las apps</string>
+    <string name="us_1">TV Timer usa el permiso «Acceso a uso» para aplicar los límites que tú pones.</string>
+    <string name="us_2">• Lee qué app está en pantalla y cuánto tiempo se usa cada una, también cuando TV Timer está cerrada.\n• Lee la lista de apps instaladas, para que elijas sus límites.\n• Con eso bloquea a tiempo y arma el historial para los padres.</string>
+    <string name="us_3">Los datos quedan en este TV. Solo salen si activas el control web o lo vinculas con tu propio servidor. No se venden ni se comparten.</string>
+    <string name="us_si">Acepto, abrir Acceso a uso</string>
+    <string name="pv_titulo">Política de privacidad</string>
+    <string name="pv_d">TV Timer no tiene cuentas, publicidad ni estadísticas para el autor.\n\nGuarda en este TV qué apps se usan y por cuánto tiempo, los límites y los nombres que escribas. Los títulos y las capturas solo si los activas.\n\nNada sale del TV por su cuenta. El control web funciona dentro de tu casa y el envío a un servidor, solo hacia el que tú vincules. Si pones tu ciudad, se consulta la temperatura en open-meteo.com.\n\nTodo se borra al desinstalar la app.</string>
+    <string name="pv_celular">La política completa, en el celular</string>
+    <string name="pv_url">https://github.com/samueldedios/TV-Timer/blob/main/docs/PRIVACIDAD.md</string>
+    <string name="p_go_no">Este equipo tiene poca memoria y Android no permite mostrar sobre otras apps: los límites no se pueden aplicar.</string>
+    <string name="w_directa_no">Esta versión no muestra los títulos de los videos ni bloquea Shorts.</string>
     <string name="up_espera">Espera a que termine la actualización.</string>
     <string name="up_f_red">No se pudo conectar con GitHub. Revisa el internet del TV y prueba otra vez.</string>
     <string name="up_f_archivo">El archivo no llegó bien y no se instaló. Prueba otra vez en unos minutos.</string>
@@ -352,8 +373,8 @@
     <string name="dv_hasta">admite %1$s</string>
     <string name="dv_cable">Cable</string>
     <string name="dv_sin_red">Sin conexión</string>
-    <string name="dv_completa">edición completa</string>
-    <string name="dv_directa">edición directa</string>
+    <string name="dv_completa">todas las funciones</string>
+    <string name="dv_directa">funciones básicas</string>
     <string name="dv_img_no">No activada</string>
     <string name="dv_img_acc">Por Accesibilidad</string>
     <string name="dv_img_permiso">Con el permiso de Android. Por eso se ve un ícono rojo arriba</string>
@@ -578,6 +599,7 @@
         <item>Morado</item>
     </string-array>
     <string-array name="ac_cambios">
+        <item>3.44|Una sola descarga: Activar todas las funciones agrega el bloqueo de Shorts y canales desde el TV, sin PC. Política de privacidad en Acerca de.</item>
         <item>3.43.4|Control remoto en la web, historial con calendario y actualizaciones desde la app.</item>
         <item>3.42|Por la mañana, los personajes se levantan y se alistan para el día.</item>
         <item>3.41|Cada niño ve su tiempo y sus apps. La configuración se exporta e importa.</item>
@@ -628,7 +650,7 @@
     <string name="w_cerrar_sub">Los equipos que entraron tendrán que poner la contraseña.</string>
     <string name="w_capturas">Guardar títulos y capturas</string>
     <string name="w_capturas_sub">Una miniatura por minuto, 31 días, solo en este TV. Se avisa a quien lo ve.</string>
-    <string name="w_directa">Los títulos de los videos y bloquear Shorts necesitan la edición completa.</string>
+    <string name="w_directa">Los títulos de los videos y bloquear Shorts necesitan Activar todas las funciones, en Permisos y PIN.</string>
     <string name="w_servidor_sub">Avanzado: envía mediciones a Prometheus o Home Assistant.</string>
     <string name="w_sinred">Conecta el TV a tu red para usar el control web.</string>
     <string name="w_ocupado">Otra app usa el puerto 9994. Se reintentará solo.</string>

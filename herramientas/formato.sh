@@ -19,4 +19,4 @@ ABRIR=()
 for p in api code file parser tree util; do ABRIR+=(--add-exports "jdk.compiler/com.sun.tools.javac.$p=ALL-UNNAMED"); done
 MODO=(--replace)
 [ "${1:-}" = --revisar ] && MODO=(--dry-run --set-exit-if-changed)
-find src test servidor/pruebas -name '*.java' -print0 | xargs -0 java "${ABRIR[@]}" -jar "$JAR" --aosp "${MODO[@]}"
+find src tienda test servidor/pruebas -name '*.java' -print0 | xargs -0 java "${ABRIR[@]}" -jar "$JAR" --aosp "${MODO[@]}"

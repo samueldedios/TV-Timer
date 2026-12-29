@@ -250,6 +250,7 @@ final class Ordenes {
                 .put("vivo", tv.vivo())
                 .put("enUso", tv.enUso())
                 .put("mandaTodo", tv.mandaTodo())
+                .put("depurable", Edicion.DEPURACION)
                 .put("app", tv.esApp(app) ? app : "")
                 .put("nombre", tv.esApp(app) ? tv.nombre(app) : "")
                 .put("titulo", c[0])

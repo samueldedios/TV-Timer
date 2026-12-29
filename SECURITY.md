@@ -39,7 +39,8 @@ TV Timer está hecha para que un niño con el control remoto no se salte la regl
 | Vincular pide un código, comparar un número y el PIN | Nadie agrega el TV a su cuenta sin un adulto delante |
 | Con un certificado propio, el TV muestra su huella y desde ahí solo acepta ese o uno de una autoridad conocida | Hay que compararla con la del panel: es lo que descarta a un intermediario en la red |
 | El panel solo recibe datos | No existe una orden que pueda enviar al TV |
-| La edición directa no declara Accesibilidad, notificaciones ni administrador | Menos permisos. Las pruebas automáticas lo comprueban en cada cambio |
+| **Activar todas las funciones** instala por `adb` un APK de este repositorio, en el mismo TV | Lo pide un adulto con el PIN puesto y el TV pregunta antes de aceptar la conexión. Se comprueba la huella SHA-256 y Android exige la misma firma. Agrega Accesibilidad y notificaciones sin quitar las de otras apps. Las ediciones de Google Play y F-Droid no lo llevan |
+| Recién instalada, la app no declara Accesibilidad, notificaciones ni administrador | Menos permisos. Las pruebas automáticas lo comprueban en cada cambio |
 
 ## Lo que el control web no resuelve
 

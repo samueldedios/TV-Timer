@@ -267,6 +267,17 @@ def banner(textos):
 <div style="width:470px;height:420px;margin-right:-72px;background:radial-gradient(circle at 50% 56%,#3A7EC9 190px,#2C6CB5 191px);display:flex;align-items:flex-end;justify-content:center"><img style="height:400px" src="data:image/png;base64,{PAREJA}"></div></div>"""
 
 
+def de_tienda(textos, w, h):
+    """Los gráficos que pide Google Play: el mismo banner, en otras medidas."""
+    alto, html = int(min(h * .84, w * .36)), banner(textos)
+    for a, b in (("padding:0 72px", "padding:0 56px"), ("-72px", "-56px"), ('<div style="flex:1">', f'<div style="flex:1;zoom:{w / 1200:.2f}">'),
+                 ("width:470px", f"width:{int(w * .37)}px"), ("height:420px", f"height:{h}px"), ("height:400px", f"height:{alto}px"), ("50% 56%", f"50% {100 - 50 * alto / h:.0f}%"),
+                 ("190px", f"{alto * .5:.0f}px"), ("191px", f"{alto * .5 + 1:.0f}px")):
+        assert a in html, a
+        html = html.replace(a, b)
+    return html
+
+
 def aclarar(h):
     """Mismos colores que Ui.tema(true)."""
     for a, b in ((".l{width:330px;flex:none;background:#0F2230", ".l{width:330px;flex:none;background:#DCE9F4"), ("body{", "body{/*claro*/"), ("background:#14222C;color:#F2F6F7", "background:#EEF5FB;color:#14222C"),
@@ -278,12 +289,12 @@ def aclarar(h):
 
 with sync_playwright() as p:
     n = p.chromium.launch()
-    for nombre, html, w, h, e in [(f"{i}/{k}", v, 960, 540, 1.5) for i, c in (("es", "values-es"), ("en", "values"), ("pt-BR", "values-pt")) for k, v in pantallas(c).items()] + [(f"{i}/{k}-claro", v, 960, 540, 1.5) for i, c in (("es", "values-es"), ("en", "values"), ("pt-BR", "values-pt")) for k, v in pantallas(c).items() if k in ("menu", "apps", "tema")] + [(f"banner-{k}", banner(v), 1280, 420, 1.5) for k, v in LEMAS.items()] + [("social", banner(LEMAS["es"]).replace("420px", "640px").replace("400px", "590px").replace("190px", "280px").replace("191px", "281px"), 1280, 640, 1)]:
+    for nombre, html, w, h, e in [(f"{i}/{k}", v, 960, 540, 1.5) for i, c in (("es", "values-es"), ("en", "values"), ("pt-BR", "values-pt")) for k, v in pantallas(c).items()] + [(f"{i}/{k}-claro", v, 960, 540, 1.5) for i, c in (("es", "values-es"), ("en", "values"), ("pt-BR", "values-pt")) for k, v in pantallas(c).items() if k in ("menu", "apps", "tema")] + [(f"banner-{k}", banner(v), 1280, 420, 1.5) for k, v in LEMAS.items()] + [*[(f"../../tienda/google/ficha/{k}/{n}", de_tienda(v, w, h), w, h, 1) for k, v in LEMAS.items() for n, w, h in (("grafico-1024x500", 1024, 500), ("banner-tv-1280x720", 1280, 720))], ("social", banner(LEMAS["es"]).replace("420px", "640px").replace("400px", "590px").replace("190px", "280px").replace("191px", "281px"), 1280, 640, 1)]:
         if len(sys.argv) > 1 and not nombre.startswith(sys.argv[1]): continue
         g = n.new_page(viewport={"width": w, "height": h}, device_scale_factor=e)
         g.set_content('<meta charset="utf-8">' + (aclarar if nombre.endswith("-claro") else str)(BASE % (w, h) + html))
         g.evaluate("document.fonts.ready")
-        (SALIDA / nombre).parent.mkdir(exist_ok=True)
+        (SALIDA / nombre).parent.mkdir(parents=True, exist_ok=True)
         g.screenshot(path=str(SALIDA / f"{nombre}.png"))
         g.close()
     n.close()

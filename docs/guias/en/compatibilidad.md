@@ -15,7 +15,7 @@
 
 ## Compatibility
 
-| Device | Direct edition | Full edition |
+| Device | Just installed | With all features |
 |---|---|---|
 | Google TV and Android TV, Android 5.0 to 16 (TCL, Sony, Xiaomi, Hisense, Philips, Chromecast, Onn) | Yes | Yes |
 | TV boxes with regular Android (Amlogic, Rockchip, Allwinner) | Yes; sometimes permissions need `configurar-inicio` | Yes |

@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <manifest xmlns:android="http://schemas.android.com/apk/res/android"
-    package="io.github.samueldedios.tvtimer" android:versionCode="66" android:versionName="3.43.4">
+    package="io.github.samueldedios.tvtimer" android:versionCode="67" android:versionName="3.44">
     <uses-sdk android:minSdkVersion="21" android:targetSdkVersion="36" />
     <uses-permission android:name="android.permission.INTERNET" />
     <uses-permission android:name="android.permission.CHANGE_WIFI_MULTICAST_STATE" />
@@ -55,6 +55,7 @@
         android:allowBackup="false" android:dataExtractionRules="@xml/copias"
         android:localeConfig="@xml/idiomas" android:networkSecurityConfig="@xml/red" android:enableOnBackInvokedCallback="false"
         android:theme="@android:style/Theme.Material.NoActionBar">
+        <!--tienda-->
         <activity android:name=".MainActivity" android:exported="true" android:screenOrientation="landscape"
             android:configChanges="keyboard|keyboardHidden|navigation|orientation|screenSize|smallestScreenSize|screenLayout|density|fontScale|uiMode">
             <intent-filter>
@@ -92,7 +93,7 @@
         <!-- "dataSync" es un marcador: parche_manifiesto.py lo cambia por specialUse (API 34) al compilar -->
         <service android:name=".Vigia" android:exported="false" android:foregroundServiceType="dataSync">
             <property android:name="android.app.PROPERTY_SPECIAL_USE_FGS_SUBTYPE"
-                android:value="Control parental: mantiene los limites de tiempo si se desactiva el servicio de accesibilidad" />
+                android:value="Control parental: mide el uso de cada app y aplica los limites de tiempo que ponen los padres" />
         </service>
         <!--completa-->
         <service android:name=".Avisos" android:label="@string/app" android:exported="true"
@@ -103,7 +104,9 @@
         <receiver android:name=".Temprano" android:exported="false" android:directBootAware="true">
             <intent-filter android:priority="999"><action android:name="android.intent.action.LOCKED_BOOT_COMPLETED" /></intent-filter>
         </receiver>
+        <!--propia-->
         <receiver android:name=".Instalado" android:exported="false" />
+        <!--/propia-->
         <receiver android:name=".Arranque" android:exported="false">
             <intent-filter android:priority="999">
                 <action android:name="android.intent.action.BOOT_COMPLETED" />

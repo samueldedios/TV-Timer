@@ -72,4 +72,54 @@ with tempfile.TemporaryDirectory() as t:
     assert corre(TV(acepta=False).puerto, k)[0].startswith("SinPermiso")
     assert corre(TV(tls=True).puerto, k)[0].startswith("SinConexion")
     assert corre(1, k)[0].startswith("SinConexion")
+
+
+class Terminal(TV):
+    """Ejecuta de verdad lo que manda la app, con un pm, un settings y demás de mentira."""
+    def __init__(self, resultado, acc="null", corta=False):
+        self.d = pathlib.Path(tempfile.mkdtemp()); self.corta, self.trozo = corta, 0; b = self.d / "bin"; b.mkdir(); reg = self.d / "ordenes"; (self.d / "acc").write_text(acc)
+        guiones = {"pm": f'sha256sum < "$3" | cut -c1-64 > {self.d}/recibido; sleep 1; echo "{resultado}"; echo "pm $1 $2" >> {reg}',
+                   "settings": f'if [ $1 = get ]; then cat {self.d}/acc; else echo "settings $*" >> {reg}; fi'}
+        for n in ("pm", "settings", "appops", "cmd", "am"):
+            (b / n).write_text("#!/bin/sh\n" + guiones.get(n, f'echo "{n} $*" >> {reg}') + "\n"); (b / n).chmod(0o755)
+        super().__init__()
+    def atiende(self, c):
+        self.lee(c); reto = os.urandom(20); self.manda(c, b"AUTH", 1, 0, reto); self.lee(c); self.manda(c, b"CNXN", 0x01000000, 4096, b"device::")
+        while True:
+            k, a, b, d = self.lee(c)
+            if k != b"OPEN": continue
+            tipo, o = d.rstrip(b"\0").decode().split(":", 1); o = o.replace("/data/local/tmp", str(self.d)); self.manda(c, b"OKAY", 9, a)
+            amb = dict(os.environ, PATH=f"{self.d}/bin:" + os.environ["PATH"])
+            if tipo == "exec":
+                p = subprocess.Popen(["sh", "-c", o], stdin=subprocess.PIPE, env=amb)
+                while True:
+                    k, _, _, d = self.lee(c)
+                    if k == b"CLSE": break
+                    self.trozo = max(self.trozo, len(d)); p.stdin.write(d); self.manda(c, b"OKAY", 9, a)
+                p.stdin.close(); p.wait(); self.manda(c, b"CLSE", 9, a); continue
+            # En su propio grupo: al cerrarse la conexión, Android manda HUP a lo que quede.
+            p = subprocess.Popen(["sh", "-c", o], stdout=subprocess.PIPE, env=amb, start_new_session=True); r = p.communicate(timeout=20)[0]
+            if self.corta and "pm install" in o:
+                import signal, time
+                time.sleep(.3); os.killpg(p.pid, signal.SIGHUP); return
+            if r: self.manda(c, b"WRTE", 9, a, r); self.lee(c)
+            self.manda(c, b"CLSE", 9, a)
+    def ordenes(self):
+        import time; time.sleep(2); return (self.d / "ordenes").read_text().split("\n")[:-1]
+
+
+import shutil
+with tempfile.TemporaryDirectory() as t:
+    k = t + "/clave"; mio = "a.b/a.b.BloqueoService"
+    def activa(acc): return ["pm install -r", "appops set a.b ACCESS_RESTRICTED_SETTINGS allow", "settings put secure enabled_accessibility_services " + acc, "settings put secure accessibility_enabled 1", "cmd notification allow_listener a.b/a.b.Avisos", "am start -n a.b/.MainActivity"]
+    for acc, queda, corta in (("null", mio, False), ("", mio, True), ("otra/otra.Lector", "otra/otra.Lector:" + mio, True), (mio + ":otra/x", mio + ":otra/x", False)):
+        tv = Terminal("Success", acc, corta); r = corre(tv.puerto, k, "instalar", "1000003")
+        assert r == (["se cortó"] if corta else ["[]"]), (acc, r)
+        assert tv.ordenes() == activa(queda), (acc, (tv.d / "ordenes").read_text())
+        assert tv.trozo == 4096 and not (tv.d / "tvtimer.apk").exists(), "respeta el tope del TV y no deja copias"
+        assert (tv.d / "recibido").read_text().strip() == corre(1, k, "huella", "1000003")[0], "el APK llega igual"; shutil.rmtree(tv.d)
+    tv = Terminal("Failure [INSTALL_FAILED_X]"); r = corre(tv.puerto, k, "instalar", "5000")
+    assert r == ["[Failure [INSTALL_FAILED_X]]"] and tv.ordenes() == ["pm install -r"], "si no se instala, no toca los permisos"
+    shutil.rmtree(tv.d)
+print("todas las funciones: copia, instala, sobrevive al cierre de la app y respeta otros servicios de accesibilidad")
 print("depuración local: conecta, firma, pide permiso una sola vez y lee respuestas")

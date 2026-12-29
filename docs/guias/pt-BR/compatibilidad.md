@@ -15,7 +15,7 @@
 
 ## Compatibilidade
 
-| Aparelho | Edição direta | Edição completa |
+| Aparelho | Recém-instalado | Com todas as funções |
 |---|---|---|
 | Google TV e Android TV, Android 5.0 a 16 (TCL, Sony, Xiaomi, Hisense, Philips, Chromecast, Onn) | Sim | Sim |
 | TV box com Android comum (Amlogic, Rockchip, Allwinner) | Sim; às vezes é preciso dar as permissões com `configurar-inicio` | Sim |

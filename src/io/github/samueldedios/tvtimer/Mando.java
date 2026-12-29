@@ -311,9 +311,12 @@ final class Mando implements Web.Fuente, Ordenes.Aparato, Mandos.Imagenes {
     }
 
     private boolean depura() {
-        return Settings.Global.getInt(
-                        control.contexto.getContentResolver(), Settings.Global.ADB_ENABLED, 0)
-                == 1;
+        return Edicion.DEPURACION
+                && Settings.Global.getInt(
+                                control.contexto.getContentResolver(),
+                                Settings.Global.ADB_ENABLED,
+                                0)
+                        == 1;
     }
 
     private Adb conectar() throws Exception {
@@ -756,7 +759,7 @@ final class Mando implements Web.Fuente, Ordenes.Aparato, Mandos.Imagenes {
             p.put(permiso("notif", Permisos.avisos(c)));
             p.put(permiso("admin", Permisos.admin(c)));
         }
-        p.put(permiso("depuracion", depura()));
+        if (Edicion.DEPURACION) p.put(permiso("depuracion", depura()));
         for (String s : r.getStringArray(R.array.ac_cambios)) {
             int i = s.indexOf('|');
             novedades.put(new JSONArray().put(s.substring(0, i)).put(s.substring(i + 1)));

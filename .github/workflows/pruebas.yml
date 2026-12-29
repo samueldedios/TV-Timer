@@ -35,6 +35,14 @@ jobs:
           aapt dump xmltree TV-Timer-directa.apk AndroidManifest.xml > manifiesto.txt
           ! grep -E 'BIND_ACCESSIBILITY_SERVICE|BIND_NOTIFICATION_LISTENER_SERVICE|BIND_DEVICE_ADMIN' manifiesto.txt
 
+      - name: Armar la edición de Google Play
+        run: |
+          curl -sSLf -o bundletool.jar https://github.com/google/bundletool/releases/download/1.18.1/bundletool-all-1.18.1.jar
+          echo "675786493983787ffa11550bdb7c0715679a44e1643f3ff980a529e9c822595c  bundletool.jar" | sha256sum -c
+          BUNDLETOOL=$PWD/bundletool.jar TIENDA=google ./compilar.sh
+      - name: La edición de Google Play cumple con la tienda
+        run: ./tienda/google/revisar.sh
+
   fdroid:
     name: Edición de F-Droid, con su receta y su entorno
     runs-on: ubuntu-24.04

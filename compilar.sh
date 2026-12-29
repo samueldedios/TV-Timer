@@ -6,6 +6,8 @@
 # Variables opcionales:
 #   ALMACEN, CLAVE_ALMACEN, ALIAS   almacén de firma. Sin ellas usa clave.jks, y la crea si no existe.
 #   SIN_FIRMA=1   arma solo la edición directa, sin pruebas ni firma, para F-Droid: TV-Timer-directa-sin-firma.apk
+#   TIENDA=google   arma solo la edición de Google Play, sin pruebas: TV-Timer-google.aab y, para probar en un TV, TV-Timer-google.apk.
+#                   Necesita BUNDLETOOL=ruta/de/bundletool-all.jar (github.com/google/bundletool)
 #   SDK_HERRAMIENTAS   carpeta build-tools del SDK de Android: usa su aapt, zipalign y d8 en vez de los de Ubuntu
 #   ANDROID_JAR, FRAMEWORK_RES, JSON_JAR   rutas de las herramientas, si no son las de Ubuntu.
 set -euo pipefail
@@ -13,23 +15,31 @@ F=${FRAMEWORK_RES:-/usr/share/android-framework-res/framework-res.apk}
 cd "$(dirname "$0")"
 J=${ANDROID_JAR:-/usr/lib/android-sdk/platforms/android-23/android.jar}
 JSON=${JSON_JAR:-/usr/share/java/json-android.jar}
-ALMACEN=${ALMACEN:-clave.jks}
+export ALMACEN=${ALMACEN:-clave.jks}
 # La clave por defecto solo protege un archivo local que nunca se sube. Para publicar, usa la tuya.
 export CLAVE_ALMACEN=${CLAVE_ALMACEN:-tvtimer}
-ALIAS=${ALIAS:-tvtimer}
+export ALIAS=${ALIAS:-tvtimer}
 
 export LC_ALL=C.UTF-8 TZ=UTC
 SIN_FIRMA=${SIN_FIRMA:-}
+TIENDA=${TIENDA:-}
+[ -z "$TIENDA" ] || { [ "$TIENDA" = google ] && [ -f "${BUNDLETOOL:-}" ]; } || { echo "TIENDA solo puede ser google, y necesita BUNDLETOOL"; exit 1; }
 SDK_HERRAMIENTAS=${SDK_HERRAMIENTAS:-}
 PATH=${SDK_HERRAMIENTAS:+$SDK_HERRAMIENTAS:}$PATH
 
 rm -rf build; mkdir -p build/gen build/cls build/t
 [ -n "$SIN_FIRMA" ] || [ -f "$ALMACEN" ] || keytool -genkeypair -keystore "$ALMACEN" -storepass:env CLAVE_ALMACEN -keypass:env CLAVE_ALMACEN -alias "$ALIAS" -keyalg RSA -keysize 2048 -validity 10000 -dname "CN=TV Timer"
 # 1. Código de la app
+FUENTES=()
+while IFS= read -r x; do
+  # La edición de Google Play cambia estos archivos por los suyos
+  [ -n "$TIENDA" ] && [ -f "tienda/$TIENDA/src/$(basename "$x")" ] && x="tienda/$TIENDA/src/$(basename "$x")"
+  FUENTES+=("$x")
+done < <(find src -name '*.java' | sort)
 aapt package -f -m -J build/gen -M AndroidManifest.xml -S res -I "$F"
-javac -nowarn -encoding UTF-8 -source 8 -target 8 -bootclasspath "$J" -d build/cls $(find src build/gen -name '*.java' | sort)
+javac -nowarn -encoding UTF-8 -source 8 -target 8 -bootclasspath "$J" -d build/cls "${FUENTES[@]}" $(find build/gen -name '*.java')
 
-if [ -z "$SIN_FIRMA" ]; then
+if [ -z "$SIN_FIRMA$TIENDA" ]; then
 # 2. Pruebas: reglas, idiomas, cliente adb y animaciones. Corren en la PC, sin Android
 javac -nowarn -encoding UTF-8 -d build/t src/io/github/samueldedios/tvtimer/{Motor,Pin,Teclas,Intentos,Reglas,Ingreso,Reloj,Contenido,Equipo,Reto,Ayudante,Registro,Compartir,Qr,Adb,Cuadro,NombreRed,Web,Acceso}.java test/Prueba.java
 java -cp build/t io.github.samueldedios.tvtimer.Prueba
@@ -44,7 +54,7 @@ mkdir -p build/adb
 javac -nowarn -encoding UTF-8 -d build/adb src/io/github/samueldedios/tvtimer/{Adb,Ayudante}.java test/adb/PruebaAdb.java
 python3 test/adb/prueba_adb.py
 mkdir -p build/web
-javac -nowarn -encoding UTF-8 -cp "$JSON" -d build/web src/io/github/samueldedios/tvtimer/{Motor,Reglas,Ingreso,Equipo,Pronostico,Intentos,Registro,Acceso,Web,Historial,ArchivoConfig,Version,Ordenes,Historico,Mandos,Teclas,NombreRed}.java test/web/*.java
+javac -nowarn -encoding UTF-8 -cp "$JSON" -d build/web src/io/github/samueldedios/tvtimer/{Motor,Reglas,Ingreso,Equipo,Pronostico,Intentos,Registro,Acceso,Web,Historial,ArchivoConfig,Version,Edicion,Ordenes,Historico,Mandos,Teclas,NombreRed}.java test/web/*.java
 java -cp "build/web:$JSON" io.github.samueldedios.tvtimer.PruebaWeb
 python3 test/web/prueba_web.py "build/web:$JSON"
 mkdir -p build/panel
@@ -65,7 +75,8 @@ fi
 
 # armar MANIFIESTO RECURSOS SALIDA
 armar() {
-  aapt package -f -0 arsc -M "$1" -S "$2" -A assets -I "$F" -F build/a.apk
+  # shellcheck disable=SC2086
+  aapt package -f -0 arsc -M "$1" ${PROPIOS:-} -S "$2" -A assets -I "$F" -F build/a.apk
   (cd build && aapt add a.apk classes.dex)
   python3 parche_manifiesto.py build/a.apk build/p.apk
   zipalign -f -p 4 build/p.apk build/b.apk
@@ -73,13 +84,21 @@ armar() {
   apksigner sign --ks "$ALMACEN" --ks-pass env:CLAVE_ALMACEN --ks-key-alias "$ALIAS" --out "$3" build/b.apk
   apksigner verify -v --min-sdk-version 21 "$3"
 }
-[ -n "$SIN_FIRMA" ] || armar AndroidManifest.xml res TV-Timer.apk
+[ -n "$SIN_FIRMA$TIENDA" ] || armar AndroidManifest.xml res TV-Timer.apk
 
 # Edición directa: sin Accesibilidad, notificaciones ni administrador
 mkdir -p build/directa
 sed '/<!--completa-->/,/<!--\/completa-->/d' AndroidManifest.xml > build/directa/AndroidManifest.xml
-# F-Droid actualiza desde su tienda: su edición no puede instalar nada
-[ -z "$SIN_FIRMA" ] || sed -i '/<!--propia-->/,/<!--\/propia-->/d' build/directa/AndroidManifest.xml
+# Las tiendas actualizan ellas mismas: sus ediciones no pueden instalar nada
+[ -z "$SIN_FIRMA$TIENDA" ] || sed -i '/<!--propia-->/,/<!--\/propia-->/d' build/directa/AndroidManifest.xml
 cp -r res build/directa/res
 rm build/directa/res/xml/accesibilidad.xml build/directa/res/xml/admin.xml
+if [ -n "$TIENDA" ]; then
+  # Google pide declarar así las apps de control parental
+  sed -i 's|<!--tienda-->|<meta-data android:name="isMonitoringTool" android:value="child_monitoring" />|' build/directa/AndroidManifest.xml
+  # Los textos propios de la tienda van primero: ganan a los de res/
+  PROPIOS="-S tienda/$TIENDA/res" armar build/directa/AndroidManifest.xml build/directa/res "TV-Timer-$TIENDA.apk"
+  herramientas/paquete.sh build/b.apk "TV-Timer-$TIENDA.aab"
+  exit
+fi
 armar build/directa/AndroidManifest.xml build/directa/res "TV-Timer-directa${SIN_FIRMA:+-sin-firma}.apk"

@@ -8,7 +8,7 @@ Cada segundo, la app mira qué hay en pantalla, suma el tiempo, pregunta a las r
 
 ```mermaid
 flowchart TD
-    B["BloqueoService<br/>Accesibilidad, edición completa"] --> C
+    B["BloqueoService<br/>Accesibilidad, con todas las funciones"] --> C
     V["Vigia<br/>Acceso a uso, ambas ediciones"] --> C
     C["Control<br/>paso() cada segundo"] --> R["Reglas, Motor, Equipo<br/>sin Android"]
     R -->|"decidir()"| C
@@ -25,9 +25,18 @@ flowchart TD
 
 `Vigia` y `BloqueoService` son dos **anfitriones** (`Anfitrion`): averiguan qué app se ve y prestan su ventana. `Control` no sabe cuál de los dos lo llama. Si un aviso del sistema oculta la ventana, el bloqueo pasa a un tercer anfitrión, `Cubierta`, que es una pantalla propia.
 
-## Las dos ediciones
+## Las ediciones
 
-Comparten todo el código compilado y solo cambian el manifiesto y dos archivos de `res/xml`. Lo que va entre `<!--completa-->` y `<!--/completa-->` en `AndroidManifest.xml` se quita para la directa. En tiempo de ejecución se distinguen con `Permisos.completa()`.
+El usuario baja un solo APK, la **directa**. **Activar todas las funciones** lo reemplaza por la **completa** con `Actualizador.completar()` y `Ayudante.instalar()`. Son dos archivos porque los servicios de Accesibilidad y notificaciones deben estar en el manifiesto, y Play Protect no deja abrir desde el TV un APK que los declare.
+
+| Edición | Manifiesto | Código |
+|---|---|---|
+| Completa | Entero | `src/` |
+| Directa | Sin lo que va entre `<!--completa-->` | `src/` |
+| F-Droid | Además, sin `<!--propia-->` | `src/` |
+| Google Play | Como F-Droid, con `isMonitoringTool` | `tienda/google/src` reemplaza a los archivos del mismo nombre |
+
+En tiempo de ejecución se distinguen con `Permisos.completa()`, `Actualizador.puede()` y `Edicion.DEPURACION`. Los requisitos de cada tienda están en [TIENDAS.md](TIENDAS.md).
 
 El servicio se declara `dataSync` y `parche_manifiesto.py` lo cambia por `specialUse` en el APK, porque las herramientas de Ubuntu no conocen ese tipo.
 

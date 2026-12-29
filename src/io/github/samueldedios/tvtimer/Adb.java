@@ -59,6 +59,10 @@ final class Adb implements Ayudante.Consola {
     private DataInputStream entrada;
     private OutputStream salida;
     private int cmd, arg0, arg1, canal;
+
+    /** Cuánto acepta el TV en un solo mensaje; lo dice al conectar. */
+    private int tope = 4096;
+
     private byte[] datos;
 
     /** n y d: clave RSA de 2048 bits con exponente 65537. */
@@ -98,6 +102,7 @@ final class Adb implements Ayudante.Consola {
                 throw new SinConexion("se cerró", x);
             }
             if (cmd == CNXN) {
+                tope = Math.max(1024, Math.min(MAX, arg1));
                 socket.setSoTimeout(15000);
                 return;
             }
@@ -147,6 +152,29 @@ final class Adb implements Ayudante.Consola {
                 enviar(CLSE, mio, suyo, new byte[0]);
                 return;
             }
+        }
+    }
+
+    /** Escribe en la entrada de un servicio, como "exec:cat > archivo". */
+    void subir(String servicio, byte[] b) throws IOException {
+        int mio = ++canal;
+        enviar(OPEN, mio, 0, (servicio + "\0").getBytes(StandardCharsets.UTF_8));
+        int suyo = aceptado(mio);
+        for (int i = 0; i < b.length; i += tope) {
+            enviar(WRTE, mio, suyo, Arrays.copyOfRange(b, i, Math.min(b.length, i + tope)));
+            aceptado(mio);
+        }
+        enviar(CLSE, mio, suyo, new byte[0]);
+    }
+
+    /** Espera a que el TV reciba lo último y devuelve su número de canal. */
+    private int aceptado(int mio) throws IOException {
+        while (true) {
+            leer();
+            if (arg1 != mio) continue;
+            if (cmd == OKAY) return arg0;
+            if (cmd == CLSE) throw new IOException("el TV cerró el envío");
+            if (cmd == WRTE) enviar(OKAY, mio, arg0, new byte[0]);
         }
     }
 

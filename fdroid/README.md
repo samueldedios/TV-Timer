@@ -33,7 +33,7 @@ Agrega `changelogs/<versionCode>.txt` en los tres idiomas, con 500 letras como m
 
 ## Actualizaciones
 
-La app de GitHub se actualiza sola; la de F-Droid no. Con `SIN_FIRMA`, `compilar.sh` quita del manifiesto los permisos de instalar, y sin ellos la función no aparece ni consulta nada.
+Lo que pide cada tienda está en [docs/TIENDAS.md](../docs/TIENDAS.md). La app de GitHub se actualiza sola; la de F-Droid no. Con `SIN_FIRMA`, `compilar.sh` quita del manifiesto los permisos de instalar, y sin ellos la función no aparece ni consulta nada.
 
 ## Firma
 

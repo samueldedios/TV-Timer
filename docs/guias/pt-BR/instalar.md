@@ -2,9 +2,9 @@
 
 [← Voltar à página inicial](../../../README.pt-BR.md)
 
-## Instalar a edição direta
+## Instalar na TV
 
-1. Na TV, abra o APK da **edição direta** com um gerenciador de arquivos.
+1. Na TV, abra o APK do TV Timer com um gerenciador de arquivos.
 2. Abra o TV Timer, crie o PIN e entre em **Permissões e PIN**.
 3. Ative **Sobrepor a outros apps** e **Acesso ao uso**. Ative também **Continuar ativo em segundo plano** se a TV permitir. No Android 15 ou posterior, se aparecerem bloqueados, abra Configurações > Apps > TV Timer e escolha **Permitir configurações restritas**; se a TV não oferecer essa opção, use `configurar-tv`. O menu deve mostrar "Proteção ativa".
    Ou deixe o app fazer: **Dar permissões com um botão** dá as três e verifica.
@@ -36,7 +36,20 @@ A partir da 3.38, o app tem outro identificador e é instalado como um app novo.
 4. Na página web do app novo, use **Importar** com o arquivo do passo 1.
 5. No menu do app novo, pressione **Remover a versão anterior** e desinstale-a. Se não for permitido, desative antes o administrador do dispositivo em **Permissões e PIN**.
 
-## Instalar a edição completa
+## Ativar todas as funções
+
+Recém-instalado, o TV Timer aplica limites, horas de dormir e sessões. Para bloquear Shorts e canais, ver títulos, contar bem as pausas e desligar a TV em um bloqueio longo, falta mais um passo, uma só vez:
+
+1. Abra **Permissões e PIN > Ativar todas as funções** e pressione **Ativar**.
+2. Se a Depuração USB estiver desligada, ele leva você a ativá-la. Ao voltar, pressione **Ativar** de novo.
+3. Quando a TV perguntar, escolha **Permitir sempre**.
+4. O app fecha e abre de novo sozinho, com o mesmo PIN, os filhos e os limites. Já pode desligar a depuração.
+
+**O que esse botão faz.** Baixa deste repositório o APK com todas as funções, confere a soma SHA-256 e o instala por `adb` na mesma TV. São dois arquivos porque o Android exige que um app declare Acessibilidade e notificações ao ser instalado, e o Google Play Protect [bloqueia](https://developers.google.com/android/play-protect/warning-dev-guidance) os que fazem isso quando são abertos pelo navegador, por um chat ou por um gerenciador de arquivos. Não é preciso desativar o Play Protect.
+
+### Com um PC
+
+Se o botão não funcionar na sua TV, use o `adb`:
 
 1. Na TV, ative as opções do desenvolvedor e a depuração pela rede.
 2. Em um computador com `adb`, baixe este repositório e execute dentro da pasta:
@@ -52,10 +65,6 @@ Com "Depuração por Wi-Fi", pareie primeiro com `adb pair IP:PORTA` e use a por
 4. Desative a depuração.
 
 Para que ninguém altere as permissões, coloque o app **Configurações** da TV em zero em **Apps**.
-
-### Se aparecer o aviso de app bloqueado para proteger o dispositivo
-
-O Google Play Protect [bloqueia](https://developers.google.com/android/play-protect/warning-dev-guidance) apps abertos pelo navegador, por um chat ou por um gerenciador de arquivos quando eles declaram acesso à Acessibilidade ou a notificações. A edição completa precisa dos dois: instale com `configurar-tv` (adb), como indicado acima. Não é preciso desativar o Play Protect.
 
 ## Se você tinha uma versão 2.x
 

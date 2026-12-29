@@ -92,6 +92,14 @@ final class PantallaAcerca extends Pantalla {
                         registro();
                     }
                 });
+        fila(
+                v,
+                t(R.string.pv_titulo),
+                new AlPulsar() {
+                    void pulsar() {
+                        privacidad();
+                    }
+                });
         seccion(v, t(R.string.sb_creditos));
         fila(
                         v,
@@ -165,15 +173,17 @@ final class PantallaAcerca extends Pantalla {
             n.setPadding(0, dp(12), 0, 0);
             act.lado.addView(n);
         }
-        fila(
-                        v,
-                        t(R.string.rg_tv),
-                        new AlPulsar() {
-                            void pulsar() {
-                                traerRegistro();
-                            }
-                        })
-                .sub(t(R.string.rg_tv_sub));
+        if (Edicion.DEPURACION) {
+            fila(
+                            v,
+                            t(R.string.rg_tv),
+                            new AlPulsar() {
+                                void pulsar() {
+                                    traerRegistro();
+                                }
+                            })
+                    .sub(t(R.string.rg_tv_sub));
+        }
         fila(
                 v,
                 t(R.string.rg_borrar),
@@ -263,6 +273,17 @@ final class PantallaAcerca extends Pantalla {
                     new LinearLayout.LayoutParams(0, -2, 1));
             v.addView(f);
         }
+    }
+
+    /** El resumen, y un código para leer la política completa en el celular. */
+    private void privacidad() {
+        hoja("privacidad", R.string.pv_titulo, R.string.pv_d);
+        act.lado.addView(
+                new Ui.CodigoQr(act, t(R.string.pv_url)),
+                new LinearLayout.LayoutParams(dp(185), dp(185)));
+        TextView d = Ui.texto(act, t(R.string.pv_celular), 15, Ui.SUAVE, false);
+        d.setPadding(0, dp(8), 0, 0);
+        act.lado.addView(d);
     }
 
     private void hoja(String id, int nombre, int texto) {

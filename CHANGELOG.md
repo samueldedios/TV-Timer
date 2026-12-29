@@ -1,6 +1,16 @@
 # Historial de versiones
 
-Son del 27 al 29 de diciembre de 2026 y son versiones de prueba. La **directa** se instala desde el TV; la **completa**, con `adb`.
+Son del 27 al 29 de diciembre de 2026 y son versiones de prueba. La **directa** es la que se instala desde el TV; la **completa** es la que baja la app al activar todas las funciones.
+
+## 3.44
+
+- **Una sola descarga.** TV Timer se instala desde el TV y, si quieres bloquear Shorts y canales, **Permisos y PIN > Activar todas las funciones** la completa ahí mismo, una sola vez y sin PC. Usa la Depuración USB del TV y conserva el PIN, los hijos y los límites. Ya no hay que elegir entre dos ediciones.
+- **Si el instalador de Android rechaza una versión nueva,** la app prueba por la depuración, si ya estaba aceptada.
+- **Preparada para Google Play:** edición propia, sin actualizador ni `adb`, en el formato que pide la tienda. Lo que falta para publicar está en `docs/TIENDAS.md`.
+- **Política de privacidad,** en **Acerca de** y en `docs/`.
+- **Antes de pedir «Acceso a uso»,** la app explica qué mide y dónde queda.
+
+APK: [completa](apk/TV-Timer-3.44.apk), [directa](apk/TV-Timer-3.44-directa.apk)
 
 ## 3.43.4
 
@@ -22,7 +32,7 @@ Son del 27 al 29 de diciembre de 2026 y son versiones de prueba. La **directa** 
 - **Los personajes también duermen y se alistan sin el modo hijos** y con **Preguntar quién va a ver** apagado. Antes, si llegaba la hora de dormir con el TV esperando el PIN, no salían.
 - **Corregido:** con esa pregunta apagada, el TV quedaba libre por la mañana al terminar la hora de dormir. Ahora pide el PIN, salvo que un adulto haya levantado el horario de esa noche.
 
-APK: [completa](apk/TV-Timer-3.43.4.apk), [directa](apk/TV-Timer-3.43.4-directa.apk)
+APK: [completa](apk/anteriores/TV-Timer-3.43.4.apk), [directa](apk/anteriores/TV-Timer-3.43.4-directa.apk)
 
 ## 3.42
 

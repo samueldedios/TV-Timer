@@ -9,7 +9,7 @@
 - **Temas claro e escuro:** mudam conforme a hora, claro das 6:00 às 18:00. Dá para ajustar as horas ou fixar um em **Aparência**. A tela de dormir é sempre escura.
 - **Informações no bloqueio:** contagem até desbloquear, a hora de voltar, o motivo e o horário permitido da semana, com o dia de hoje destacado. Sem horários definidos, mostra o que foi visto hoje.
 - **Sem som atrás do bloqueio:** ao bloquear, o app de vídeo é pausado e parado. Se algo continuar tocando, a TV fica sem som, que volta ao desbloquear.
-- **Cuida da tela:** após 2 minutos sem tocar no controle, o bloqueio fica preto com a hora fraca, que muda de lugar a cada minuto. Depois de mais 5 minutos fica preto total, e a edição completa põe a TV em espera (Android 9 ou posterior). Qualquer botão acende a tela. O tempo é ajustado em **Aparência**.
+- **Cuida da tela:** após 2 minutos sem tocar no controle, o bloqueio fica preto com a hora fraca, que muda de lugar a cada minuto. Depois de mais 5 minutos fica preto total, e com todas as funções ativas a TV entra em espera (Android 9 ou posterior). Qualquer botão acende a tela. O tempo é ajustado em **Aparência**.
 - **Cronômetro na tela:** enquanto o YouTube está aberto, o tempo restante aparece no canto superior direito. Fica amarelo aos 5 minutos e vermelho no último. Também pode aparecer em todos os apps ou ser desativado.
 - **Registro de erros:** em **Sobre > Registro de erros** aparece o que o app fez, quando um alto-falante se conectou, se algo cobriu o bloqueio e por que a TV fechou o app. O código QR dessa tela abre o registro no celular, na mesma rede, para copiar, baixar ou enviar por WhatsApp ou e-mail. Não guarda o PIN nem quais vídeos são vistos. Anota qual app estava aberto durante um bloqueio. Os textos estão em espanhol.
 - **Engrenagem no bloqueio:** direita e OK abrem os ajustes, sempre com o PIN. O bloqueio sai da frente enquanto eles são vistos e volta ao sair, ou se ninguém tocar em nada.
@@ -41,7 +41,7 @@
 
 A revisão independente do app está em [docs/REVISION.md](../../../docs/REVISION.md) (em espanhol).
 
-- **A edição direta é mais fácil de burlar:** sem Configurações em zero, é possível retirar as permissões ou desinstalar o app. Se o Acesso ao uso for retirado, a TV fica bloqueada até um adulto digitar o PIN; se Sobrepor a outros apps for retirado, só é possível avisar com uma notificação.
+- **Sem ativar todas as funções é mais fácil de burlar:** sem Configurações em zero, é possível retirar as permissões ou desinstalar o app. Se o Acesso ao uso for retirado, a TV fica bloqueada até um adulto digitar o PIN; se Sobrepor a outros apps for retirado, só é possível avisar com uma notificação.
 - **A detecção de Shorts é aproximada:** o Android não informa se um vídeo é um Short. São bloqueados vídeos de até 61 segundos ou com `#short` no título, então alguns vídeos curtos comuns também são bloqueados e Shorts mais longos podem passar.
 - As regras de canais dependem de o app do YouTube informar o nome do canal.
 - O tempo conta com o app aberto, mesmo em pausa. O YouTube dentro de um navegador não é detectado.
