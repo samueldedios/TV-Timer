@@ -229,8 +229,12 @@
     <string name="ma_titulo">Por la mañana, desde las 06:00</string>
     <string name="ma_colegio">Hay colegio</string>
     <string name="ma_colegio_sub">De lunes a viernes salen con su mochila. Apágalo en vacaciones</string>
-    <string name="k_dias">¡Buenos días, %1$s!</string>
-    <string name="k_dias_todos">¡Buenos días!</string>
+    <string name="k_dormir_n">Shh… %1$s, ya es hora de dormir</string>
+    <string name="k_adulto_n">%1$s, llama a un adulto</string>
+    <string name="k_hoy_n">¡Eso es todo por hoy, %1$s!</string>
+    <string name="k_pausa_n">¡%1$s, hora de una pausa!</string>
+    <string name="k_falta_n">¡%2$s, falta poco! %1$s</string>
+    <string name="k_llamar">¡%1$s!</string>
     <string name="al_encender">Bloquear al encender el TV</string>
     <string name="enc_reinicio">Solo al reiniciar</string>
     <string name="enc_siempre">Siempre</string>
@@ -496,11 +500,18 @@
         <item>Con casco y rodilleras, ¡a patinar!</item>
     </string-array>
     <string-array name="k_manana">
-        <item>Ya salió el sol</item>
+        <item>¡Buenos días!\nYa salió el sol</item>
         <item>¡A tomar un rico desayuno!</item>
         <item>¡A lavarse los dientes!</item>
         <item>¡Mochila lista! Nos vamos al colegio</item>
         <item>¡Hoy no hay colegio! ¿Jugamos?</item>
+    </string-array>
+    <string-array name="k_manana_n">
+        <item>¡Buenos días, %1$s!\nYa salió el sol</item>
+        <item>¡%1$s, a tomar un rico desayuno!</item>
+        <item>¡%1$s, a lavarse los dientes!</item>
+        <item>¡Mochila lista, %1$s! Nos vamos al colegio</item>
+        <item>¡Hoy no hay colegio, %1$s! ¿Jugamos?</item>
     </string-array>
     <string-array name="in_colores">
         <item>Azul</item>

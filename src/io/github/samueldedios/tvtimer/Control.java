@@ -671,6 +671,11 @@ final class Control {
         if (!falta) entrarNino(quien);
     }
 
+    /** Cómo llamar al niño que inició; vacío sin el modo hijos o si no se sabe. */
+    String nombreDelNino() {
+        return conNombres() && !ingreso.quien.equals(Ingreso.PADRE) ? ingreso.quien : "";
+    }
+
     /** Falso en vacaciones: por la mañana no se habla del colegio. */
     boolean conColegio() {
         return datos.prefs.getInt("colegio", 1) == 1;

@@ -392,6 +392,7 @@ final class PantallaBloqueo {
                 control.tipo == Reglas.CICLO
                                 || control.tipo == Reglas.TV
                                 || control.tipo == Reglas.APP
+                                || !control.nombreDelNino().isEmpty()
                         ? 3
                         : 2);
         lado.addView(globo, new LinearLayout.LayoutParams(-1, -2));
@@ -984,31 +985,33 @@ final class PantallaBloqueo {
         return "";
     }
 
-    /** Lo que dice el personaje a los niños. */
+    /** Lo que dice el personaje. Con el modo hijos, llama por su nombre al que inició. */
     private String saludo(String motivo) {
         if (manana) return buenosDias(escena.actual());
-        if (control.tipo == Reglas.SUENO) return t(R.string.k_dormir);
+        if (control.tipo == Reglas.SUENO) return nombrar(R.string.k_dormir, R.string.k_dormir_n);
         if (control.tipo == Reglas.MANUAL) {
             int i = escena.actual();
-            return i == 0 ? control.encendido ? hola() : t(R.string.k_adulto) : frase(i - 1);
+            if (i == 0) {
+                return control.encendido
+                        ? nombrar(R.string.k_hola, R.string.in_hola)
+                        : nombrar(R.string.k_adulto, R.string.k_adulto_n);
+            }
+            String q = control.nombreDelNino();
+            return (q.isEmpty() ? "" : t(R.string.k_llamar, q) + "\n") + frase(i - 1);
         }
         if (control.tipo == Reglas.TV || control.tipo == Reglas.APP) {
-            return t(R.string.k_hoy) + "\n" + frase(escena.actual());
+            return nombrar(R.string.k_hoy, R.string.k_hoy_n) + "\n" + frase(escena.actual());
         }
         if (control.tipo == Reglas.CICLO) {
-            return t(R.string.k_pausa) + "\n" + frase(escena.actual());
+            return nombrar(R.string.k_pausa, R.string.k_pausa_n) + "\n" + frase(escena.actual());
         }
         return motivo;
     }
 
-    /** Saluda por su nombre al niño que inició. */
-    private String hola() {
-        return conNombre() ? t(R.string.in_hola, control.ingreso.quien) : t(R.string.k_hola);
-    }
-
-    private boolean conNombre() {
-        String q = control.ingreso.quien;
-        return !q.isEmpty() && !q.equals(Ingreso.PADRE) && control.conNombres();
+    /** sin: el texto para cualquiera; con: el que lleva el nombre del niño. */
+    private String nombrar(int sin, int con) {
+        String q = control.nombreDelNino();
+        return q.isEmpty() ? t(sin) : t(con, q);
     }
 
     private boolean hayColegio() {
@@ -1017,12 +1020,11 @@ final class PantallaBloqueo {
 
     /** Lo que toca hacer en cada escena de la mañana. */
     private String buenosDias(int i) {
-        String[] f = Idioma.de(control.contexto).getStringArray(R.array.k_manana);
-        if (i == 0) {
-            String q = control.ingreso.quien;
-            return (conNombre() ? t(R.string.k_dias, q) : t(R.string.k_dias_todos)) + "\n" + f[0];
-        }
-        return f[i == 3 && !hayColegio() ? 4 : i];
+        String q = control.nombreDelNino();
+        String[] f =
+                Idioma.de(control.contexto)
+                        .getStringArray(q.isEmpty() ? R.array.k_manana : R.array.k_manana_n);
+        return String.format(Locale.ROOT, f[i == 3 && !hayColegio() ? 4 : i], q);
     }
 
     /**

@@ -58,10 +58,13 @@ final class AvisosEnPantalla {
                 new LinearLayout.LayoutParams(
                         control.dp(grande ? 160 : 36), control.dp(grande ? 160 : 36)));
         if (!grande) {
+            String nino = control.nombreDelNino(), falta = Idioma.duracion(control.contexto, q);
             TextView s =
                     Ui.texto(
                             c,
-                            t(R.string.k_falta, Idioma.duracion(control.contexto, q)),
+                            nino.isEmpty()
+                                    ? t(R.string.k_falta, falta)
+                                    : t(R.string.k_falta_n, falta, nino),
                             24,
                             Ui.TINTA,
                             false);

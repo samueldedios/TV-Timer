@@ -6,6 +6,7 @@ Son del 27 y 28 de diciembre de 2026 y son versiones de prueba. La **directa** s
 
 - **A la hora de dormir,** al entrar a un perfil solo se ven los personajes durmiendo y a qué hora abre el TV. El inicio no cambia: primero se elige quién va a ver.
 - **Por la mañana, desde las 06:00** y hasta que abra el TV, los personajes se levantan, toman desayuno, se lavan los dientes y salen con su mochila al colegio. El fin de semana salen a jugar. En vacaciones se apaga **Hora de dormir > Hay colegio**, en el TV o en la web.
+- **Con el modo hijos, los mensajes llevan el nombre del niño** que inició: al dormir, por la mañana, en las pausas, al acabarse el día y en el aviso de que falta poco.
 - Cuando termina la hora de dormir con el TV encendido, sigue la bienvenida del niño que esperaba, con sus apps. Antes el TV quedaba libre sin preguntar.
 - Si la hora de dormir o un descanso empezaba mientras se elegía quién va a ver, al niño le salía la pantalla del código. Ahora ve la que corresponde.
 

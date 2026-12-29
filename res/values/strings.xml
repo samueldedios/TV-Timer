@@ -229,8 +229,12 @@
     <string name="ma_titulo">In the morning, from 06:00</string>
     <string name="ma_colegio">There is school</string>
     <string name="ma_colegio_sub">Monday to Friday they leave with their backpacks. Turn it off on holidays</string>
-    <string name="k_dias">Good morning, %1$s!</string>
-    <string name="k_dias_todos">Good morning!</string>
+    <string name="k_dormir_n">Shh… %1$s, it is bedtime</string>
+    <string name="k_adulto_n">%1$s, call a grown-up</string>
+    <string name="k_hoy_n">That is all for today, %1$s!</string>
+    <string name="k_pausa_n">%1$s, time for a break!</string>
+    <string name="k_falta_n">%2$s, almost done! %1$s</string>
+    <string name="k_llamar">%1$s!</string>
     <string name="al_encender">Lock when the TV turns on</string>
     <string name="enc_reinicio">Only after a restart</string>
     <string name="enc_siempre">Always</string>
@@ -496,11 +500,18 @@
         <item>Helmet and knee pads on, let\'s skate!</item>
     </string-array>
     <string-array name="k_manana">
-        <item>The sun is up</item>
+        <item>Good morning!\nThe sun is up</item>
         <item>Time for a yummy breakfast!</item>
         <item>Time to brush your teeth!</item>
         <item>Backpack ready! Off to school</item>
         <item>No school today! Shall we play?</item>
+    </string-array>
+    <string-array name="k_manana_n">
+        <item>Good morning, %1$s!\nThe sun is up</item>
+        <item>%1$s, time for a yummy breakfast!</item>
+        <item>%1$s, time to brush your teeth!</item>
+        <item>Backpack ready, %1$s! Off to school</item>
+        <item>No school today, %1$s! Shall we play?</item>
     </string-array>
     <string-array name="in_colores">
         <item>Blue</item>
