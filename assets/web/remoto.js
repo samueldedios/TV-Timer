@@ -56,8 +56,7 @@ function pintarRemoto(v) {
   let r = v.querySelector('.remoto');
   if (!r) {
     r = el('section.tarjeta.remoto', {'aria-label': t('ct_titulo')},
-      el('div.entre', {}, el('button.enlace', {onclick: () => ir('tv')}, '‹ ' + t('tv')), el('span.prende')),
-      el('p.dice', {'aria-live': 'polite'}),
+      el('div.entre', {}, el('button.enlace', {onclick: () => ir('tv')}, '‹ ' + t('tv')), el('p.dice', {'aria-live': 'polite'}), el('span.prende')),
       el('div.cruz', {role: 'group', 'aria-label': t('ct_flechas')}, boton('arriba', 'arriba', true), boton('izquierda', 'izquierda', true), boton('ok'), boton('derecha', 'derecha', true), boton('abajo', 'abajo', true)),
       el('div.tres', {}, boton('atras', 'atras'), boton('inicio', 'casa'), boton('menu', 'lineas')),
       el('div.volumen', {role: 'group', 'aria-label': t('ct_volumen')}, boton('bajar', 'menos', true), boton('silencio', 'mudo'), boton('subir', 'mas', true), boton('reproducir', 'reproducir')),

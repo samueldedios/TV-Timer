@@ -387,9 +387,9 @@ a.boton:not(.fuerte){color:inherit}
 /* Encendido y control remoto */
 .poderes { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 10px; margin: 16px auto 0; max-width: 420px; }
 .poderes .boton { font-size: 15.5px; line-height: 1.2; padding-inline: 8px; }
-.remoto { max-width: 400px; width: 100%; margin: 0 auto; display: grid; gap: 18px; justify-items: center; user-select: none; -webkit-user-select: none; }
-.remoto > .entre { width: 100%; }
-.remoto .dice { font-weight: 700; text-align: center; }
+.remoto { max-width: 400px; width: 100%; margin: 0 auto; display: grid; gap: 14px; justify-items: center; user-select: none; -webkit-user-select: none; }
+.remoto > .entre { width: 100%; align-items: center; gap: 10px; }
+.remoto .dice { flex: 1; font-weight: 700; text-align: center; line-height: 1.25; }
 .remoto .tres, .volumen { width: 100%; display: grid; gap: 12px; }
 .volumen { grid-template-columns: repeat(4, 1fr); }
 .tecla { display: inline-flex; align-items: center; justify-content: center; min-width: 56px; min-height: 58px; border-radius: 18px; background: var(--fondo); font-size: 20px; font-weight: 800; touch-action: manipulation; -webkit-touch-callout: none; }
@@ -397,7 +397,7 @@ a.boton:not(.fuerte){color:inherit}
 .tecla:active:not(:disabled) { background: var(--luz); color: var(--tinta-luz); }
 .tecla:disabled { opacity: .4; }
 .poder { border-radius: 50%; }
-.cruz { width: min(268px, 74vw); aspect-ratio: 1; border-radius: 50%; background: var(--fondo); overflow: hidden; display: grid; grid-template: "x a y" 1fr "i o d" 1.15fr "z b w" 1fr / 1fr 1.15fr 1fr; }
+.cruz { width: min(244px, 74vw); aspect-ratio: 1; border-radius: 50%; background: var(--fondo); overflow: hidden; display: grid; grid-template: "x a y" 1fr "i o d" 1.15fr "z b w" 1fr / 1fr 1.15fr 1fr; }
 .cruz .tecla { border-radius: 0; background: none; min-width: 0; min-height: 0; }
 .cruz .tecla:active:not(:disabled) { background: var(--luz); }
 .cruz .arriba { grid-area: a; } .cruz .abajo { grid-area: b; } .cruz .izquierda { grid-area: i; } .cruz .derecha { grid-area: d; }
@@ -408,4 +408,4 @@ a.boton:not(.fuerte){color:inherit}
   .control:has(> .lado:empty) { grid-template-columns: 1fr; }
 }
 /* En el celular, la imagen se achica para que el control entre completo */
-@media (max-width: 899px) { .control .tele { width: 62%; margin: 0 auto; } }
+@media (max-width: 899px) { .control .tele { width: 58%; margin: 0 auto; } }
