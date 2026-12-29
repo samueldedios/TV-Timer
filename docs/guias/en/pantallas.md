@@ -6,7 +6,7 @@
 
 | | |
 |:---:|:---:|
-| ![Who is watching?](../../../docs/img/en/ingreso-hijos.png)<br>Who is watching? | ![The parent answers every hour](../../../docs/img/en/ingreso-sigue.png)<br>The parent answers every hour |
+| ![Who is watching?](../../../docs/img/en/n-ingreso.gif)<br>Who is watching? | ![The parent answers every hour](../../../docs/img/en/ingreso-sigue.png)<br>The parent answers every hour |
 | ![Time for a break: play](../../../docs/img/en/n-pelota.gif)<br>Time for a break: play | ![Paint](../../../docs/img/en/n-pintar.gif)<br>Paint |
 | ![Ride a bike, helmet on](../../../docs/img/en/n-bicicleta.gif)<br>Ride a bike, helmet on | ![Skate](../../../docs/img/en/n-patines.gif)<br>Skate |
 | ![Read a story](../../../docs/img/en/n-libro.gif)<br>Read a story | ![Dance](../../../docs/img/en/n-baile.gif)<br>Dance |
@@ -29,6 +29,7 @@ After installation, the cat and the bear guide parents: a welcome, the PIN and f
 
 | | |
 |:---:|:---:|
+| ![Adding a child on the TV](../../../docs/img/en/ingreso-hijo.png)<br>Adding a child on the TV | ![TV sign-in](../../../docs/img/en/ingreso-ajustes.png)<br>TV sign-in |
 | ![PIN screen with a daily summary](../../../docs/img/en/pin.png)<br>PIN screen with a daily summary | ![Permissions and PIN](../../../docs/img/en/permisos.png)<br>Permissions and PIN |
 | ![Home](../../../docs/img/en/menu.png)<br>Home | ![Quick setup](../../../docs/img/en/rapida.png)<br>Quick setup |
 | ![YouTube: session and break](../../../docs/img/en/youtube.png)<br>YouTube: session and break | ![Today at a glance](../../../docs/img/en/hoy.png)<br>Today at a glance |

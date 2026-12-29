@@ -480,6 +480,7 @@
         <item>Purple</item>
     </string-array>
     <string-array name="ac_cambios">
+        <item>3.40.1|Fixed: a stray word on the web while the TV was locked.</item>
         <item>3.40|At power-on, choose who is watching: children or parent.</item>
         <item>3.39.1|About shows the device details.</item>
         <item>3.39|New web control: six sections and all the app settings.</item>

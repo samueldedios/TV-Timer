@@ -54,11 +54,13 @@ with sync_playwright() as p:
     MIDE = """() => { const r = []; if (document.documentElement.scrollWidth > innerWidth) r.push('se sale a lo ancho');
       for (const e of document.querySelectorAll('button, h1, h2, h3, .campo > span, a.boton')) if (e.offsetParent && e.scrollWidth > e.clientWidth + 1 && getComputedStyle(e).display !== 'inline') r.push(e.textContent);
       return r; }"""
+    SUELTOS = "() => /\\b(false|undefined|null|NaN)\\b/.test(document.querySelector('main').innerText)"
     for idioma in ("es-PE", "en-US", "pt-BR"):
         for ancho, alto in ((360, 740), (768, 1024), (900, 700), (1280, 720), (1816, 900)):
             g = pagina(w, st, idioma, ancho, alto)
             for r in SECCIONES + ["configuracion/" + t for t in TEMAS]:
                 ver(g, url, r, 700 if r == "informe" else 250)
+                ok(not g.evaluate(SUELTOS), f"{idioma} {ancho} {r}: valor suelto en la pagina")
                 x = g.evaluate(MIDE); ok(not x, f"{idioma} {ancho} {r}: {x}")
             g.context.close()
     # Navegación
@@ -123,7 +125,7 @@ with sync_playwright() as p:
     manda("ciclo")
     for idioma in ("es-PE", "en-US", "pt-BR"):
         for ancho in (360, 390):
-            h = pagina(w, st, idioma, ancho, 740); ver(h, url, "configuracion")
+            h = pagina(w, st, idioma, ancho, 740); ver(h, url, "tv"); ok(not h.evaluate(SUELTOS), f"{idioma} {ancho}: valor suelto con el TV bloqueado"); ver(h, url, "configuracion")
             ok(h.evaluate("(() => { const e = document.getElementById('titulo'); return e.offsetHeight < 1.5 * parseFloat(getComputedStyle(e).fontSize) && e.scrollWidth <= e.clientWidth && document.documentElement.scrollWidth <= innerWidth; })()"), f"{idioma} {ancho}: el titulo cabe en una linea con el TV bloqueado")
             h.context.close()
     manda("libre")

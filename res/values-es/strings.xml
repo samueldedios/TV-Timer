@@ -480,6 +480,7 @@
         <item>Morado</item>
     </string-array>
     <string-array name="ac_cambios">
+        <item>3.40.1|Corregido: una palabra de más en la web con el TV bloqueado.</item>
         <item>3.40|Al encender se elige quién ve: niños o padre.</item>
         <item>3.39.1|Acerca de muestra los datos del dispositivo.</item>
         <item>3.39|Control web renovado: seis secciones y toda la configuración de la app.</item>

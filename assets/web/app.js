@@ -300,7 +300,7 @@ function pintarTv(v) {
     if (!s.suspendida) sala.append(s.unaMas > 0 ? bajando('p', 'quedan_programa', s.unaMas) : s.queda === null ? el('p', {}, t('sin_limite_ahora')) : bajando('p', 'quedan', s.queda));
   } else {
     const d = Math.floor((s.abre + s.zona) / DIA);
-    sala.append(el('h1', {}, soloApp ? t('app_bloqueada', s.nombre) : t('bloqueado')), s.elige && el('p', {}, t('in_elige')),
+    sala.append(el('h1', {}, soloApp ? t('app_bloqueada', s.nombre) : t('bloqueado')), s.elige ? el('p', {}, t('in_elige')) : '',
       el('p', {}, s.abre < 0 ? t('solo_adulto') : falta < 20 * HORA ? t('abre', hora(s.abre)) : t('abre_dia', fecha(d, {weekday: 'long'}), hora(s.abre))));
   }
 

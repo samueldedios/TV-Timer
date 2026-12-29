@@ -7,7 +7,7 @@ public class Context {
     private final java.util.Map<String, SharedPreferences> todas = new java.util.HashMap<>();
 
     public static class Info {
-        public String versionName = "3.40";
+        public String versionName = "3.40.1";
     }
 
     public static class Paquetes {

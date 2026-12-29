@@ -1,0 +1,1 @@
+Corrige a palavra “false” que o controle web mostrava com a TV bloqueada.

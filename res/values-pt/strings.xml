@@ -480,6 +480,7 @@
         <item>Roxo</item>
     </string-array>
     <string-array name="ac_cambios">
+        <item>3.40.1|Corrigido: uma palavra a mais na web com a TV bloqueada.</item>
         <item>3.40|Ao ligar, escolha quem assiste: crianças ou pais.</item>
         <item>3.39.1|Sobre mostra os dados do dispositivo.</item>
         <item>3.39|Controle web renovado: seis seções e toda a configuração do app.</item>

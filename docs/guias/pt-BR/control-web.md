@@ -10,6 +10,8 @@ Controle pelo celular ou PC, sem tocar na TV e sem instalar nada: a página é s
 |:---:|:---:|
 | ![Ativar na TV e escanear o código](../../../docs/img/pt-BR/web.png)<br>Ativar na TV e escanear o código | ![Estatísticas de um mês no PC](../../../docs/img/pt-BR/web-pc.png)<br>Estatísticas de um mês no PC |
 
+![Filhos, pelo celular: nome, personagem e cor](../../../docs/img/pt-BR/web-hijos.png)
+
 1. Na TV, abra **Controle web** e ative. Vem desligado.
 2. Escaneie o código QR com o celular, na mesma rede, e escolha seu usuário e crie uma senha de 8 caracteres ou mais. O usuário fica fixo ao entrar; mude em **Configurações > Esta TV e sua conta** ou na TV.
 3. Dê um nome à TV em **Controle web > Nome da TV**, por exemplo “TV Sala”. A partir daí você abre com `http://tv-sala.local:9994`, mesmo que o IP mude. Guarde esse endereço nos favoritos: a sessão dura 30 dias e se renova com o uso.

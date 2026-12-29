@@ -51,6 +51,63 @@ def semana(uso=False):
     return [(tex("h_de", D[0], m(D[1])) + "  ·  2 h", tex("h_de", "07:00", "20:30"), 0), (D[2] + "  ·  2 h", tex("h_de", "07:00", "22:00"), 0), (D[3] + "  ·  3 h", tex("h_de", "08:00", "22:00"), 0), (D[4] + "  ·  3 h", tex("h_de", "08:00", "20:30"), 1)]
 
 
+def encabezado(im, d, y):
+    """Mismas medidas que PantallaBloqueo.ponerEncabezado: 852 x 66 dp."""
+    lg = Image.open(RAIZ / "res/mipmap-xxxhdpi/icono.png").convert("RGBA").resize((48, 48), Image.LANCZOS); im.alpha_composite(lg, (54, y + 9))
+    d.text((114, y + 33), "TV Timer", font=let(23), fill=TXT, anchor="lm"); x = 126 + int(let(23).getlength("TV Timer"))
+    d.rectangle([x, y + 16, x + 1, y + 50], fill=CAR)
+    le = partir(S["lema"], 14, 188); assert len(le) <= 2, le
+    for n, l in enumerate(le): d.text((x + 14, y + 33 + (n - (len(le) - 1) / 2) * 19), l, font=let(14), fill=SUA, anchor="lm")
+    sg = let(22).getlength(":45"); fe = S["_fecha"] + "   ·   19 °C"
+    d.text((906, y + 41), ":45", font=let(22), fill=TXT, anchor="rs"); d.text((906 - sg, y + 41), HORA, font=let(40), fill=TXT, anchor="rs"); d.text((906, y + 55), fe, font=let(14), fill=SUA, anchor="rm")
+    assert 906 - let(14).getlength(fe) > x + 200, "encabezado"
+
+
+mezcla = lambda a, b, f: tuple(round(int(a[k:k + 2], 16) * (1 - f) + int(b[k:k + 2], 16) * f) for k in (1, 3, 5))
+
+
+def personaje(t, quien, color, izquierda, elegido, feliz):
+    """Mismo dibujo que Ui.Personaje.cuadro, al doble de tamaño. t en ms desde su saludo; feliz, desde que lo eligieron, o None."""
+    L = 336; W = L * 5 // 4; r = L / 2; x, y = W / 2, W - r - 4; fondo = mezcla(color, "#10212E", .48)
+    if feliz is not None: fuera, cu, n = min(1, feliz / 250), min(feliz, 1700), f"feliz_{quien}"
+    else:
+        a = max(0, min(1, (t - 200) / 450, (2900 - t) / 450)); fuera, n = a * a * (3 - 2 * a), f"mira_{quien}"
+        u = (t - 4800) % 3734; cu = t if t < 4800 else 4800 - min(u, 3734 - u)
+    im = Image.new("RGBA", (W, W)); d = ImageDraw.Draw(im); caja = [x - r, y - r, x + r, y + r]; aro = dict(outline=LUZ if elegido else tuple(round(c + (255 - c) * .22) for c in fondo), width=11 if elegido else 6)
+    d.ellipse(caja, fill=fondo, **aro)
+    e = round(L * 1.2); q = ima(f"{n}_{min(143, int(cu * 30 / 1000)):03}.png").resize((e, e), Image.LANCZOS)
+    if izquierda: q = q.transpose(Image.FLIP_LEFT_RIGHT)
+    capa = Image.new("RGBA", (W, W)); capa.paste(q, (int(x - e / 2), int(y + r + L * (.5 - .42 * fuera) - 218 / 200 * e)))
+    m = Image.new("L", (W, W)); ImageDraw.Draw(m).ellipse(caja, fill=255); ImageDraw.Draw(m).rectangle([0, 0, W, y], fill=255)
+    im.alpha_composite(Image.composite(capa, Image.new("RGBA", (W, W)), m))
+    ImageDraw.Draw(im).arc(caja, 0, 180, fill=aro["outline"], width=aro["width"])
+    return im
+
+
+def ingreso(t):
+    """¿Quién va a ver?, con dos hijos: entra, se saludan y eligen a la niña. Mismos tiempos que Quienes.java."""
+    im, d = lienzo(); y = 62; encabezado(im, d, y); fin = 9600
+    llega = lambda espera: 1 - (1 - max(0, min(1, (t - espera) / 600))) ** 4
+    def poner(c, x, yy, a, baja):
+        c.putalpha(c.getchannel("A").point(lambda v: int(v * a))); im.alpha_composite(c, (int(x), int(yy + baja * (1 - a))))
+    def letrero(s, n, col, yy, a, baja=0, x=480):
+        c = Image.new("RGBA", (960, 60)); ImageDraw.Draw(c).text((x, 30), s, font=let(n), fill=col, anchor="mm"); poner(c, 0, yy - 30, a, baja)
+    letrero(S["in_quien"], 34, LUZ, y + 97, llega(0), -18)
+    NOM = {"es": ("Mateo", "Lucía"), "en": ("Leo", "Emma"), "pt": ("Davi", "Lara")}[S["k_codigo"]]
+    for n, (cx, s) in enumerate(((254, NOM[0]), (480, NOM[1]), (706, S["in_padre"]))):
+        es = n == (0 if t < 8600 else 1); a = llega(140 * (n + 1)); z = round(210 * (1.08 if es else 1))
+        if n < 2: c = personaje(t if n == 0 else (t + 6134) % 12268, ("gato", "osita")[n], ("#3E8EDB", "#FF6F9F")[n], n == 1, es, t - fin if n == 1 and t >= fin else None)
+        else:
+            c = Image.new("RGBA", (420, 420)); q = ImageDraw.Draw(c); q.ellipse([42, 80, 378, 416], fill="#9BB6C6")
+            q.ellipse([162, 178, 222, 238], outline=TIN, width=13); q.arc([132, 262, 252, 382], 180, 360, fill=TIN, width=13); q.arc([204, 178, 264, 238], -70, 70, fill=TIN, width=13); q.arc([180, 262, 296, 382], 295, 360, fill=TIN, width=13)
+        poner(c.resize((z, z), Image.LANCZOS), cx - z / 2, y + 330 - z + (z - 210) / 2, a, 46)
+        letrero(s, 26 if es else 24, LUZ if es else TXT, y + 355 + (6 if es else 0), a, 46, cx)
+    letrero(S["in_ayuda"], 17, SUA, y + 399, llega(700))
+    pie = "     ·     ".join(("TV Sala", "192.168.1.40", tex("in_activo", "3 h 12 min"), tex("in_hoy_de", "45 min", "2 h"), tex("in_duerme", "20:30")))
+    letrero(pie, 13, mezcla("#B9CCD8", FON, .25), 515, 1)
+    return im
+
+
 def bloqueo(i, esc, globo, falta, men, tiempo="", barra=False, abajo="boton", titulo=None, cartas=None):
     """Mismas medidas que Control.mostrarCapa, en una pantalla de 960 x 540 dp."""
     im, d = lienzo()
@@ -61,17 +118,9 @@ def bloqueo(i, esc, globo, falta, men, tiempo="", barra=False, abajo="boton", ti
     hg = 147 if falta and esc != "dormir" else 109
     lado = hg + (45 if falta else 0) + (22 if barra else 0) + (37 if falta else 43) + (33 if tiempo else 0)
     alto = max(253, lado)
-    y = (540 - 60 - alto - 10 - (27 if titulo else 0) - (72 if cartas else 0) - {"boton": 51, "pin": 119, "op": 165, "extra": 103}[abajo]) // 2
+    y = (540 - 66 - alto - 10 - (27 if titulo else 0) - (72 if cartas else 0) - {"boton": 51, "pin": 119, "op": 165, "extra": 103}[abajo]) // 2
     assert y >= 14, y
-    lg = Image.open(RAIZ / "res/mipmap-xxxhdpi/icono.png").convert("RGBA").resize((48, 48), Image.LANCZOS); im.alpha_composite(lg, (54, y + 6))
-    d.text((114, y + 30), "TV Timer", font=let(23), fill=TXT, anchor="lm"); x = 126 + int(let(23).getlength("TV Timer"))
-    d.rectangle([x, y + 13, x + 1, y + 47], fill=CAR)
-    le = partir(S["lema"], 14, 188); assert len(le) <= 2, le
-    for n, l in enumerate(le): d.text((x + 14, y + 30 + (n - (len(le) - 1) / 2) * 19), l, font=let(14), fill=SUA, anchor="lm")
-    sg = let(24).getlength(":45"); ah = let(44).getlength(HORA) + sg
-    d.text((906, y + 45), ":45", font=let(24), fill=TXT, anchor="rs"); d.text((906 - sg, y + 45), HORA, font=let(44), fill=TXT, anchor="rs"); d.text((894 - ah, y + 33), S["_fecha"], font=let(17), fill=SUA, anchor="rm")
-    assert 894 - ah - let(17).getlength(S["_fecha"]) > x + 200, "encabezado"
-    y += 60
+    encabezado(im, d, y); y += 66
     im.alpha_composite(ima(f"{esc}_{i:03}.png").resize((440, 253), Image.LANCZOS), (54, y + (alto - 253) // 2))
     c = y + (alto - lado) // 2
     im.alpha_composite(ima(f"globo{hg}.png"), (506, c))
@@ -180,6 +229,9 @@ if __name__ == "__main__":
             bloqueo(20, "patines", A[3], "", S["k_encender"], S["h_encendido"], False, "pin").convert("RGB").save(SAL / "n-claro-pin.png")
             tema(False)
             yt(15, "pelota", 0, "1:23:52").convert("RGB").save(SAL / "n-oscuro.png")
+        with tempfile.TemporaryDirectory() as t:
+            for k in range(170): ingreso(k * 1000 / 15).convert("RGB").save(f"{t}/{k:03}.png")
+            subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-framerate", "15", "-i", f"{t}/%03d.png", "-vf", "scale=640:-1:flags=lanczos,split[a][b];[a]palettegen=max_colors=128[p];[b][p]paletteuse=dither=none", str(SAL / "n-ingreso.gif")], check=True)
         for n, f in E.items():
             if n == "n-intro":
                 pin = bloqueo(9, "candado", S["k_hola"], "", S["k_encender"], S["h_encendido"], False, "pin")

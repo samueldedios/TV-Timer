@@ -10,6 +10,8 @@ Se maneja desde el celular o la PC, sin tocar el TV y sin instalar nada: la pág
 |:---:|:---:|
 | ![Activarlo en el TV y escanear el código](../../../docs/img/es/web.png)<br>Activarlo en el TV y escanear el código | ![Estadísticas de un mes en la PC](../../../docs/img/es/web-pc.png)<br>Estadísticas de un mes en la PC |
 
+![Hijos, desde el celular: nombre, personaje y color](../../../docs/img/es/web-hijos.png)
+
 1. En el TV, entra a **Control web** y actívalo. Viene apagado.
 2. Escanea el código QR con el celular, en la misma red, y elige tu usuario y crea una contraseña de 8 caracteres o más. El usuario queda fijo al entrar; se cambia en **Configuración > Este TV y tu cuenta** o en el TV.
 3. Ponle nombre al TV en **Control web > Nombre del TV**, por ejemplo «TV Sala». Desde entonces lo abres con `http://tv-sala.local:9994`, aunque cambie la IP. Guarda esa dirección en favoritos: la sesión dura 30 días y se renueva con el uso.

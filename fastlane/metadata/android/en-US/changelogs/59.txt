@@ -1,0 +1,1 @@
+Fixes the word “false” that the web control showed while the TV was locked.

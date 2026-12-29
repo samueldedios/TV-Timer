@@ -2,6 +2,13 @@
 
 Son del 27 y 28 de diciembre de 2026 y son versiones de prueba. La **directa** se instala desde el TV; la **completa**, con `adb`.
 
+## 3.40.1
+
+- La página web mostraba la palabra «false» en la sección **TV** cuando el TV estaba bloqueado. Corregido.
+- Pantallas de las guías al día: ingreso, hijos, y la fecha con la temperatura debajo de la hora.
+
+APK: [completa](apk/TV-Timer-3.40.1.apk), [directa](apk/TV-Timer-3.40.1-directa.apk)
+
 ## 3.40
 
 - **¿Quién va a ver?** Al encender el TV, después de la animación, salen dos círculos: **Niños** y **Padre**. Entran con suavidad y, en el de niños, el gato y la osita se turnan cada 50 segundos: sacan la cabeza del círculo, saludan con la mano y vuelven a entrar. El elegido se alegra y levanta el pulgar.
@@ -14,7 +21,7 @@ Son del 27 y 28 de diciembre de 2026 y son versiones de prueba. La **directa** s
 - **La web cambia de puerto: ahora es el 9994** (antes, el 8787). Hay que actualizar los enlaces guardados.
 - La copia del historial incluye quién inició. Las copias y los historiales anteriores se siguen leyendo.
 
-APK: [completa](apk/TV-Timer-3.40.apk), [directa](apk/TV-Timer-3.40-directa.apk)
+APK: [completa](apk/anteriores/TV-Timer-3.40.apk), [directa](apk/anteriores/TV-Timer-3.40-directa.apk)
 
 ## 3.39.1
 

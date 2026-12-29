@@ -364,3 +364,6 @@ a.boton:not(.fuerte){color:inherit}
   .contesta { animation-delay: 7.1s; }
 }
 @keyframes saluda { 0%, 24%, 100% { transform: none; } 5% { transform: rotate(-62deg); } 9% { transform: rotate(-34deg); } 13% { transform: rotate(-62deg); } 17% { transform: rotate(-34deg); } 20% { transform: rotate(-58deg); } }
+
+/* En el historial, quién inició va en su propia línea */
+.que .quien { display: table; margin-left: 0; }

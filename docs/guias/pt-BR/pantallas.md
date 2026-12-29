@@ -6,7 +6,7 @@
 
 | | |
 |:---:|:---:|
-| ![Quem vai assistir?](../../../docs/img/pt-BR/ingreso-hijos.png)<br>Quem vai assistir? | ![O adulto responde a cada hora](../../../docs/img/pt-BR/ingreso-sigue.png)<br>O adulto responde a cada hora |
+| ![Quem vai assistir?](../../../docs/img/pt-BR/n-ingreso.gif)<br>Quem vai assistir? | ![O adulto responde a cada hora](../../../docs/img/pt-BR/ingreso-sigue.png)<br>O adulto responde a cada hora |
 | ![Hora de uma pausa: brincar](../../../docs/img/pt-BR/n-pelota.gif)<br>Hora de uma pausa: brincar | ![Pintar](../../../docs/img/pt-BR/n-pintar.gif)<br>Pintar |
 | ![Andar de bicicleta, com capacete](../../../docs/img/pt-BR/n-bicicleta.gif)<br>Andar de bicicleta, com capacete | ![Patinar](../../../docs/img/pt-BR/n-patines.gif)<br>Patinar |
 | ![Ler uma história](../../../docs/img/pt-BR/n-libro.gif)<br>Ler uma história | ![Dançar](../../../docs/img/pt-BR/n-baile.gif)<br>Dançar |
@@ -29,6 +29,7 @@ Ao instalar, o gato e a ursinha guiam os pais: boas-vindas, PIN e quatro passos.
 
 | | |
 |:---:|:---:|
+| ![Adicionar um filho na TV](../../../docs/img/pt-BR/ingreso-hijo.png)<br>Adicionar um filho na TV | ![Entrada na TV](../../../docs/img/pt-BR/ingreso-ajustes.png)<br>Entrada na TV |
 | ![Entrada com PIN e resumo do dia](../../../docs/img/pt-BR/pin.png)<br>Entrada com PIN e resumo do dia | ![Permissões e PIN](../../../docs/img/pt-BR/permisos.png)<br>Permissões e PIN |
 | ![Início](../../../docs/img/pt-BR/menu.png)<br>Início | ![Configuração rápida](../../../docs/img/pt-BR/rapida.png)<br>Configuração rápida |
 | ![YouTube: sessão e pausa](../../../docs/img/pt-BR/youtube.png)<br>YouTube: sessão e pausa | ![Resumo de hoje](../../../docs/img/pt-BR/hoy.png)<br>Resumo de hoje |
