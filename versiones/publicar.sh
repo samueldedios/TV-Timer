@@ -1,17 +1,14 @@
 #!/bin/sh
-# Crea en GitHub Releases todas las versiones, con sus APK. Necesita GitHub CLI: https://cli.github.com
-# Una vez: gh auth login. Después: ./versiones/publicar.sh   Si una versión ya existe, solo le agrega los APK.
+# Crea en GitHub Releases las versiones que falten, con sus APK. Necesita GitHub CLI: https://cli.github.com
+# Una vez: gh auth login. Después: ./versiones/publicar.sh   Las que ya existen no se tocan.
 cd "$(dirname "$0")/.." || exit 1
 gh auth status >/dev/null 2>&1 || { echo "Primero ejecuta: gh auth login"; exit 1; }
 R=samueldedios/TV-Timer
 publicar() {
   v=$1; c=$2; u=$3; shift 3
-  if gh release view "v$v" -R $R >/dev/null 2>&1; then
-    [ $# -eq 0 ] || gh release upload "v$v" "$@" -R $R --clobber || exit 1
-  else
-    gh release create "v$v" "$@" -R $R --target "$c" --title "TV Timer $v" --notes-file "versiones/$v.md" --latest=$u || exit 1
-  fi
-  echo "Lista: $v"
+  if gh release view "v$v" -R $R >/dev/null 2>&1; then echo "Ya estaba: $v"; return; fi
+  gh release create "v$v" "$@" -R $R --target "$c" --title "TV Timer $v" --notes-file "versiones/$v.md" --latest=$u || { echo "No se pudo: $v"; exit 1; }
+  echo "Creada: $v"
 }
 publicar 2.0 0e330038923c1e0824f3da958b2b38e6ee623fc9 false
 publicar 2.1 1af40258a6550896da44648ac0d65f7b7eab3abb false apk/anteriores/PausaTV-2.1.apk apk/anteriores/PausaTV-2.1.apk.sha256
@@ -74,3 +71,4 @@ publicar 3.42 b9690bb3f857cc832ad9ca521c87682ec1a5ea2b false apk/anteriores/TV-T
 publicar 3.43.4 210522d9dc2f68c3141d8e2238e067f79ea5e51a false apk/anteriores/TV-Timer-3.43.4-directa.apk apk/anteriores/TV-Timer-3.43.4-directa.apk.sha256 apk/anteriores/TV-Timer-3.43.4.apk apk/anteriores/TV-Timer-3.43.4.apk.sha256
 publicar 3.44 4969d1a41c9149202c4a093d1166c9f3b4163bc2 false apk/anteriores/TV-Timer-3.44-directa.apk apk/anteriores/TV-Timer-3.44-directa.apk.sha256 apk/anteriores/TV-Timer-3.44.apk apk/anteriores/TV-Timer-3.44.apk.sha256
 publicar 3.45 32ee49813426dc55770861ba41a71e254f78e1af true apk/TV-Timer-3.45-directa.apk apk/TV-Timer-3.45-directa.apk.sha256 apk/TV-Timer-3.45.apk apk/TV-Timer-3.45.apk.sha256
+echo "Listo: https://github.com/$R/releases"
