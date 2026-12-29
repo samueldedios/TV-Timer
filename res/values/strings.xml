@@ -161,6 +161,29 @@
     <string name="k_falta">Almost done! %1$s</string>
     <string name="k_padres">Grown-ups: OK for the PIN</string>
     <string name="p_bateria">Keep running in the background (recommended)</string>
+    <string name="in_titulo">TV sign-in</string>
+    <string name="in_quien">Who is watching?</string>
+    <string name="in_nota">When the TV turns on, choose who is watching. All children share one daily time.</string>
+    <string name="in_preguntar">Ask who is watching</string>
+    <string name="in_preguntar_sub">One circle for children and one for the parent</string>
+    <string name="in_nunca">To be asked, turn on “Lock when the TV turns on”.</string>
+    <string name="in_nino">Children</string>
+    <string name="in_nino_n">Child %1$d</string>
+    <string name="in_padre">Parent</string>
+    <string name="in_hijos">Children</string>
+    <string name="in_modo">Children mode</string>
+    <string name="in_modo_sub">One circle per child, with their name. It records who started.</string>
+    <string name="in_cuantos">How many children</string>
+    <string name="in_nombre">Name</string>
+    <string name="in_nombre_d">Shown on their circle, in the greeting and in the history. Up to 14 letters.</string>
+    <string name="in_dura">The turn lasts</string>
+    <string name="in_cada">Ask if still there every</string>
+    <string name="in_ayuda">Move with the arrows and press OK</string>
+    <string name="in_padre_pin">Parent: enter your PIN to use the TV for %1$s</string>
+    <string name="in_padre_op">Parent: solve it to use the TV for %1$s</string>
+    <string name="in_hola">Hi, %1$s! Call an adult to start</string>
+    <string name="in_sigue">Are you still there?</string>
+    <string name="in_sigue_d">Press any button, or it locks in %1$d s</string>
     <string name="al_encender">Lock when the TV turns on</string>
     <string name="enc_reinicio">Only after a restart</string>
     <string name="enc_siempre">Always</string>
@@ -426,6 +449,7 @@
         <item>Helmet and knee pads on, let\'s skate!</item>
     </string-array>
     <string-array name="ac_cambios">
+        <item>3.40|At power-on, choose who is watching: children or parent.</item>
         <item>3.39.1|About shows the device details.</item>
         <item>3.39|New web control: six sections and all the app settings.</item>
         <item>3.38|The app ID changed. Set this one up and uninstall the previous one.</item>

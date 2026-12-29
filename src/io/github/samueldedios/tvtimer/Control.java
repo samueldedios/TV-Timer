@@ -112,6 +112,8 @@ final class Control {
     /** El bloqueo manual vigente es el del encendido: muestra el PIN ya abierto. */
     boolean encendido;
 
+    final Ingreso ingreso = new Ingreso();
+
     /** Falta mostrar la entrada animada de este encendido. */
     boolean faltaIntro;
 
@@ -147,6 +149,7 @@ final class Control {
         historial = new Historial(new File(c.getFilesDir(), "historial"));
         capturas = new Capturas(this);
         mando = new Mando(this);
+        cargarIngreso();
         long t = ahora();
         reglas.motor.reanudar(t, SystemClock.elapsedRealtime());
         intentos.fallos = datos.prefs.getInt("fallosPin", 0);
@@ -333,10 +336,19 @@ final class Control {
 
     private void bloquearEncendido() {
         if (!datos.hayPin() || !Permisos.configurada(contexto, datos)) return;
+        // El turno de un padre no pasa de un encendido a otro: el siguiente puede ser un niño.
+        if (ingreso.padre) {
+            Registro.nota("encendido: termina el turno del padre");
+            reglas.suspender(ahora(), 0);
+        }
         if (reglas.suspendida(ahora())) {
             pendiente = false;
             Registro.nota("encendido: la protección está suspendida");
             return;
+        }
+        if (conIngreso()) {
+            ingreso.encender();
+            guardarIngreso();
         }
         // Apagar y prender no reemplaza lo que ya estaba en curso: se conserva su pantalla, su
         // cuenta y desde cuándo.
@@ -412,11 +424,17 @@ final class Control {
         reglas.tick(t, SystemClock.elapsedRealtime(), app, activo && esApp(app), yt);
         if (pendiente) {
             if (reglas.vigente(t) == Reglas.LIBRE) {
+                // Si ya se eligió quién ve en este encendido, no se pregunta otra vez.
+                boolean falta = ingreso.pregunta;
+                String quien = ingreso.quien;
                 bloquearEncendido();
+                if (!falta && !quien.isEmpty()) ingreso.nino(quien);
+                guardarIngreso();
             } else if (energia.isInteractive()) {
                 pendiente = false;
             }
         }
+        revisarPadre(a, t);
         revisarSuspension(a, t);
         tipo = reglas.decidir(t, app, yt);
         if (tipo != Reglas.LIBRE && enAjustes()) {
@@ -466,6 +484,7 @@ final class Control {
         } else if (tipo == Reglas.LIBRE) {
             // Los títulos solo se guardan si un adulto lo pidió.
             boolean con = capturas.activas();
+            historial.quien = ingreso.quien;
             historial.anotar(
                     reglas.dia, t, Historial.USO, app, con ? titulo : "", con ? canal : "");
         } else {
@@ -478,6 +497,7 @@ final class Control {
         reglas.unaMas = 0;
         reglas.manual = true;
         reglas.suspendido = 0;
+        salirIngreso();
         finAjustes();
         sinEncendido();
         guardar();
@@ -499,10 +519,126 @@ final class Control {
         reglas.suspender(ahora(), min * Reglas.MIN);
         pendiente = false;
         avisoVuelve = false;
+        salirIngreso();
         if (si) suceso("extra", "manual", min);
         if (si) sinEncendido();
         guardar();
         if (si) retirarBloqueo();
+    }
+
+    // ---- Quién va a ver ----
+
+    /** Al encender se pregunta quién va a ver, antes de la bienvenida. */
+    boolean conIngreso() {
+        return datos.prefs.getInt("ingreso", 1) == 1;
+    }
+
+    int hijos() {
+        return Math.max(0, Math.min(Ingreso.MAX_HIJOS, datos.prefs.getInt("hijos", 0)));
+    }
+
+    /** El modo hijos está activo: cada niño tiene su círculo y su nombre. */
+    boolean conNombres() {
+        return hijos() > 0;
+    }
+
+    String hijo(int i) {
+        return datos.prefs.getString("hijo" + i, t(R.string.in_nino_n, i + 1));
+    }
+
+    void ponerHijo(int i, String nombre) {
+        String s = Ingreso.limpiar(nombre, t(R.string.in_nino_n, i + 1));
+        datos.prefs.edit().putString("hijo" + i, s).apply();
+    }
+
+    /** Los círculos de los niños: uno general, o uno por hijo. */
+    String[] ninos() {
+        if (!conNombres()) return new String[] {t(R.string.in_nino)};
+        String[] r = new String[hijos()];
+        for (int i = 0; i < r.length; i++) r[i] = hijo(i);
+        return r;
+    }
+
+    /** Cada cuántos minutos se le pregunta al padre si sigue ahí; 0 nunca. */
+    int padreCada() {
+        return datos.prefs.getInt("padreCada", 60);
+    }
+
+    private void cargarIngreso() {
+        ingreso.pregunta = conIngreso() && datos.prefs.getBoolean("inPregunta", false);
+        ingreso.padre = datos.prefs.getBoolean("inPadre", false);
+        ingreso.proxima = datos.prefs.getLong("inProxima", 0);
+        ingreso.quien = datos.prefs.getString("inQuien", "");
+    }
+
+    private void guardarIngreso() {
+        datos.prefs
+                .edit()
+                .putBoolean("inPregunta", ingreso.pregunta)
+                .putBoolean("inPadre", ingreso.padre)
+                .putLong("inProxima", ingreso.proxima)
+                .putString("inQuien", ingreso.quien)
+                .apply();
+    }
+
+    private void salirIngreso() {
+        ingreso.salir();
+        guardarIngreso();
+    }
+
+    /** Entra un niño: sigue la bienvenida de siempre, con las mismas reglas para todos. */
+    void entrarNino(String nombre) {
+        // El registro se comparte para pedir ayuda: no lleva nombres.
+        Registro.nota("ingreso: un niño");
+        ingreso.nino(nombre);
+        guardarIngreso();
+    }
+
+    /** Entra un padre con su código: el TV queda sin bloqueos, y se le pregunta cada tanto. */
+    void entrarPadre() {
+        Registro.nota("ingreso: un padre");
+        suspender(true);
+        ingreso.padre(ahora(), padreCada());
+        guardarIngreso();
+    }
+
+    /** Desde la bienvenida se vuelve a los círculos, sin perder quién había iniciado. */
+    void elegirOtro() {
+        ingreso.pregunta = true;
+        guardarIngreso();
+    }
+
+    /** El padre pulsó un botón en la pregunta. */
+    void siguePadre() {
+        Registro.nota("ingreso: el padre sigue ahí");
+        ingreso.sigue(ahora(), padreCada());
+        guardarIngreso();
+        avisos.quitarPregunta();
+    }
+
+    private void revisarPadre(Anfitrion a, long t) {
+        int q = ingreso.revisar(t, reglas.suspendido, padreCada());
+        if (q == Ingreso.PREGUNTAR && energia.isInteractive()) {
+            avisos.preguntar(a, ingreso.plazo(t));
+            return;
+        }
+        avisos.quitarPregunta();
+        if (q != Ingreso.VENCIDO) return;
+        Registro.nota(
+                "ingreso: termina el turno del padre, "
+                        + (t >= reglas.suspendido ? "se cumplió el tiempo" : "nadie respondió"));
+        reglas.suspender(t, 0);
+        reglas.bloquearAlEncender();
+        encendido = true;
+        bloqueo.quieto = SystemClock.elapsedRealtime();
+        datos.prefs.edit().putBoolean("encendido", true).apply();
+        if (conIngreso()) {
+            ingreso.encender();
+        } else {
+            ingreso.salir();
+        }
+        guardarIngreso();
+        guardar();
     }
 
     /** Avisa cinco minutos antes de que vuelvan las reglas, y al volver. */
@@ -529,6 +665,7 @@ final class Control {
     /** Tiempo extra para el bloqueo de ahora; ms menor que cero lo quita. */
     void conceder(int cual, long ms) {
         reglas.extra(cual, app, ms, ahora());
+        salirIngreso();
         suceso("extra", Reglas.MOTIVOS[cual], (int) (ms < 0 ? -1 : ms / Reglas.MIN));
         sinEncendido();
         guardar();
@@ -571,6 +708,7 @@ final class Control {
                 && bloqueo.fase == 0
                 && bloqueo.capaClara != (claro() && tipo != Reglas.SUENO)
                 && bloqueo.pin.pin.pos == 0
+                && !bloqueo.quienes.ocupado()
                 && bloqueo.opciones.getVisibility() != View.VISIBLE) {
             bloqueo.quitarCapa();
         }
@@ -595,6 +733,8 @@ final class Control {
 
     private void pasoLibre(Anfitrion a, long t, boolean yt, boolean activo) {
         bloqueo.quieto = 0;
+        // El bloqueo terminó solo, sin que nadie eligiera.
+        if (ingreso.pregunta) salirIngreso();
         devolverSonido();
         if (datos.prefs.contains("bloqueoDesde")) datos.prefs.edit().remove("bloqueoDesde").apply();
         if (bloqueo.capa != null) {
@@ -942,6 +1082,7 @@ final class Control {
         if (bloqueo.dueno == a) bloqueo.quitarCapa();
         if (avisos.duenoBanner == a) avisos.quitarBanner();
         if (avisos.duenoCrono == a) avisos.quitarCronometro();
+        if (avisos.duenoPregunta == a) avisos.quitarPregunta();
     }
 
     String t(int id, Object... v) {

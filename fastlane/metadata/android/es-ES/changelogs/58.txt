@@ -1,0 +1,1 @@
+Al encender el TV se elige quién va a ver: niños o padre. Con el modo hijos, cada uno tiene su círculo y su nombre, y el historial dice quién inició. El tiempo del día es uno solo para todos. El padre entra con su código y usa el TV 3 horas sin bloqueos; cada hora se le pregunta si sigue ahí, y si nadie responde se bloquea. Se cambia en Permisos y PIN o en la web.

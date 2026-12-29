@@ -43,6 +43,8 @@ public class MainActivity extends Activity {
     /** Cada grupo de pantallas está en su propia clase. */
     PantallaMenu pantallaMenu;
 
+    PantallaIngreso pantallaIngreso;
+
     PantallaTiempos pantallaTiempos;
 
     PantallaPermisos pantallaPermisos;
@@ -92,6 +94,7 @@ public class MainActivity extends Activity {
         control = Control.de(this);
         reglas = control.reglas;
         pantallaMenu = new PantallaMenu(this);
+        pantallaIngreso = new PantallaIngreso(this);
         pantallaServidor = new PantallaServidor(this);
         pantallaWeb = new PantallaWeb(this);
         pantallaPanel = new PantallaPanel(this);

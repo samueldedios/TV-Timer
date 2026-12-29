@@ -6,6 +6,7 @@
 
 | | |
 |:---:|:---:|
+| ![Who is watching?](../../../docs/img/en/ingreso-hijos.png)<br>Who is watching? | ![The parent answers every hour](../../../docs/img/en/ingreso-sigue.png)<br>The parent answers every hour |
 | ![Time for a break: play](../../../docs/img/en/n-pelota.gif)<br>Time for a break: play | ![Paint](../../../docs/img/en/n-pintar.gif)<br>Paint |
 | ![Ride a bike, helmet on](../../../docs/img/en/n-bicicleta.gif)<br>Ride a bike, helmet on | ![Skate](../../../docs/img/en/n-patines.gif)<br>Skate |
 | ![Read a story](../../../docs/img/en/n-libro.gif)<br>Read a story | ![Dance](../../../docs/img/en/n-baile.gif)<br>Dance |

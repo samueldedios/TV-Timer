@@ -2,6 +2,17 @@
 
 Son del 27 y 28 de diciembre de 2026 y son versiones de prueba. La **directa** se instala desde el TV; la **completa**, con `adb`.
 
+## 3.40
+
+- **¿Quién va a ver?** Al encender el TV, después de la animación, salen dos círculos: **Niños** y **Padre**.
+- **Niños** abre la bienvenida de siempre, con las mismas reglas. Desde ahí, **Atrás** o el botón de personas vuelve a los círculos.
+- **Modo hijos:** de uno a cuatro, cada uno con su círculo y su nombre. El tiempo del día sigue siendo uno solo para todos; el nombre dice quién inició y queda en el historial.
+- **Padre:** entra con su código y usa el TV sin bloqueos por 3 horas. Cada hora se le pregunta si sigue ahí: cualquier botón continúa, y si nadie responde en un minuto, se bloquea. Lo que ve no gasta el tiempo de los niños. El turno termina al apagar el TV.
+- Todo se cambia en **Permisos y PIN > Ingreso al TV** o en la web, en **Configuración > Protección**. También se puede apagar.
+- La copia del historial incluye quién inició. Las copias y los historiales anteriores se siguen leyendo.
+
+APK: [completa](apk/TV-Timer-3.40.apk), [directa](apk/TV-Timer-3.40-directa.apk)
+
 ## 3.39.1
 
 - **Acerca de > Este dispositivo:** modelo, Android y parche de seguridad, versión del sistema, procesador, memoria y almacenamiento libres, pantalla, red y tiempo encendido. También la edición instalada y cuándo se actualizó.
@@ -9,7 +20,7 @@ Son del 27 y 28 de diciembre de 2026 y son versiones de prueba. La **directa** s
 - Indica por dónde sale la imagen de la pantalla. Si es con el permiso de Android, el sistema muestra un ícono rojo arriba: ahora se explica ahí mismo.
 - **Registro de errores > Agregar lo que anotó el TV** anota también qué app tiene abierto ese permiso, por si el ícono es de otra.
 
-APK: [completa](apk/TV-Timer-3.39.1.apk), [directa](apk/TV-Timer-3.39.1-directa.apk)
+APK: [completa](apk/anteriores/TV-Timer-3.39.1.apk), [directa](apk/anteriores/TV-Timer-3.39.1-directa.apk)
 
 ## 3.39
 

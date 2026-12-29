@@ -40,6 +40,7 @@ Las marcadas con ● no usan Android y se prueban en la PC.
 | **Reglas** | `Reglas` ● | Límites, horarios, bloqueo manual. `decidir()` dice qué bloqueo toca y `abre()`, cuándo termina |
 | | `Motor` ● | Sesión y descanso de YouTube |
 | | `Equipo` ● | Diferencias entre marcas, y qué apps cuentan como YouTube |
+| | `Ingreso` ● | Quién usa el TV: un niño o un padre, y cuándo preguntarle si sigue ahí |
 | | `Contenido` ● | Shorts y canales |
 | | `Reloj` ● | Descarta los cambios manuales de hora |
 | | `Pin`, `Reto`, `Intentos` ● | PIN, operación y límite de errores |
@@ -47,7 +48,8 @@ Las marcadas con ● no usan Android y se prueban en la PC.
 | | `Datos` | Guarda y lee |
 | | `Permisos` | Qué permisos hay y cuáles faltan |
 | **Bloqueo** | `PantallaBloqueo` | Dibuja, atiende las teclas, atenúa y recupera la pantalla de bloqueo |
-| | `AvisosEnPantalla` | Avisos breves, cuenta final y cronómetro |
+| | `Quienes` | Los círculos de «¿Quién va a ver?» y el código del padre |
+| | `AvisosEnPantalla` | Avisos breves, cuenta final, cronómetro y la pregunta al padre |
 | | `Cubierta` | Pantalla propia, por si algo oculta la ventana |
 | **Servicios** | `Vigia` | Servicio en primer plano, con «Acceso a uso» |
 | | `BloqueoService` | Accesibilidad, solo en la completa |

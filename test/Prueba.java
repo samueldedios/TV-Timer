@@ -349,6 +349,51 @@ public class Prueba {
                                     .equals("com.ejemplo.graba")
                             && Equipo.leePantalla("Media Projection: \nnull").isEmpty(),
                     "dispositivo: quien lee la pantalla");
+            long h = Reglas.HORA, cero = 1000 * Reglas.DIA;
+            Ingreso in = new Ingreso();
+            in.encender();
+            ok(in.pregunta && !in.padre && in.quien.isEmpty(), "ingreso: al encender se pregunta");
+            in.nino("Mateo");
+            ok(
+                    !in.pregunta
+                            && in.quien.equals("Mateo")
+                            && in.revisar(cero, cero, 60) == Ingreso.NADA,
+                    "ingreso: un ni\u00f1o no abre el turno del padre");
+            in.padre(cero, 60);
+            ok(
+                    in.revisar(cero + h - 1, cero + 3 * h, 60) == Ingreso.NADA
+                            && in.revisar(cero + h, cero + 3 * h, 60) == Ingreso.PREGUNTAR
+                            && in.plazo(cero + h + 20000) == 40000
+                            && in.revisar(cero + h + 59999, cero + 3 * h, 60) == Ingreso.PREGUNTAR
+                            && in.revisar(cero + h + 60000, cero + 3 * h, 60) == Ingreso.VENCIDO,
+                    "ingreso: pregunta a la hora y espera un minuto");
+            in.sigue(cero + h + 30000, 60);
+            ok(
+                    in.revisar(cero + 2 * h, cero + 3 * h, 60) == Ingreso.NADA
+                            && in.revisar(cero + 2 * h + 30000, cero + 3 * h, 60)
+                                    == Ingreso.PREGUNTAR,
+                    "ingreso: al responder cuenta otra hora");
+            in.sigue(cero + 2 * h + 40000, 60);
+            ok(
+                    in.revisar(cero + 3 * h - 1, cero + 3 * h, 60) == Ingreso.NADA
+                            && in.revisar(cero + 3 * h, cero + 3 * h, 60) == Ingreso.VENCIDO,
+                    "ingreso: a las tres horas se bloquea");
+            in.padre(cero, 0);
+            ok(
+                    in.revisar(cero + 2 * h, cero + 3 * h, 0) == Ingreso.NADA
+                            && in.revisar(cero + 3 * h, cero + 3 * h, 0) == Ingreso.VENCIDO,
+                    "ingreso: sin preguntas, solo el final");
+            in.padre(cero + 9 * h, 60);
+            in.revisar(cero, cero + 3 * h, 60);
+            ok(in.proxima == cero + h, "ingreso: si el reloj retrocede, no se salta la pregunta");
+            in.salir();
+            ok(!in.padre && in.quien.isEmpty(), "ingreso: terminar el turno del padre");
+            ok(
+                    Ingreso.limpiar("  Ana \t Luc\u00eda ", "x").equals("Ana Luc\u00eda")
+                            && Ingreso.limpiar("<b>*", "Ni\u00f1o 1").equals("b")
+                            && Ingreso.limpiar(" ", "Ni\u00f1o 1").equals("Ni\u00f1o 1")
+                            && Ingreso.limpiar("Maximiliano Alejandro", "x").length() <= 14,
+                    "ingreso: el nombre se limpia");
             ok(
                     Equipo.via("wlan0") == Equipo.WIFI
                             && Equipo.via("eth0") == Equipo.CABLE

@@ -188,9 +188,30 @@ async function temaSeguridad(c) {
   c.append(
     grupo('', elegir(t('al_encender'), '', o.alEncender, [[0, t('nunca')], [1, t('enc_reinicio')], [2, t('enc_siempre')]], v => opcion('alEncender', v)),
       elegir(t('r_suspender'), t('suspender_d'), aj.suspension, minutos([15, 30, 60, 90, 120, 180, 240, 300, 360, 480, 720], aj.suspension), v => guardar({suspension: +v}))),
+    await grupoIngreso(o),
     grupo(t('acceso'), el('p.chico', {}, t('d_acceso')), el('div.radios', {role: 'radiogroup', 'aria-label': t('acceso')}, ['acc_pin', 'acc_mixto', 'acc_op'].map((k, i) => el('label', {}, el('input', {type: 'radio', name: 'acceso', checked: o.acceso === i, onchange: async () => { await opcion('acceso', i); redibujar(); }}), el('span', {}, el('b', {}, t(k)), el('small', {}, t(k + '_d')))))),
       o.acceso > 0 && [elegir(t('dificultad'), t('nota_op'), o.nivelReto, [[1, t('dif_1')], [0, t('dif_0')]], v => opcion('nivelReto', v))]),
     soloTv(['st_pin', 'st_permisos']));
+}
+
+/** Quién va a ver: si se pregunta, los nombres de los hijos y el turno del padre. */
+async function grupoIngreso(o) {
+  const otra = async (cual, v) => { const si = await opcion(cual, v); if (si) redibujar(); return si; };
+  const g = grupo(t('in_t'), el('p.chico', {}, t('in_d')), llave(t('in_ask'), '', o.ingreso, n => otra('ingreso', n ? 1 : 0)));
+  if (!o.ingreso) return g;
+  g.append(llave(t('in_hijos'), t('in_hijos_d'), o.hijos, n => otra('hijos', n ? 2 : 0)));
+  if (o.hijos) {
+    g.append(elegir(t('in_cuantos'), '', o.hijos, [1, 2, 3, 4].map(n => [n, n]), v => otra('hijos', v)));
+    for (let i = 0; i < o.hijos; i++) {
+      const n = el('input', {type: 'text', maxlength: 14, autocomplete: 'off', valor: aj.hijos[i], onchange: async () => {
+        await guardarOrden({que: 'hijo', cual: i, nombre: n.value}, t('guardado'));
+        n.value = aj.hijos[i];
+      }});
+      g.append(el('label.campo', {}, el('span', {}, t('in_nino', i + 1)), n));
+    }
+  }
+  g.append(elegir(t('in_cada'), '', o.padreCada, [0, 30, 60, 120].map(m => [m, m ? dur(m * MIN) : t('nunca')]), v => opcion('padreCada', v)));
+  return g;
 }
 
 const soloTv = l => grupo(t('solo_tv'), el('p.chico', {}, t('solo_tv_d')), el('ul.puntos', {}, l.map(k => el('li', {}, t(k)))));

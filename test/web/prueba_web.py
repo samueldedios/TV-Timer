@@ -126,8 +126,8 @@ ok([pide("/api/orden", {"que": "ajustes", "suspension": x}, s1)[0] for x in (45,
 orden = lambda g=s1, **x: pide("/api/orden", x, g)[0]
 aju = lambda: json.loads(pide("/api/ajustes", galleta=s1)[2])
 a = aju()
-ok(set(a["opciones"]) == {"cronometro", "alEncender", "acceso", "nivelReto", "intro", "tema", "claroDesde", "oscuroDesde", "reposo", "modoCanales"} and len(a["perfiles"]) == 3, "ajustes: estan todos los de la app")
-topes = {"cronometro": 2, "alEncender": 2, "acceso": 2, "nivelReto": 1, "intro": 1, "tema": 2, "claroDesde": 1439, "oscuroDesde": 1439, "reposo": 10, "modoCanales": 2}
+ok(set(a["opciones"]) == {"cronometro", "alEncender", "acceso", "nivelReto", "intro", "tema", "claroDesde", "oscuroDesde", "reposo", "modoCanales", "ingreso", "hijos", "padreCada"} and len(a["perfiles"]) == 3, "ajustes: estan todos los de la app")
+topes = {"cronometro": 2, "alEncender": 2, "acceso": 2, "nivelReto": 1, "intro": 1, "tema": 2, "claroDesde": 1439, "oscuroDesde": 1439, "reposo": 10, "modoCanales": 2, "ingreso": 1, "hijos": 4, "padreCada": 120}
 ok(all(orden(que="opcion", cual=k, valor=v) == 200 and aju()["opciones"][k] == v for k, t in topes.items() for v in (t, 0)), "opcion: cada una se guarda")
 ok(all(orden(que="opcion", cual=k, valor=v) == 400 for k, t in topes.items() for v in (t + 1, -1, "x", None)) and orden(que="opcion", cual="reposo", valor=3) == 400 and orden(que="opcion", cual="pin", valor=1) == 400, "opcion: fuera de rango o desconocida se rechaza")
 for i in range(3): orden(que="perfil", cual=i); ok(aju()["perfil"] == i and aju()["sesion"] == a["perfiles"][i][0], f"configuracion rapida {i + 1}")
@@ -135,6 +135,9 @@ ok(orden(que="perfil", cual=3) == 400 and orden(que="ajustes", sesion=25) == 200
 ok(orden(que="ajustes", reinicio=6, juntas=not a["juntas"], idioma="pt") == 200 and (aju()["reinicio"], aju()["juntas"], aju()["idioma"]) == (6, not a["juntas"], "pt"), "reinicio del dia, cuentas juntas e idioma")
 ok([orden(que="ajustes", **x) for x in ({"reinicio": 13}, {"idioma": "../x"}, {"juntas": 1})] == [400] * 3 and aju()["reinicio"] == 6, "y sus valores raros")
 orden(que="ajustes", reinicio=a["reinicio"], juntas=a["juntas"], idioma=a["idioma"])
+ok(orden(que="hijo", cual=0, nombre=" Ana <b> ") == 200 and aju()["hijos"][0] == "Ana b" and [orden(que="hijo", cual=x, nombre="Z") for x in (4, -1, "0")] == [400] * 3, "hijos: el nombre se limpia y queda guardado")
+ok(orden(que="opcion", cual="padreCada", valor=45) == 400, "padre: cada cuanto se pregunta, solo de la lista")
+orden(que="hijo", cual=0, nombre="Mateo")
 canal = a["canales"][0]
 ok(orden(que="canal", canal=canal["canal"], marcado=not canal["marcado"]) == 200 and aju()["canales"][0]["marcado"] != canal["marcado"] and orden(que="canal", canal="Uno que no se vio", marcado=True) == 400, "canales: se marcan solo los vistos en el TV")
 ay = {i: json.loads(pide("/api/ayuda?idioma=" + i, galleta=s1)[2]) for i in ("es", "en", "pt")}
@@ -169,9 +172,13 @@ antes = pide("/api/estadisticas?dias=31", galleta=s1)[2]
 ok(imp(copia) == (200, {"nuevos": 0, "completados": 0, "iguales": 28}) and pide("/api/estadisticas?dias=31", galleta=s1)[2] == antes, "importar lo mismo no cambia nada")
 pide("/api/orden", {"que": "borrarHistorial"}, s1)
 ok(not json.loads(pide("/api/exportar", galleta=s1)[2])["dias"], "borrar deja la copia vacia")
+ok({x[6] for d in copia["dias"] for x in d.get("tramos", []) if x[2] == "u"} == {"Mateo", "Lucía"}, "exportar: lleva quien inicio")
 r = imp(copia)
 igual = lambda a, b: all(json.loads(a)[k] == json.loads(b)[k] for k in ("dias", "horas", "nombres", "canales"))
 ok(r[1]["nuevos"] == 28 and igual(pide("/api/estadisticas?dias=31", galleta=s1)[2], antes), "importar en un TV vacio lo recupera entero")
+vie = json.loads(json.dumps(copia)); [x.pop() for d in vie["dias"] for x in d.get("tramos", [])]
+pide("/api/orden", {"que": "borrarHistorial"}, s1); ok(imp(vie)[1]["nuevos"] == 28, "importar un archivo de antes de la 3.40, sin nombres")
+pide("/api/orden", {"que": "borrarHistorial"}, s1); imp(copia)
 hoy = copia["dias"][-1]["dia"]
 viejo = {**copia, "nombres": {"app.vieja": 'Mi "app" <b>'}, "dias": [{"dia": hoy - k, "apps": {"app.vieja": 3600000}, "horas": [0] * 20 + [3600000] + [0] * 3, "bloqueos": 1} for k in range(40, 400)]}
 r, st = imp(viejo), json.loads(pide("/api/estadisticas?dias=365", galleta=s1)[2])

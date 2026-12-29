@@ -565,6 +565,9 @@ final class Mando implements Web.Fuente, Ordenes.Aparato, Mandos.Imagenes {
         if (k.equals("oscuroDesde")) return control.temaHasta();
         if (k.equals("reposo")) return control.bloqueo.minutosReposo();
         if (k.equals("modoCanales")) return control.modoCanales;
+        if (k.equals("ingreso")) return control.conIngreso() ? 1 : 0;
+        if (k.equals("hijos")) return control.hijos();
+        if (k.equals("padreCada")) return control.padreCada();
         throw new IllegalArgumentException(k);
     }
 
@@ -611,6 +614,28 @@ final class Mando implements Web.Fuente, Ordenes.Aparato, Mandos.Imagenes {
         }
         control.datos.prefs.edit().putStringSet("canales", n).apply();
         control.cargarContenido();
+    }
+
+    @Override
+    public String quien() {
+        return control.ingreso.quien;
+    }
+
+    @Override
+    public boolean elige() {
+        return control.ingreso.pregunta;
+    }
+
+    @Override
+    public String[] hijos() {
+        String[] r = new String[Ingreso.MAX_HIJOS];
+        for (int i = 0; i < r.length; i++) r[i] = control.hijo(i);
+        return r;
+    }
+
+    @Override
+    public void ponerHijo(int i, String nombre) {
+        control.ponerHijo(i, nombre);
     }
 
     @Override

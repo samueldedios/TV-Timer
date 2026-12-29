@@ -34,6 +34,7 @@ final class PruebaWeb {
     public static void main(String[] a) throws Exception {
         File c = Files.createTempDirectory("tv").toFile();
         historial(new File(c, "h"));
+        quien(new File(c, "q"));
         ordenes(new File(c, "o"));
         Demo e = new Demo(new File(c, "i"), 1798497600000L);
         for (int i = 0; i <= 600; i += 30) {
@@ -60,6 +61,32 @@ final class PruebaWeb {
                         && !Web.deCasa(InetAddress.getByName("172.32.0.1")),
                 "solo la red de casa");
         System.out.println(n + " pruebas del control web correctas");
+    }
+
+    /** Quién vio, y los historiales de antes de la 3.40, que no lo traían. */
+    static void quien(File c) throws Exception {
+        c.mkdirs();
+        Historial h = new Historial(c);
+        long t = 1000000;
+        h.quien = "Mateo";
+        for (int i = 0; i < 60; i++) h.anotar(7, t += 1000, 'u', "a", null, null);
+        h.quien = "Luc\u00eda";
+        for (int i = 0; i < 60; i++) h.anotar(7, t += 1000, 'u', "a", null, null);
+        h.guardar();
+        List<Historial.Tramo> r = new Historial(c).dia(7);
+        ok(
+                r.size() == 2
+                        && r.get(0).quien.equals("Mateo")
+                        && r.get(1).quien.equals("Luc\u00eda"),
+                "historial: cada rato queda a nombre de quien inicio");
+        File[] l = c.listFiles();
+        String s = new String(Files.readAllBytes(l[0].toPath()), "UTF-8");
+        String viejo = s.replaceAll("\t[^\t\n]*\n", "\n");
+        Files.write(l[0].toPath(), viejo.getBytes("UTF-8"));
+        r = new Historial(c).dia(7);
+        ok(
+                l.length == 1 && r.size() == 2 && r.get(0).quien.isEmpty(),
+                "historial: los dias guardados por versiones anteriores se leen enteros");
     }
 
     static void historial(File c) {

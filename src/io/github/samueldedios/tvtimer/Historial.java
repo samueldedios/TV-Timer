@@ -41,6 +41,9 @@ final class Historial {
 
         String titulo = "", canal = "";
 
+        /** Quién inició: el nombre de un niño, {@link Ingreso#PADRE}, o "" si no se sabe. */
+        String quien = "";
+
         /** Capturas de este tramo, por su número. */
         final List<String> fotos = new ArrayList<String>();
 
@@ -54,6 +57,9 @@ final class Historial {
     private List<Tramo> hoy = new ArrayList<Tramo>();
     private Tramo actual;
 
+    /** Quién está viendo; lo que se anote queda a su nombre. */
+    String quien = "";
+
     Historial(File carpeta) {
         this.carpeta = carpeta;
     }
@@ -61,12 +67,13 @@ final class Historial {
     /** Se llama cada segundo. d es el día según las reglas, que empieza a las 4:00. */
     synchronized void anotar(long d, long t, char tipo, String app, String titulo, String canal) {
         if (d != dia) cambiarDia(d);
-        String ti = limpio(titulo), ca = limpio(canal);
+        String ti = limpio(titulo), ca = limpio(canal), q = tipo == USO ? limpio(quien) : "";
         boolean sigue =
                 actual != null
                         && actual.tipo == tipo
                         && actual.app.equals(app)
                         && actual.titulo.equals(ti)
+                        && actual.quien.equals(q)
                         && t >= actual.hasta
                         && t - actual.hasta <= HUECO;
         if (sigue) {
@@ -82,6 +89,7 @@ final class Historial {
             actual.app = app;
             actual.titulo = ti;
             actual.canal = ca;
+            actual.quien = q;
             hoy.add(actual);
         }
         if (Math.abs(t - guardado) >= CADA) {
@@ -114,7 +122,7 @@ final class Historial {
             b.append(x.canal).append('\t');
             for (int i = 0; i < x.fotos.size(); i++)
                 b.append(i > 0 ? "," : "").append(x.fotos.get(i));
-            b.append('\n');
+            b.append('\t').append(x.quien).append('\n');
         }
         try {
             if (!carpeta.isDirectory() && !carpeta.mkdirs()) throw new IOException("sin carpeta");
@@ -140,6 +148,7 @@ final class Historial {
             c.app = x.app;
             c.titulo = x.titulo;
             c.canal = x.canal;
+            c.quien = x.quien;
             c.fotos.addAll(x.fotos);
             n.add(c);
         }
@@ -236,7 +245,8 @@ final class Historial {
                         new InputStreamReader(new FileInputStream(f), StandardCharsets.UTF_8))) {
             for (String l; (l = b.readLine()) != null; ) {
                 String[] p = l.split("\t", -1);
-                if (p.length != 7) continue;
+                // Hasta la 3.39 eran siete datos: faltaba quién vio.
+                if (p.length != 7 && p.length != 8) continue;
                 Tramo x = new Tramo();
                 x.desde = Long.parseLong(p[0]);
                 x.hasta = Long.parseLong(p[1]);
@@ -245,6 +255,7 @@ final class Historial {
                 x.titulo = p[4];
                 x.canal = p[5];
                 if (p[6].length() > 0) for (String i : p[6].split(",")) x.fotos.add(i);
+                if (p.length == 8) x.quien = p[7];
                 r.add(x);
             }
         } catch (IOException | RuntimeException e) {

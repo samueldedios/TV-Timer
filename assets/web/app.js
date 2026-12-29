@@ -294,11 +294,12 @@ function pintarTv(v) {
   else if (libre) {
     sala.append(el('h1', {}, s.app ? s.titulo || t('viendo', s.nombre) : t('inicio_tv')));
     if (s.titulo) sala.append(el('p', {}, [s.canal, s.nombre].filter(Boolean).join(', ')));
-    if (s.suspendida) sala.append(el('p.suspendida', {}, t('suspendida', hora(s.suspendida))));
-    else sala.append(s.unaMas > 0 ? bajando('p', 'quedan_programa', s.unaMas) : s.queda === null ? el('p', {}, t('sin_limite_ahora')) : bajando('p', 'quedan', s.queda));
+    if (s.suspendida) sala.append(el('p.suspendida', {}, t(s.quien === '*' ? 'in_padre' : 'suspendida', hora(s.suspendida))));
+    if (s.quien && s.quien !== '*') sala.append(el('p', {}, t('in_inicio', s.quien)));
+    if (!s.suspendida) sala.append(s.unaMas > 0 ? bajando('p', 'quedan_programa', s.unaMas) : s.queda === null ? el('p', {}, t('sin_limite_ahora')) : bajando('p', 'quedan', s.queda));
   } else {
     const d = Math.floor((s.abre + s.zona) / DIA);
-    sala.append(el('h1', {}, soloApp ? t('app_bloqueada', s.nombre) : t('bloqueado')),
+    sala.append(el('h1', {}, soloApp ? t('app_bloqueada', s.nombre) : t('bloqueado')), s.elige && el('p', {}, t('in_elige')),
       el('p', {}, s.abre < 0 ? t('solo_adulto') : falta < 20 * HORA ? t('abre', hora(s.abre)) : t('abre_dia', fecha(d, {weekday: 'long'}), hora(s.abre))));
   }
 
@@ -564,7 +565,7 @@ function juntar(l) {
   const r = [];
   for (const x of l) {
     const a = r[r.length - 1];
-    if (a && a.tipo === x.tipo && a.app === x.app && (a.titulo || '') === (x.titulo || '') && x.desde - a.hasta < 10 * MIN) {
+    if (a && a.tipo === x.tipo && a.app === x.app && (a.titulo || '') === (x.titulo || '') && (a.quien || '') === (x.quien || '') && x.desde - a.hasta < 10 * MIN) {
       a.ms += x.hasta - x.desde; a.hasta = x.hasta; a.fotos = a.fotos.concat(x.fotos || []);
     } else r.push({...x, ms: x.hasta - x.desde, fotos: x.fotos || []});
   }
@@ -574,7 +575,7 @@ function juntar(l) {
 function rato(x, nombres) {
   if (x.tipo === 'b') return el('li', {}, el('span.cuando.num', {}, hora(x.desde)), el('div.que.b', {}, el('div', {}, t('bloqueo') + ': ' + t('b_' + x.app)), el('span.dura.num', {}, dur(x.ms))));
   const n = nombres[x.app] || x.app;
-  return el('li', {}, el('span.cuando.num', {}, hora(x.desde)), el('div.todo', {}, el('div.que', {}, deApp(x.app), el('div', {}, el('b', {}, x.titulo || n), x.titulo && el('br'), x.titulo && el('small', {}, [x.canal, n].filter(Boolean).join(', '))), el('span.dura.num', {}, dur(x.ms))),
+  return el('li', {}, el('span.cuando.num', {}, hora(x.desde)), el('div.todo', {}, el('div.que', {}, deApp(x.app), el('div', {}, el('b', {}, x.titulo || n), x.titulo && el('br'), x.titulo && el('small', {}, [x.canal, n].filter(Boolean).join(', ')), x.quien && el('span.quien', {}, x.quien === '*' ? t('in_padre_c') : x.quien)), el('span.dura.num', {}, dur(x.ms))),
     x.fotos.length > 0 && el('div.fotos', {}, x.fotos.map(f => el('button', {'aria-label': t('captura', hora(f * 1000)), onclick: () => ampliar(f, x.titulo || n)}, foto('/api/captura?id=' + f, {loading: 'lazy'}), el('time.num', {}, hora(f * 1000)))))));
 }
 

@@ -12,6 +12,7 @@ import android.net.Uri;
 import android.os.Build;
 import android.os.SystemClock;
 import android.provider.Settings;
+import android.text.TextUtils;
 import android.util.Log;
 import android.view.View;
 import android.widget.LinearLayout;
@@ -177,6 +178,21 @@ final class PantallaPermisos extends Pantalla {
                                 .apply();
                     }
                 });
+        fila(
+                        v,
+                        t(R.string.in_titulo),
+                        new AlPulsar() {
+                            void pulsar() {
+                                act.pantallaIngreso.ingreso();
+                            }
+                        })
+                .sub(t(R.string.in_quien))
+                .valor(
+                        !control.conIngreso()
+                                ? siNo(false)
+                                : control.conNombres()
+                                        ? TextUtils.join(", ", control.ninos())
+                                        : siNo(true));
         fila(
                         v,
                         t(R.string.acceso),
@@ -408,7 +424,7 @@ final class PantallaPermisos extends Pantalla {
      * Un botón da los permisos por la depuración de este mismo TV y vuelve a leer cada uno para
      * comprobarlo.
      */
-    private static final int[] SUSPENSIONES = {15, 30, 60, 90, 120, 180, 240, 300, 360, 480, 720};
+    static final int[] SUSPENSIONES = {15, 30, 60, 90, 120, 180, 240, 300, 360, 480, 720};
 
     /** Suspender o reanudar ahora, y cuánto dura; el mismo tiempo que usa el botón del bloqueo. */
     private void ponerSuspension(LinearLayout v) {

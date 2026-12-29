@@ -84,6 +84,7 @@ final class Demo implements Web.Fuente, Ordenes.Aparato {
                     if (fin > inicio) break;
                     boolean con = a.equals(YT) || a.equals("demo.pelis");
                     for (long x = t; x <= fin; x += 30000) {
+                        historial.quien = hijos[(int) (t / Reglas.HORA % 2)];
                         historial.anotar(
                                 d,
                                 x,
@@ -107,6 +108,7 @@ final class Demo implements Web.Fuente, Ordenes.Aparato {
                 libre = t + 11 * Reglas.MIN;
             }
         }
+        historial.quien = quien;
         historial.anotar(hoy, inicio, Historial.USO, YT, titulos[3], canales[0]);
         historial.foto(ultima = String.valueOf(inicio / 1000));
         reglas.dia = hoy;
@@ -278,7 +280,7 @@ final class Demo implements Web.Fuente, Ordenes.Aparato {
     }
 
     public String version() {
-        return "3.39.1";
+        return "3.40";
     }
 
     public String[] contenido() {
@@ -335,15 +337,42 @@ final class Demo implements Web.Fuente, Ordenes.Aparato {
         Integer v = opciones.get(k);
         if (v != null) return v;
         String[] n = {
-            "cronometro", "alEncender", "nivelReto", "intro", "claroDesde", "oscuroDesde"
+            "cronometro",
+            "alEncender",
+            "nivelReto",
+            "intro",
+            "claroDesde",
+            "oscuroDesde",
+            "ingreso",
+            "hijos",
+            "padreCada"
         };
-        int[] x = {1, 2, 1, 1, 360, 1080};
+        int[] x = {1, 2, 1, 1, 360, 1080, 1, 2, 60};
         for (int i = 0; i < n.length; i++) if (n[i].equals(k)) return x[i];
         return k.equals("reposo") ? 2 : 0;
     }
 
     public void ponerOpcion(String k, int v) {
         opciones.put(k, v);
+    }
+
+    final String[] hijos = {"Mateo", "Lucía", "Niño 3", "Niño 4"};
+    String quien = "Mateo";
+
+    public String quien() {
+        return reglas.suspendida(ahora()) ? Ingreso.PADRE : quien;
+    }
+
+    public boolean elige() {
+        return false;
+    }
+
+    public String[] hijos() {
+        return hijos;
+    }
+
+    public void ponerHijo(int i, String n) {
+        hijos[i] = Ingreso.limpiar(n, "Niño " + (i + 1));
     }
 
     public String idiomaApp() {

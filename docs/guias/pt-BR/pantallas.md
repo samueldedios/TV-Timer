@@ -6,6 +6,7 @@
 
 | | |
 |:---:|:---:|
+| ![Quem vai assistir?](../../../docs/img/pt-BR/ingreso-hijos.png)<br>Quem vai assistir? | ![O adulto responde a cada hora](../../../docs/img/pt-BR/ingreso-sigue.png)<br>O adulto responde a cada hora |
 | ![Hora de uma pausa: brincar](../../../docs/img/pt-BR/n-pelota.gif)<br>Hora de uma pausa: brincar | ![Pintar](../../../docs/img/pt-BR/n-pintar.gif)<br>Pintar |
 | ![Andar de bicicleta, com capacete](../../../docs/img/pt-BR/n-bicicleta.gif)<br>Andar de bicicleta, com capacete | ![Patinar](../../../docs/img/pt-BR/n-patines.gif)<br>Patinar |
 | ![Ler uma história](../../../docs/img/pt-BR/n-libro.gif)<br>Ler uma história | ![Dançar](../../../docs/img/pt-BR/n-baile.gif)<br>Dançar |

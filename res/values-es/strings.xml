@@ -161,6 +161,29 @@
     <string name="k_falta">¡Falta poco! %1$s</string>
     <string name="k_padres">Adultos: OK para el PIN</string>
     <string name="p_bateria">Seguir activa en segundo plano (recomendado)</string>
+    <string name="in_titulo">Ingreso al TV</string>
+    <string name="in_quien">¿Quién va a ver?</string>
+    <string name="in_nota">Al encender el TV se elige quién va a ver. El tiempo del día es uno solo para todos los niños.</string>
+    <string name="in_preguntar">Preguntar quién va a ver</string>
+    <string name="in_preguntar_sub">Un círculo para niños y otro para el padre</string>
+    <string name="in_nunca">Para que pregunte, activa «Bloquear al encender el TV».</string>
+    <string name="in_nino">Niños</string>
+    <string name="in_nino_n">Niño %1$d</string>
+    <string name="in_padre">Padre</string>
+    <string name="in_hijos">Hijos</string>
+    <string name="in_modo">Modo hijos</string>
+    <string name="in_modo_sub">Un círculo por hijo, con su nombre. Queda anotado quién inició.</string>
+    <string name="in_cuantos">Cuántos hijos</string>
+    <string name="in_nombre">Nombre</string>
+    <string name="in_nombre_d">Se ve en su círculo, en el saludo y en el historial. Hasta 14 letras.</string>
+    <string name="in_dura">El turno dura</string>
+    <string name="in_cada">Preguntar si sigue ahí cada</string>
+    <string name="in_ayuda">Muévete con las flechas y pulsa OK</string>
+    <string name="in_padre_pin">Padre: ingresa tu PIN para usar el TV %1$s</string>
+    <string name="in_padre_op">Padre: resuelve para usar el TV %1$s</string>
+    <string name="in_hola">¡Hola, %1$s! Llama a un adulto para empezar</string>
+    <string name="in_sigue">¿Sigues ahí?</string>
+    <string name="in_sigue_d">Pulsa cualquier botón. Si no, se bloquea en %1$d s</string>
     <string name="al_encender">Bloquear al encender el TV</string>
     <string name="enc_reinicio">Solo al reiniciar</string>
     <string name="enc_siempre">Siempre</string>
@@ -426,6 +449,7 @@
         <item>Con casco y rodilleras, ¡a patinar!</item>
     </string-array>
     <string-array name="ac_cambios">
+        <item>3.40|Al encender se elige quién ve: niños o padre.</item>
         <item>3.39.1|Acerca de muestra los datos del dispositivo.</item>
         <item>3.39|Control web renovado: seis secciones y toda la configuración de la app.</item>
         <item>3.38|El identificador cambió. Configura esta y desinstala la anterior.</item>

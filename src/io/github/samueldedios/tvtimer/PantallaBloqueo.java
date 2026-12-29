@@ -90,12 +90,17 @@ final class PantallaBloqueo {
      * El engranaje: ajustes abiertos desde un bloqueo. El bloqueo se aparta mientras se ven y
      * vuelve al salir.
      */
-    private ImageView engranaje;
+    private ImageView engranaje, cambiar;
+
+    /** "¿Quién va a ver?", en lugar de todo lo que va debajo del encabezado. */
+    Quienes quienes;
+
+    private LinearLayout cuerpo;
 
     private TextView suspender;
 
     /** Qué botón del pie está elegido. */
-    private static final int ADULTOS = 0, SUSPENSION = 1, ENGRANAJE = 2;
+    private static final int ADULTOS = 0, SUSPENSION = 1, ENGRANAJE = 2, CAMBIAR = 3;
 
     private int sitio;
 
@@ -136,11 +141,18 @@ final class PantallaBloqueo {
         v.setOrientation(LinearLayout.VERTICAL);
         v.setGravity(Gravity.CENTER);
         ponerEncabezado(c, v);
-        ponerMensajes(c, v);
-        ponerCajaHorario(c, v);
-        ponerPin(c, v);
-        ponerOpciones(c, v);
-        ponerPie(c, v);
+        cuerpo = new LinearLayout(c);
+        cuerpo.setOrientation(LinearLayout.VERTICAL);
+        cuerpo.setGravity(Gravity.CENTER_HORIZONTAL);
+        v.setClipChildren(false);
+        v.addView(cuerpo, new LinearLayout.LayoutParams(-2, -2));
+        ponerMensajes(c, cuerpo);
+        ponerCajaHorario(c, cuerpo);
+        ponerPin(c, cuerpo);
+        ponerOpciones(c, cuerpo);
+        ponerPie(c, cuerpo);
+        quienes = new Quienes(c, control);
+        v.addView(quienes, new LinearLayout.LayoutParams(-2, -2));
         f.addView(v, new FrameLayout.LayoutParams(-1, -1));
         ponerEntrada(c, f);
         ponerVentana(a, f);
@@ -168,6 +180,7 @@ final class PantallaBloqueo {
                     @Override
                     public boolean dispatchTouchEvent(MotionEvent e) {
                         pin.puntero();
+                        quienes.pin.puntero();
                         if (intro != null) {
                             intro.terminar();
                             return true;
@@ -176,7 +189,9 @@ final class PantallaBloqueo {
                             if (e.getAction() == MotionEvent.ACTION_UP) despertar();
                             return true;
                         }
-                        if (pin.getVisibility() == VISIBLE || opciones.getVisibility() == VISIBLE) {
+                        if (control.ingreso.pregunta
+                                || pin.getVisibility() == VISIBLE
+                                || opciones.getVisibility() == VISIBLE) {
                             super.dispatchTouchEvent(e);
                             return true;
                         }
@@ -184,7 +199,9 @@ final class PantallaBloqueo {
                             sitio =
                                     toca(engranaje, e)
                                             ? ENGRANAJE
-                                            : toca(suspender, e) ? SUSPENSION : ADULTOS;
+                                            : toca(suspender, e)
+                                                    ? SUSPENSION
+                                                    : toca(cambiar, e) ? CAMBIAR : ADULTOS;
                             pulsar(KeyEvent.KEYCODE_DPAD_CENTER);
                         }
                         return true;
@@ -194,6 +211,7 @@ final class PantallaBloqueo {
                     public boolean dispatchGenericMotionEvent(MotionEvent e) {
                         if (e.isFromSource(InputDevice.SOURCE_CLASS_POINTER)) {
                             pin.puntero();
+                            quienes.pin.puntero();
                             if (fase > 0) despertar();
                         }
                         return super.dispatchGenericMotionEvent(e);
@@ -324,7 +342,7 @@ final class PantallaBloqueo {
         diaHorario = -1;
     }
 
-    /** PIN u operación. Al encender el TV aparece ya abierto. */
+    /** PIN u operación. Al encender el TV aparece ya abierto, salvo que antes se elija quién ve. */
     private void ponerPin(Context c, LinearLayout v) {
         pin =
                 new PinVista(
@@ -337,7 +355,7 @@ final class PantallaBloqueo {
                             }
                         });
         if (!control.reglas.manual) control.encendido = false;
-        pin.setVisibility(control.encendido ? View.VISIBLE : View.GONE);
+        pin.setVisibility(control.encendido && !control.conIngreso() ? View.VISIBLE : View.GONE);
         pinMal = false;
         v.addView(pin);
     }
@@ -389,6 +407,13 @@ final class PantallaBloqueo {
                 new LinearLayout.LayoutParams(control.dp(56), control.dp(51));
         pg.leftMargin = control.dp(10);
         pie.addView(engranaje, pg);
+        cambiar = new ImageView(c);
+        cambiar.setImageResource(R.drawable.i_perfil);
+        cambiar.setContentDescription(t(R.string.in_quien));
+        LinearLayout.LayoutParams pc =
+                new LinearLayout.LayoutParams(control.dp(56), control.dp(51));
+        pc.leftMargin = control.dp(10);
+        pie.addView(cambiar, pc);
         sitio = ADULTOS;
         paraSuspender = false;
         ayuda.setTypeface(Ui.redonda(c));
@@ -712,8 +737,24 @@ final class PantallaBloqueo {
                 hasta =
                         control.reglas.abre(
                                 t, control.tipo, control.tipo == Reglas.APP ? control.app : null);
+        actualizarReloj(t);
+        // Mueve el contenido unos puntos cada minuto para no marcar la pantalla en bloqueos largos.
+        long min = e / 60000;
+        centro.setTranslationX(control.dp((int) (min % 5 - 2) * 6));
+        centro.setTranslationY(control.dp((int) (min / 5 % 5 - 2) * 3));
+        boolean elige = control.ingreso.pregunta;
+        cuerpo.setVisibility(elige ? View.GONE : View.VISIBLE);
+        quienes.setVisibility(elige ? View.VISIBLE : View.GONE);
+        if (elige) {
+            barraHora.setVisibility(View.VISIBLE);
+            mensaje.setText(t(R.string.in_quien));
+            quienes.actualizar(e);
+            return;
+        }
         String s = motivo(t), m;
-        if (control.tipo == Reglas.MANUAL && control.encendido) {
+        if (control.tipo == Reglas.MANUAL
+                && control.encendido
+                && pin.getVisibility() == View.VISIBLE) {
             m = t(pin.esReto() ? R.string.k_encender_op : R.string.k_encender);
         } else if (control.tipo == Reglas.MANUAL || hasta < 0) {
             m = t(R.string.pide_adulto);
@@ -722,13 +763,6 @@ final class PantallaBloqueo {
         }
         // Los niños leen el globo; el detalle va debajo.
         globo.setText(saludo(s));
-        String hm = control.horaTexto(t),
-                sg = String.format(Locale.ROOT, ":%02d", Reglas.div(t, 1000) % 60);
-        // Los segundos van más pequeños: se lee primero la hora.
-        SpannableString reloj = new SpannableString(hm + sg);
-        reloj.setSpan(new RelativeSizeSpan(.55f), hm.length(), hm.length() + sg.length(), 0);
-        hora.setText(reloj);
-        fecha.setText(control.fechaTexto(t));
         mensaje.setText(m);
         falta.setVisibility(hasta > t ? View.VISIBLE : View.GONE);
         if (hasta > t) falta.setText(t(R.string.abre_en, Motor.cuenta(hasta - t)));
@@ -760,14 +794,9 @@ final class PantallaBloqueo {
                                 || control.tipo == Reglas.MANIPULADO
                         ? View.GONE
                         : View.VISIBLE);
-        // Mueve el contenido unos puntos cada minuto para no marcar la pantalla en bloqueos largos.
-        long min = e / 60000;
-        centro.setTranslationX(control.dp((int) (min % 5 - 2) * 6));
-        centro.setTranslationY(control.dp((int) (min / 5 % 5 - 2) * 3));
-
         boolean p = pin.getVisibility() == View.VISIBLE,
                 o = opciones.getVisibility() == View.VISIBLE;
-        if ((o || (p && !control.encendido))
+        if ((o || (p && (!control.encendido || control.conIngreso())))
                 && e - ultimaTecla > (p && pin.esReto() ? 90000 : 20000)) {
             pin.setVisibility(View.GONE);
             opciones.setVisibility(View.GONE);
@@ -777,6 +806,16 @@ final class PantallaBloqueo {
         actualizarHorario(t, p, o);
         actualizarAyuda(e, p, o);
         actualizarOpciones();
+    }
+
+    private void actualizarReloj(long t) {
+        String hm = control.horaTexto(t),
+                sg = String.format(Locale.ROOT, ":%02d", Reglas.div(t, 1000) % 60);
+        // Los segundos van más pequeños: se lee primero la hora.
+        SpannableString reloj = new SpannableString(hm + sg);
+        reloj.setSpan(new RelativeSizeSpan(.55f), hm.length(), hm.length() + sg.length(), 0);
+        hora.setText(reloj);
+        fecha.setText(control.fechaTexto(t));
     }
 
     /** Por qué está bloqueado, en pocas palabras. */
@@ -801,9 +840,7 @@ final class PantallaBloqueo {
         if (control.tipo == Reglas.SUENO) return t(R.string.k_dormir);
         if (control.tipo == Reglas.MANUAL) {
             int i = escena.actual();
-            return i == 0
-                    ? t(control.encendido ? R.string.k_hola : R.string.k_adulto)
-                    : frase(i - 1);
+            return i == 0 ? control.encendido ? hola() : t(R.string.k_adulto) : frase(i - 1);
         }
         if (control.tipo == Reglas.TV || control.tipo == Reglas.APP) {
             return t(R.string.k_hoy) + "\n" + frase(escena.actual());
@@ -812,6 +849,14 @@ final class PantallaBloqueo {
             return t(R.string.k_pausa) + "\n" + frase(escena.actual());
         }
         return motivo;
+    }
+
+    /** Saluda por su nombre al niño que inició. */
+    private String hola() {
+        String q = control.ingreso.quien;
+        return q.isEmpty() || q.equals(Ingreso.PADRE) || !control.conNombres()
+                ? t(R.string.k_hola)
+                : t(R.string.in_hola, q);
     }
 
     /**
@@ -901,6 +946,14 @@ final class PantallaBloqueo {
                         : Ui.boton(control.contextoTele, Ui.BOTON, Ui.BOTON2));
         engranaje.setPadding(control.dp(13), control.dp(10), control.dp(13), control.dp(14));
         engranaje.setColorFilter(enEngranaje ? Ui.TINTA : Ui.TEXTO);
+        boolean enCambiar = sitio == CAMBIAR;
+        cambiar.setVisibility(puedeCambiar() ? engranaje.getVisibility() : View.GONE);
+        cambiar.setBackground(
+                enCambiar
+                        ? Ui.boton(control.contextoTele, Ui.LUZ, 0xFFD99A2B)
+                        : Ui.boton(control.contextoTele, Ui.BOTON, Ui.BOTON2));
+        cambiar.setPadding(control.dp(13), control.dp(10), control.dp(13), control.dp(14));
+        cambiar.setColorFilter(enCambiar ? Ui.TINTA : Ui.TEXTO);
     }
 
     private void actualizarOpciones() {
@@ -921,17 +974,20 @@ final class PantallaBloqueo {
         tecla(new KeyEvent(KeyEvent.ACTION_DOWN, k));
     }
 
-    /** Mientras hay bloqueo consume todo menos encendido y volumen. */
-    boolean tecla(KeyEvent ev) {
-        int k = ev.getKeyCode();
-        if (k == KeyEvent.KEYCODE_POWER
+    /** Encendido y volumen los atiende siempre el TV. */
+    static boolean delTv(int k) {
+        return k == KeyEvent.KEYCODE_POWER
                 || k == KeyEvent.KEYCODE_SLEEP
                 || k == KeyEvent.KEYCODE_WAKEUP
                 || k == KeyEvent.KEYCODE_VOLUME_UP
                 || k == KeyEvent.KEYCODE_VOLUME_DOWN
-                || k == KeyEvent.KEYCODE_VOLUME_MUTE) {
-            return false;
-        }
+                || k == KeyEvent.KEYCODE_VOLUME_MUTE;
+    }
+
+    /** Mientras hay bloqueo consume todo menos encendido y volumen. */
+    boolean tecla(KeyEvent ev) {
+        int k = ev.getKeyCode();
+        if (delTv(k)) return false;
         if (ev.getAction() != KeyEvent.ACTION_DOWN || capa == null) return true;
         // Cualquier botón salta la entrada.
         if (intro != null) {
@@ -947,7 +1003,9 @@ final class PantallaBloqueo {
         quieto = e;
         boolean p = pin.getVisibility() == View.VISIBLE,
                 o = opciones.getVisibility() == View.VISIBLE;
-        if (soloApp() && (k == KeyEvent.KEYCODE_HOME || (k == KeyEvent.KEYCODE_BACK && !p && !o))) {
+        if (soloApp()
+                && !control.ingreso.pregunta
+                && (k == KeyEvent.KEYCODE_HOME || (k == KeyEvent.KEYCODE_BACK && !p && !o))) {
             final Anfitrion a = dueno;
             control.principal.post(
                     new Runnable() {
@@ -967,6 +1025,12 @@ final class PantallaBloqueo {
         }
         if (control.intentos.espera(e) > 0) return true;
         ultimaTecla = e;
+        if (control.ingreso.pregunta) {
+            quienes.tecla(k, e);
+            // Al entrar un padre el bloqueo se retira: no se dibuja la bienvenida por un instante.
+            if (!control.ingreso.padre) actualizar();
+            return true;
+        }
         if (o ? teclaOpciones(k) : p ? teclaPin(k, e) : teclaInicio(k)) actualizar();
         return true;
     }
@@ -990,16 +1054,25 @@ final class PantallaBloqueo {
         return true;
     }
 
-    /** Nada abierto: los tres botones del pie. */
+    /** El bloqueo de una sola app no cubre el TV: ahí no se elige quién ve. */
+    private boolean puedeCambiar() {
+        return control.conIngreso() && !soloApp();
+    }
+
+    /** Nada abierto: los botones del pie. */
     private boolean teclaInicio(int k) {
         if (k == KeyEvent.KEYCODE_DPAD_RIGHT || k == KeyEvent.KEYCODE_DPAD_LEFT) {
             int x = k == KeyEvent.KEYCODE_DPAD_RIGHT ? 1 : -1;
-            sitio = Math.max(ADULTOS, Math.min(ENGRANAJE, sitio + x));
+            sitio = Math.max(ADULTOS, Math.min(puedeCambiar() ? CAMBIAR : ENGRANAJE, sitio + x));
         } else if (k == KeyEvent.KEYCODE_MENU
                 || k == KeyEvent.KEYCODE_SETTINGS
                 || (sitio == ENGRANAJE && PinVista.esOk(k))) {
             control.abrirAjustes();
             return false;
+        } else if (puedeCambiar()
+                && (k == KeyEvent.KEYCODE_BACK || (sitio == CAMBIAR && PinVista.esOk(k)))) {
+            sitio = ADULTOS;
+            control.elegirOtro();
         } else if (PinVista.esOk(k)) {
             pinMal = false;
             paraSuspender = sitio == SUSPENSION;

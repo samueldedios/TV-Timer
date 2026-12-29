@@ -71,7 +71,7 @@ def pantallas(carpeta):
     def x(k, *v):
         r = S[k]
         for i, y in enumerate(v, 1):
-            r = r.replace(f"%{i}$s", y)
+            r = r.replace(f"%{i}$s", str(y)).replace(f"%{i}$d", str(y))
         return r
 
     def pl(k, n): return P[k][n != 1].replace("%d", str(n))
@@ -165,10 +165,27 @@ def pantallas(carpeta):
         "guia-3": guia(3, "g-pelota.png", tmp("ver", "gu_yt", 30, 60, True) + tmp("pausa", "gu_pausa", 120, 240) + tmp("tv", "gu_tv", 90, 240) + apg("P", "#3E63DD", "Películas", 60) + apg("J", "#30A46C", "Juegos", 30) + apg("D", "#6E56CF", "Dibujos", 0), bot(S["gu_todas"]) + bot(S["gu_continuar"], "p")),
         "guia-4": guia(4, "g-patines.png", '<div style="display:flex">' + res("perfil", "gu_r1", S["perfil_2"], 1, V) + res("permisos", "gu_r2", S["gu_bien"], 1, V) + res("unamas", "gu_r3", "YouTube 30 min · " + pl("con_limite", 2), 1, V) + res("inicio", "au_titulo", S["gu_solo_no"], 2, A) + "</div>" + barra_dia, bot(S["gu_probar"], "f") + bot(S["gu_terminar"]), "flex-direction:column"),
     }
+    # Mismas medidas que Quienes.java
+    cara = lambda n: base64.b64encode((SALIDA.parents[1] / f"res/drawable-nodpi/cara_{n}.webp").read_bytes()).decode()
+    def circulo(i, nombre, elegido, lado=168):
+        padre = i is None
+        d = (f'<div style="padding:{lado // 4}px;box-sizing:border-box;width:{lado}px;height:{lado}px">' + ic("perfil", lado // 2, "#0F2230") + "</div>") if padre else f'<img style="width:{lado - 12}px;height:{lado - 12}px;margin:6px" src="data:image/webp;base64,{cara("osita" if i % 2 else "gato")}">'
+        return (f'<div style="width:{lado + 24}px;margin:0 12px;text-align:center;{"transform:scale(1.08);color:#FFC857" if elegido else ""}"><div style="width:{lado}px;height:{lado}px;margin:auto;border-radius:50%;background:{"#FFC857" if padre and elegido else "#9BB6C6" if padre else "#1A3141"};'
+                f'{"box-shadow:inset 0 0 0 6px #FFC857" if elegido else ""}">{d}</div><div style="font-size:24px;line-height:33px;padding-top:8px">{nombre}</div></div>')
+    cabeza = (f'<style>@font-face{{font-family:N;src:url(data:font/ttf;base64,{NUNITO})}}</style><div style="display:flex;align-items:center;width:852px;height:60px"><img style="width:48px" src="data:image/png;base64,{LOGO}"><span style="font-size:23px;margin:0 12px">TV Timer</span><i style="width:2px;height:34px;background:#2C4A5D"></i>'
+              f'<span style="font-size:14px;line-height:19px;width:200px;padding-left:12px;color:#B9CCD8">{S["lema"]}</span><span style="flex:1"></span><span style="font-size:44px">18:29<span style="font-size:24px">:45</span></span></div>')
+    def ingreso(circulos): return f'<div style="font-family:N;height:100%;background:#14222C;color:#F2F6F7;display:flex;flex-direction:column;align-items:center;justify-content:center">{cabeza}<div style="font-size:34px;line-height:46px;color:#FFC857;padding:14px 0 20px">{S["in_quien"]}</div><div style="display:flex">{circulos}</div><div style="font-size:17px;color:#B9CCD8;padding-top:20px">{S["in_ayuda"]}</div></div>'
+    NINOS = {"es": ("Mateo", "Lucía"), "en": ("Leo", "Emma"), "pt": ("Davi", "Lara")}[S["k_codigo"]]
+    sigue = (f'<style>@font-face{{font-family:N;src:url(data:font/ttf;base64,{NUNITO})}}</style><div style="font-family:N;height:100%;background:linear-gradient(#8FD3F4,#A8C8F8 55%,#5FC27E 55%,#3E8E5E)"><div style="position:absolute;top:32px;left:0;right:0;display:flex;justify-content:center"><div style="display:flex;align-items:center;background:#FFC857;color:#0F2230;border-bottom:4px solid #D99A2B;border-radius:16px;padding:16px 30px 16px 22px">'
+             f'<svg width="54" height="54"><circle cx="27" cy="27" r="22" fill="none" stroke="#E0A93C" stroke-width="7"/><circle cx="27" cy="27" r="22" fill="none" stroke="#0F2230" stroke-width="7" stroke-linecap="round" stroke-dasharray="104 200" transform="rotate(-90 27 27)"/></svg><div style="padding-left:18px"><div style="font-size:26px">{S["in_sigue"]}</div><div style="font-size:18px">{x("in_sigue_d", 45)}</div></div></div></div></div>')
     return {**G,
+        "ingreso": ingreso(circulo(0, S["in_nino"], True) + circulo(None, S["in_padre"], False)),
+        "ingreso-hijos": ingreso(circulo(0, NINOS[0], False) + circulo(1, NINOS[1], True) + circulo(None, S["in_padre"], False)),
+        "ingreso-sigue": sigue,
+        "ingreso-ajustes": paneles(S["in_titulo"], S["in_nota"], fila(S["in_preguntar"], on, S["in_preguntar_sub"], on=True) + fila(S["in_modo"], on, S["in_modo_sub"], True, on=True) + fila(S["in_cuantos"], "2") + fila(x("in_nino_n", 1), NINOS[0]) + fila(x("in_nino_n", 2), NINOS[1]) + fila(S["in_dura"], "3 h") + fila(S["in_cada"], "1 h")),
         "permisos-tcl": paneles(S["permisos_pin"], S["d_permisos"], fila(S["au_titulo"], off, S["au_listo_tcl"], on=False) + fila(S["as_titulo"], "", S["as_menu_sub"], True) + fila(S["p_sobre_ob"], on, on=True) + fila(S["p_uso_ob"], on, on=True) + fila(S["reinicio_dia"], "04:00") + fila(S["cambiar_pin"])),
-        "acerca": paneles(S["ac_titulo"], S["lema"] + "\n\n" + x("ac_version", "3.39.1"), f'<style>@font-face{{font-family:N;src:url(data:font/ttf;base64,{NUNITO})}}</style><div style="display:flex;align-items:center;background:#1A3141;border-radius:14px;padding:14px 20px;margin-bottom:14px"><div style="font-size:40px;color:#E5484D;padding:0 18px 4px 0">♥</div><div style="font:21px/1.4 N">{S["ac_nota"]}</div></div>'
-                          + fila(S["ac_novedades"], "3.39.1", f=True) + fila(S["dv_titulo"], "TCL Smart TV Pro") + fila(S["ac_dev"], S["ac_autor"]) + fila(S["ac_tec"]) + fila(S["ac_lic"], "GPL-3.0"), f'<img style="width:112px;margin-top:24px" src="data:image/png;base64,{LOGO}">'),
+        "acerca": paneles(S["ac_titulo"], S["lema"] + "\n\n" + x("ac_version", "3.40"), f'<style>@font-face{{font-family:N;src:url(data:font/ttf;base64,{NUNITO})}}</style><div style="display:flex;align-items:center;background:#1A3141;border-radius:14px;padding:14px 20px;margin-bottom:14px"><div style="font-size:40px;color:#E5484D;padding:0 18px 4px 0">♥</div><div style="font:21px/1.4 N">{S["ac_nota"]}</div></div>'
+                          + fila(S["ac_novedades"], "3.40", f=True) + fila(S["dv_titulo"], "TCL Smart TV Pro") + fila(S["ac_dev"], S["ac_autor"]) + fila(S["ac_tec"]) + fila(S["ac_lic"], "GPL-3.0"), f'<img style="width:112px;margin-top:24px" src="data:image/png;base64,{LOGO}">'),
         "web": paneles(S["w_titulo"], S["w_nota"], '<div style="align-self:stretch;height:484px;overflow:hidden">' + fila(S["w_activar"], on, S["w_activar_sub"], True, on=True) + fila(S["w_codigo"], "", S["w_codigo_sub"]) + fila(S["w_cerrar"], "2", S["w_cerrar_sub"]) + fila(S["nt_titulo"], IDEA, x("nt_sub", fija)) + fila(S["us_titulo"], "admin", S["us_sub"]) + fila(S["ol_titulo"], "", S["ol_sub"]) + fila(S["v_titulo"], on, S["v_sub"], on=True) + "</div>",
                       f'<div style="margin-top:10px">{QR_WEB}</div><div style="font-size:15px;font-weight:500;margin-top:8px">{fija}</div><div class="g" style="font-size:15px">192.168.1.50:8787</div><div style="font-size:17px;color:#FFC857">{x("w_el_codigo", "K7M2PXQ4")}</div>'),
         "registro": paneles(S["rg_titulo"], S["rg_d"], '<div style="align-self:stretch;height:484px;overflow:hidden">' + fila(S["rg_tv"], "", S["rg_tv_sub"], True) + fila(S["rg_borrar"])

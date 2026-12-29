@@ -7,6 +7,8 @@ import android.graphics.PixelFormat;
 import android.os.SystemClock;
 import android.util.Log;
 import android.view.Gravity;
+import android.view.KeyEvent;
+import android.view.MotionEvent;
 import android.view.View;
 import android.view.WindowManager;
 import android.widget.LinearLayout;
@@ -92,6 +94,100 @@ final class AvisosEnPantalla {
         banner = t;
         duenoBanner = a;
         control.principal.postDelayed(ocultarBanner, dura);
+    }
+
+    private LinearLayout pregunta;
+    private TextView textoPregunta;
+    Anfitrion duenoPregunta;
+
+    /**
+     * Al padre: ¿sigue ahí? Cualquier botón, menos encendido y volumen, responde que sí. El video
+     * no se detiene. A diferencia de los demás avisos, este sí recibe las teclas.
+     */
+    void preguntar(Anfitrion a, long falta) {
+        if (pregunta != null && duenoPregunta != a) quitarPregunta();
+        if (pregunta == null && !ponerPregunta(a, falta)) return;
+        textoPregunta.setText(t(R.string.in_sigue_d, (falta + 999) / 1000));
+    }
+
+    private boolean ponerPregunta(Anfitrion a, long falta) {
+        quitarBanner();
+        Context c = Ui.tele(a.contexto());
+        LinearLayout v =
+                new LinearLayout(c) {
+                    /**
+                     * Se responde al soltar, para que la app de abajo no reciba media pulsación.
+                     */
+                    private int pulsada = -1;
+
+                    @Override
+                    public boolean dispatchKeyEvent(KeyEvent e) {
+                        int k = e.getKeyCode();
+                        if (PantallaBloqueo.delTv(k)) return false;
+                        if (e.getAction() == KeyEvent.ACTION_DOWN) {
+                            pulsada = k;
+                        } else if (k == pulsada) {
+                            control.siguePadre();
+                        }
+                        return true;
+                    }
+
+                    @Override
+                    public boolean dispatchTouchEvent(MotionEvent e) {
+                        if (e.getAction() == MotionEvent.ACTION_UP) control.siguePadre();
+                        return true;
+                    }
+                };
+        v.setFocusable(true);
+        v.setFocusableInTouchMode(true);
+        v.setGravity(Gravity.CENTER_VERTICAL);
+        v.setBackground(Ui.boton(c, Ui.LUZ, 0xFFD99A2B));
+        v.setPadding(control.dp(22), control.dp(16), control.dp(30), control.dp(20));
+        v.addView(
+                new Ui.Contador(c, falta, Ingreso.PLAZO, false),
+                new LinearLayout.LayoutParams(control.dp(54), control.dp(54)));
+        LinearLayout s = new LinearLayout(c);
+        s.setOrientation(LinearLayout.VERTICAL);
+        s.setPadding(control.dp(18), 0, 0, 0);
+        TextView q = Ui.texto(c, t(R.string.in_sigue), 26, Ui.TINTA, false);
+        q.setTypeface(Ui.redonda(c));
+        s.addView(q);
+        textoPregunta = Ui.texto(c, "", 18, Ui.TINTA, false);
+        textoPregunta.setTypeface(Ui.redonda(c));
+        s.addView(textoPregunta);
+        v.addView(s);
+        WindowManager.LayoutParams lp =
+                new WindowManager.LayoutParams(
+                        -2,
+                        -2,
+                        a.tipoVentana(),
+                        WindowManager.LayoutParams.FLAG_NOT_TOUCH_MODAL,
+                        PixelFormat.TRANSLUCENT);
+        lp.gravity = Gravity.TOP | Gravity.CENTER_HORIZONTAL;
+        lp.y = control.dp(32);
+        lp.setTitle("TV Timer pregunta");
+        try {
+            control.wm(a).addView(v, lp);
+        } catch (RuntimeException e) {
+            Registro.error("no se pudo preguntar al padre", e);
+            return false;
+        }
+        Registro.nota("ingreso: se pregunta si el padre sigue ahí");
+        pregunta = v;
+        duenoPregunta = a;
+        v.requestFocus();
+        return true;
+    }
+
+    void quitarPregunta() {
+        if (pregunta == null) return;
+        try {
+            control.wm(duenoPregunta).removeViewImmediate(pregunta);
+        } catch (RuntimeException e) {
+            Log.w("TVTimer", "pregunta", e);
+        }
+        pregunta = null;
+        duenoPregunta = null;
     }
 
     private Ui.Cronometro crono;

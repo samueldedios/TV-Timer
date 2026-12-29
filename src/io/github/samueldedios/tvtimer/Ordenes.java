@@ -117,6 +117,17 @@ final class Ordenes {
 
         void marcarCanal(String canal, boolean si);
 
+        /** Quién inició; ver {@link Ingreso#quien}. */
+        String quien();
+
+        /** El TV espera que se elija quién va a ver. */
+        boolean elige();
+
+        /** Los nombres de los {@link Ingreso#MAX_HIJOS}, se usen o no. */
+        String[] hijos();
+
+        void ponerHijo(int i, String nombre);
+
         /** Bloquea YouTube un minuto, para ver cómo queda. */
         void probar();
 
@@ -142,8 +153,14 @@ final class Ordenes {
         {"claroDesde", 1439},
         {"oscuroDesde", 1439},
         {"reposo", 10},
-        {"modoCanales", 2}
+        {"modoCanales", 2},
+        {"ingreso", 1},
+        {"hijos", Ingreso.MAX_HIJOS},
+        {"padreCada", 120}
     };
+
+    /** Cada cuántos minutos se le puede preguntar al padre. */
+    static final int[] CADA = {0, 30, 60, 120};
 
     static final int MAX_LIMITE = 1440, MAX_APPS = 200, MAX_REGISTRO = 600;
     private final Reglas reglas;
@@ -205,6 +222,8 @@ final class Ordenes {
                 .put("unaMas", reglas.unaMas)
                 .put("suspendida", reglas.suspendida(t) ? reglas.suspendido : 0)
                 .put("suspension", tv.suspension())
+                .put("quien", tv.quien())
+                .put("elige", tv.elige())
                 .put("apps", apps);
     }
 
@@ -240,6 +259,7 @@ final class Ordenes {
                 .put("idioma", tv.idiomaApp())
                 .put("opciones", opciones())
                 .put("canales", canales())
+                .put("hijos", new JSONArray(Arrays.asList(tv.hijos())))
                 .put("apps", apps);
     }
 
@@ -312,6 +332,8 @@ final class Ordenes {
                 marcar(o.getString("canal"), o.getBoolean("marcado"));
             } else if (que.equals("opcion")) {
                 opcion(o);
+            } else if (que.equals("hijo")) {
+                tv.ponerHijo(entero(o, "cual", 0, Ingreso.MAX_HIJOS - 1), o.getString("nombre"));
             } else if (que.equals("borrarRegistro")) {
                 Registro.borrar();
             } else if (que.equals("borrarHistorial")) {
@@ -341,6 +363,7 @@ final class Ordenes {
             if (k.equals("reposo") && Arrays.binarySearch(Equipo.REPOSO, v) < 0) {
                 throw new Mal("valor");
             }
+            if (k.equals("padreCada") && Arrays.binarySearch(CADA, v) < 0) throw new Mal("valor");
             if (k.equals("modoCanales") && !tv.completa()) throw new Mal("completa");
             tv.ponerOpcion(k, v);
             return;
@@ -460,6 +483,7 @@ final class Ordenes {
                             .put("app", x.app);
             if (x.titulo.length() > 0) o.put("titulo", x.titulo);
             if (x.canal.length() > 0) o.put("canal", x.canal);
+            if (x.quien.length() > 0) o.put("quien", x.quien);
             if (!x.fotos.isEmpty()) o.put("fotos", new JSONArray(x.fotos));
             r.put(o);
             if (x.tipo == Historial.USO && !nombres.has(x.app)) {
@@ -593,7 +617,8 @@ final class Ordenes {
                                 .put(String.valueOf(y.tipo))
                                 .put(y.app)
                                 .put(y.titulo)
-                                .put(y.canal));
+                                .put(y.canal)
+                                .put(y.quien));
             }
             JSONObject o =
                     new JSONObject()
@@ -717,6 +742,9 @@ final class Ordenes {
             y.app = paquete(x.getString(3));
             y.titulo = x.getString(4);
             y.canal = x.getString(5);
+            // Los archivos de antes de la 3.40 no lo traen, y las versiones viejas lo ignoran.
+            String q = x.optString(6, "");
+            y.quien = q.equals(Ingreso.PADRE) ? q : Ingreso.limpiar(q, "");
             e.tramos.add(y);
         }
         return e;
