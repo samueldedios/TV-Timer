@@ -39,6 +39,8 @@ case "${1:-}" in
     # Un cambio posterior al último APK llegaría a main sin haberse probado en un TV.
     v=$(git show "$c:AndroidManifest.xml" | sed -n 's/.*versionName="\([^"]*\)".*/\1/p')
     git cat-file -e "$c:apk/TV-Timer-$v.apk" 2> /dev/null || alto "falta publicar la $v en develop"
+    a=$(git log -1 --format=%H "$c" -- "apk/TV-Timer-$v.apk")
+    git diff --quiet "$a" "$c" -- src res assets AndroidManifest.xml || alto "el código cambió después de armar la $v: publica otra en develop"
     git push origin "$c:refs/heads/main"
     echo "En main: $v" ;;
   *) sed -n '2,7p' "$0"; exit 1 ;;
