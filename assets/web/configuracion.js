@@ -197,6 +197,8 @@ async function temaPantalla(c) {
   c.append(
     grupo(t('tema'), elegir(t('sb_colores'), t('qa_colores'), o.tema, tres('', ['tema_hora', 'tema_claro', 'tema_oscuro']), async v => { const si = await opcion('tema', v); if (si) redibujar(); return si; }),
       o.tema === 0 && [hora(t('claro_desde'), 'qa_claro', 'claroDesde'), hora(t('oscuro_desde'), 'qa_oscuro', 'oscuroDesde')],
+      el('p.titulo-color', {}, el('b', {}, t('color_tv')), el('br'), el('small', {}, t('qa_color_tv'))),
+      el('div.colores-tv', {role: 'radiogroup', 'aria-label': t('color_tv')}, ['azul', 'noche', 'rojo', 'marino'].map((k, i) => el('label', {}, el('input', {type: 'radio', name: 'color-tv', checked: o.colorTv === i, onchange: async () => { if (await opcion('colorTv', i)) pintarColor(k); else redibujar(); }}), el('img', {src: 'favicon-' + k + '.svg', alt: ''}), el('span', {}, t('color_' + k))))),
       elegir(t('idioma'), t('d_idioma'), aj.idioma, [['', t('idioma_auto')], ['es', 'Español'], ['en', 'English'], ['pt', 'Português']], v => guardar({idioma: v}))),
     grupo(t('sb_pantalla'), elegir(t('crono'), t('qa_crono'), o.cronometro, tres('', ['crono_0', 'crono_1', 'crono_2']), v => opcion('cronometro', v)),
       llave(t('intro'), t('qa_intro'), o.intro, n => opcion('intro', n ? 1 : 0)),

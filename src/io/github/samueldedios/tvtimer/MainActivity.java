@@ -636,7 +636,7 @@ public class MainActivity extends Activity {
 
     /** Dos paneles: a la izquierda, dónde estás y qué hace; a la derecha, la lista. */
     LinearLayout base(String id, String t, String desc, Runnable atras) {
-        Ui.tema(control.claro());
+        Ui.tema(control.claro(), control.colorTv());
         volver = atras;
         clave = id;
         if (!id.equals("registro")) pantallaAcerca.dejarDeCompartir();
@@ -647,9 +647,20 @@ public class MainActivity extends Activity {
         lado = new LinearLayout(this);
         lado.setOrientation(LinearLayout.VERTICAL);
         lado.setBackgroundColor(Ui.PANEL);
-        lado.setPadding(dp(48), dp(44), dp(28), dp(28));
-        raiz.addView(lado, new LinearLayout.LayoutParams(dp(330), -1));
-        if (atras != null) lado.addView(Ui.texto(this, "\u2039  TV Timer", 15, Ui.SUAVE, false));
+        lado.setPadding(dp(40), dp(44), dp(28), dp(28));
+        View franja = new View(this);
+        franja.setBackgroundColor(Ui.TV);
+        raiz.addView(franja, new LinearLayout.LayoutParams(dp(8), -1));
+        raiz.addView(lado, new LinearLayout.LayoutParams(dp(322), -1));
+        if (atras != null) {
+            lado.addView(Ui.texto(this, "\u2039  TV Timer", 15, Ui.SUAVE, false));
+        } else {
+            TextView n = Ui.texto(this, control.mando.nombreTv(), 14, Ui.CLARO, true);
+            n.setSingleLine(true);
+            n.setEllipsize(TextUtils.TruncateAt.END);
+            Ui.etiqueta(n);
+            lado.addView(n, new LinearLayout.LayoutParams(-2, -2));
+        }
         titulo = Ui.texto(this, t, 30, Ui.ACENTO, true);
         titulo.setPadding(0, dp(6), 0, dp(10));
         lado.addView(titulo);

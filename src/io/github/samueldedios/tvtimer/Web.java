@@ -50,6 +50,9 @@ final class Web {
         /** Cómo se llama este TV. */
         String nombreTv();
 
+        /** El color con que se distingue: ver {@link Colores#NOMBRES}. */
+        String color();
+
         /** Quién entra. Se muestra al entrar; lo que protege es la contraseña. */
         String usuario();
 
@@ -102,6 +105,7 @@ final class Web {
         PAGINA.put("portada.png", "image/png");
         PAGINA.put("nunito.ttf", "font/ttf");
         PAGINA.put("icono.png", "image/png");
+        for (String c : Colores.NOMBRES) PAGINA.put("favicon-" + c + ".svg", "image/svg+xml");
     }
 
     final Acceso acceso;
@@ -228,6 +232,8 @@ final class Web {
                             + fuente.idioma()
                             + "\",\"nombre\":\""
                             + fuente.nombreTv()
+                            + "\",\"color\":\""
+                            + fuente.color()
                             + "\",\"usuario\":\""
                             + fuente.usuario()
                             + "\",\"red\":\""

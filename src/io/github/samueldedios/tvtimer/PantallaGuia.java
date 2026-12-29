@@ -66,7 +66,7 @@ final class PantallaGuia extends Pantalla {
     private TextView dice;
 
     private LinearLayout pasoGuia(final int n) {
-        Ui.tema(control.claro());
+        Ui.tema(control.claro(), control.colorTv());
         act.volver =
                 n == 0 || (n == 1 && !control.datos.prefs.getBoolean("guiaRepite", false))
                         ? null

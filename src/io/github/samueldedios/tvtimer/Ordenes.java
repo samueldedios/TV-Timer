@@ -187,6 +187,7 @@ final class Ordenes {
         {"nivelReto", 1},
         {"intro", 1},
         {"tema", 2},
+        {"colorTv", Colores.NOMBRES.length - 1},
         {"claroDesde", 1439},
         {"oscuroDesde", 1439},
         {"reposo", 10},
@@ -249,6 +250,7 @@ final class Ordenes {
                 .put("capturas", tv.capturas())
                 .put("vivo", tv.vivo())
                 .put("enUso", tv.enUso())
+                .put("color", Colores.NOMBRES[tv.opcion("colorTv")])
                 .put("mandaTodo", tv.mandaTodo())
                 .put("depurable", Edicion.DEPURACION)
                 .put("app", tv.esApp(app) ? app : "")

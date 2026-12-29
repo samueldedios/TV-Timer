@@ -150,7 +150,7 @@ final class Guia {
             p.setColor(foco ? 0xFFCBD8DE : Ui.CARRIL);
             k.drawArc(r, 0, 360, false, p);
             // Sobre la tarjeta enfocada, el amarillo no contrasta: se usa uno más oscuro.
-            p.setColor(foco ? 0xFFE09B1A : Ui.LUZ);
+            p.setColor(foco ? Ui.LUZ2 : Ui.LUZ);
             if (parte > 0) k.drawArc(r, -90, 360 * parte, false, p);
             p.setStyle(Paint.Style.FILL);
             if (numero.length() == 0) {
@@ -437,7 +437,7 @@ final class Guia {
                                 f
                                         ? Ui.boton(c, Ui.FOCO, 0xFF9DB4C6)
                                         : principal
-                                                ? Ui.boton(c, Ui.LUZ, 0xFFD99A2B)
+                                                ? Ui.boton(c, Ui.LUZ, Ui.LUZ2)
                                                 : Ui.boton(c, Ui.BOTON, Ui.BOTON2));
                         t.setTextColor(f ? Ui.SOBRE : principal ? Ui.TINTA : Ui.TEXTO);
                         t.setPadding(dp(c, 26), dp(c, 11), dp(c, 26), dp(c, 15));

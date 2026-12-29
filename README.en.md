@@ -9,16 +9,16 @@
 <p align="center"><a href="README.md">Español</a> &nbsp;|&nbsp; <b>English</b> &nbsp;|&nbsp; <a href="README.pt-BR.md">Português</a></p>
 
 <p align="center">
-  <a href="CHANGELOG.md"><img alt="Version: 3.44" src="https://img.shields.io/badge/Version-3.44-1F5FA8?style=flat-square&labelColor=14222C"></a>
+  <a href="CHANGELOG.md"><img alt="Version: 3.45" src="https://img.shields.io/badge/Version-3.45-2C6CB5?style=flat-square&labelColor=14222C"></a>
   <a href="https://github.com/samueldedios/TV-Timer/actions/workflows/pruebas.yml"><img alt="Tests" src="https://img.shields.io/github/actions/workflow/status/samueldedios/TV-Timer/pruebas.yml?branch=main&style=flat-square&label=Tests&labelColor=14222C"></a>
-  <a href="LICENSE"><img alt="License: GPL-3.0" src="https://img.shields.io/badge/License-GPL--3.0-1F5FA8?style=flat-square&labelColor=14222C"></a>
-  <a href="docs/guias/en/funciones.md"><img alt="Languages: ES | EN | PT" src="https://img.shields.io/badge/Languages-ES%20%7C%20EN%20%7C%20PT-1F5FA8?style=flat-square&labelColor=14222C"></a>
+  <a href="LICENSE"><img alt="License: GPL-3.0" src="https://img.shields.io/badge/License-GPL--3.0-2C6CB5?style=flat-square&labelColor=14222C"></a>
+  <a href="docs/guias/en/funciones.md"><img alt="Languages: ES | EN | PT" src="https://img.shields.io/badge/Languages-ES%20%7C%20EN%20%7C%20PT-2C6CB5?style=flat-square&labelColor=14222C"></a>
   <a href="docs/ARQUITECTURA.md"><img alt="App dependencies: none" src="https://img.shields.io/badge/App%20dependencies-none-2E7D5B?style=flat-square&labelColor=14222C"></a>
   <a href="https://github.com/samueldedios/TV-Timer/commits/main"><img alt="Last change" src="https://img.shields.io/github/last-commit/samueldedios/TV-Timer?style=flat-square&label=Last%20change&color=1F5FA8&labelColor=14222C"></a>
 </p>
 
 <p align="center">
-  <a href="https://github.com/samueldedios/TV-Timer/raw/main/apk/TV-Timer-3.44-directa.apk"><img height="52" alt="Download for the TV. A single file, no PC" src="docs/img/en/boton-descargar.svg"></a>
+  <a href="https://github.com/samueldedios/TV-Timer/raw/main/apk/TV-Timer-3.45-directa.apk"><img height="52" alt="Download for the TV. A single file, no PC" src="docs/img/en/boton-descargar.svg"></a>
   <a href="docs/guias/en/instalar.md"><img height="52" alt="How to install. Step by step guide" src="docs/img/en/boton-instalar.svg"></a>
   <a href="docs/guias/en/control-web.md"><img height="52" alt="Web control. From a phone or PC" src="docs/img/en/boton-web.svg"></a>
   <br>
@@ -26,9 +26,9 @@
 </p>
 
 > [!NOTE]
-> **Version 3.44, in testing.** Seen working on a TCL with Google TV: installation, locking, dimmed screen and automatic startup. A power cut and other models have not been tested yet. Recent additions have automated tests, but not all have been checked on a TV. [Changes](CHANGELOG.md)
+> **Version 3.45, in testing.** Seen working on a TCL with Google TV: installation, locking, dimmed screen and automatic startup. A power cut and other models have not been tested yet. Recent additions have automated tests, but not all have been checked on a TV. [Changes](CHANGELOG.md)
 >
-> **[Do you have 3.37 or earlier?](docs/guias/en/instalar.md#moving-from-337-or-earlier)** 3.44 does not replace it: follow these steps once.
+> **[Do you have 3.37 or earlier?](docs/guias/en/instalar.md#moving-from-337-or-earlier)** 3.45 does not replace it: follow these steps once.
 
 ## Why it exists
 

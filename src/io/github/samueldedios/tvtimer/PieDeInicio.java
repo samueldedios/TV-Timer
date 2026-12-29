@@ -50,6 +50,7 @@ final class PieDeInicio extends LinearLayout {
         // Un nombre largo se corta él, y no la versión.
         tv[0].setMaxWidth(control.dp(170));
         tv[0].setEllipsize(TextUtils.TruncateAt.END);
+        Ui.etiqueta(tv[0]);
         addView(l, new LayoutParams(-2, -2));
     }
 

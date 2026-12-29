@@ -56,7 +56,7 @@ public class Cubierta extends Activity implements Anfitrion {
     @Override
     protected void onCreate(Bundle b) {
         super.onCreate(b);
-        getWindow().getDecorView().setBackgroundColor(0xFF14222C);
+        getWindow().getDecorView().setBackgroundColor(Ui.FONDO);
         // Si Android la recupera por su cuenta, no hay bloqueo que sostener.
         if (servicio == null) {
             finish();

@@ -39,14 +39,14 @@ import java.util.concurrent.Executors;
 
 /** Colores y piezas comunes. Pensado para verse a 3 metros y usarse con las flechas del control. */
 final class Ui {
-    /** Rellenos y su texto: iguales en los dos temas. */
-    static final int ROJO = 0xFFC62F33,
-            ROJO2 = 0xFF8A1C20,
-            LUZ = 0xFFFFC857,
-            TINTA = 0xFF0F2230,
-            BIEN = 0xFF9BE3B0,
-            FALLA = 0xFFFF9B85,
-            CLARO = 0xFFF2F6F7;
+    /** Avisos: iguales en todos los temas. */
+    static final int ROJO = 0xFFC62F33, ROJO2 = 0xFF8A1C20, BIEN = 0xFF9BE3B0, FALLA = 0xFFFF9B85;
+
+    /** El relleno de lo elegido, su borde y el texto encima. Cambian con el color del TV. */
+    static int LUZ, LUZ2, TINTA, CLARO;
+
+    /** El color de este TV: ver {@link Colores}. */
+    static int TV;
 
     /**
      * Cambian con el tema. ACENTO es para textos e íconos; SOBRE, para lo que va encima del foco.
@@ -68,30 +68,39 @@ final class Ui {
             CASILLA2;
 
     static boolean claro;
+    private static boolean coral;
 
     static {
-        tema(false);
+        tema(false, 0);
     }
 
     /** Se llama antes de armar cada pantalla. */
-    static void tema(boolean c) {
+    static void tema(boolean c, int color) {
+        int[] t = Colores.tema(color, c);
         claro = c;
-        FONDO = c ? 0xFFEEF5FB : 0xFF14222C;
-        PANEL = c ? 0xFFDCE9F4 : 0xFF0F2230;
-        TARJETA = c ? 0xFFFFFFFF : 0xFF1A3141;
-        CARRIL = c ? 0xFFC9D8E4 : 0xFF2C4A5D;
-        FOCO = c ? 0xFF1F5FA8 : 0xFFF2F6F7;
-        TEXTO = c ? 0xFF14222C : 0xFFF2F6F7;
-        SUAVE = c ? 0xFF465B69 : 0xFFB9CCD8;
-        ACENTO = c ? 0xFF1F5FA8 : LUZ;
-        ALERTA = c ? 0xFFB3261E : 0xFFFF9B85;
-        SOBRE = c ? 0xFFFFFFFF : TINTA;
-        SOBRE2 = c ? 0xFFD6E6F7 : 0xFF48606E;
-        BOTON = c ? 0xFFFFFFFF : 0xFF22394A;
-        BOTON2 = c ? 0xFFB7CADA : 0xFF0D171E;
-        CASILLA = c ? 0xFFFFFFFF : 0xFF1B3242;
-        CASILLA2 = c ? 0xFF9DB4C6 : 0xFF3A5568;
+        FONDO = t[Colores.FONDO];
+        PANEL = t[Colores.PANEL];
+        TARJETA = t[Colores.TARJETA];
+        CARRIL = t[Colores.CARRIL];
+        FOCO = t[Colores.FOCO];
+        TEXTO = t[Colores.TEXTO];
+        SUAVE = t[Colores.SUAVE];
+        ACENTO = t[Colores.ACENTO];
+        ALERTA = t[Colores.ALERTA];
+        SOBRE = t[Colores.SOBRE];
+        SOBRE2 = t[Colores.SOBRE2];
+        BOTON = t[Colores.BOTON];
+        BOTON2 = t[Colores.BOTON2];
+        CASILLA = t[Colores.CASILLA];
+        CASILLA2 = t[Colores.CASILLA2];
+        LUZ = Colores.luz(color);
+        LUZ2 = Colores.luz2(color);
+        TINTA = Colores.tinta(color);
+        CLARO = Colores.claro(color);
+        TV = Colores.tv(color);
+        coral = Colores.coral(color);
         Dibujo.claro = c;
+        Dibujo.luz = LUZ;
     }
 
     static int dp(Context c, float x) {
@@ -121,9 +130,37 @@ final class Ui {
     /** El logo con el nombre, en los colores del tema. */
     static ImageView logo(Context c) {
         ImageView v = new ImageView(c);
-        v.setImageResource(claro ? R.drawable.logo_claro : R.drawable.logo_oscuro);
+        v.setImageResource(
+                coral
+                        ? claro ? R.drawable.logo_coral_claro : R.drawable.logo_coral_oscuro
+                        : claro ? R.drawable.logo_claro : R.drawable.logo_oscuro);
         v.setContentDescription(Idioma.t(c, R.string.app));
         return v;
+    }
+
+    private static final int[] ICONOS = {
+        R.drawable.icono_azul,
+        R.drawable.icono_noche,
+        R.drawable.icono_rojo,
+        R.drawable.icono_marino
+    };
+
+    /** El ícono de la marca en el color de un TV. */
+    static ImageView icono(Context c, int color) {
+        ImageView v = new ImageView(c);
+        v.setImageResource(ICONOS[color]);
+        return v;
+    }
+
+    /** Una etiqueta con el nombre del TV sobre su color. */
+    static void etiqueta(TextView t) {
+        Context c = t.getContext();
+        GradientDrawable g = caja(c, TV, 9);
+        // Noche y Marino son también el fondo: el borde los separa.
+        g.setStroke(dp(c, 1), CARRIL);
+        t.setTextColor(CLARO);
+        t.setBackground(g);
+        t.setPadding(dp(c, 10), dp(c, 2), dp(c, 10), dp(c, 3));
     }
 
     static GradientDrawable caja(Context c, int color, float radio) {
@@ -691,6 +728,14 @@ final class Ui {
             LayoutParams p = new LayoutParams(dp(getContext(), 36), dp(getContext(), 36));
             p.rightMargin = dp(getContext(), 16);
             addView(Iconos.crear(getContext(), paquete), 0, p);
+            return this;
+        }
+
+        /** Delante del texto. */
+        Fila figura(View f) {
+            LayoutParams p = new LayoutParams(dp(getContext(), 48), dp(getContext(), 48));
+            p.rightMargin = dp(getContext(), 16);
+            addView(f, 0, p);
             return this;
         }
 

@@ -1,7 +1,7 @@
 {
   "formato": "tvtimer-configuracion",
   "version": 1,
-  "app": "TV Timer 3.44",
+  "app": "TV Timer 3.45",
   "tv": "TV Sala",
   "ayuda": [
     "Este archivo se puede editar. Lo que borres de él no cambia en el TV.",
@@ -51,6 +51,7 @@
   },
   "pantalla": {
     "tema": "segun_la_hora",
+    "color_del_tv": "azul",
     "claro_desde": "06:00",
     "oscuro_desde": "18:00",
     "cronometro": "en_youtube",

@@ -299,7 +299,7 @@ final class Demo implements Web.Fuente, Ordenes.Aparato {
     }
 
     public String version() {
-        return "3.44";
+        return "3.45";
     }
 
     public String[] contenido() {
@@ -611,6 +611,10 @@ final class Demo implements Web.Fuente, Ordenes.Aparato {
 
     public String nombreRed() {
         return NombreRed.enRed(nombreTv);
+    }
+
+    public String color() {
+        return Colores.NOMBRES[opcion("colorTv")];
     }
 
     public String usuario() {

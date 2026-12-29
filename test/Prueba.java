@@ -3,6 +3,50 @@ package io.github.samueldedios.tvtimer;
 public class Prueba {
     static int c;
 
+    /** Cada color deja leer lo que va encima, en los dos temas. */
+    static void colores() {
+        for (int c = 0; c < Colores.NOMBRES.length; c++) {
+            for (int k = 0; k < 2; k++) {
+                int[] m = Colores.tema(c, k == 1);
+                String q = "color " + Colores.NOMBRES[c] + (k == 1 ? ", claro" : ", oscuro");
+                for (int f : new int[] {Colores.FONDO, Colores.PANEL, Colores.TARJETA}) {
+                    ok(
+                            contraste(m[Colores.TEXTO], m[f]) >= 7
+                                    && contraste(m[Colores.SUAVE], m[f]) >= 4.5
+                                    // Los títulos van a 30 y los demás acentos, sobre el fondo.
+                                    && contraste(m[Colores.ACENTO], m[f])
+                                            >= (f == Colores.PANEL ? 3 : 4.5)
+                                    && contraste(m[Colores.ALERTA], m[f]) >= 4.5,
+                            q + ": se lee sobre " + f);
+                }
+                ok(
+                        contraste(m[Colores.SOBRE], m[Colores.FOCO]) >= 4.5
+                                && contraste(m[Colores.SOBRE2], m[Colores.FOCO]) >= 4.5,
+                        q + ": se lee la opción con el foco");
+            }
+            ok(
+                    contraste(Colores.claro(c), Colores.tv(c)) >= 4.5
+                            && contraste(Colores.tinta(c), Colores.luz(c)) >= 4.5,
+                    "color " + Colores.NOMBRES[c] + ": se leen el nombre y lo elegido");
+        }
+    }
+
+    /** Relación de contraste de WCAG 2. */
+    static double contraste(int a, int b) {
+        double x = luz(a), y = luz(b);
+        return (Math.max(x, y) + .05) / (Math.min(x, y) + .05);
+    }
+
+    private static double luz(int c) {
+        double r = 0;
+        double[] k = {.2126, .7152, .0722};
+        for (int i = 0; i < 3; i++) {
+            double v = (c >> (16 - 8 * i) & 255) / 255.0;
+            r += k[i] * (v <= .04045 ? v / 12.92 : Math.pow((v + .055) / 1.055, 2.4));
+        }
+        return r;
+    }
+
     static void ok(boolean b, String s) {
         if (!b) throw new AssertionError(s);
         c++;
@@ -700,6 +744,8 @@ public class Prueba {
                                 .equals("AUTO_START ignore, ASSOC_START allow")
                         && Equipo.permisosInicio("").equals("-"),
                 "resumen de permisos de inicio");
+        colores();
+        ok(Colores.valido(7) == 0 && Colores.valido(-1) == 0 && Colores.valido(3) == 3, "color");
         Intentos n = new Intentos();
         n.mal(1000);
         n.mal(1000);

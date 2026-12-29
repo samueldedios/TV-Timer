@@ -414,6 +414,24 @@ final class PantallaMenu extends Pantalla {
             hora(v, R.string.claro_desde, "claroDesde", control.temaDesde());
             hora(v, R.string.oscuro_desde, "oscuroDesde", control.temaHasta());
         }
+        seccion(v, t(R.string.color_tv));
+        final int[] c = {
+            R.string.color_azul, R.string.color_noche, R.string.color_rojo, R.string.color_marino
+        };
+        for (int i = 0; i < c.length; i++) {
+            final int k = i;
+            fila(
+                            v,
+                            t(c[i]),
+                            new AlPulsar() {
+                                void pulsar() {
+                                    control.datos.prefs.edit().putInt("colorTv", k).apply();
+                                    temas();
+                                }
+                            })
+                    .figura(Ui.icono(act, i))
+                    .valor(control.colorTv() == i ? "\u2713" : "");
+        }
         seccion(v, t(R.string.sb_reposo));
         ajuste(
                 v,

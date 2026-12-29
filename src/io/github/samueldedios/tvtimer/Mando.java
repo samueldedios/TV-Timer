@@ -173,6 +173,11 @@ final class Mando implements Web.Fuente, Ordenes.Aparato, Mandos.Imagenes {
     }
 
     @Override
+    public String color() {
+        return Colores.NOMBRES[control.colorTv()];
+    }
+
+    @Override
     public String usuario() {
         return control.datos.prefs.getString("webUsuario", Acceso.USUARIO);
     }
@@ -593,6 +598,7 @@ final class Mando implements Web.Fuente, Ordenes.Aparato, Mandos.Imagenes {
         if (k.equals("nivelReto")) return control.nivelReto();
         if (k.equals("intro")) return control.datos.prefs.getBoolean("intro", true) ? 1 : 0;
         if (k.equals("tema")) return control.tema();
+        if (k.equals("colorTv")) return control.colorTv();
         if (k.equals("claroDesde")) return control.temaDesde();
         if (k.equals("oscuroDesde")) return control.temaHasta();
         if (k.equals("reposo")) return control.bloqueo.minutosReposo();

@@ -3,6 +3,7 @@
 Los textos salen de res/values*/strings.xml; medidas y colores, de Ui.java, Control.java y MainActivity.java.
 No son capturas de un TV: para tomarlas, usa docs/capturas.sh.
 """
+from html import escape
 import base64, json, sys
 import pathlib
 import xml.etree.ElementTree as ET
@@ -10,9 +11,9 @@ from playwright.sync_api import sync_playwright
 
 SALIDA = pathlib.Path(__file__).parent / "img"
 BASE = """<style>*{box-sizing:border-box;margin:0}body{width:%dpx;height:%dpx;background:#14222C;color:#F2F6F7;font-family:Roboto,sans-serif;overflow:hidden}
-.p{display:flex;height:100%%}.l{width:330px;flex:none;background:#0F2230;padding:44px 28px 28px 48px}.r{flex:1;padding:28px 48px 28px 28px;display:flex;flex-direction:column;justify-content:center;min-width:0}
+.p{display:flex;height:100%%}.l{width:330px;flex:none;background:#0F2230;padding:44px 28px 28px 40px;border-left:8px solid #2C6CB5}.etq{display:inline-block;background:#2C6CB5;color:#F2F6F7;box-shadow:inset 0 0 0 1px #2C4A5D;border-radius:9px;padding:2px 10px 3px;font-size:14px;font-weight:500}.r{flex:1;padding:28px 48px 28px 28px;display:flex;flex-direction:column;justify-content:center;min-width:0}
 .h{font-size:30px;font-weight:500;color:#FFC857;margin:6px 0 10px;line-height:1.17}.d{font-size:16px;color:#B9CCD8;line-height:22px;white-space:pre-line}.g{color:#B9CCD8}.a{color:#FFC857}
-.f{display:flex;align-items:center;min-height:52px;padding:8px 20px;background:#1A3141;border-radius:12px;margin-bottom:8px}.f>div:first-child{flex:1}.f b{font-size:18px;font-weight:500;display:block}
+.f{display:flex;align-items:center;min-height:52px;padding:8px 20px;background:#1A3141;border-radius:12px;margin-bottom:8px}.f>div:first-of-type{flex:1}.f b{font-size:18px;font-weight:500;display:block}
 .f small{font-size:14px;color:#B9CCD8;display:block;white-space:pre-line;line-height:18px}.f span{font-size:17px;color:#FFC857;margin-left:16px}.f span.si,.f span.no{font-size:15px;padding:4px 14px;border-radius:14px;background:#FFC857;color:#0F2230}.f span.no{background:#2C4A5D;color:#F2F6F7}
 .foco{background:#F2F6F7!important;color:#0F2230;transform:scale(1.025)}.foco small{color:#48606E!important}.foco span:not(.si){color:#0F2230!important}.foco span.no{background:#CBD8DE}
 .c{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:0 4px}.c+.q{margin-top:12px}.q{font-size:14px;line-height:19px;font-weight:500;color:#FFC857;padding:0 6px 7px}.k{height:64px;background:#1A3141;border-radius:14px;padding:4px 8px 4px 12px;display:flex;align-items:center;gap:10px;min-width:0}.k div{min-width:0;flex:1}
@@ -43,8 +44,20 @@ def fila(s, v="", sub="", f=False, ajuste=False, on=None, b=None):
     return f'<div class="f{" foco" if f else ""}"><div><b>{s}</b>{f"<small>{sub}</small>" if sub else ""}{barra(b) if b is not None else ""}</div>{f"<span{c}>{v}</span>" if v else ""}</div>'
 
 
+COLORES = {"azul": "actual", "noche": "actual", "rojo": "coral", "marino": "coral"}  # cada uno con su estilo: Colores.java
+ICONOS = {c: base64.b64encode((SALIDA.parents[1] / f"marca/{e}/tv-timer-icono-{c}.svg").read_bytes()).decode() for c, e in COLORES.items()}
+
+
+def de_color(h, c):
+    """La misma pantalla con el color de otro TV: ver Colores.java."""
+    h = h.replace("#2C6CB5", {"azul": "#2C6CB5", "noche": "#14222C", "rojo": "#C9304A", "marino": "#1B2559"}[c])
+    if COLORES[c] == "coral":
+        for a, b in (("background:#14222C", "background:#1B2559"), ("#0F2230", "#151D49"), ("#1A3141", "#27336F"), ("#2C4A5D", "#3D4A87"), ("#F2F6F7", "#FFF5F1"), ("#B9CCD8", "#C9CCE2"), ("#FFC857", "#FF8A78"), ("#48606E", "#4D5582")): h = h.replace(a, b)
+    return h
+
+
 def paneles(titulo, desc, derecha, extra="", volver=True):
-    return (f'<div class="p"><div class="l">{"<div class=g style=font-size:15px>‹ &nbsp;TV Timer</div>" if volver else ""}<div class="h">{titulo}</div>'
+    return (f'<div class="p"><div class="l">{"<div class=g style=font-size:15px>‹ &nbsp;TV Timer</div>" if volver else "<div class=etq>TV Sala</div>"}<div class="h">{titulo}</div>'
             f'<div class="d">{desc}</div>{extra}</div><div class="r">{derecha}</div></div>')
 
 
@@ -55,9 +68,9 @@ CANDADO = base64.b64encode((SALIDA / "candado.png").read_bytes()).decode()  # un
 LOGO = base64.b64encode((SALIDA.parents[1] / "res/mipmap-xxxhdpi/icono.png").read_bytes()).decode()
 
 
-def logo(alto):
-    """El logo con el nombre, para fondo oscuro."""
-    b = base64.b64encode((SALIDA.parents[1] / "marca/tv-timer-logo-fondo-oscuro.svg").read_bytes()).decode()
+def logo(alto, lema=""):
+    """El logo con el nombre, para fondo oscuro; con el lema, en su idioma."""
+    b = base64.b64encode((SALIDA.parents[1] / f"marca/actual/tv-timer-logo-{lema and f'lema-{lema}-'}fondo-oscuro.svg").read_bytes()).decode()
     return f'<img style="height:{alto}px" src="data:image/svg+xml;base64,{b}">'
 REGISTRO = ("27/12 23:31:40 #46 +118s   aparece el bloqueo: manual, en Vigia, por encendido", "27/12 23:31:39 #46 +117s   servicio creado", "27/12 23:31:39 #46 +117s ! la app estuvo cerrada unos 58 s con el TV encendido", "27/12 23:31:39 #46 +117s ! cierre a las 27/12 23:30:41: faltó memoria (null, importancia 125)",
             "27/12 23:30:40 #46 +58s ! el bloqueo perdió la pantalla: foco=0 puesta=1 visible=1 en=Vigia app=com.ejemplo fase=0", "27/12 23:30:38 #46 +56s   se conecta una salida de audio: Bluetooth", "27/12 23:30:05 #46 +23s   aparece el bloqueo: manual, en Vigia, por encendido", "27/12 23:30:04 #46 +22s   arranque: aviso temprano")
@@ -220,8 +233,8 @@ def pantallas(carpeta):
                                 + '<div style="display:flex;margin-bottom:12px">' + "".join(f'<div style="width:44px;height:44px;box-sizing:border-box;border-radius:50%;margin-right:10px;background:{c};{"border:4px solid #F2F6F7;" if n == 6 else ""}display:flex;align-items:center;justify-content:center;font-size:20px">{"✓" if n == 6 else ""}</div>' for n, c in enumerate(("#3E8EDB", "#35B6C8", "#3FB573", "#F2C230", "#F08A3C", "#E5484D", "#FF6F9F", "#9B6BE0"))) + "</div>" + fila(S["guardar"]),
                                 f'<div style="margin-top:20px">{personaje(1, "#FF6F9F", 152)}</div>'),
         "permisos-tcl": paneles(S["permisos_pin"], S["d_permisos"], fila(S["au_titulo"], off, S["au_listo_tcl"], on=False) + fila(S["as_titulo"], "", S["as_menu_sub"], True) + fila(S["p_sobre_ob"], on, on=True) + fila(S["p_uso_ob"], on, on=True) + fila(S["cambiar_pin"])),
-        "acerca": paneles(S["ac_titulo"], S["lema"] + "\n\n" + x("ac_version", "3.43.4"), f'<style>@font-face{{font-family:N;src:url(data:font/ttf;base64,{NUNITO})}}</style><div style="display:flex;align-items:center;background:#1A3141;border-radius:14px;padding:14px 20px;margin-bottom:14px"><div style="font-size:40px;color:#E5484D;padding:0 18px 4px 0">♥</div><div style="font:21px/1.4 N">{S["ac_nota"]}</div></div>'
-                          + tit(S["sb_app"], 0) + fila(S["ac_novedades"], "3.43.4", f=True) + fila(S["dv_titulo"], "TCL Smart TV Pro") + fila(S["rg_titulo"]) + tit(S["sb_creditos"]) + fila(S["ac_dev"], S["ac_autor"]) + fila(S["ac_tec"]) + fila(S["ac_lic"], "GPL-3.0"), f'<img style="width:112px;margin-top:24px" src="data:image/png;base64,{LOGO}">'),
+        "acerca": paneles(S["ac_titulo"], S["lema"] + "\n\n" + x("ac_version", "3.45"), f'<style>@font-face{{font-family:N;src:url(data:font/ttf;base64,{NUNITO})}}</style><div style="display:flex;align-items:center;background:#1A3141;border-radius:14px;padding:14px 20px;margin-bottom:14px"><div style="font-size:40px;color:#E5484D;padding:0 18px 4px 0">♥</div><div style="font:21px/1.4 N">{S["ac_nota"]}</div></div>'
+                          + tit(S["sb_app"], 0) + fila(S["ac_novedades"], "3.45", f=True) + fila(S["dv_titulo"], "TCL Smart TV Pro") + fila(S["rg_titulo"]) + tit(S["sb_creditos"]) + fila(S["ac_dev"], S["ac_autor"]) + fila(S["ac_tec"]) + fila(S["ac_lic"], "GPL-3.0"), f'<img style="width:112px;margin-top:24px" src="data:image/png;base64,{LOGO}">'),
         "web": paneles(S["w_titulo"], S["w_nota"], '<div style="align-self:stretch;height:484px;overflow:hidden">' + tit(S["sb_acceso"], 0) + fila(S["w_activar"], on, S["w_activar_sub"], True, on=True) + fila(S["w_codigo"], "", S["w_codigo_sub"]) + fila(S["us_titulo"], "admin", S["us_sub"]) + fila(S["ol_titulo"], "", S["ol_sub"]) + fila(S["w_cerrar"], "2", S["w_cerrar_sub"]) + tit(S["sb_tv"]) + fila(S["nt_titulo"], IDEA, x("nt_sub", fija)) + tit(S["sb_vista"]) + fila(S["v_titulo"], on, S["v_sub"], on=True) + "</div>",
                       f'<div style="margin-top:10px">{QR_WEB}</div><div style="font-size:15px;font-weight:500;margin-top:8px">{fija}</div><div class="g" style="font-size:15px">192.168.1.50:9994</div><div style="font-size:17px;color:#FFC857">{x("w_el_codigo", "K7M2PXQ4")}</div>'),
         "registro": paneles(S["rg_titulo"], S["rg_d"], '<div style="align-self:stretch;height:484px;overflow:hidden">' + fila(S["rg_tv"], "", S["rg_tv_sub"], True) + fila(S["rg_borrar"])
@@ -233,7 +246,7 @@ def pantallas(carpeta):
         "asistente-3": ayud("✓–✓✓✓✓", S["as_prueba_si"]),
         "n-reposo": tenue,
         "apps": paneles(S["limites_app"], S["d_apps"], cuad, med(S["s_con"], 4) + med(S["usado_hoy"], dur(65))),
-        "tema": paneles(S["tema"], S["d_tema"], tit(S["sb_colores"], 0) + fila(S["tema_hora"], "✓", f=True) + fila(S["tema_claro"]) + fila(S["tema_oscuro"]) + fila(S["claro_desde"], "06:00") + fila(S["oscuro_desde"], "18:00") + tit(S["sb_reposo"]) + fila(S["reposo"], dur(2))),
+        "tema": paneles(S["tema"], S["d_tema"].replace("\\n", "\n"), '<div style="align-self:stretch;height:484px;overflow:hidden">' + tit(S["sb_colores"], 0) + fila(S["tema_hora"], "✓", f=True) + fila(S["tema_claro"]) + fila(S["tema_oscuro"]) + fila(S["claro_desde"], "06:00") + fila(S["oscuro_desde"], "18:00") + tit(S["color_tv"]) + "".join(fila(S["color_" + c], "✓" if c == "azul" else "").replace('<div class="f">', f'<div class="f"><img style="width:48px;margin-right:16px;border-radius:22%" src="data:image/svg+xml;base64,{ICONOS[c]}">', 1).replace(".f>div", ".f>div") for c in COLORES) + "</div>"),
         "acceso": paneles(S["acceso"], S["d_acceso"], fila(S["acc_pin"], "", S["acc_pin_d"]) + fila(S["acc_mixto"], "✓", S["acc_mixto_d"], True) + fila(S["acc_op"], "", S["acc_op_d"]) + f'<div class="s">{S["dificultad"]}</div>' + fila(S["dif_1"], "✓", "7x − 12 = 4x + 72") + fila(S["dif_0"], "", "7 × 8 = ?") + f'<div class="g" style="font-size:16px;padding:6px 4px">{S["nota_op"]}</div>'),
         "pin": paneles(S["pin_ingresa"], S["d_pin"], entrada, lado, False),
         "menu": paneles("TV Timer", S["d_menu"], "<div>" + "".join(f'<div class="q">{S[g]}</div><div class="c">{"".join(l)}</div>' for g, l in (
@@ -251,25 +264,23 @@ def pantallas(carpeta):
         "permisos": paneles(S["permisos_pin"], S["d_permisos"], f'<div class="s" style="margin-top:0">{S["pe_permisos"]}</div>' + fila(S["au_titulo"], on, S["au_libre"], True, on=True) + fila(S["as_titulo"], "", S["as_menu_sub"]) + fila(S["p_sobre_ob"], on, on=True) + fila(S["p_uso_ob"], on, on=True) + f'<div class="s">{S["pe_codigo"]}</div>' + fila(S["acceso"], S["acc_pin"]) + fila(S["cambiar_pin"]))}
 
 
-LEMAS = {"es": ("Menos pantalla, más tiempo juntos", "Control parental para Android TV y Google TV"), "en": ("Less screen, more time together", "Parental control for Android TV and Google TV"),
-         "pt-BR": ("Menos tela, mais tempo juntos", "Controle parental para Android TV e Google TV")}
+NOMBRES = {"es": ("Sala", "Dormitorio", "Cuarto de niños", "Cocina"), "en": ("Living room", "Bedroom", "Kids' room", "Kitchen"), "pt-BR": ("Sala", "Quarto", "Quarto das crianças", "Cozinha")}
+LEMAS = {"es": "es", "en": "en", "pt-BR": "pt"}  # el idioma del logo con lema
 
 
 PAREJA = base64.b64encode((SALIDA / "pareja.png").read_bytes()).decode()  # la crea animaciones/icono.py
 
 
-def banner(textos):
-    lema, que = textos
-    return f"""<div style="height:100%;display:flex;align-items:center;padding:0 72px;font-family:Rubik,Roboto,sans-serif">
-<div style="flex:1">{logo(118)}
-<div class="a" style="font-size:37px;font-weight:600;line-height:1.2;margin-top:24px;padding-right:20px">{lema}</div>
-<div style="font-size:21px;margin-top:22px">{que}</div></div>
+def banner(lema):
+    """La portada del manual de marca: el logo con lema a la izquierda y los personajes a la derecha, cada uno en su zona."""
+    return f"""<div style="height:100%;display:flex;align-items:center;padding:0 72px">
+<div style="flex:1">{logo(178, lema)}</div>
 <div style="width:470px;height:420px;margin-right:-72px;background:radial-gradient(circle at 50% 56%,#3A7EC9 190px,#2C6CB5 191px);display:flex;align-items:flex-end;justify-content:center"><img style="height:400px" src="data:image/png;base64,{PAREJA}"></div></div>"""
 
 
-def de_tienda(textos, w, h):
+def de_tienda(lema, w, h):
     """Los gráficos que pide Google Play: el mismo banner, en otras medidas."""
-    alto, html = int(min(h * .84, w * .36)), banner(textos)
+    alto, html = int(min(h * .84, w * .36)), banner(lema)
     for a, b in (("padding:0 72px", "padding:0 56px"), ("-72px", "-56px"), ('<div style="flex:1">', f'<div style="flex:1;zoom:{w / 1200:.2f}">'),
                  ("width:470px", f"width:{int(w * .37)}px"), ("height:420px", f"height:{h}px"), ("height:400px", f"height:{alto}px"), ("50% 56%", f"50% {100 - 50 * alto / h:.0f}%"),
                  ("190px", f"{alto * .5:.0f}px"), ("191px", f"{alto * .5 + 1:.0f}px")):
@@ -280,16 +291,21 @@ def de_tienda(textos, w, h):
 
 def aclarar(h):
     """Mismos colores que Ui.tema(true)."""
-    for a, b in ((".l{width:330px;flex:none;background:#0F2230", ".l{width:330px;flex:none;background:#DCE9F4"), ("body{", "body{/*claro*/"), ("background:#14222C;color:#F2F6F7", "background:#EEF5FB;color:#14222C"),
-                 (".foco{background:#F2F6F7!important;color:#0F2230", ".foco{background:#1F5FA8!important;color:#fff"), (".foco small{color:#48606E", ".foco small{color:#D6E6F7"), (".foco span:not(.si){color:#0F2230", ".foco span:not(.si){color:#fff"),
-                 ("#1A3141", "#FFFFFF"), ("#2C4A5D", "#C9D8E4"), ("#B9CCD8", "#465B69"), ("#48606E", "#D6E6F7"), ("#FF9B85", "#B3261E"), ("color:#FFC857", "color:#1F5FA8"), ("stroke:#FFC857", "stroke:#1F5FA8"), ("background:#1B3242;color:#fff", "background:#fff;color:#14222C"), ("#3A5568", "#9DB4C6")):
+    for a, b in ((".l{width:330px;flex:none;background:#0F2230", ".l{width:330px;flex:none;background:#E6EEF4"), ("body{", "body{/*claro*/"), ("background:#14222C;color:#F2F6F7", "background:#F2F6F7;color:#14222C"),
+                 (".foco{background:#F2F6F7!important;color:#0F2230", ".foco{background:#2C6CB5!important;color:#fff"), (".foco small{color:#48606E", ".foco small{color:#D6E6F7"), (".foco span:not(.si){color:#0F2230", ".foco span:not(.si){color:#fff"),
+                 ("#1A3141", "#FFFFFF"), ("#2C4A5D", "#C9D8E4"), ("#B9CCD8", "#465B69"), ("#48606E", "#D6E6F7"), ("#FF9B85", "#B3261E"), ("color:#FFC857", "color:#2C6CB5"), ("stroke:#FFC857", "stroke:#2C6CB5"), ("background:#1B3242;color:#fff", "background:#fff;color:#14222C"), ("#3A5568", "#9DB4C6")):
         h = h.replace(a, b)
     return h.replace(".k.foco svg{stroke:#0F2230}", ".k.foco svg{stroke:#fff}")
 
 
+def cuatro(menus):
+    """El menú en los cuatro colores, para los README."""
+    return '<div style="width:1920px;height:1080px;display:grid;grid-template-columns:960px 960px;transform:scale(.5);transform-origin:0 0">' + "".join(f'<iframe style="width:960px;height:540px;border:0" srcdoc="{escape(m)}"></iframe>' for m in menus) + "</div>"
+
+
 with sync_playwright() as p:
     n = p.chromium.launch()
-    for nombre, html, w, h, e in [(f"{i}/{k}", v, 960, 540, 1.5) for i, c in (("es", "values-es"), ("en", "values"), ("pt-BR", "values-pt")) for k, v in pantallas(c).items()] + [(f"{i}/{k}-claro", v, 960, 540, 1.5) for i, c in (("es", "values-es"), ("en", "values"), ("pt-BR", "values-pt")) for k, v in pantallas(c).items() if k in ("menu", "apps", "tema")] + [(f"banner-{k}", banner(v), 1280, 420, 1.5) for k, v in LEMAS.items()] + [*[(f"../../tienda/google/ficha/{k}/{n}", de_tienda(v, w, h), w, h, 1) for k, v in LEMAS.items() for n, w, h in (("grafico-1024x500", 1024, 500), ("banner-tv-1280x720", 1280, 720))], ("social", banner(LEMAS["es"]).replace("420px", "640px").replace("400px", "590px").replace("190px", "280px").replace("191px", "281px"), 1280, 640, 1)]:
+    for nombre, html, w, h, e in [(f"{i}/{k}", v, 960, 540, 1.5) for i, c in (("es", "values-es"), ("en", "values"), ("pt-BR", "values-pt")) for k, v in pantallas(c).items()] + [(f"{i}/{k}-claro", v, 960, 540, 1.5) for i, c in (("es", "values-es"), ("en", "values"), ("pt-BR", "values-pt")) for k, v in pantallas(c).items() if k in ("menu", "apps", "tema")] + [(f"{i}/colores", cuatro([de_color(BASE % (960, 540) + pantallas(c)["menu"].replace("TV Sala", q), k) for k, q in zip(COLORES, NOMBRES[i])]), 960, 540, 2) for i, c in (("es", "values-es"), ("en", "values"), ("pt-BR", "values-pt"))] + [(f"banner-{k}", banner(v), 1280, 420, 1.5) for k, v in LEMAS.items()] + [*[(f"../../tienda/google/ficha/{k}/{n}", de_tienda(v, w, h), w, h, 1) for k, v in LEMAS.items() for n, w, h in (("grafico-1024x500", 1024, 500), ("banner-tv-1280x720", 1280, 720))], ("social", f'<div style="height:100%;display:flex;align-items:center;justify-content:center">{logo(230, "es")}</div>', 1280, 640, 1)]:
         if len(sys.argv) > 1 and not nombre.startswith(sys.argv[1]): continue
         g = n.new_page(viewport={"width": w, "height": h}, device_scale_factor=e)
         g.set_content('<meta charset="utf-8">' + (aclarar if nombre.endswith("-claro") else str)(BASE % (w, h) + html))

@@ -2,6 +2,14 @@
 
 Son del 27 al 29 de diciembre de 2026 y son versiones de prueba. La **directa** es la que se instala desde el TV; la **completa** es la que baja la app al activar todas las funciones.
 
+## 3.45
+
+- **Un color para cada TV.** En **Apariencia > Color de este TV**, o en la web en **Configuración > Pantalla del TV**: Azul, Noche, Rojo o Marino, los cuatro del manual de marca. Tiñe los ajustes, la pantalla de bloqueo y la web, y va junto al nombre del TV, para saber cuál estás viendo desde el celular. También se exporta e importa.
+- **Logo nuevo,** el televisor que dice «15 min», en el icono, el banner del TV, las pantallas, las notificaciones y la web. En pequeño se usa su versión reducida.
+- **Colores de marca:** el tema claro pasa al azul #2C6CB5. Cada color se comprueba para que el texto se lea.
+
+APK: [completa](apk/TV-Timer-3.45.apk), [directa](apk/TV-Timer-3.45-directa.apk)
+
 ## 3.44
 
 - **Una sola descarga.** TV Timer se instala desde el TV y, si quieres bloquear Shorts y canales, **Permisos y PIN > Activar todas las funciones** la completa ahí mismo, una sola vez y sin PC. Usa la Depuración USB del TV y conserva el PIN, los hijos y los límites. Ya no hay que elegir entre dos ediciones.
@@ -10,7 +18,7 @@ Son del 27 al 29 de diciembre de 2026 y son versiones de prueba. La **directa** 
 - **Política de privacidad,** en **Acerca de** y en `docs/`.
 - **Antes de pedir «Acceso a uso»,** la app explica qué mide y dónde queda.
 
-APK: [completa](apk/TV-Timer-3.44.apk), [directa](apk/TV-Timer-3.44-directa.apk)
+APK: [completa](apk/anteriores/TV-Timer-3.44.apk), [directa](apk/anteriores/TV-Timer-3.44-directa.apk)
 
 ## 3.43.4
 

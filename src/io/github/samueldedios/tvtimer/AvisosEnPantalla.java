@@ -36,7 +36,7 @@ final class AvisosEnPantalla {
         TextView t = new TextView(control.contextoTele);
         t.setText(s);
         t.setTextSize(22);
-        t.setTextColor(0xFF0F2230);
+        t.setTextColor(Ui.TINTA);
         t.setBackground(Ui.caja(control.contextoTele, Ui.LUZ, 28));
         t.setPadding(control.dp(28), control.dp(14), control.dp(28), control.dp(14));
         ponerBanner(a, t, 8000);
@@ -71,7 +71,7 @@ final class AvisosEnPantalla {
             s.setTypeface(Ui.redonda(c));
             s.setPadding(control.dp(14), 0, control.dp(8), control.dp(4));
             v.addView(s);
-            v.setBackground(Ui.boton(c, Ui.LUZ, 0xFFD99A2B));
+            v.setBackground(Ui.boton(c, Ui.LUZ, Ui.LUZ2));
             v.setPadding(control.dp(18), control.dp(12), control.dp(22), control.dp(16));
         }
         ponerBanner(a, v, grande ? 11000 : 8000);
@@ -144,7 +144,7 @@ final class AvisosEnPantalla {
         v.setFocusable(true);
         v.setFocusableInTouchMode(true);
         v.setGravity(Gravity.CENTER_VERTICAL);
-        v.setBackground(Ui.boton(c, Ui.LUZ, 0xFFD99A2B));
+        v.setBackground(Ui.boton(c, Ui.LUZ, Ui.LUZ2));
         v.setPadding(control.dp(22), control.dp(16), control.dp(30), control.dp(20));
         v.addView(
                 new Ui.Contador(c, falta, Ingreso.PLAZO, false),

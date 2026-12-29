@@ -4,7 +4,7 @@ import xml.etree.ElementTree as ET
 from PIL import Image, ImageDraw, ImageFont
 RAIZ = pathlib.Path(__file__).parents[1]
 let = lambda n: ImageFont.truetype(str(RAIZ / "assets/nunito.ttf"), n)
-LUZ, TIN = "#FFC857", "#0F2230"
+LUZ, TIN, AZUL = "#FFC857", "#14222C", "#2C6CB5"
 CLARO = pathlib.Path(sys.argv[2]) if len(sys.argv) > 2 else None  # cuadros con el tema claro
 
 
@@ -14,7 +14,7 @@ def tema(claro):
     CAR = "#C9D8E4" if claro else "#2C4A5D"
     TAR = "#FFFFFF" if claro else "#1A3141"
     HORA = "10:29" if claro else "18:29"
-    FON, TXT, SUA, ACE, BOT, BOT2, CAS, CAS2 = ("#EEF5FB", "#14222C", "#465B69", "#1F5FA8", "#FFFFFF", "#B7CADA", "#FFFFFF", "#9DB4C6") if claro else ("#14222C", "#F2F6F7", "#B9CCD8", LUZ, "#22394A", "#0D171E", "#1B3242", "#3A5568")
+    FON, TXT, SUA, ACE, BOT, BOT2, CAS, CAS2 = ("#F2F6F7", "#14222C", "#465B69", "#2C6CB5", "#FFFFFF", "#B7CADA", "#FFFFFF", "#9DB4C6") if claro else ("#14222C", "#F2F6F7", "#B9CCD8", LUZ, "#22394A", "#0D171E", "#1B3242", "#3A5568")
     C = CLARO if claro else pathlib.Path(sys.argv[1])
 
 
@@ -25,7 +25,9 @@ ima = lambda n: Image.open(C / n).convert("RGBA")
 
 
 def lienzo(fondo=None):
-    im = Image.new("RGBA", (960, 540), fondo or FON); return im, ImageDraw.Draw(im)
+    im = Image.new("RGBA", (960, 540), fondo or FON); d = ImageDraw.Draw(im)
+    if not fondo: d.rectangle([0, 0, 959, 7], fill=AZUL)  # la franja con el color del TV
+    return im, d
 
 
 def boton(d, x, y, w, h, s, n, c=None, b=None, t=None):
@@ -53,7 +55,7 @@ def semana(uso=False):
 
 def encabezado(im, d, y):
     """Mismas medidas que PantallaBloqueo.ponerEncabezado: 852 x 66 dp."""
-    svg = RAIZ / f"marca/tv-timer-logo-fondo-{'oscuro' if TXT == '#F2F6F7' else 'claro'}.svg"
+    svg = RAIZ / f"marca/actual/tv-timer-logo-fondo-{'oscuro' if TXT == '#F2F6F7' else 'claro'}.svg"
     im.alpha_composite(Image.open(io.BytesIO(subprocess.run(["rsvg-convert", "-h", "36", svg], check=True, capture_output=True).stdout)).convert("RGBA"), (54, y + 15))
     sg = let(18).getlength(":45"); fe = S["_fecha"]
     d.text((906, y + 25), ":45", font=let(18), fill=TXT, anchor="rs"); d.text((906 - sg, y + 25), HORA, font=let(32), fill=TXT, anchor="rs"); d.text((906, y + 37), fe, font=let(14), fill=SUA, anchor="rm")
@@ -113,9 +115,10 @@ def ingreso(t):
     l = [("hoy", tex("in_hoy_de", "45 min", "2 h")), ("dormir", tex("in_duerme", "20:30"))]; an = [int(let(15).getlength(s)) + 50 for _, s in l]; x = 480 - (sum(an) + 8) / 2
     for (i, s), w in zip(l, an):
         d.rounded_rectangle([x, 479, x + w, 507], 14, fill=TAR); trazo(im, i, x + 12, 484.5, 17); d.text((x + 36, 493), s, font=let(15), fill=TXT, anchor="lm"); x += w + 8
-    l = ("TV Sala", "192.168.1.40", tex("in_activo", "3 h 12 min"), "TV Timer 3.44"); an = [let(13).getlength(s) for s in l]; x = 480 - (sum(an) + 63) / 2
+    l = ("TV Sala", "192.168.1.40", tex("in_activo", "3 h 12 min"), "TV Timer 3.45"); an = [let(13).getlength(s) for s in l]; x = 480 - (sum(an) + 73) / 2
     for n, (s, w) in enumerate(zip(l, an)):
         if n: d.line([x - 11, 516, x - 11, 526], fill=CAR)
+        if not n: d.rounded_rectangle([x - 10, 512, x + w + 10, 531], 9, fill=AZUL, outline=CAR); d.text((x, 521), s, font=let(13), fill="#F2F6F7", anchor="lm"); x += w + 31; continue
         d.text((x, 521), s, font=let(13), fill=SUA, anchor="lm"); x += w + 21
     boton(d, 860, 478, 52, 50, "", 17); rueda(im, 871, 486)
     w = let(15).getlength(S["activa"]) + 28; d.rounded_rectangle([54, 488, 54 + w, 520], 14, fill="#9BE3B0"); d.text((54 + w / 2, 503), S["activa"], font=let(15), fill=TIN, anchor="mm")

@@ -4,9 +4,9 @@
 
 :root {
   color-scheme: light;
-  --fondo: #EEF5FB; --panel: #FFFFFF; --hueco: #DCE9F4; --linea: #C9D8E4;
-  --tinta: #14222C; --suave: #465B69; --marca: #1F5FA8; --dato: #2F74C0;
-  --luz: #FFC857; --borde-luz: #D99A2B; --tinta-luz: #0F2230; --alerta: #B3261E;
+  --fondo: #F2F6F7; --panel: #FFFFFF; --hueco: #DCE9F4; --linea: #C9D8E4;
+  --tinta: #14222C; --suave: #465B69; --marca: #2C6CB5; --dato: #2C6CB5;
+  --luz: #FFC857; --borde-luz: #D99A2B; --tinta-luz: #14222C; --alerta: #B3261E;
   --marco: #14222C;
 }
 @media (prefers-color-scheme: dark) {
@@ -18,9 +18,26 @@
   }
 }
 
+/* El color de este TV: los cuatro que permite el manual de marca. Rojo y Marino usan el estilo Coral, sin mezclarlo con el otro. */
+:root { --tv: #2C6CB5; --sobre-tv: #F2F6F7; }
+:root[data-color=noche] { --tv: #14222C; }
+:root[data-color=rojo] { --tv: #C9304A; }
+:root[data-color=marino] { --tv: #1B2559; }
+:root:is([data-color=rojo], [data-color=marino]) {
+  --sobre-tv: #FFF5F1; --fondo: #FFF5F1; --hueco: #FBE3DC; --linea: #EBD2CB;
+  --tinta: #1B2559; --suave: #575D80; --marca: #C9304A; --dato: #C9304A;
+  --luz: #FF8A78; --borde-luz: #CC6657; --tinta-luz: #1B2559; --marco: #1B2559;
+}
+@media (prefers-color-scheme: dark) {
+  :root:is([data-color=rojo], [data-color=marino]) {
+    --fondo: #1B2559; --panel: #27336F; --hueco: #151D49; --linea: #3D4A87;
+    --tinta: #FFF5F1; --suave: #C9CCE2; --marca: #FF8A78; --dato: #FF8A78; --marco: #0B1030;
+  }
+}
+
 * { box-sizing: border-box; }
 html { -webkit-text-size-adjust: 100%; }
-body { margin: 0; background: var(--fondo); color: var(--tinta); font: 500 17px/1.45 Nunito, system-ui, sans-serif; overflow-wrap: anywhere; }
+body { margin: 0; border-top: 6px solid var(--tv); background: var(--fondo); color: var(--tinta); font: 500 17px/1.45 Nunito, system-ui, sans-serif; overflow-wrap: anywhere; }
 h1, h2, h3, p, ul, ol, dl, dd, figure { margin: 0; padding: 0; }
 ul, ol { list-style: none; }
 h1 { font-size: 26px; font-weight: 800; line-height: 1.2; }
@@ -484,3 +501,15 @@ footer { margin-top: 20px; }
 .version .botones { margin-bottom: 14px; }
 
 .eslogan { color: var(--marca); font-weight: 700; }
+
+/* El nombre del TV sobre su color, y los cuatro para elegir */
+.figura { border-radius: 22%; }
+.tv-nombre { background: var(--tv); color: var(--sobre-tv); box-shadow: 0 0 0 1px var(--linea); border-radius: 9px; padding: 2px 10px 3px; width: fit-content; max-width: 100%; }
+.cabeza small.tv-nombre { margin-bottom: 3px; }
+.colores-tv { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; padding: 10px 0 14px; font-size: 14px; }
+.titulo-color { border-top: 1px solid var(--linea); padding-top: 12px; }
+.colores-tv label { display: grid; justify-items: center; gap: 6px; padding: 10px 4px; border-radius: 14px; box-shadow: inset 0 0 0 1.5px var(--linea); font-weight: 700; cursor: pointer; position: relative; }
+.colores-tv label:has(:checked) { box-shadow: inset 0 0 0 3px var(--marca); }
+.colores-tv label:has(:focus-visible) { outline: 3px solid var(--marca); outline-offset: 2px; }
+.colores-tv input { position: absolute; opacity: 0; }
+.colores-tv img { width: 44px; height: 44px; border-radius: 22%; }

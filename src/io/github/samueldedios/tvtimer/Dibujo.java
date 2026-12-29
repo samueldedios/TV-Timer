@@ -18,7 +18,8 @@ final class Dibujo {
     static final long BUCLE = 4800;
 
     static boolean claro;
-    private static final int LUZ = 0xFFFFC857, TINTA = 0xFF0F2230, BLANCO = 0xFFF2F6F7;
+    static int luz = 0xFFFFC857;
+    private static final int TINTA = 0xFF0F2230, BLANCO = 0xFFF2F6F7;
 
     private final Paint pincel = new Paint(Paint.ANTI_ALIAS_FLAG);
     private final RectF rect = new RectF();
@@ -53,7 +54,7 @@ final class Dibujo {
         if (f <= 0) return;
         float l = Math.max(h, a * f), v = fase(t, BUCLE);
         rect.set(0, 0, l, h);
-        lleno(LUZ, 1);
+        lleno(luz, 1);
         k.drawRoundRect(rect, h / 2, h / 2, pincel);
         // Reflejo superior fijo y brillo móvil, siempre dentro del relleno.
         float m = h * .5f, y = h * .22f, g = h * .2f;

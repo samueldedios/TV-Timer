@@ -100,6 +100,8 @@ with sync_playwright() as p:
     ok(sum(1 for x in leer()["apps"] if x["limite"] and x["limite"][0] == 45) == 1, "apps: limite de una")
     ver(g, url, "configuracion/pantalla"); g.locator("input[type=time]").first.fill("06:30"); g.locator("input[type=time]").first.dispatch_event("change"); g.wait_for_timeout(400)
     ok(leer()["opciones"]["claroDesde"] == 390, "pantalla: hora del tema claro")
+    for i, k in enumerate(("noche", "rojo", "marino", "azul")):
+        g.locator(".colores-tv label").nth((i + 1) % 4).click(); g.wait_for_function("k => document.documentElement.dataset.color === k", arg=k); ok(leer()["opciones"]["colorTv"] == (i + 1) % 4 and k in g.locator(".cabeza .figura").get_attribute("src"), "color del TV: " + k)
     ver(g, url, "configuracion/seguridad"); g.locator("input[type=radio]").nth(2).click(); g.wait_for_timeout(600)
     ok(leer()["opciones"]["acceso"] == 2 and g.locator(".detalle label.campo", has_text="Dificultad").count() == 1, "proteccion: por operacion aparece la dificultad")
     ver(g, url, "configuracion/ninos"); g.locator(".hijo").first.click(); g.locator(".editar input[type=text]").fill("Sofía"); g.locator(".quienes input").nth(1).check(force=True); g.locator(".colores input").nth(7).check(force=True); g.locator(".editar .fuerte").click(); g.wait_for_timeout(700)

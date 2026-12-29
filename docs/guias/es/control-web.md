@@ -26,6 +26,10 @@ Se maneja desde el celular o la PC, sin tocar el TV y sin instalar nada: la pág
 
 **Copia del historial.** El detalle se guarda 31 días y el resumen de cada día, 3 años. En **Historial > Copia del historial**, **Exportar** descarga un archivo e **Importar** lo suma al TV: sirve si reinstalas la app o cambias de TV. Los días repetidos no se duplican. No incluye las capturas.
 
+**Color de cada TV.** Si tienes varios, dale a cada uno su color en **Configuración > Pantalla del TV**, o en el TV en **Apariencia**: Azul, Noche, Rojo o Marino. Tiñe la página, la pestaña del navegador, los ajustes y la pantalla de bloqueo, y va junto al nombre del TV.
+
+![El menú en los cuatro colores](../../../docs/img/es/colores.png)
+
 **Control remoto.** En **TV > Control remoto**: flechas, OK, Atrás, Inicio, Menú, volumen, silencio y pausa. Mantener pulsada una flecha o el volumen lo repite; en la PC sirven las flechas del teclado, Enter y Escape. En TV Timer y en su bloqueo funciona siempre. En las demás apps necesita todas las funciones activas y Android 13 o más, o la Depuración USB activada. Con el TV bloqueado, ningún botón llega a la app de atrás. No trae números: el PIN se elige con las flechas, y cada casilla empieza en una cifra al azar que solo se ve en el TV, así que lo que viaja por la red no lo delata.
 
 ![Encender, apagar y control remoto, desde el celular](../../../docs/img/es/web-control.png)

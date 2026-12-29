@@ -81,6 +81,7 @@ es: {
   acc_op_d: 'Quien la resuelva podrá cambiar todos los límites.', dificultad: 'Dificultad', dif_0: 'Básica, como YouTube Kids', dif_1: 'Más de 12 años',
   nota_op: 'Una operación frena a los pequeños, pero un niño mayor puede usar una calculadora o pedir ayuda. Para ellos, usa el PIN.', crono: 'Cronómetro en pantalla', crono_0: 'No mostrar', crono_1: 'En YouTube',
   crono_2: 'En todas las apps', tema: 'Apariencia', tema_hora: 'Según la hora', tema_claro: 'Clara',
+  color_tv: 'Color de este TV', qa_color_tv: 'Para saber qué TV estás viendo. Sale en la pantalla del TV y en esta página.', color_azul: 'Azul', color_noche: 'Noche', color_rojo: 'Rojo', color_marino: 'Marino',
   tema_oscuro: 'Oscura', claro_desde: 'Clara desde', oscuro_desde: 'Oscura desde', reposo: 'Atenuar al estar bloqueado',
   reposo_nota: 'Si nadie toca el control, el bloqueo queda en negro con la hora tenue. 5 minutos después, negro del todo. Cualquier botón enciende la pantalla.', nunca: 'nunca', p_inicio: 'Iniciar al encender el TV',
   // Navegación, informe, configuración y ayuda
@@ -302,6 +303,7 @@ en: {
   acc_op_d: 'Whoever solves it can change every limit.', dificultad: 'Difficulty', dif_0: 'Basic, like YouTube Kids', dif_1: 'Over 12',
   nota_op: 'A math problem stops young children, but an older child can use a calculator or ask for help. For them, use the PIN.', crono: 'On-screen timer', crono_0: 'Do not show', crono_1: 'On YouTube',
   crono_2: 'In every app', tema: 'Appearance', tema_hora: 'By time of day', tema_claro: 'Light',
+  color_tv: 'Color of this TV', qa_color_tv: 'To know which TV you are looking at. It shows on the TV screen and on this page.', color_azul: 'Blue', color_noche: 'Night', color_rojo: 'Red', color_marino: 'Navy',
   tema_oscuro: 'Dark', claro_desde: 'Light from', oscuro_desde: 'Dark from', reposo: 'Dim the screen when locked',
   reposo_nota: 'If nobody touches the remote, the lock screen turns black with a faint clock. 5 minutes later it goes fully black. Any button brings it back.', nunca: 'never', p_inicio: 'Start when the TV turns on',
   // Navegación, informe, configuración y ayuda
@@ -523,6 +525,7 @@ pt: {
   acc_op_d: 'Quem resolver poderá mudar todos os limites.', dificultad: 'Dificuldade', dif_0: 'Básica, como o YouTube Kids', dif_1: 'Mais de 12 anos',
   nota_op: 'Uma conta segura os pequenos, mas uma criança maior pode usar calculadora ou pedir ajuda. Para elas, use o PIN.', crono: 'Cronômetro na tela', crono_0: 'Não mostrar', crono_1: 'No YouTube',
   crono_2: 'Em todos os apps', tema: 'Aparência', tema_hora: 'Conforme a hora', tema_claro: 'Clara',
+  color_tv: 'Cor desta TV', qa_color_tv: 'Para saber qual TV você está vendo. Aparece na tela da TV e nesta página.', color_azul: 'Azul', color_noche: 'Noite', color_rojo: 'Vermelho', color_marino: 'Marinho',
   tema_oscuro: 'Escura', claro_desde: 'Clara a partir de', oscuro_desde: 'Escura a partir de', reposo: 'Escurecer quando bloqueada',
   reposo_nota: 'Se ninguém tocar no controle, o bloqueio fica preto com a hora fraca. 5 minutos depois, preto total. Qualquer botão acende a tela.', nunca: 'nunca', p_inicio: 'Iniciar ao ligar a TV',
   // Navegación, informe, configuración y ayuda

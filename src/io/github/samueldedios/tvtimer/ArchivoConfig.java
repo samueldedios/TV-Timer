@@ -54,6 +54,7 @@ final class ArchivoConfig {
         {"ingreso", "por_la_manana_hay_colegio", "colegio", SI_NO},
         {"ingreso", "preguntar_al_padre_cada_minutos", "padreCada", NUMERO},
         {"pantalla", "tema", "tema", new String[] {"segun_la_hora", "claro", "oscuro"}},
+        {"pantalla", "color_del_tv", "colorTv", Colores.NOMBRES},
         {"pantalla", "claro_desde", "claroDesde", HORA},
         {"pantalla", "oscuro_desde", "oscuroDesde", HORA},
         {"pantalla", "cronometro", "cronometro", new String[] {NO, "en_youtube", "en_todas"}},

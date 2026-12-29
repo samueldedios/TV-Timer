@@ -512,7 +512,12 @@
     <string name="crono_1">On YouTube</string>
     <string name="crono_2">In every app</string>
     <string name="tema">Appearance</string>
-    <string name="d_tema">Colors of the app and the lock screens. The bedtime screen is always dark.</string>
+    <string name="color_tv">Color of this TV</string>
+    <string name="color_azul">Blue</string>
+    <string name="color_noche">Night</string>
+    <string name="color_rojo">Red</string>
+    <string name="color_marino">Navy</string>
+    <string name="d_tema">Colors of the app and the lock screens. The bedtime screen is always dark.\n\nIf you have several TVs, give each its own color: it shows here, on the lock screen and on the web page.</string>
     <string name="reposo">Dim the screen when locked</string>
     <string name="reposo_nota">If nobody touches the remote, the lock screen turns black with a faint clock. 5 minutes later it goes fully black. Any button brings it back.</string>
     <string name="abre_en">Unlocks in %1$s</string>
@@ -599,6 +604,7 @@
         <item>Purple</item>
     </string-array>
     <string-array name="ac_cambios">
+        <item>3.45|A color for each TV: Blue, Night, Red or Navy, in Appearance or on the web page. New logo.</item>
         <item>3.44|A single download: Turn on all features adds Shorts and channel blocking from the TV, with no PC. Privacy policy in About.</item>
         <item>3.43.4|Remote control on the web, history with a calendar and updates from the app.</item>
         <item>3.42|In the morning, the characters get up and get ready for the day.</item>

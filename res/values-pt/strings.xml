@@ -512,7 +512,12 @@
     <string name="crono_1">No YouTube</string>
     <string name="crono_2">Em todos os apps</string>
     <string name="tema">Aparência</string>
-    <string name="d_tema">Cores do app e das telas de bloqueio. A de dormir é sempre escura.</string>
+    <string name="color_tv">Cor desta TV</string>
+    <string name="color_azul">Azul</string>
+    <string name="color_noche">Noite</string>
+    <string name="color_rojo">Vermelho</string>
+    <string name="color_marino">Marinho</string>
+    <string name="d_tema">Cores do app e das telas de bloqueio. A de dormir é sempre escura.\n\nSe você tem várias TVs, dê uma cor a cada uma: aparece aqui, no bloqueio e na web.</string>
     <string name="reposo">Escurecer quando bloqueada</string>
     <string name="reposo_nota">Se ninguém tocar no controle, o bloqueio fica preto com a hora fraca. 5 minutos depois, preto total. Qualquer botão acende a tela.</string>
     <string name="abre_en">Desbloqueia em %1$s</string>
@@ -599,6 +604,7 @@
         <item>Roxo</item>
     </string-array>
     <string-array name="ac_cambios">
+        <item>3.45|Uma cor para cada TV: Azul, Noite, Vermelho ou Marinho, em Aparência ou na web. Logo novo.</item>
         <item>3.44|Um só download: Ativar todas as funções acrescenta o bloqueio de Shorts e canais pela TV, sem PC. Política de privacidade em Sobre.</item>
         <item>3.43.4|Controle remoto na web, histórico com calendário e atualizações pelo app.</item>
         <item>3.42|De manhã, os personagens acordam e se arrumam para o dia.</item>

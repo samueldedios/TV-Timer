@@ -77,9 +77,9 @@ def png(s, ruta, ancho):
     subprocess.run(["rsvg-convert", "-w", str(ancho), "-o", str(ruta)], input=s.encode(), check=True)
 
 
-def marca(nombre):
+def marca(nombre, estilo="actual"):
     """Los trazos de un SVG de marca/: [(color, trazo)], y su viewBox."""
-    t = (MARCA / f"tv-timer-{nombre}.svg").read_text()
+    t = (MARCA / estilo / f"tv-timer-{nombre}.svg").read_text()
     return re.findall(r'<path fill="(#\w+)" d="([^"]+)"', t), [float(x) for x in re.search(r'viewBox="([^"]+)"', t)[1].split()]
 
 
@@ -89,9 +89,11 @@ def dibujo(nombre, x, y, ancho, color=None):
     return f'<g transform="translate({x},{y}) scale({ancho / w}) translate({-vx},{-vy})">' + "".join(f'<path fill="{color or c}" d="{d}"/>' for c, d in p) + "</g>"
 
 
-def vector(ruta, nombre, ancho, alto, color=None, caja=None):
+def vector(ruta, nombre, ancho, alto, color=None, caja=None, estilo="actual", fondo=None):
     """Un SVG como VectorDrawable, para que Android lo dibuje nítido en cualquier tamaño."""
-    p, (x, y, w, h) = marca(nombre); x, y, w, h = caja or (x, y, w, h)
+    p, (x, y, w, h) = marca(nombre, estilo)
+    if fondo: p = [(fondo, f"M{w * .22},0H{w * .78}A{w * .22},{w * .22} 0 0 1 {w},{w * .22}V{h * .78}A{w * .22},{w * .22} 0 0 1 {w * .78},{h}H{w * .22}A{w * .22},{w * .22} 0 0 1 0,{h * .78}V{h * .22}A{w * .22},{w * .22} 0 0 1 {w * .22},0Z")] + p
+    x, y, w, h = caja or (x, y, w, h)
     ruta.write_text('<?xml version="1.0" encoding="utf-8"?>\n<!-- Lo escribe animaciones/icono.py desde marca/ -->\n'
                     f'<vector xmlns:android="http://schemas.android.com/apk/res/android" android:width="{ancho}dp" android:height="{alto}dp"\n'
                     f'    android:viewportWidth="{w:g}" android:viewportHeight="{h:g}">\n    <group android:translateX="{-x:g}" android:translateY="{-y:g}">\n'
@@ -101,23 +103,33 @@ def vector(ruta, nombre, ancho, alto, color=None, caja=None):
 if __name__ == "__main__":
     vector(RES / "drawable/logo_oscuro.xml", "logo-fondo-oscuro", 178, 36)
     vector(RES / "drawable/logo_claro.xml", "logo-fondo-claro", 178, 36)
-    vector(RES / "drawable/icono_aviso.xml", "isotipo-blanco", 24, 24, "#FFFFFFFF", (-110, -139, 220, 220))
+    vector(RES / "drawable/logo_coral_oscuro.xml", "logo-fondo-oscuro", 178, 36, estilo="coral")
+    vector(RES / "drawable/logo_coral_claro.xml", "logo-fondo-claro", 178, 36, estilo="coral")
+    # Los cuatro con que se distingue un TV: Colores.java
+    for c, estilo in (("azul", "actual"), ("noche", "actual"), ("rojo", "coral"), ("marino", "coral")):
+        fondo = re.search(r'<rect [^>]*fill="(#\w+)"', (MARCA / estilo / f"tv-timer-icono-{c}.svg").read_text())[1]
+        vector(RES / f"drawable/icono_{c}.xml", f"icono-{c}", 112, 112, estilo=estilo, fondo=fondo)
+        (AQUI.parent / f"assets/web/favicon-{c}.svg").write_text((MARCA / estilo / f"tv-timer-favicon-{c}.svg").read_text())
+    # A 24 dp va el dibujo reducido, como pide el manual.
+    vector(RES / "drawable/icono_aviso.xml", "isotipo-reducido-blanco", 24, 24, "#FFFFFFFF", (-110, -139, 220, 220))
     # En la pantalla atenuada, solo el contorno: gasta menos la pantalla.
-    p, _ = marca("isotipo-blanco")
-    png(f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="-106 -128 212 198">' + "".join(f'<path d="{d}" fill="none" stroke="#fff" stroke-width="7" stroke-linejoin="round"/>' for _, d in p) + "</svg>", RES / "drawable-nodpi/icono_negativo.png", 360)
+    p, _ = marca("isotipo-reducido-blanco")
+    png(f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="-106 -128 212 198">' + "".join(f'<path d="{d}" fill="none" stroke="#fff" stroke-width="5" stroke-linejoin="round"/>' for _, d in p) + "</svg>", RES / "drawable-nodpi/icono_negativo.png", 360)
     # Ícono adaptable: el isotipo ocupa 48 de los 66 dp seguros.
     fondo, I = f'<rect width="108" height="108" fill="{AZUL}"/>', (30, 32.4, 48)
-    frente = dibujo("isotipo-fondo-oscuro", *I).replace("#F2F6F7", "#FFFFFF")
+    frente = dibujo("isotipo-fondo-oscuro", *I)
     clasico = f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="15 15 78 78" width="78" height="78"><clipPath id="r"><rect x="18" y="18" width="72" height="72" rx="16"/></clipPath><g clip-path="url(#r)">{fondo}{frente}</g></svg>'
     for d, k in (("mdpi", 1), ("hdpi", 1.5), ("xhdpi", 2), ("xxhdpi", 3), ("xxxhdpi", 4)):
-        png(clasico, RES / f"mipmap-{d}/icono.png", round(48 * k))
+        # Por debajo de 64 px, el dibujo reducido.
+        chico = clasico.replace(frente, dibujo("isotipo-reducido-fondo-oscuro", *I)) if 48 * k < 64 else clasico
+        png(chico, RES / f"mipmap-{d}/icono.png", round(48 * k))
         png(hoja(108, 108, frente), RES / f"mipmap-{d}/icono_frente.png", round(108 * k))
         png(hoja(108, 108, fondo), RES / f"mipmap-{d}/icono_fondo.png", round(108 * k))
         png(hoja(108, 108, dibujo("isotipo-blanco", *I, "#fff")), RES / f"mipmap-{d}/icono_mono.png", round(108 * k))
     png(clasico, AQUI.parent / "assets/web/icono.png", 192)
-    cuadrado = (MARCA / "tv-timer-icono-azul.svg").read_text()
+    cuadrado = (MARCA / "actual/tv-timer-icono-azul.svg").read_text()
     png(cuadrado, AQUI.parent / "docs/img/icono-512.png", 512)
     for i in ("es-ES", "en-US", "pt-BR"): png(cuadrado, AQUI.parent / f"fastlane/metadata/android/{i}/images/icon.png", 512)
-    for d, k in (("xhdpi", 1), ("xxhdpi", 1.5), ("xxxhdpi", 2)): png((MARCA / "tv-timer-banner-androidtv.svg").read_text(), RES / f"drawable-{d}/banner.png", round(320 * k))
+    for d, k in (("xhdpi", 1), ("xxhdpi", 1.5), ("xxxhdpi", 2)): png((MARCA / "actual/tv-timer-banner-androidtv.svg").read_text(), RES / f"drawable-{d}/banner.png", round(320 * k))
     # Los personajes, para la portada
     png(hoja(300, 320, pareja(150, 142, 1.75)), AQUI.parent / "docs/img/pareja.png", 900)

@@ -26,6 +26,7 @@ final class PantallaBloqueo {
     int fase, tipoCapa;
     long quieto, puesta;
     boolean capaClara, manana;
+    int color;
     private final Control control;
 
     PantallaBloqueo(Control c) {
@@ -205,6 +206,8 @@ final class Idioma {
 
 final class Ui {
     static final int SUAVE = 0;
+
+    static void tema(boolean claro, int color) {}
 
     static Context tele(Context c) {
         return c;

@@ -148,6 +148,7 @@ final class Control {
         medios = (MediaSessionManager) c.getSystemService(Context.MEDIA_SESSION_SERVICE);
         reloj.desfase = datos.prefs.getLong("desfase", 0);
         datos.cargar(reglas);
+        Ui.tema(false, colorTv());
         cargarContenido();
         descontarInicio();
         enlace = new Enlace(c, this);
@@ -1028,6 +1029,7 @@ final class Control {
                 && bloqueo.intro == null
                 && bloqueo.fase == 0
                 && (bloqueo.capaClara != capaClara()
+                        || bloqueo.color != colorTv()
                         || bloqueo.manana != (tipo == Reglas.SUENO && reglas.manana(ahora())))
                 && bloqueo.pin.pin.pos == 0
                 && !bloqueo.ocupado()
@@ -1365,6 +1367,11 @@ final class Control {
     /** Tema: 0 según la hora, 1 claro, 2 oscuro. */
     int tema() {
         return datos.prefs.getInt("tema", 0);
+    }
+
+    /** Para distinguir este TV de los demás: ver {@link Colores}. */
+    int colorTv() {
+        return Colores.valido(datos.prefs.getInt("colorTv", 0));
     }
 
     int temaDesde() {

@@ -16,7 +16,7 @@ IMG = R / "docs/img"
 LETRA = TTFont(R / "assets/nunito.ttf")
 EM = LETRA["head"].unitsPerEm
 
-AZUL, NOCHE, LUZ, CLARO, VERDE = "#1F5FA8", "#14222C", "#FFC857", "#F2F7FB", "#2E7D5B"
+AZUL, NOCHE, LUZ, CLARO, VERDE = "#2C6CB5", "#14222C", "#FFC857", "#F2F7FB", "#2E7D5B"
 
 TEXTOS = {
     "es": {

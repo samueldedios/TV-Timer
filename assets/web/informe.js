@@ -211,7 +211,12 @@ function hechos(d) {
 
 // ---- Las láminas ----
 
-const P = {fondo: '#FFFFFF', portada: '#EEF5FB', tinta: '#14222C', suave: '#465B69', marca: '#1F5FA8', dato: '#2F74C0', hueco: '#DCE9F4', linea: '#C9D8E4', luz: '#FFC857'};
+const PALETAS = [
+  {fondo: '#FFFFFF', portada: '#F2F6F7', tinta: '#14222C', suave: '#465B69', marca: '#2C6CB5', dato: '#2C6CB5', hueco: '#DCE9F4', linea: '#C9D8E4', luz: '#FFC857'},
+  {fondo: '#FFFFFF', portada: '#FFF5F1', tinta: '#1B2559', suave: '#575D80', marca: '#C9304A', dato: '#C9304A', hueco: '#FBE3DC', linea: '#EBD2CB', luz: '#FF8A78'},
+];
+/** Los colores del informe: los del estilo de este TV. */
+const P = {...PALETAS[0]};
 const X = 56, ANCHO = 848;
 
 function columnas(pdf, l, limite, y, alto) {
@@ -376,6 +381,7 @@ async function crearInforme(cuantos) {
   const [previo, reglas, fuente] = await Promise.all([pedir(`estadisticas?dias=${cuantos}&antes=${cuantos + antes}`), pedir('ajustes'), fetch('nunito.ttf').then(r => r.arrayBuffer())]);
   const d = analizar(e, previo, reglas), pdf = new Pdf(new Letra(fuente), 960, 540);
   if (!d.apps.length) return null;
+  Object.assign(P, PALETAS[aparato.color === 'rojo' || aparato.color === 'marino' ? 1 : 0]);
   pdf.portada = await comoJpeg('portada.png', P.portada).catch(() => null);
   const a = d.dias[0].dia, b = d.dias[d.dias.length - 1].dia, f = {day: 'numeric', month: 'long', year: 'numeric'}, anio = x => fecha(x, {year: 'numeric'});
   const periodo = a === b ? fecha(a, f) : t('i_periodo', fecha(a, anio(a) === anio(b) ? {day: 'numeric', month: 'long'} : f), fecha(b, f));

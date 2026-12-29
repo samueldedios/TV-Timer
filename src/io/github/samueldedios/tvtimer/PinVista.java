@@ -163,8 +163,7 @@ final class PinVista extends LinearLayout {
             cifras[i].setTextColor(activo ? Ui.TINTA : Ui.TEXTO);
             g.setCornerRadius(Ui.dp(getContext(), 10));
             g.setStroke(
-                    Ui.dp(getContext(), 2),
-                    activo ? Ui.claro ? 0xFFD99A2B : 0xFFFFFFFF : Ui.CASILLA2);
+                    Ui.dp(getContext(), 2), activo ? Ui.claro ? Ui.LUZ2 : 0xFFFFFFFF : Ui.CASILLA2);
             cifras[i].setBackground(g);
         }
     }

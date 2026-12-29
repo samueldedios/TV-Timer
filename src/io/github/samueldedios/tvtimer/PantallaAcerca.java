@@ -35,8 +35,7 @@ final class PantallaAcerca extends Pantalla {
                         t(R.string.ac_titulo),
                         t(R.string.lema) + "\n\n" + t(R.string.ac_version, control.version()),
                         act.alMenu);
-        ImageView logo = new ImageView(act);
-        logo.setImageResource(R.mipmap.icono);
+        ImageView logo = Ui.icono(act, control.colorTv());
         LinearLayout.LayoutParams p = new LinearLayout.LayoutParams(dp(112), dp(112));
         p.topMargin = dp(24);
         act.lado.addView(logo, p);

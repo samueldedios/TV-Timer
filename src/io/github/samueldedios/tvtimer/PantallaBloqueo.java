@@ -143,6 +143,7 @@ final class PantallaBloqueo {
             };
 
     boolean capaClara;
+    int color;
 
     /** Se dibujó la mañana, en lugar de la noche. */
     boolean manana;
@@ -154,8 +155,9 @@ final class PantallaBloqueo {
     void mostrarCapa(Anfitrion a) {
         Context c = Ui.tele(a.contexto());
         capaClara = control.capaClara();
+        color = control.colorTv();
         manana = control.tipo == Reglas.SUENO && control.reglas.manana(control.ahora());
-        Ui.tema(capaClara);
+        Ui.tema(capaClara, control.colorTv());
         FrameLayout f = crearMarco(c);
         LinearLayout v = centro = new LinearLayout(c);
         v.setOrientation(LinearLayout.VERTICAL);
@@ -267,7 +269,7 @@ final class PantallaBloqueo {
             boolean es = foco && i == (ve ? botonEsquina : 1);
             v.setBackground(
                     es
-                            ? Ui.boton(control.contextoTele, Ui.LUZ, 0xFFD99A2B)
+                            ? Ui.boton(control.contextoTele, Ui.LUZ, Ui.LUZ2)
                             : Ui.boton(control.contextoTele, Ui.BOTON, Ui.BOTON2));
             v.setPadding(control.dp(12), control.dp(10), control.dp(12), control.dp(14));
             v.setColorFilter(es ? Ui.TINTA : Ui.TEXTO);
@@ -345,6 +347,9 @@ final class PantallaBloqueo {
                     }
                 };
         f.setBackgroundColor(Ui.FONDO);
+        View franja = new View(c);
+        franja.setBackgroundColor(Ui.TV);
+        f.addView(franja, new FrameLayout.LayoutParams(-1, control.dp(8), Gravity.TOP));
         f.setFocusable(true);
         f.setFocusableInTouchMode(true);
         return f;
@@ -860,7 +865,7 @@ final class PantallaBloqueo {
         intro = null;
         reposo = null;
         fase = 0;
-        Ui.tema(control.claro());
+        Ui.tema(control.claro(), control.colorTv());
     }
 
     private String reapertura(long t, boolean abre) {
@@ -881,7 +886,7 @@ final class PantallaBloqueo {
     }
 
     void actualizar() {
-        Ui.tema(capaClara);
+        Ui.tema(capaClara, control.colorTv());
         long t = control.ahora(),
                 e = SystemClock.elapsedRealtime(),
                 hasta =
@@ -1137,13 +1142,13 @@ final class PantallaBloqueo {
         boolean enEngranaje = sitio == ENGRANAJE, enSuspender = sitio == SUSPENSION;
         suspender.setBackground(
                 enSuspender
-                        ? Ui.boton(control.contextoTele, Ui.LUZ, 0xFFD99A2B)
+                        ? Ui.boton(control.contextoTele, Ui.LUZ, Ui.LUZ2)
                         : Ui.boton(control.contextoTele, Ui.BOTON, Ui.BOTON2));
         suspender.setTextColor(enSuspender ? Ui.TINTA : Ui.TEXTO);
         suspender.setPadding(control.dp(22), control.dp(12), control.dp(22), control.dp(16));
         engranaje.setBackground(
                 enEngranaje
-                        ? Ui.boton(control.contextoTele, Ui.LUZ, 0xFFD99A2B)
+                        ? Ui.boton(control.contextoTele, Ui.LUZ, Ui.LUZ2)
                         : Ui.boton(control.contextoTele, Ui.BOTON, Ui.BOTON2));
         engranaje.setPadding(control.dp(13), control.dp(10), control.dp(13), control.dp(14));
         engranaje.setColorFilter(enEngranaje ? Ui.TINTA : Ui.TEXTO);
@@ -1151,7 +1156,7 @@ final class PantallaBloqueo {
         cambiar.setVisibility(puedeCambiar() ? engranaje.getVisibility() : View.GONE);
         cambiar.setBackground(
                 enCambiar
-                        ? Ui.boton(control.contextoTele, Ui.LUZ, 0xFFD99A2B)
+                        ? Ui.boton(control.contextoTele, Ui.LUZ, Ui.LUZ2)
                         : Ui.boton(control.contextoTele, Ui.BOTON, Ui.BOTON2));
         cambiar.setPadding(control.dp(13), control.dp(10), control.dp(13), control.dp(14));
         cambiar.setColorFilter(enCambiar ? Ui.TINTA : Ui.TEXTO);
@@ -1162,7 +1167,7 @@ final class PantallaBloqueo {
             TextView x = (TextView) opciones.getChildAt(i);
             x.setBackground(
                     i == opcion
-                            ? Ui.boton(control.contextoTele, Ui.LUZ, 0xFFD99A2B)
+                            ? Ui.boton(control.contextoTele, Ui.LUZ, Ui.LUZ2)
                             : Ui.boton(control.contextoTele, Ui.BOTON, Ui.BOTON2));
             x.setTextColor(i == opcion ? Ui.TINTA : Ui.TEXTO);
             x.setScaleX(i == opcion ? 1.05f : 1);

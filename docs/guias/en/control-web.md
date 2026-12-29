@@ -26,6 +26,10 @@ Manage it from a phone or PC without touching the TV or installing anything: the
 
 **History backup.** Details are kept for 31 days, and a summary of each day for 3 years. In **History > History backup**, **Export** downloads a file and **Import** adds it to the TV: useful if you reinstall the app or change TVs. Repeated days are not duplicated. Captures are not included.
 
+**A color for each TV.** If you have several, give each one its own color in **Settings > TV screen**, or on the TV in **Appearance**: Blue, Night, Red or Navy. It tints the page, the browser tab, the settings and the lock screen, and goes next to the TV's name.
+
+![The menu in the four colors](../../../docs/img/en/colores.png)
+
 **Remote control.** In **TV > Remote control**: arrows, OK, Back, Home, Menu, volume, mute and pause. Holding an arrow or the volume repeats it; on a computer the arrow keys, Enter and Escape work too. It always works in TV Timer and on its lock screen. In other apps it needs all features on and Android 13 or later, or USB debugging on. While the TV is locked, no button reaches the app behind. There are no numbers: the PIN is picked with the arrows, and each box starts at a random digit that is only seen on the TV, so what travels over the network does not reveal it.
 
 ![Turning on, turning off and the remote control, from a phone](../../../docs/img/en/web-control.png)

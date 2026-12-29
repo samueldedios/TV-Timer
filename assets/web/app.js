@@ -6,7 +6,7 @@
 'use strict';
 
 const MIN = 60000, HORA = 60 * MIN, DIA = 24 * HORA;
-let T = TEXTOS.es, IDIOMA = 'es', pestana = 'tv', estado = null, reloj = 0, rango = 7, diaVisto = null, aparato = {nombre: 'TV Timer', usuario: '', red: ''};
+let T = TEXTOS.es, IDIOMA = 'es', pestana = 'tv', estado = null, reloj = 0, rango = 7, diaVisto = null, aparato = {nombre: 'TV Timer', usuario: '', red: '', color: 'azul'};
 
 // ---- Piezas ----
 
@@ -157,7 +157,7 @@ function entrada(crear, codigo) {
   // Queda fijo al entrar: se elige al crear la contraseña o en Reglas.
   const usuario = el('input', {type: 'text', name: 'username', autocomplete: 'username', autocapitalize: 'none', spellcheck: 'false', maxlength: 30, valor: aparato.usuario, readonly: !crear});
   document.getElementById('raiz').replaceChildren(el('main.entrada', {}, el('form', {onsubmit: enviar, novalidate: true},
-    el('img', {src: 'icono.png', alt: ''}), el('h1', {}, t(crear ? 'crea' : 'entra', aparato.nombre)), el('p.eslogan', {}, t('eslogan')),
+    figura(), el('h1', {}, t(crear ? 'crea' : 'entra', aparato.nombre)), el('p.eslogan', {}, t('eslogan')),
     crear && el('p.chico', {}, t('donde_codigo')),
     crear && el('label', {}, t('codigo'), cod),
     el('label', {}, t('usuario'), usuario),
@@ -178,11 +178,11 @@ const ANTES = {ahora: 'tv', reglas: 'configuracion'};
 function marco() {
   document.getElementById('raiz').replaceChildren(
     el('nav', {'aria-label': 'TV Timer'},
-      el('div.marca', {}, el('img', {src: 'icono.png', alt: ''}), el('b.tv-nombre', {}, aparato.nombre)),
+      el('div.marca', {}, figura(), el('b.tv-nombre', {}, aparato.nombre)),
       Object.keys(PESTANAS).filter(k => k !== 'acerca').map(k => el('button', {onclick: () => ir(k), 'data-k': k}, icono(k), el('span', {}, t(k)))),
       acercaDe()),
     el('div.app', {},
-      el('header.cabeza', {}, el('img', {src: 'icono.png', alt: ''}), el('div.crece', {}, el('small.tv-nombre', {}, aparato.nombre), el('h1', {id: 'titulo'})), el('button.pildora', {id: 'pildora', onclick: () => ir('tv')})),
+      el('header.cabeza', {}, figura(), el('div.crece', {}, el('small.tv-nombre', {}, aparato.nombre), el('h1', {id: 'titulo'})), el('button.pildora', {id: 'pildora', onclick: () => ir('tv')})),
       el('p.que-es', {id: 'que-es'}), el('main', {id: 'vista'}), el('footer', {}, acercaDe())));
 }
 
@@ -244,6 +244,7 @@ let vueltas = 0;
 async function refrescar() {
   try {
     estado = await pedir('estado');
+    pintarColor(estado.color);
     reloj = performance.now();
     pintarPildora();
     if (pestana === 'tv') pintarTv(document.getElementById('vista'));
@@ -284,7 +285,7 @@ function pintarTv(v) {
   else if (!libre) {
     const c = icono('candado');
     c.setAttribute('class', 'icono');
-    for (const [k, x] of [['fill', 'none'], ['stroke', '#FFC857'], ['stroke-width', '1.8']]) c.setAttribute(k, x);
+    for (const [k, x] of [['fill', 'none'], ['stroke', 'var(--luz)'], ['stroke-width', '1.8']]) c.setAttribute(k, x);
     c.style.width = c.style.height = '54px';
     vidrio.append(c, s.abre > 0 ? bajando('div', '', falta, true) : '', el('p', {}, t('b_' + s.bloqueo)));
     if (s.abre > 0) vidrio.children[1].classList.add('grande');
@@ -690,9 +691,21 @@ function confirmar(titulo, texto, accion) {
 const direccion = () => 'http://' + aparato.red + (location.port ? ':' + location.port : '');
 const porNombre = () => location.hostname === aparato.red;
 
+/** El dibujo de la marca en el color de este TV. */
+const figura = () => el('img.figura', {src: 'favicon-' + aparato.color + '.svg', alt: ''});
+
+/** El color del TV tiñe la página entera, también la pestaña y la barra del navegador. */
+function pintarColor(c) {
+  if (document.documentElement.dataset.color === c) return;
+  aparato.color = document.documentElement.dataset.color = c;
+  for (const x of document.querySelectorAll('.figura, link[rel=icon]')) x[x.tagName === 'LINK' ? 'href' : 'src'] = 'favicon-' + c + '.svg';
+  document.querySelector('meta[name=theme-color]').content = getComputedStyle(document.documentElement).getPropertyValue('--tv').trim();
+}
+
 async function conocer() {
   const s = await pedir('sesion');
-  aparato = {nombre: s.nombre, usuario: s.usuario, red: s.red};
+  aparato = {nombre: s.nombre, usuario: s.usuario, red: s.red, color: aparato.color};
+  pintarColor(s.color);
   document.title = s.nombre;
   return s;
 }
