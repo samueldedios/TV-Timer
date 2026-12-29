@@ -1,21 +1,21 @@
 {
   "formato": "tvtimer-version",
-  "codigo": 66,
-  "version": "3.43.4",
+  "codigo": 67,
+  "version": "3.44",
   "minimo": 21,
   "notas": {
-    "es": "Control remoto en la web, historial con calendario y actualizaciones desde la app.",
-    "en": "Remote control on the web, history with a calendar and updates from the app.",
-    "pt": "Controle remoto na web, histórico com calendário e atualizações pelo app."
+    "es": "Una sola descarga: Activar todas las funciones agrega el bloqueo de Shorts y canales desde el TV, sin PC. Política de privacidad en Acerca de.",
+    "en": "A single download: Turn on all features adds Shorts and channel blocking from the TV, with no PC. Privacy policy in About.",
+    "pt": "Um só download: Ativar todas as funções acrescenta o bloqueio de Shorts e canais pela TV, sem PC. Política de privacidade em Sobre."
   },
   "completa": {
-    "archivo": "TV-Timer-3.43.4.apk",
-    "sha256": "97b54e2cf576fb0b166799317015c588dee075a454afae2474888165b712e921",
-    "bytes": 682636
+    "archivo": "TV-Timer-3.44.apk",
+    "sha256": "45f04927903dd4bbea69c68cd9bfbe6b2c09e5a797d1a8c87f2b9abe8a0f1008",
+    "bytes": 694924
   },
   "directa": {
-    "archivo": "TV-Timer-3.43.4-directa.apk",
-    "sha256": "d131cd32edb58edc306fa13b56dabd5c11c202fc9a07ed90fe7ffec70abb92fa",
-    "bytes": 678331
+    "archivo": "TV-Timer-3.44-directa.apk",
+    "sha256": "ab63c682c899bffc5205a69f83a6825520d2e200fca512e22ed2566c66a92999",
+    "bytes": 690619
   }
 }
