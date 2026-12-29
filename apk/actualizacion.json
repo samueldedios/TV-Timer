@@ -1,21 +1,35 @@
 {
   "formato": "tvtimer-version",
-  "codigo": 73,
-  "version": "3.47.2",
+  "codigo": 74,
+  "version": "3.47.3",
   "minimo": 21,
   "notas": {
-    "es": "La pantalla del PIN muestra un código QR, el nombre y la IP para entrar al control web desde el celular. Los hijos creados desde la web salen al momento. Primera configuración con permisos más simples.",
-    "en": "The PIN screen shows a QR code, the name and the IP to open web control from your phone. Children added from the web show up right away. Simpler permissions in the first setup.",
-    "pt": "A tela do PIN mostra um código QR, o nome e o IP para abrir o controle web pelo celular. Os filhos criados pela web aparecem na hora. Permissões mais simples na primeira configuração."
+    "es": "La pantalla del PIN muestra un código QR, el nombre y la IP para entrar al control web desde el celular. Los hijos creados desde la web salen al momento. Primera configuración con permisos más simples. Botones para seleccionar o quitar todas las apps. Protección activa cuenta las reglas del día a los niños. Se puede volver a la versión oficial.",
+    "en": "The PIN screen shows a QR code, the name and the IP to open web control from your phone. Children added from the web show up right away. Simpler permissions in the first setup. Buttons to select or clear all apps. Protection is on: press it and children see today's rules. You can go back to the official version.",
+    "pt": "A tela do PIN mostra um código QR, o nome e o IP para abrir o controle web pelo celular. Os filhos criados pela web aparecem na hora. Permissões mais simples na primeira configuração. Botões para selecionar ou limpar todos os apps. Proteção ativa conta as regras do dia às crianças. Dá para voltar à versão oficial."
   },
   "completa": {
-    "archivo": "TV-Timer-3.47.2.apk",
-    "sha256": "0d42cb6e7c09bc67c47b3f8c771cc009a16636823c6348a9373fa92ea0465e99",
-    "bytes": 789881
+    "archivo": "TV-Timer-3.47.3.apk",
+    "sha256": "48fb2d7e5232b282fdd62e2e8f16b211af70e228b0f19fe81c5767011a1f795e",
+    "bytes": 802395
   },
   "directa": {
-    "archivo": "TV-Timer-3.47.2-directa.apk",
-    "sha256": "00edd8fc676a61e33ce034b138827c7293981ae0da74a26f934c437ea7c598ca",
-    "bytes": 789672
+    "archivo": "TV-Timer-3.47.3-directa.apk",
+    "sha256": "ccd9013b015959c4f58eef0923c169c4b4d696f7dcf87c53effeb030e0cfa510",
+    "bytes": 798090
+  },
+  "regreso": {
+    "codigo": 75,
+    "version": "3.46.1",
+    "completa": {
+      "archivo": "TV-Timer-3.46.1-regreso.apk",
+      "sha256": "bcba6d66445437f0bb49f4df92403dbfaed7f1f11afc1caca407941601ad7867",
+      "bytes": 789881
+    },
+    "directa": {
+      "archivo": "TV-Timer-3.46.1-directa-regreso.apk",
+      "sha256": "25b1fead1cd6f0c17cd5eff50f394e98f076983824d8f40df23a773990e1aaee",
+      "bytes": 785576
+    }
   }
 }
