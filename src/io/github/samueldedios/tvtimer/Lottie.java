@@ -34,7 +34,31 @@ final class Lottie {
     /** Color del pañuelo del gato o del moño de la osita; 0 deja el del dibujo. */
     static int adorno;
 
+    /**
+     * La entrada lleva el logo: en los TV de estilo Coral, sus colores y los del fondo pasan a los
+     * de ese estilo.
+     */
+    static boolean coral;
+
+    private static int deCoral(int c) {
+        switch (c) {
+            case 0x14222C:
+                return 0x1B2559;
+            case 0x2C6CB5:
+                return 0xC9304A;
+            case 0x1A3141:
+                return 0x27336F;
+            case 0xF2F6F7:
+                return 0xFFF5F1;
+            case 0xFFC857:
+                return 0xFF8A78;
+            default:
+                return c;
+        }
+    }
+
     private static int tono(int c, boolean trazo) {
+        if (coral) return deCoral(c);
         if (adorno != 0) {
             if (c == 0x3E8EDB || c == 0xFF6F9F) return adorno & 0xFFFFFF;
             if (c == 0xE8487E) return Dibujo.mezcla(adorno, 0, .25f) & 0xFFFFFF;

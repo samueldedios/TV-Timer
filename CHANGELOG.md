@@ -2,13 +2,19 @@
 
 Son del 27 al 29 de diciembre de 2026 y son versiones de prueba. La **directa** es la que se instala desde el TV; la **completa** es la que baja la app al activar todas las funciones.
 
+## 3.46
+
+- **Animación de entrada con el logo nuevo.** El televisor cae entre el gato y la osita, se encienden el «15 min» y el primer cuarto, y las letras del nombre saltan una por una. Usa el dibujo original de la marca y toma los colores del estilo de cada TV.
+
+APK: [completa](apk/TV-Timer-3.46.apk), [directa](apk/TV-Timer-3.46-directa.apk)
+
 ## 3.45
 
 - **Un color para cada TV.** En **Apariencia > Color de este TV**, o en la web en **Configuración > Pantalla del TV**: Azul, Noche, Rojo o Marino, los cuatro del manual de marca. Tiñe los ajustes, la pantalla de bloqueo y la web, y va junto al nombre del TV, para saber cuál estás viendo desde el celular. También se exporta e importa.
 - **Logo nuevo,** el televisor que dice «15 min», en el icono, el banner del TV, las pantallas, las notificaciones y la web. En pequeño se usa su versión reducida.
 - **Colores de marca:** el tema claro pasa al azul #2C6CB5. Cada color se comprueba para que el texto se lea.
 
-APK: [completa](apk/TV-Timer-3.45.apk), [directa](apk/TV-Timer-3.45-directa.apk)
+APK: [completa](apk/anteriores/TV-Timer-3.45.apk), [directa](apk/anteriores/TV-Timer-3.45-directa.apk)
 
 ## 3.44
 

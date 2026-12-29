@@ -361,68 +361,85 @@ def reloj():
     return [capa("reloj", 1, cu)]
 
 
-def letra(ch, x, y, t, c):
-    """Una letra de la fuente de la app como trazado, con el origen en su base y centrada."""
-    from fontTools.ttLib import TTFont
+def piezas(nombre):
+    """Un SVG de marca/ en piezas sueltas: [(color, formas, caja)], con sus huecos, y el viewBox."""
+    import re
+    from fontTools.svgLib.path import parse_path
     from fontTools.pens.recordingPen import DecomposingRecordingPen
-    f = TTFont(AQUI.parent / "assets/nunito.ttf"); gs, n, e = f.getGlyphSet(), f.getBestCmap()[ord(ch)], t / f["head"].unitsPerEm
-    p = DecomposingRecordingPen(gs); gs[n].draw(p); an = gs[n].width * e
-    q = lambda a: ((a[0] * e - an / 2), -a[1] * e)
-    formas, pts = [], []
-    def cub(a, b, c_, d): pts[-1][4:6] = [b[0] - a[0], b[1] - a[1]]; pts.append([d[0], d[1], c_[0] - d[0], c_[1] - d[1], 0, 0])
-    for op, ar in p.value:
-        if op == "moveTo": pts = [[*q(ar[0]), 0, 0, 0, 0]]
-        elif op == "lineTo": pts.append([*q(ar[0]), 0, 0, 0, 0])
-        elif op == "curveTo": cub(pts[-1][:2], *map(q, ar))
-        elif op == "qCurveTo":
-            ar = [q(a) for a in ar]
-            for i, k in enumerate(ar[:-1]):
-                fin = ar[-1] if i == len(ar) - 2 else ((k[0] + ar[i + 1][0]) / 2, (k[1] + ar[i + 1][1]) / 2); a = pts[-1][:2]
-                cub(a, (a[0] + (k[0] - a[0]) * 2 / 3, a[1] + (k[1] - a[1]) * 2 / 3), (fin[0] + (k[0] - fin[0]) * 2 / 3, fin[1] + (k[1] - fin[1]) * 2 / 3), fin)
-        elif op == "closePath": formas.append(sh(*[tuple(round(v, 2) for v in z) for z in pts], cerrado=True))
-    return an, formas
+    t, r = (AQUI.parent / f"marca/actual/tv-timer-{nombre}.svg").read_text(), []
+    for color, d in re.findall(r'<path fill="(#\w+)" d="([^"]+)"', t):
+        p, sub, pts = DecomposingRecordingPen({}), [], []
+        parse_path(d, p)
+        for op, ar in p.value:
+            if op == "moveTo": pts = [[*ar[0], 0, 0, 0, 0]]
+            elif op == "lineTo": pts.append([*ar[0], 0, 0, 0, 0])
+            elif op in ("curveTo", "qCurveTo"):
+                a, fin = pts[-1][:2], ar[-1]
+                if op == "curveTo": b, c = ar[0], ar[1]
+                else: b, c = [tuple(o[n] + (ar[0][n] - o[n]) * 2 / 3 for n in (0, 1)) for o in (a, fin)]
+                pts[-1][4:6] = [b[0] - a[0], b[1] - a[1]]; pts.append([*fin, c[0] - fin[0], c[1] - fin[1], 0, 0])
+            else:
+                # Si termina donde empezó, el último punto sobra: solo aporta su tangente.
+                if len(pts) > 2 and max(abs(pts[0][n] - pts[-1][n]) for n in (0, 1)) < .01: pts[0][2:4] = pts.pop()[2:4]
+                x, y = [q[0] for q in pts], [q[1] for q in pts]
+                sub.append(((min(x), min(y), max(x), max(y)), sh(*[tuple(round(z, 2) for z in q) for q in pts], cerrado=True)))
+        # Un trazado dentro de otro es un hueco: van juntos.
+        sub.sort(key=lambda q: (q[0][0] - q[0][2]) * (q[0][3] - q[0][1])); grupos = []
+        for c, f in sub:
+            for g_ in grupos:
+                q = g_[2]
+                if q[0] <= c[0] and q[1] <= c[1] and q[2] >= c[2] and q[3] >= c[3]: g_[1].append(f); break
+            else: grupos.append((color, [f], c))
+        r += sorted(grupos, key=lambda q: q[2][0])
+    return r, [float(x) for x in re.search(r'viewBox="([^"]+)"', t)[1].split()]
 
 
 def intro():
-    """Entrada al encender, de 480 x 270. Todo ocurre en 96 cuadros (3,2 s); después queda quieta."""
+    """Entrada al encender, de 480 x 270, con el logo de marca/. Todo ocurre en 96 cuadros (3,2 s); después queda quieta."""
     def hasta(*k, **e): return anim(*k, (T, k[-1][1]), **e)
-    fondo = [g(el(0, 0, 100, 100), fl("#3A7EC9"), p=(240, 150), s=hasta((0, [0, 0]), (8, [0, 0]), (22, [250, 250]), (28, [236, 236])), n="circulo"),
-             g(el(0, 0, 100, 100), fl("#2C6CB5"), p=(240, 135), s=hasta((0, [0, 0]), (14, [580, 580])), n="fondo")]
-    pasto = g(el(240, 246, 420, 34), fl("#245A98"), o=hasta((0, 0), (12, 0), (20, 100)), n="piso")
+    # Los colores de la marca se escriben tal cual: Lottie.java los cambia en los TV de estilo Coral.
+    fondo = [g(el(0, 0, 100, 100), fl("#14222C"), p=(240, 135), s=hasta((0, [0, 0]), (6, [0, 0]), (20, [580, 580])), n="fondo"),
+             g(el(0, 0, 100, 100), fl("#2C6CB5"), p=(240, 135), s=hasta((0, [0, 0]), (14, [580, 580])), n="aro")]
+    LADO = 178  # deja libre, a cada lado, la mitad del alto del logo
+    piso = [g(el(240 + s * LADO, 234, 84, 11), fl("#1A3141"), o=hasta((0, 0), (12, 0), (20, 100)), n="piso") for s in (-1, 1)]
     def entra(quien, s, cas, bota, des):
-        # Llega patinando, frena, mira caer el candado, salta cuando se cierra y saluda.
-        x0, x1 = 240 + s * 330, 240 + s * 104
+        # Llega patinando, frena, mira caer el televisor, salta cuando se enciende y saluda.
+        x0, x1 = 240 + s * 330, 240 + s * LADO
         n = nino(0, 0, quien, casco=cas, patin=bota, desfase=des, giro=hasta((0, -s * 13), (24, -s * 13), (31, s * 9), (38, 0), (90, 0)),
                  aplasta=hasta((0, [100, 100]), (26, [100, 100]), (31, [106, 93]), (37, [100, 100]), (47, [100, 100]), (51, [109, 89]), (57, [95, 107]), (64, [107, 91]), (70, [100, 100])),
                  salto=hasta((0, [0, 0]), (50, [0, 0]), (57, [0, -26]), (64, [0, 0])),
                  pierna_i=hasta((0, 24), (8, -14), (16, 24), (24, -6), (32, 0)), pierna_d=hasta((0, -20), (8, 16), (16, -20), (24, 6), (32, 0)),
-                 mira=hasta((0, [-s * 2.5, 0]), (32, [-s * 2.5, -1]), (38, [-s * 1.5, -4]), (48, [-s * 2.5, 1]), (60, [0, 0])),
+                 mira=hasta((0, [-s * 2.5, 0]), (28, [-s * 2.5, -3]), (48, [-s * 2.5, -2]), (60, [0, 0])),
                  **{"brazo_i" if s > 0 else "brazo_d": hasta((0, s * 40), (28, s * 20), (36, s * 60), (48, s * 10), (57, s * 88), (66, s * 25)),
                     "brazo_d" if s > 0 else "brazo_i": hasta((0, -s * 60), (28, -s * 20), (40, -s * 70), (50, -s * 10), (57, -s * 88), (66, -s * 55), (73, -s * 92), (80, -s * 55), (87, -s * 92), (94, -s * 75))})
-        return g(n, p=hasta((0, [x0, 224]), (30, [x1 - s * 6, 224]), (37, [x1, 224])), n="entra")
-    # Candado: cae, rebota, cierra el arco y su reloj da una vuelta.
-    marcas = [g(sh((0, -15), (0, -12)), st("#9DB4C2", 2.6), r=a) for a in (0, 90, 180, 270)]
-    agujas = g(g(sh((0, 0), (0, -11)), st(TINTA, 4), r=hasta((0, 0), (52, 0), (78, 360))), g(sh((0, 0), (8, 5)), st(TINTA, 4)), n="agujas")
-    cara = g(agujas, *marcas, g(el(0, 0, 40, 40), fl(BLANCO)), p=(0, 6))
-    cuerpo = g(cara, g(rc(0, 4, 66, 56, 16), fl("#D8232F")), g(rc(0, 8, 66, 56, 16), fl("#9E1420")), n="cuerpo")
-    arco = g(g(sh((-15, 0), (-15, -14, 0, 0, 0, -20), (15, -14, 0, -20, 0, 0), (15, 0)), st("#EAF1F6", 9)), a=(-15, 0), p=hasta((0, [-15, -30]), (46, [-15, -30]), (51, [-15, -20])), r=hasta((0, -24), (45, -24), (51, 0)), n="arco")
-    can = g(g(cuerpo, arco, s=(130, 130), a=(0, 36), p=(0, 36)), p=hasta((0, [240, -60]), (28, [240, -60]), (38, [240, 226]), (42, [240, 198]), (46, [240, 226])), a=(0, 36), s=hasta((0, [100, 100]), (37, [94, 108]), (39, [116, 84]), (43, [97, 104]), (47, [106, 94]), (50, [100, 100]), (52, [112, 88]), (58, [100, 100])), n="candado")
-    sombra = g(el(240, 229, 100, 9), fl("#1B4A80"), o=hasta((0, 0), (28, 0), (38, 100)), n="sombra")
-    chispas = []
-    for i in range(10):
-        q = math.radians(i * 36 + 18); c = (AMAR, "#FF7FA8", "#9BE3B0", BLANCO)[i % 4]
-        chispas.append(g(g(sh((0, -6), (1.8, -1.8), (6, 0), (1.8, 1.8), (0, 6), (-1.8, 1.8), (-6, 0), (-1.8, -1.8), cerrado=True), fl(c), st(c, 2)), p=hasta((0, [240, 180]), (50, [240, 180]), (68, [240 + 104 * math.cos(q), 172 + 74 * math.sin(q)])),
-                         s=hasta((0, [40, 40]), (50, [40, 40]), (60, [130, 130]), (72, [40, 40])), o=hasta((0, 0), (50, 0), (52, 100), (62, 100), (72, 0)), n="chispa"))
-    # Nombre: las letras saltan una tras otra.
-    t, x, letras, tam = "TV Timer", 0, [], 50
-    for ch in t:
-        if ch == " ": x += tam * .26; continue
-        an, f = letra(ch, 0, 0, tam, ""); letras.append((x + an / 2, f, BLANCO if len(letras) < 2 else AMAR)); x += an
+        return g(n, p=hasta((0, [x0, 230]), (30, [x1 - s * 6, 230]), (37, [x1, 230])), s=(80, 80), n="entra")
+    # El logo vertical, en sus medidas: marco, lo encendido (15 min y el primer cuarto), nombre y tapa de la i.
+    p, (vx, vy, vw, vh) = piezas("logo-vertical-fondo-oscuro")
+    ALTO = 118; e = ALTO / vh; X, Y = 240 - (vx + vw / 2) * e, 62 - vy * e
+    corte = max(q[2][3] for q in p[:1])  # hasta aquí llega el televisor
+    marco, luces, letras = p[0], [q for q in p[1:] if q[2][3] <= corte], [q for q in p[1:] if q[2][3] > corte]
+    # La tapa sale con su i.
+    tapas = [q for q in p[1:] if q[0] != p[0][0] and q[2][1] > corte]; letras = sorted([q for q in letras if q not in tapas], key=lambda q: q[2][0]); luces = [q for q in luces if q not in tapas]
+    def aparece(q, t0, de=(0, 0)):
+        c = ((q[2][0] + q[2][2]) / 2, (q[2][1] + q[2][3]) / 2)
+        return g(*q[1], fl(q[0]), a=c, p=hasta((0, [c[0] + de[0], c[1] + de[1]]), (t0, [c[0] + de[0], c[1] + de[1]]), (t0 + 7, [c[0], c[1] - de[1] * .12]), (t0 + 12, list(c))), s=hasta((0, [0, 0]), (t0, [0, 0]), (t0 + 7, [113, 113]), (t0 + 12, [100, 100])), n="pieza")
+    cuarto = max(luces, key=lambda q: q[2][1]); digitos = [q for q in luces if q is not cuarto]
+    bx, by = (marco[2][0] + marco[2][2]) / 2, marco[2][3]
+    tele = g(aparece(cuarto, 56), *[aparece(q, 44 + 2 * n) for n, q in enumerate(digitos)], g(*marco[1], fl(marco[0]), n="marco"),
+             a=(bx, by), p=hasta((0, [bx, by - 230 / e]), (24, [bx, by - 230 / e]), (34, [bx, by + 9 / e]), (40, [bx, by - 5 / e]), (46, [bx, by])),
+             s=hasta((0, [96, 105]), (32, [94, 107]), (36, [108, 92]), (42, [97, 103]), (48, [100, 100])), r=hasta((0, -7), (30, -7), (37, 3), (43, -1), (48, 0)), n="televisor")
     nombre = []
-    for i, (lx, f, c) in enumerate(letras):
-        t0, X = 54 + i * 2, 240 - x / 2 + lx
-        nombre.append(g(*f, fl(c), p=hasta((0, [X, 96]), (t0, [X, 96]), (t0 + 7, [X, 56]), (t0 + 12, [X, 64])), s=hasta((0, [0, 0]), (t0, [0, 0]), (t0 + 7, [112, 112]), (t0 + 12, [100, 100])), n="letra"))
-    return [capa("nombre", 1, *nombre), capa("chispas", 2, *chispas), capa("candado", 3, can), capa("personajes", 4, entra("gato", -1, ("#5DC98A", "#3A9A65"), "#4D8DF0", 0), entra("osa", 1, ("#FFC857", "#E0A02E"), "#FF6F9F", 20)), capa("piso", 5, sombra, pasto), capa("fondo", 6, *fondo)]
+    for n, q in enumerate(letras):
+        nombre.append(aparece(q, 58 + 3 * n, (0, 26 / e)))
+        for z in tapas:
+            if q[2][0] <= (z[2][0] + z[2][2]) / 2 <= q[2][2]: nombre.append(aparece(z, 58 + 3 * n + 4, (0, -20 / e)))
+    logo = g(g(*nombre, n="nombre"), tele, p=(X, Y), s=(e * 100, e * 100), n="logo")
+    cy, chispas = Y + (marco[2][1] + by) / 2 * e, []
+    for i in range(10):
+        q = math.radians(i * 36 + 18); c = ("#FFC857", "#FF7FA8", "#9BE3B0", BLANCO)[i % 4]
+        chispas.append(g(g(sh((0, -6), (1.8, -1.8), (6, 0), (1.8, 1.8), (0, 6), (-1.8, 1.8), (-6, 0), (-1.8, -1.8), cerrado=True), fl(c), st(c, 2)), p=hasta((0, [240 + 54 * math.cos(q), cy + 48 * math.sin(q)]), (50, [240 + 54 * math.cos(q), cy + 48 * math.sin(q)]), (68, [240 + 118 * math.cos(q), cy + 70 * math.sin(q)])),
+                         s=hasta((0, [40, 40]), (50, [40, 40]), (60, [130, 130]), (72, [40, 40])), o=hasta((0, 0), (50, 0), (52, 100), (62, 100), (72, 0)), n="chispa"))
+    return [capa("logo", 1, logo), capa("chispas", 2, *chispas), capa("personajes", 3, entra("gato", -1, ("#5DC98A", "#3A9A65"), "#4D8DF0", 0), entra("osa", 1, ("#FFC24D", "#E0A02E"), "#FF6F9F", 20)), capa("piso", 4, *piso), capa("fondo", 5, *fondo)]
 
 
 def saluda_gato(): return saluda("gato")

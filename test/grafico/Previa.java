@@ -90,6 +90,22 @@ public class Previa {
                             new File(a[1], String.format("%s_%03d.png", n, i)));
                 }
         }
+        // La entrada cambia de colores con el estilo del TV, y ninguno del otro queda.
+        try (InputStream i = new FileInputStream(a[0] + "/intro.lottie")) {
+            Lottie l = Lottie.abrir(i);
+            Lottie.claro = false;
+            Lottie.coral = true;
+            BufferedImage b = cuadro(480, 270, c -> l.dibujar(c, 1, 3400));
+            Lottie.coral = false;
+            if (a.length > 1) ImageIO.write(b, "png", new File(a[1], "intro_coral.png"));
+            java.util.Set<Integer> hay = new java.util.HashSet<>();
+            for (int y = 0; y < 270; y++)
+                for (int x = 0; x < 480; x++) hay.add(b.getRGB(x, y) & 0xFFFFFF);
+            for (int c : new int[] {0x1B2559, 0xFFF5F1, 0xFF8A78})
+                if (!hay.contains(c)) throw new AssertionError("intro, falta un color Coral");
+            for (int c : new int[] {0x14222C, 0x2C6CB5, 0xF2F6F7, 0xFFC857})
+                if (hay.contains(c)) throw new AssertionError("intro, queda un color Actual");
+        }
         System.out.println(
                 "animaciones: " + N.length + " archivos dotLottie válidos, con bucle continuo");
         if (a.length > 1)

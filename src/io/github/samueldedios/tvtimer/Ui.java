@@ -492,7 +492,9 @@ final class Ui {
             float e = Math.max(getWidth() / l.ancho, getHeight() / l.alto);
             k.save();
             k.translate((getWidth() - l.ancho * e) / 2, (getHeight() - l.alto * e) / 2);
+            Lottie.coral = coral;
             l.dibujar(k, e, t);
+            Lottie.coral = false;
             k.restore();
             postInvalidateDelayed(16);
         }
