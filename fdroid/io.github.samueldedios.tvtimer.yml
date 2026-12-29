@@ -12,9 +12,9 @@ RepoType: git
 Repo: https://github.com/samueldedios/TV-Timer.git
 
 Builds:
-  - versionName: '3.40'
-    versionCode: 58
-    commit: d5a450c0afe277f3fae550df0f09fd9d8792a841
+  - versionName: '3.40.1'
+    versionCode: 59
+    commit: 1499fdd4999dab2e3c220ff941d50445850ef05d
     output: TV-Timer-directa-sin-firma.apk
     rm:
       - apk
@@ -27,5 +27,5 @@ Builds:
 
 AutoUpdateMode: Version
 UpdateCheckMode: Tags ^v[0-9.]+$
-CurrentVersion: '3.40'
-CurrentVersionCode: 58
+CurrentVersion: '3.40.1'
+CurrentVersionCode: 59
