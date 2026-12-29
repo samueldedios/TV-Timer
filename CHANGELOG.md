@@ -2,7 +2,7 @@
 
 Son del 27 al 29 de diciembre de 2026 y son versiones de prueba. La **directa** se instala desde el TV; la **completa**, con `adb`.
 
-## 3.43
+## 3.43.1
 
 - **La app se actualiza desde GitHub.** Busca una versión nueva dos veces al día y avisa en el menú del TV y en la web; se instala desde **Acerca de > Actualizaciones** solo si un adulto lo pide. Comprueba el archivo antes de instalarlo y conserva el PIN y los ajustes. La búsqueda se puede apagar.
 - **Canales oficial, beta y alfa.** Se elige en **Acerca de > Actualizaciones**, en el TV o en la web. Por defecto, el oficial.
@@ -21,7 +21,7 @@ Son del 27 al 29 de diciembre de 2026 y son versiones de prueba. La **directa** 
 - **Los personajes también duermen y se alistan sin el modo hijos** y con **Preguntar quién va a ver** apagado. Antes, si llegaba la hora de dormir con el TV esperando el PIN, no salían.
 - **Corregido:** con esa pregunta apagada, el TV quedaba libre por la mañana al terminar la hora de dormir. Ahora pide el PIN, salvo que un adulto haya levantado el horario de esa noche.
 
-APK: [completa](apk/TV-Timer-3.43.apk), [directa](apk/TV-Timer-3.43-directa.apk)
+APK: [completa](apk/TV-Timer-3.43.1.apk), [directa](apk/TV-Timer-3.43.1-directa.apk)
 
 ## 3.42
 
