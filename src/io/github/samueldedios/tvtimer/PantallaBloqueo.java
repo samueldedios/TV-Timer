@@ -434,6 +434,7 @@ final class PantallaBloqueo {
                                     marco.removeView(intro);
                                     intro = null;
                                     control.faltaIntro = false;
+                                    if (capa == marco) actualizar();
                                 }
                             });
             f.addView(intro, new FrameLayout.LayoutParams(-1, -1));
@@ -745,6 +746,12 @@ final class PantallaBloqueo {
         boolean elige = control.ingreso.pregunta;
         cuerpo.setVisibility(elige ? View.GONE : View.VISIBLE);
         quienes.setVisibility(elige ? View.VISIBLE : View.GONE);
+        // Con la entrada del encendido encima, los círculos esperan a que termine.
+        if (elige && intro == null) {
+            quienes.entrar();
+        } else {
+            quienes.ocultar();
+        }
         if (elige) {
             barraHora.setVisibility(View.VISIBLE);
             mensaje.setText(t(R.string.in_quien));

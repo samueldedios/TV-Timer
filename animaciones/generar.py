@@ -264,6 +264,18 @@ def candado():
     return [capa("candado", 1, can), capa("personajes", 2, a, b), capa("fondo", 3, *dia())]
 
 
+def saluda(quien):
+    """De medio cuerpo, en 200 x 200 y sin fondo: agita la mano y descansa. La app lo recorta en un círculo y lo hace asomar."""
+    q = GATO if quien == "gato" else OSA
+    # El brazo que saluda es más largo que el de siempre, para que la mano se vea al lado de la cabeza.
+    mano = anim((0, 20), (8, 20), (18, -62), (26, -30), (34, -66), (42, -30), (50, -66), (58, -30), (66, -62), (80, 20), (T, 20))
+    brazo = g(g(el(27, 14, 17, 17), fl(q["c"])), g(sh((0, 0, 0, 0, 9, 7), (25, 12, -5, 0, 0, 0)), st(q["c2"], 10)), p=(19, -50), r=mano, n="brazo")
+    otro = g(g(el(-19, 16, 13, 13), fl(q["c"])), g(sh((0, 0, 0, 0, -8, 6), (-18, 14, 4, -2, 0, 0)), st(q["c2"], 9)), p=(-20, -52), r=anim((0, -8), (72, 2), (T, -8)), n="brazo")
+    n = nino(0, 0, quien, brazos=(brazo, otro), giro=anim((0, 0), (8, 0), (20, -5), (66, -5), (82, 0), (T, 0)),
+             aplasta=anim((0, [100, 100]), (6, [103, 97]), (18, [99, 102]), (72, [100, 100]), (108, [101.5, 98.5]), (T, [100, 100])), mira=anim((0, [0, 0]), (18, [1.5, -.5]), (66, [1.5, -.5]), (82, [0, 0]), (T, [0, 0])))
+    return [capa("saludo", 1, g(n, p=(94, 218), s=(158, 158), n="personaje"))]
+
+
 def reloj():
     """Despertador de 200 x 200 con fondo transparente. La app escribe el número en el centro."""
     c = 100
@@ -339,9 +351,13 @@ def intro():
     return [capa("nombre", 1, *nombre), capa("chispas", 2, *chispas), capa("candado", 3, can), capa("personajes", 4, entra("gato", -1, ("#5DC98A", "#3A9A65"), "#4D8DF0", 0), entra("osa", 1, ("#FFC857", "#E0A02E"), "#FF6F9F", 20)), capa("piso", 5, sombra, pasto), capa("fondo", 6, *fondo)]
 
 
+def saluda_gato(): return saluda("gato")
+def saluda_osita(): return saluda("osa")
+
+
 if __name__ == "__main__":
     RAW.mkdir(exist_ok=True)
-    for f, w, h in ((pelota, 400, 230), (libro, 400, 230), (baile, 400, 230), (pintar, 400, 230), (bicicleta, 400, 230), (patines, 400, 230), (dormir, 400, 230), (candado, 400, 230), (reloj, 200, 200), (intro, 480, 270)):
+    for f, w, h in ((pelota, 400, 230), (libro, 400, 230), (baile, 400, 230), (pintar, 400, 230), (bicicleta, 400, 230), (patines, 400, 230), (dormir, 400, 230), (candado, 400, 230), (reloj, 200, 200), (saluda_gato, 200, 200), (saluda_osita, 200, 200), (intro, 480, 270)):
         n = f.__name__
         d = json.dumps({"v": "5.7.4", "fr": 30, "ip": 0, "op": T, "w": w, "h": h, "nm": n, "ddd": 0, "assets": [], "layers": f(), "markers": [], "meta": {"g": "TV Timer", "a": "Samuel Dedios"}}, separators=(",", ":"))
         (AQUI / f"{n}.json").write_text(d)

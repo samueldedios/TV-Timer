@@ -2,12 +2,16 @@
 // Copyright (C) 2026 Samuel Dedios
 package io.github.samueldedios.tvtimer;
 
+import android.animation.ObjectAnimator;
+import android.animation.PropertyValuesHolder;
 import android.content.Context;
 import android.graphics.drawable.GradientDrawable;
 import android.text.TextUtils;
 import android.view.Gravity;
 import android.view.KeyEvent;
 import android.view.View;
+import android.view.animation.DecelerateInterpolator;
+import android.widget.FrameLayout;
 import android.widget.ImageView;
 import android.widget.LinearLayout;
 import android.widget.TextView;
@@ -26,6 +30,10 @@ final class Quienes extends LinearLayout {
     private final String[] ninos;
     final PinVista pin;
     private int cual;
+
+    /** El círculo que ya se agrandó. */
+    private int crecido = -1;
+
     private boolean mal;
     private long tocado;
 
@@ -60,6 +68,7 @@ final class Quienes extends LinearLayout {
         ayuda = letra(c, 17, Ui.SUAVE);
         ayuda.setPadding(0, control.dp(20), 0, 0);
         addView(ayuda);
+        ocultar();
     }
 
     private TextView letra(Context c, int n, int color) {
@@ -79,14 +88,23 @@ final class Quienes extends LinearLayout {
         v.setGravity(Gravity.CENTER_HORIZONTAL);
         // Con cuatro niños y el padre, cinco círculos caben en el ancho de la pantalla.
         int lado = control.dp(ninos.length > 3 ? 124 : ninos.length > 2 ? 144 : 168);
-        ImageView f = new ImageView(c);
-        f.setPadding(control.dp(6), control.dp(6), control.dp(6), control.dp(6));
-        if (esPadre(i)) {
-            f.setImageResource(R.drawable.i_perfil);
-            f.setColorFilter(Ui.TINTA);
-            f.setPadding(lado / 4, lado / 4, lado / 4, lado / 4);
+        // El borde del elegido se dibuja en el marco, alrededor del personaje.
+        FrameLayout f = new FrameLayout(c);
+        int aire = control.dp(6);
+        f.setPadding(aire, aire, aire, aire);
+        if (esPadre(i) || control.conNombres()) {
+            ImageView x = new ImageView(c);
+            if (esPadre(i)) {
+                x.setImageResource(R.drawable.i_perfil);
+                x.setColorFilter(Ui.TINTA);
+                int p = lado / 4 - aire;
+                x.setPadding(p, p, p, p);
+            } else {
+                x.setImageResource(i % 2 == 0 ? R.drawable.cara_gato : R.drawable.cara_osita);
+            }
+            f.addView(x, new FrameLayout.LayoutParams(-1, -1));
         } else {
-            f.setImageResource(i % 2 == 0 ? R.drawable.cara_gato : R.drawable.cara_osita);
+            f.addView(new Ui.Saludo(c), new FrameLayout.LayoutParams(-1, -1));
         }
         v.addView(f, new LayoutParams(lado, lado));
         TextView n = letra(c, ninos.length > 2 ? 20 : 24, Ui.TEXTO);
@@ -108,6 +126,46 @@ final class Quienes extends LinearLayout {
                     }
                 });
         return v;
+    }
+
+    /** La entrada: baja el título y suben los círculos, uno tras otro. */
+    private static final long DURA = 600, ENTRE = 140;
+
+    private boolean entro;
+
+    /** Deja todo invisible, a la espera de {@link #entrar}. */
+    void ocultar() {
+        entro = false;
+        if (!Ui.Intro.permitida(getContext())) return;
+        preparar(titulo, -18);
+        preparar(ayuda, 0);
+        for (int i = 0; i < circulos.getChildCount(); i++) preparar(circulos.getChildAt(i), 46);
+    }
+
+    private void preparar(View v, int baja) {
+        v.animate().cancel();
+        v.setAlpha(0);
+        v.setTranslationY(control.dp(baja));
+    }
+
+    /** Entrada suave, una vez por cada vez que aparece la pantalla. */
+    void entrar() {
+        if (entro) return;
+        entro = true;
+        if (!Ui.Intro.permitida(getContext())) return;
+        int n = circulos.getChildCount();
+        llegar(titulo, 0);
+        for (int i = 0; i < n; i++) llegar(circulos.getChildAt(i), ENTRE * (i + 1));
+        llegar(ayuda, ENTRE * (n + 2));
+    }
+
+    private void llegar(View v, long espera) {
+        v.animate()
+                .alpha(1)
+                .translationY(0)
+                .setStartDelay(espera)
+                .setDuration(DURA)
+                .setInterpolator(new DecelerateInterpolator(2));
     }
 
     private boolean conPin() {
@@ -151,6 +209,18 @@ final class Quienes extends LinearLayout {
 
     private void cerrarPin() {
         pin.setVisibility(GONE);
+    }
+
+    /**
+     * Aparte de la entrada, que puede seguir en curso: aquella mueve la altura, y esto, el tamaño.
+     */
+    private static void crecer(View v, float a) {
+        ObjectAnimator.ofPropertyValuesHolder(
+                        v,
+                        PropertyValuesHolder.ofFloat(View.SCALE_X, a),
+                        PropertyValuesHolder.ofFloat(View.SCALE_Y, a))
+                .setDuration(180)
+                .start();
     }
 
     void actualizar(long ahora) {
@@ -198,8 +268,8 @@ final class Quienes extends LinearLayout {
             if (es) g.setStroke(control.dp(6), Ui.LUZ);
             v.getChildAt(0).setBackground(g);
             ((TextView) v.getChildAt(1)).setTextColor(es ? Ui.ACENTO : Ui.TEXTO);
-            v.setScaleX(es ? 1.08f : 1);
-            v.setScaleY(es ? 1.08f : 1);
+            if (cual != crecido && (es || i == crecido)) crecer(v, es ? 1.08f : 1);
         }
+        crecido = cual;
     }
 }

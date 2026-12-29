@@ -22,6 +22,8 @@ public class Previa {
         "dormir",
         "candado",
         "reloj",
+        "saluda_gato",
+        "saluda_osita",
         "intro"
     };
 

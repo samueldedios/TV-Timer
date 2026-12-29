@@ -47,6 +47,7 @@ def paneles(titulo, desc, derecha, extra="", volver=True):
 
 
 NUNITO = base64.b64encode((SALIDA.parents[1] / "assets/nunito.ttf").read_bytes()).decode()
+SALUDA = base64.b64encode((SALIDA / "saluda.png").read_bytes()).decode()  # un cuadro de saluda_gato.lottie
 CANDADO = base64.b64encode((SALIDA / "candado.png").read_bytes()).decode()  # un cuadro de candado.lottie
 
 LOGO = base64.b64encode((SALIDA.parents[1] / "res/mipmap-xxxhdpi/icono.png").read_bytes()).decode()
@@ -169,7 +170,7 @@ def pantallas(carpeta):
     cara = lambda n: base64.b64encode((SALIDA.parents[1] / f"res/drawable-nodpi/cara_{n}.webp").read_bytes()).decode()
     def circulo(i, nombre, elegido, lado=168):
         padre = i is None
-        d = (f'<div style="padding:{lado // 4}px;box-sizing:border-box;width:{lado}px;height:{lado}px">' + ic("perfil", lado // 2, "#0F2230") + "</div>") if padre else f'<img style="width:{lado - 12}px;height:{lado - 12}px;margin:6px" src="data:image/webp;base64,{cara("osita" if i % 2 else "gato")}">'
+        d = (f'<div style="padding:{lado // 4}px;box-sizing:border-box;width:{lado}px;height:{lado}px">' + ic("perfil", lado // 2, "#0F2230") + "</div>") if padre else f'<img style="width:{lado - 12}px;height:{lado - 12}px;margin:6px" src="{"data:image/png;base64," + SALUDA if nombre == S["in_nino"] else "data:image/webp;base64," + cara("osita" if i % 2 else "gato")}">'
         return (f'<div style="width:{lado + 24}px;margin:0 12px;text-align:center;{"transform:scale(1.08);color:#FFC857" if elegido else ""}"><div style="width:{lado}px;height:{lado}px;margin:auto;border-radius:50%;background:{"#FFC857" if padre and elegido else "#9BB6C6" if padre else "#1A3141"};'
                 f'{"box-shadow:inset 0 0 0 6px #FFC857" if elegido else ""}">{d}</div><div style="font-size:24px;line-height:33px;padding-top:8px">{nombre}</div></div>')
     cabeza = (f'<style>@font-face{{font-family:N;src:url(data:font/ttf;base64,{NUNITO})}}</style><div style="display:flex;align-items:center;width:852px;height:60px"><img style="width:48px" src="data:image/png;base64,{LOGO}"><span style="font-size:23px;margin:0 12px">TV Timer</span><i style="width:2px;height:34px;background:#2C4A5D"></i>'

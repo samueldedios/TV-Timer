@@ -395,6 +395,14 @@ public class Prueba {
                             && Ingreso.limpiar("Maximiliano Alejandro", "x").length() <= 14,
                     "ingreso: el nombre se limpia");
             ok(
+                    Equipo.oculto(0, 50000) == 1
+                            && Equipo.oculto(700, 50000) < 0
+                            && Equipo.oculto(800, 50000) == 0
+                            && Equipo.oculto(49400, 50000) == 0
+                            && Equipo.oculto(49750, 50000) == .25f
+                            && Equipo.oculto(50000, 50000) == 1,
+                    "saludo: sale, se queda y se oculta");
+            ok(
                     Equipo.via("wlan0") == Equipo.WIFI
                             && Equipo.via("eth0") == Equipo.CABLE
                             && Equipo.via("tun0") == Equipo.OTRA,

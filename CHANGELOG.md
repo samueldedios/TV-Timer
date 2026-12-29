@@ -4,7 +4,7 @@ Son del 27 y 28 de diciembre de 2026 y son versiones de prueba. La **directa** s
 
 ## 3.40
 
-- **¿Quién va a ver?** Al encender el TV, después de la animación, salen dos círculos: **Niños** y **Padre**.
+- **¿Quién va a ver?** Al encender el TV, después de la animación, salen dos círculos: **Niños** y **Padre**. Entran con suavidad y, en el de niños, el gato y la osita se turnan para saludar cada 50 segundos.
 - **Niños** abre la bienvenida de siempre, con las mismas reglas. Desde ahí, **Atrás** o el botón de personas vuelve a los círculos.
 - **Modo hijos:** de uno a cuatro, cada uno con su círculo y su nombre. El tiempo del día sigue siendo uno solo para todos; el nombre dice quién inició y queda en el historial.
 - **Padre:** entra con su código y usa el TV sin bloqueos por 3 horas. Cada hora se le pregunta si sigue ahí: cualquier botón continúa, y si nadie responde en un minuto, se bloquea. Lo que ve no gasta el tiempo de los niños. El turno termina al apagar el TV.

@@ -128,6 +128,23 @@ final class Equipo {
         return min < 1440 ? breve((int) min) : min / 1440 + " d " + min % 1440 / 60 + " h";
     }
 
+    /** Lo que tarda un personaje en salir y en ocultarse. */
+    private static final long SALE = 800, SE_VA = 500;
+
+    /**
+     * Personajes que se turnan en un mismo lugar. Cuánto está oculto el de ahora: 1 del todo, 0 a
+     * la vista, y un poco menos que 0 al llegar, para que rebote suave. t es el tiempo dentro de su
+     * turno.
+     */
+    static float oculto(long t, long turno) {
+        if (t < SALE) {
+            float a = 1 - t / (float) SALE;
+            return a * a * (2.4f * a - 1.4f);
+        }
+        float b = (t - (turno - SE_VA)) / (float) SE_VA;
+        return b <= 0 ? 0 : Math.min(1, b * b);
+    }
+
     static final int OTRA = 0, WIFI = 1, CABLE = 2;
 
     /** Tipo de conexión según el nombre que Android le da: wlan0, eth0. */

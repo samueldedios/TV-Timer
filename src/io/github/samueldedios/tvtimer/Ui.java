@@ -7,6 +7,7 @@ import android.content.res.Configuration;
 import android.graphics.Bitmap;
 import android.graphics.Canvas;
 import android.graphics.Paint;
+import android.graphics.Path;
 import android.graphics.Rect;
 import android.graphics.RectF;
 import android.graphics.Typeface;
@@ -253,6 +254,64 @@ final class Ui {
             if (x != null) x.dibujar(k, getWidth() / x.ancho, animar ? t : 3600);
             Lottie.claro = false;
         }
+    }
+
+    /**
+     * Círculo donde el gato y la osita se turnan: uno sale a saludar, se queda un rato y se oculta
+     * para que salga el otro.
+     */
+    static final class Saludo extends Animada {
+        private static final long TURNO = 50000;
+        private static final int[] QUIEN = {R.raw.saluda_gato, R.raw.saluda_osita},
+                FONDO_DE = {0xFF2F6FB8, 0xFF7A4E9E};
+        private final Lottie[] l = new Lottie[QUIEN.length];
+        private final Path borde = new Path();
+        private final Paint aro = new Paint(Paint.ANTI_ALIAS_FLAG);
+
+        Saludo(Context c) {
+            super(c);
+            for (int i = 0; i < l.length; i++) l[i] = lottie(c, QUIEN[i]);
+        }
+
+        @Override
+        protected void onSizeChanged(int w, int h, int aw, int ah) {
+            borde.reset();
+            borde.addCircle(w / 2f, h / 2f, w / 2f - dp, Path.Direction.CW);
+        }
+
+        @Override
+        void cuadro(Canvas k, long t) {
+            // Sin animaciones se queda el primero, ya a la vista.
+            int i = animar ? (int) (t / TURNO % l.length) : 0;
+            long d = t % TURNO;
+            float w = getWidth(), o = animar ? Equipo.oculto(d, TURNO) : 0;
+            // El fondo cambia mientras el personaje está oculto.
+            int antes = FONDO_DE[(i + l.length - 1) % l.length];
+            aro.setStyle(Paint.Style.FILL);
+            aro.setColor(t < TURNO ? FONDO_DE[i] : mezcla(antes, FONDO_DE[i], d / 400f));
+            k.drawCircle(w / 2, w / 2, w / 2 - dp, aro);
+            if (l[i] == null) return;
+            k.save();
+            k.clipPath(borde);
+            k.translate(0, o * w);
+            l[i].dibujar(k, w / l[i].ancho, animar ? d : 870);
+            k.restore();
+            // El recorte no suaviza la orilla: un trazo del mismo color la tapa.
+            aro.setStyle(Paint.Style.STROKE);
+            aro.setStrokeWidth(2 * dp);
+            k.drawCircle(w / 2, w / 2, w / 2 - dp, aro);
+        }
+    }
+
+    /** De un color a otro; f va de 0 a 1. */
+    static int mezcla(int a, int b, float f) {
+        f = Math.max(0, Math.min(1, f));
+        int r = 0xFF;
+        for (int c = 16; c >= 0; c -= 8) {
+            int x = a >> c & 255, y = b >> c & 255;
+            r = r << 8 | Math.round(x + (y - x) * f);
+        }
+        return r;
     }
 
     /**
