@@ -1,21 +1,21 @@
 {
   "formato": "tvtimer-version",
-  "codigo": 67,
-  "version": "3.44",
+  "codigo": 68,
+  "version": "3.45",
   "minimo": 21,
   "notas": {
-    "es": "Una sola descarga: Activar todas las funciones agrega el bloqueo de Shorts y canales desde el TV, sin PC. Política de privacidad en Acerca de.",
-    "en": "A single download: Turn on all features adds Shorts and channel blocking from the TV, with no PC. Privacy policy in About.",
-    "pt": "Um só download: Ativar todas as funções acrescenta o bloqueio de Shorts e canais pela TV, sem PC. Política de privacidade em Sobre."
+    "es": "Un color para cada TV: Azul, Noche, Rojo o Marino, en Apariencia o en la web. Logo nuevo.",
+    "en": "A color for each TV: Blue, Night, Red or Navy, in Appearance or on the web page. New logo.",
+    "pt": "Uma cor para cada TV: Azul, Noite, Vermelho ou Marinho, em Aparência ou na web. Logo novo."
   },
   "completa": {
-    "archivo": "TV-Timer-3.44.apk",
-    "sha256": "45f04927903dd4bbea69c68cd9bfbe6b2c09e5a797d1a8c87f2b9abe8a0f1008",
-    "bytes": 694924
+    "archivo": "TV-Timer-3.45.apk",
+    "sha256": "a165ff9c8df91fe49b569c50ce389de2bb874a24b63dc6e437660a9243f9370e",
+    "bytes": 781689
   },
   "directa": {
-    "archivo": "TV-Timer-3.44-directa.apk",
-    "sha256": "ab63c682c899bffc5205a69f83a6825520d2e200fca512e22ed2566c66a92999",
-    "bytes": 690619
+    "archivo": "TV-Timer-3.45-directa.apk",
+    "sha256": "5428c56d92abfd600feb2af32ac8b774320019fbb790924b82e68e6c56d00004",
+    "bytes": 781480
   }
 }
