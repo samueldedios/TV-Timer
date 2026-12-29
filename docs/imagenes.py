@@ -85,7 +85,7 @@ def pantallas(carpeta):
     on, off = S["activado"], S["desactivado"]
     IDEA = {"values-es": "TV Sala", "values": "TV Bedroom", "values-pt": "TV Sala"}[carpeta]
     fija = IDEA.lower().replace(" ", "-") + ".local:9994"
-    fecha = {"values-es": "Domingo 27 de diciembre de 2026", "values": "Sunday, December 27, 2026", "values-pt": "Domingo, 27 de dezembro de 2026"}[carpeta]
+    fecha = {"values-es": "Dom, 27 dic 2026", "values": "Sun, Dec 27, 2026", "values-pt": "Dom, 27 dez 2026"}[carpeta]
     lado = lado.replace(S["usado_hoy"], S["usado_hoy"] + " · " + x("r_quedan", dur(55)), 1) + f'<div class="m">{S["hora_dormir"]}</div><div class="n">20:30</div>'
     celda = lambda s, a=False: f'<div style="width:60px;height:72px;margin:0 6px;border-radius:10px;box-sizing:border-box;border:2px solid {"#fff" if a else "#3A5568"};background:{"#FFC857" if a else "#1B3242"};color:{"#0F2230" if a else "#fff"};font-size:34px;display:flex;align-items:center;justify-content:center">{s}</div>'
     app = lambda n, m: f'<div style="width:168px;box-sizing:border-box;margin:0 5px;padding:8px 14px;border-radius:12px;background:#1A3141"><div style="font-size:15px;font-weight:500">{n}</div><div class="a" style="font-size:14px">{dur(m)}</div></div>'
@@ -180,7 +180,7 @@ def pantallas(carpeta):
         d = personaje(i % 2, color or ("#FF6F9F" if i % 2 else "#3E8EDB"), lado, i % 2 == 1, elegido) if i is not None else (
             f'<div style="width:{lado * 1.25}px;height:{lado * 1.25}px;display:flex;align-items:flex-end;justify-content:center"><div style="width:{lado}px;height:{lado}px;border-radius:50%;background:{"#FFC857" if elegido else "#9BB6C6"};display:flex;align-items:center;justify-content:center">{ic("perfil", lado // 2, "#0F2230")}</div></div>')
         return f'<div style="margin:0 8px;text-align:center;{"transform:scale(1.08);color:#FFC857" if elegido else ""}">{d}<div style="font-size:24px;line-height:33px;padding-top:8px">{nombre}</div></div>'
-    FECHA = {"es": "Lunes 28 de diciembre de 2026", "en": "Monday, December 28, 2026", "pt": "Segunda-feira, 28 de dezembro de 2026"}[S["k_codigo"]]
+    FECHA = {"es": "Lun, 28 dic 2026", "en": "Mon, Dec 28, 2026", "pt": "Seg, 28 dez 2026"}[S["k_codigo"]]
     cabeza = (f'<style>@font-face{{font-family:N;src:url(data:font/ttf;base64,{NUNITO})}}</style><div style="display:flex;align-items:center;width:852px;height:66px"><img style="width:48px" src="data:image/png;base64,{LOGO}"><span style="font-size:23px;margin:0 12px">TV Timer</span><i style="width:2px;height:34px;background:#2C4A5D"></i>'
               f'<span style="font-size:14px;line-height:19px;width:200px;padding-left:12px;color:#B9CCD8">{S["lema"]}</span><span style="flex:1"></span><div style="text-align:right"><div style="font-size:40px;line-height:54px">18:29<span style="font-size:22px">:45</span></div><div style="font-size:14px;line-height:19px;margin-top:-9px;color:#B9CCD8">{FECHA} &nbsp; · &nbsp; 19 °C</div></div></div>')
     esquina = lambda l: '<div style="position:absolute;right:48px;bottom:12px;display:flex">' + "".join(f'<div style="width:52px;height:50px;box-sizing:border-box;margin-left:10px;padding:10px 12px 14px;border-radius:16px;background:#22394A;border-bottom:4px solid #0D171E">{ic(i, 26, "#F2F6F7")}</div>' for i in l) + "</div>"

@@ -20,7 +20,7 @@ def tema(claro):
 
 tema(False)
 DIAS = {"es": ("Lun", "Jue", "Vie", "Sáb", "Dom"), "en": ("Mon", "Thu", "Fri", "Sat", "Sun"), "pt": ("Seg", "Qui", "Sex", "Sáb", "Dom")}
-FECHA = {"es": "Domingo 27 de diciembre de 2026", "en": "Sunday, December 27, 2026", "pt-BR": "Domingo, 27 de dezembro de 2026"}
+FECHA = {"es": "Dom, 27 dic 2026", "en": "Sun, Dec 27, 2026", "pt-BR": "Dom, 27 dez 2026"}
 ima = lambda n: Image.open(C / n).convert("RGBA")
 
 
@@ -232,7 +232,7 @@ if __name__ == "__main__":
             im, pill = cronometro(); pill(24, s, f, parte); im.convert("RGB").save(SAL / f"{nombre}.png")
         if CLARO:
             tema(True)
-            antes = HORA, S["_fecha"]; HORA = "06:20"; S["_fecha"] = {"es": "Lunes 28 de diciembre de 2026", "en": "Monday, December 28, 2026", "pt": "Segunda-feira, 28 de dezembro de 2026"}[S["k_codigo"]]
+            antes = HORA, S["_fecha"]; HORA = "06:20"; S["_fecha"] = {"es": "Lun, 28 dic 2026", "en": "Mon, Dec 28, 2026", "pt": "Seg, 28 dez 2026"}[S["k_codigo"]]
             M = [q.text.replace("\\n", "\n").replace("%1$s", NOMBRE) for q in r.find("string-array[@name='k_manana_n']")]
             with tempfile.TemporaryDirectory() as t:
                 k = 0

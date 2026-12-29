@@ -268,7 +268,7 @@
     <string name="k_hola">Oi! Chame um adulto para começar</string>
     <string name="k_encender">Digite o PIN para usar a TV</string>
     <string name="k_codigo">pt</string>
-    <string name="k_fecha">EEEE, d \'de\' MMMM \'de\' yyyy</string>
+    <string name="k_fecha">EEE, d MMM yyyy</string>
     <string name="p_inicio">Iniciar ao ligar a TV</string>
     <string name="sin_comprobar">Não verificado</string>
     <string name="inicio_no">A TV não deixou o TV Timer iniciar</string>

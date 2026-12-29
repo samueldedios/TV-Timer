@@ -1473,11 +1473,12 @@ final class Control {
         return f.format(new Date(t));
     }
 
+    /** Abreviada y sin puntos, que unas versiones de Android ponen y otras no: «Mar, 29 dic 2026». */
     String fechaTexto(long t) {
         Locale l = new Locale(t(R.string.k_codigo));
         SimpleDateFormat f = new SimpleDateFormat(t(R.string.k_fecha), l);
         f.setTimeZone(zona());
-        String s = f.format(new Date(t));
+        String s = f.format(new Date(t)).replace(".", "");
         return s.substring(0, 1).toUpperCase(l) + s.substring(1);
     }
 }

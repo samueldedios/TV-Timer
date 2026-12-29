@@ -268,7 +268,7 @@
     <string name="k_hola">Hi! Call a grown-up to start</string>
     <string name="k_encender">Enter the PIN to use the TV</string>
     <string name="k_codigo">en</string>
-    <string name="k_fecha">EEEE, MMMM d, yyyy</string>
+    <string name="k_fecha">EEE, MMM d, yyyy</string>
     <string name="p_inicio">Start when the TV turns on</string>
     <string name="sin_comprobar">Not checked yet</string>
     <string name="inicio_no">The TV did not let TV Timer start</string>
