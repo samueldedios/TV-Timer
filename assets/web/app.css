@@ -482,3 +482,5 @@ footer { margin-top: 20px; }
 /* Versión nueva */
 .nota.nueva { box-shadow: inset 4px 0 0 var(--marca); }
 .version .botones { margin-bottom: 14px; }
+
+.eslogan { color: var(--marca); font-weight: 700; }

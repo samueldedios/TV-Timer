@@ -392,20 +392,19 @@ final class PantallaBloqueo {
         cuando.addView(new View(c), new LinearLayout.LayoutParams(0, 1, 1));
         LinearLayout reloj = new LinearLayout(c);
         reloj.setOrientation(LinearLayout.VERTICAL);
-        reloj.setGravity(Gravity.END);
-        cuando.addView(reloj, new LinearLayout.LayoutParams(-2, -2));
-        // La temperatura, con su termómetro, al costado de la hora.
-        LinearLayout alto = new LinearLayout(c);
-        alto.setGravity(Gravity.CENTER_VERTICAL);
-        reloj.addView(alto, new LinearLayout.LayoutParams(-2, -2));
-        grados = texto(c, alto, 20, Ui.TEXTO);
+        reloj.setGravity(Gravity.END | Gravity.CENTER_VERTICAL);
+        // Con la temperatura son tres renglones: sobresalen un poco del alto del encabezado.
+        cuando.setClipChildren(false);
+        cuando.addView(reloj, new LinearLayout.LayoutParams(-2, control.dp(72)));
+        hora = texto(c, reloj, 40, Ui.TEXTO);
+        fecha = texto(c, reloj, 14, Ui.SUAVE);
+        // La temperatura, con su termómetro, debajo de la fecha.
+        grados = texto(c, reloj, 13, Ui.TEXTO);
         Drawable termometro = c.getDrawable(R.drawable.i_grados).mutate();
         termometro.setColorFilter(Ui.ACENTO, PorterDuff.Mode.SRC_IN);
-        termometro.setBounds(0, 0, control.dp(24), control.dp(24));
+        termometro.setBounds(0, 0, control.dp(16), control.dp(16));
         grados.setCompoundDrawables(termometro, null, null, null);
-        grados.setCompoundDrawablePadding(control.dp(4));
-        hora = texto(c, alto, 40, Ui.TEXTO);
-        fecha = texto(c, reloj, 14, Ui.SUAVE);
+        grados.setCompoundDrawablePadding(control.dp(3));
         for (TextView x : new TextView[] {hora, fecha, grados}) {
             x.setGravity(Gravity.END);
             x.setIncludeFontPadding(false);
@@ -419,7 +418,7 @@ final class PantallaBloqueo {
         }
         fecha.setPadding(0, 0, 0, 0);
         hora.setPadding(0, 0, 0, 0);
-        grados.setPadding(0, 0, control.dp(18), 0);
+        grados.setPadding(0, 0, 0, 0);
         v.addView(cuando, new LinearLayout.LayoutParams(control.dp(852), control.dp(66)));
     }
 
@@ -1016,6 +1015,9 @@ final class PantallaBloqueo {
         String g = control.clima.texto();
         grados.setText(g);
         grados.setVisibility(g.length() == 0 ? View.GONE : View.VISIBLE);
+        hora.setTextSize(g.length() == 0 ? 40 : 32);
+        // Así el tercer renglón no toca el globo, que en algunos bloqueos empieza justo debajo.
+        ((View) hora.getParent()).setTranslationY(g.length() == 0 ? 0 : -control.dp(5));
         fecha.setText(control.fechaTexto(t));
     }
 

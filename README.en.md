@@ -2,7 +2,9 @@
 
 <h1 align="center">TV Timer</h1>
 
-<p align="center"><b>Parental control app for Android TV and Google TV. You set the rule once, and the TV keeps it.</b></p>
+<p align="center"><b>Decide how long your children use the TV, and which apps they open</b><br>Parental control for Android TV, Google TV and TV boxes: time limits and app blocking, with no Google account.</p>
+
+<p align="center"><i>Less screen, more time together</i></p>
 
 <p align="center"><a href="README.md">Español</a> &nbsp;|&nbsp; <b>English</b> &nbsp;|&nbsp; <a href="README.pt-BR.md">Português</a></p>
 

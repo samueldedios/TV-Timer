@@ -1,1 +1,1 @@
-Controle parental para Android TV: limites por app, hora de dormir e PIN
+Controle quanto tempo e quais aplicativos seus filhos usam na TV

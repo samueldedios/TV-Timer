@@ -27,7 +27,7 @@ async function verAcerca(v) {
   const novedades = l => l.map(([n, s]) => el('div', {}, el('dt', {}, n), el('dd', {}, s)));
 
   v.replaceChildren(
-    el('section.tarjeta.creditos', {}, el('img', {src: 'icono.png', alt: ''}), el('div', {}, el('h2', {}, 'TV Timer'), el('p', {}, x.lema), el('p.chico', {}, version), el('p.dedica', {}, '♥ ' + x.nota),
+    el('section.tarjeta.creditos', {}, el('img', {src: 'icono.png', alt: ''}), el('div', {}, el('h2', {}, 'TV Timer'), el('p', {}, x.lema), el('p.eslogan', {}, t('eslogan')), el('p.chico', {}, version), el('p.dedica', {}, '♥ ' + x.nota),
       [['ac_dev', x.autor], ['ac_tec', x.tecnologias], ['ac_lic', x.licencia]].map(([k, s]) => plegar(t(k), el('p.parrafos', {}, s))),
       el('div.fila', {}, el('a.boton', {href: CODIGO, target: '_blank', rel: 'noopener noreferrer'}, t('ac_codigo')), el('a.boton', {href: CODIGO + '/issues', target: '_blank', rel: 'noopener noreferrer'}, t('ac_error'))), el('p.chico', {}, t('ac_estrella')))),
     estado.actualizacion.puede && el('section.tarjeta.version', {id: 'actualizar'}),

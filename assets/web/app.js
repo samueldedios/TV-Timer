@@ -155,7 +155,7 @@ function entrada(crear, codigo) {
   // Queda fijo al entrar: se elige al crear la contraseña o en Reglas.
   const usuario = el('input', {type: 'text', name: 'username', autocomplete: 'username', autocapitalize: 'none', spellcheck: 'false', maxlength: 30, valor: aparato.usuario, readonly: !crear});
   document.getElementById('raiz').replaceChildren(el('main.entrada', {}, el('form', {onsubmit: enviar, novalidate: true},
-    el('img', {src: 'icono.png', alt: ''}), el('h1', {}, t(crear ? 'crea' : 'entra', aparato.nombre)),
+    el('img', {src: 'icono.png', alt: ''}), el('h1', {}, t(crear ? 'crea' : 'entra', aparato.nombre)), el('p.eslogan', {}, t('eslogan')),
     crear && el('p.chico', {}, t('donde_codigo')),
     crear && el('label', {}, t('codigo'), cod),
     el('label', {}, t('usuario'), usuario),

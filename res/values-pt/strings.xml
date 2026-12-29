@@ -186,7 +186,7 @@
     <string name="k_padres">Adultos: OK para o PIN</string>
     <string name="p_bateria">Continuar ativo em segundo plano (recomendado)</string>
     <string name="in_titulo">Entrada na TV</string>
-    <string name="in_quien">Quem vai assistir?</string>
+    <string name="in_quien">Quem vai ver TV?</string>
     <string name="in_nota">Ao ligar a TV, escolha quem vai assistir. O tempo do dia é um só para todas as crianças.</string>
     <string name="in_preguntar">Perguntar quem vai assistir</string>
     <string name="in_preguntar_sub">Um círculo para crianças e outro para o pai ou a mãe</string>
@@ -223,7 +223,7 @@
     <string name="in_hoy_de">Hoje %1$s de %2$s</string>
     <string name="in_duerme">Dorme %1$s</string>
     <string name="cl_titulo">Temperatura</string>
-    <string name="cl_sub">Ao lado da hora</string>
+    <string name="cl_sub">Abaixo da data</string>
     <string name="cl_ninguna">Sem cidade</string>
     <string name="cl_ciudad">Cidade, país</string>
     <string name="cl_buscando">Buscando…</string>

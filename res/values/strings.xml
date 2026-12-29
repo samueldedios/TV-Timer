@@ -186,7 +186,7 @@
     <string name="k_padres">Grown-ups: OK for the PIN</string>
     <string name="p_bateria">Keep running in the background (recommended)</string>
     <string name="in_titulo">TV sign-in</string>
-    <string name="in_quien">Who is watching?</string>
+    <string name="in_quien">Who is watching TV?</string>
     <string name="in_nota">When the TV turns on, choose who is watching. All children share one daily time.</string>
     <string name="in_preguntar">Ask who is watching</string>
     <string name="in_preguntar_sub">One circle for children and one for the parent</string>
@@ -223,7 +223,7 @@
     <string name="in_hoy_de">Today %1$s of %2$s</string>
     <string name="in_duerme">Bedtime %1$s</string>
     <string name="cl_titulo">Temperature</string>
-    <string name="cl_sub">Next to the clock</string>
+    <string name="cl_sub">Below the date</string>
     <string name="cl_ninguna">No city</string>
     <string name="cl_ciudad">City, country</string>
     <string name="cl_buscando">Searching…</string>

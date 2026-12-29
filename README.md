@@ -2,7 +2,9 @@
 
 <h1 align="center">TV Timer</h1>
 
-<p align="center"><b>App de control parental para Android TV y Google TV. Tú pones la regla una vez y el TV la cumple.</b></p>
+<p align="center"><b>Decide cuánto tiempo y qué aplicaciones usan tus hijos en el televisor</b><br>Control parental para Android TV, Google TV y TV box: límite de tiempo y bloqueo de aplicaciones, sin cuenta de Google.</p>
+
+<p align="center"><i>Menos pantalla, más tiempo juntos</i></p>
 
 <p align="center"><b>Español</b> &nbsp;|&nbsp; <a href="README.en.md">English</a> &nbsp;|&nbsp; <a href="README.pt-BR.md">Português</a></p>
 
@@ -56,7 +58,7 @@ Qué mejor manera de compartir mi trabajo que con el código abierto, algo que m
 
 | | |
 |:---:|:---:|
-| ![¿Quién va a ver?](docs/img/es/n-ingreso.gif)<br>¿Quién va a ver? | ![La bienvenida de cada niño](docs/img/es/bienvenida.png)<br>La bienvenida de cada niño |
+| ![¿Quién va a ver la tele?](docs/img/es/n-ingreso.gif)<br>¿Quién va a ver la tele? | ![La bienvenida de cada niño](docs/img/es/bienvenida.png)<br>La bienvenida de cada niño |
 | ![A la mañana, a alistarse](docs/img/es/n-manana.gif)<br>A la mañana, a alistarse | ![Hora de dormir](docs/img/es/n-dormir.gif)<br>Hora de dormir |
 | ![Cronómetro sobre YouTube](docs/img/es/n-cronometro.png)<br>Cronómetro sobre YouTube | ![Inicio, para adultos](docs/img/es/menu.png)<br>Inicio, para adultos |
 

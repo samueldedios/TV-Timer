@@ -10,7 +10,8 @@ Son del 27 al 29 de diciembre de 2026 y son versiones de prueba. La **directa** 
 - **La web explica cada cosa:** cada sección, tema, ajuste y botón dice en una frase para qué sirve. En la lista de Configuración, el valor actual va en azul.
 - **Historial con calendario,** como el de un grabador de cámaras (DVR), en vez de una lista: los días con información llevan una esquina de color. Ahora también se puede entrar a los días de hace más de un mes, que muestran su resumen.
 - **Ayuda** queda sola en el menú de la web. **Acerca de** pasa junto a la versión: abajo a la izquierda en la PC y al final de cada página en el celular.
-- **La temperatura** va al costado de la hora, con el icono de un termómetro.
+- **La temperatura** va debajo de la fecha, con el icono de un termómetro. El título de los círculos es ahora **¿Quién va a ver la tele?**
+- **Textos nuevos** en la portada y la ficha, y un eslogan en la web: «Menos pantalla, más tiempo juntos».
 - **Fecha abreviada** en la pantalla de bienvenida y en la de bloqueo: «Mar, 29 dic 2026».
 - **La versión de la app** se ve al pie de la pantalla principal, en letra pequeña.
 - **Más seguro:** mientras se escribe un PIN en los ajustes, no hay vista en vivo ni capturas.

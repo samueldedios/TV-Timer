@@ -2,7 +2,9 @@
 
 <h1 align="center">TV Timer</h1>
 
-<p align="center"><b>App de controle parental para Android TV e Google TV. Você define a regra uma vez e a TV cumpre.</b></p>
+<p align="center"><b>Decida quanto tempo e quais aplicativos seus filhos usam na TV</b><br>Controle parental para Android TV, Google TV e TV box: limite de tempo e bloqueio de aplicativos, sem conta do Google.</p>
+
+<p align="center"><i>Menos tela, mais tempo juntos</i></p>
 
 <p align="center"><a href="README.md">Español</a> &nbsp;|&nbsp; <a href="README.en.md">English</a> &nbsp;|&nbsp; <b>Português</b></p>
 
