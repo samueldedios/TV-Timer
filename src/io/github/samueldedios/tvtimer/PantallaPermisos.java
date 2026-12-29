@@ -494,6 +494,16 @@ final class PantallaPermisos extends Pantalla {
     private final TextView[] marcas = new TextView[6];
     private TextView resultado;
     private String mensaje = "";
+
+    /** Lo mismo que mensaje, en una frase y sin detalles: es para la primera configuración. */
+    String corto = "";
+
+    /** La primera configuración muestra el avance en su propio paso. */
+    private void contarEnGuia(String s) {
+        corto = s;
+        if (act.clave.equals("guia2")) act.pantallaGuia.guia(2);
+    }
+
     boolean dando, seguir, confirma;
 
     boolean depura(String k) {
@@ -705,7 +715,7 @@ final class PantallaPermisos extends Pantalla {
     }
 
     /** Si falta la depuración, lleva a activarla; al volver, continúa solo. */
-    private void empezar() {
+    void empezar() {
         if (dando) return;
         if (depura(Settings.Global.ADB_ENABLED)) {
             trabajar(true);
@@ -720,6 +730,7 @@ final class PantallaPermisos extends Pantalla {
     void abrirDepuracion() {
         boolean des = depura(Settings.Global.DEVELOPMENT_SETTINGS_ENABLED);
         mensaje = t(des ? R.string.as_ve_dep : R.string.as_ve_desa);
+        contarEnGuia(mensaje);
         avisar(mensaje);
         abrir(
                 new Intent(
@@ -747,11 +758,12 @@ final class PantallaPermisos extends Pantalla {
         pasos[1] = Ayudante.EN_CURSO;
         pasos[5] = Ayudante.PENDIENTE;
         mensaje = t(R.string.adb_espera);
+        contarEnGuia(mensaje);
         pintarPasos();
         new Thread() {
             @Override
             public void run() {
-                String s;
+                String s, c;
                 Adb a = null;
                 try {
                     a = control.adb();
@@ -780,6 +792,7 @@ final class PantallaPermisos extends Pantalla {
                                     && Permisos.superponer(act)
                                     && Permisos.uso(act)
                                     && Permisos.sinAhorro(act);
+                    c = t(todo ? R.string.gu_dados : R.string.gu_incompletos);
                     String log =
                             a.orden(
                                     "logcat -d -t 4000 | grep TclAppBoot | grep tvtimer | tail -n"
@@ -804,21 +817,22 @@ final class PantallaPermisos extends Pantalla {
                                             ? ""
                                             : "\n" + log.substring(0, Math.min(260, log.length())));
                 } catch (Adb.SinPermiso e) {
-                    s = t(R.string.adb_negado);
+                    s = c = t(R.string.adb_negado);
                     paso(1, Ayudante.NO);
                 } catch (Exception e) {
                     Log.w("TVTimer", "adb", e);
                     s = t(R.string.as_puerto) + "\n(" + e.getMessage() + ")";
+                    c = t(R.string.gu_sin_adb);
                     paso(1, Ayudante.NO);
                 } finally {
                     if (a != null) a.cerrar();
                 }
-                terminar(s);
+                terminar(s, c);
             }
         }.start();
     }
 
-    private void terminar(final String s) {
+    private void terminar(final String s, final String c) {
         act.runOnUiThread(
                 new Runnable() {
                     @Override
@@ -827,6 +841,7 @@ final class PantallaPermisos extends Pantalla {
                         mensaje = s;
                         leerPasos();
                         if (pasos[5] == Ayudante.EN_CURSO) pasos[5] = Ayudante.PENDIENTE;
+                        contarEnGuia(c);
                         pintarPasos();
                     }
                 });
@@ -870,7 +885,7 @@ final class PantallaPermisos extends Pantalla {
                 } finally {
                     if (a != null) a.cerrar();
                 }
-                terminar(s);
+                terminar(s, "");
                 if (!reinicio) {
                     act.runOnUiThread(
                             new Runnable() {

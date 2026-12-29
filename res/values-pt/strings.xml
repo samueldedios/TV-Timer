@@ -407,6 +407,9 @@
     <string name="gu_d0">Vamos ajudar você a cuidar do tempo de tela em casa. São quatro passos curtos.</string>
     <string name="gu_d1">O anel é o tempo de YouTube. Escolha o ritmo que combina com a sua família.</string>
     <string name="gu_d2">São marcadas assim que você as dá. Prontas: %1$d de 4.</string>
+    <string name="gu_dados">Pronto! O TV Timer já tem o que precisa. Aperte Seguir.</string>
+    <string name="gu_incompletos">Esta TV não permitiu dar alguma. Aperte Seguir: você pode ver depois em Permissões e PIN.</string>
+    <string name="gu_sin_adb">Não deu para conectar. Desligue e ligue a Depuração USB e tente de novo.</string>
     <string name="gu_d3">Para cima e para baixo mudam o tempo. OK passa ao próximo.</string>
     <string name="gu_d4">Quase lá! Se vir um cartão com !, abra e resolvemos juntos.</string>
     <string name="gu_despues">%1$s de pausa</string>
@@ -440,7 +443,7 @@
     <string name="gu_f3">Cada pausa da tela é um momento para brincar juntos.</string>
     <string name="gu_f4">Seus filhos vão lembrar com quem estavam, não o que viram.</string>
     <string name="gu_empezar">Começar</string>
-    <string name="gu_continuar">Continuar</string>
+    <string name="gu_continuar">Seguir</string>
     <string name="gu_a_mano">À mão</string>
     <string name="gu_terminar">Terminar</string>
     <string name="gu_repetir">Assistente de configuração</string>
@@ -604,7 +607,7 @@
         <item>Roxo</item>
     </string-array>
     <string-array name="ac_cambios">
-        <item>3.47.1|A tela do PIN mostra um código QR, o nome e o IP para abrir o controle web pelo celular. Os filhos criados pela web aparecem na hora.</item>
+        <item>3.47.2|A tela do PIN mostra um código QR, o nome e o IP para abrir o controle web pelo celular. Os filhos criados pela web aparecem na hora. Permissões mais simples na primeira configuração.</item>
         <item>3.46.1|A animação de abertura traz o logo novo, nas cores de cada TV: clara de dia e escura à noite.</item>
         <item>3.45|Uma cor para cada TV: Azul, Noite, Vermelho ou Marinho, em Aparência ou na web. Logo novo.</item>
         <item>3.44|Um só download: Ativar todas as funções acrescenta o bloqueio de Shorts e canais pela TV, sem PC. Política de privacidade em Sobre.</item>

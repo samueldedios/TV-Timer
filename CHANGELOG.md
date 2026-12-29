@@ -2,12 +2,13 @@
 
 Son del 27 al 29 de diciembre de 2026 y son versiones de prueba. La **directa** es la que se instala desde el TV; la **completa** es la que baja la app al activar todas las funciones.
 
-## 3.47.1
+## 3.47.2
 
 - **Entrar al control web desde la pantalla del PIN.** Al pie salen un código QR que abre la página de ingreso, la dirección fija (`nombre.local:9994`) y la IP actual. Solo si el control web está activado. El QR lleva la dirección, no el código que cambia la contraseña.
 - **Corregido:** al agregar, cambiar o quitar un hijo desde la web, los círculos del TV se actualizan al momento. Antes había que entrar a los ajustes y salir. Vale también para el idioma y para la forma de ingresar de los adultos.
+- **Los permisos, más simples la primera vez.** En la primera configuración ya no sale la pantalla técnica: **Dar los permisos** trabaja en el mismo paso, el gato y la osita cuentan cómo va, las tarjetas se marcan solas y al final queda **Seguir**. Con la Depuración USB activada, un toque los da todos en cualquier TV. La pantalla con detalles sigue en **Permisos y PIN**.
 
-APK: [completa](apk/TV-Timer-3.47.1.apk), [directa](apk/TV-Timer-3.47.1-directa.apk)
+APK: [completa](apk/TV-Timer-3.47.2.apk), [directa](apk/TV-Timer-3.47.2-directa.apk)
 
 ## 3.46.1
 

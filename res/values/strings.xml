@@ -407,6 +407,9 @@
     <string name="gu_d0">We will help you look after screen time at home. It takes four short steps.</string>
     <string name="gu_d1">The ring is the YouTube time. Choose the pace that suits your family.</string>
     <string name="gu_d2">They update as soon as you grant them. Ready: %1$d of 4.</string>
+    <string name="gu_dados">All set! TV Timer has what it needs. Press Next.</string>
+    <string name="gu_incompletos">This TV did not allow one of them. Press Next: you can look at it later in Permissions and PIN.</string>
+    <string name="gu_sin_adb">Could not connect. Turn USB debugging off and on, and try again.</string>
     <string name="gu_d3">Up and down change the time. OK moves to the next one.</string>
     <string name="gu_d4">Almost there! If a card shows !, open it and we will fix it together.</string>
     <string name="gu_despues">%1$s break</string>
@@ -440,7 +443,7 @@
     <string name="gu_f3">Every break from the screen is a chance to play together.</string>
     <string name="gu_f4">Your children will remember who they were with, not what they watched.</string>
     <string name="gu_empezar">Start</string>
-    <string name="gu_continuar">Continue</string>
+    <string name="gu_continuar">Next</string>
     <string name="gu_a_mano">Set by hand</string>
     <string name="gu_terminar">Finish</string>
     <string name="gu_repetir">Setup assistant</string>
@@ -604,7 +607,7 @@
         <item>Purple</item>
     </string-array>
     <string-array name="ac_cambios">
-        <item>3.47.1|The PIN screen shows a QR code, the name and the IP to open web control from your phone. Children added from the web show up right away.</item>
+        <item>3.47.2|The PIN screen shows a QR code, the name and the IP to open web control from your phone. Children added from the web show up right away. Simpler permissions in the first setup.</item>
         <item>3.46.1|The opening animation has the new logo, in each TV\'s colors: light by day and dark at night.</item>
         <item>3.45|A color for each TV: Blue, Night, Red or Navy, in Appearance or on the web page. New logo.</item>
         <item>3.44|A single download: Turn on all features adds Shorts and channel blocking from the TV, with no PC. Privacy policy in About.</item>

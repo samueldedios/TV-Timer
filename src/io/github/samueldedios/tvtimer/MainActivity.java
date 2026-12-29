@@ -239,15 +239,23 @@ public class MainActivity extends Activity {
     private void alVolver() {
         if (clave.equals("asistente")) {
             pantallaPermisos.asistente();
-            if (pantallaPermisos.seguir && pantallaPermisos.depura(Settings.Global.ADB_ENABLED)) {
-                pantallaPermisos.trabajar(true);
-            }
+            seguirPermisos();
+        } else if (clave.equals("guia2") && pantallaPermisos.seguir) {
+            pantallaGuia.guia(2);
+            seguirPermisos();
         } else if (pantallaPermisos.pedido > 0) {
             pantallaPermisos.activarInicio();
         } else if (clave.equals("web")) {
             pantallaWeb.web();
         } else {
             trasPermiso();
+        }
+    }
+
+    /** Ya se activó la depuración que faltaba: continúa donde quedó. */
+    private void seguirPermisos() {
+        if (pantallaPermisos.seguir && pantallaPermisos.depura(Settings.Global.ADB_ENABLED)) {
+            pantallaPermisos.trabajar(true);
         }
     }
 

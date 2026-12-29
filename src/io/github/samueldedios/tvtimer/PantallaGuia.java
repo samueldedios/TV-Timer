@@ -5,6 +5,7 @@ package io.github.samueldedios.tvtimer;
 import android.content.Intent;
 import android.graphics.Canvas;
 import android.net.Uri;
+import android.provider.Settings;
 import android.view.Gravity;
 import android.view.View;
 import android.widget.LinearLayout;
@@ -241,6 +242,7 @@ final class PantallaGuia extends Pantalla {
 
     void guia(int n) {
         guia = n;
+        if (n != 2) act.pantallaPermisos.corto = "";
         control.datos.prefs.edit().putInt("guia", n).apply();
         if (n == 1) {
             guiaPerfil();
@@ -314,15 +316,21 @@ final class PantallaGuia extends Pantalla {
                 sinVer = tcl && !solo && sobre && uso && control.alEncender() > 0,
                 listo = completa ? acc : sobre && uso,
                 todo = listo && sobre && uso && solo;
-        act.foco.put("guia2", 4);
+        // Si el TV no dejó dar alguno, lo siguiente es seguir y no insistir.
+        String corto = act.pantallaPermisos.corto;
+        act.foco.put("guia2", !todo && corto.equals(t(R.string.gu_incompletos)) ? 5 : 4);
         LinearLayout v = pasoGuia(2);
         int listos = (sobre ? 1 : 0) + (uso ? 1 : 0) + ((completa ? acc : fondo) ? 1 : 0);
-        dice.setText(t(R.string.gu_d2, listos + (solo ? 1 : 0)));
+        dice.setText(corto.length() > 0 ? corto : t(R.string.gu_d2, listos + (solo ? 1 : 0)));
         final AlPulsar inicio =
                 new AlPulsar() {
                     void pulsar() {
-                        if (tcl && Edicion.DEPURACION) {
-                            act.pantallaPermisos.asistente();
+                        // Con la depuración ya activada, un toque los da todos en cualquier TV.
+                        if (Edicion.DEPURACION
+                                && (tcl
+                                        || act.pantallaPermisos.depura(
+                                                Settings.Global.ADB_ENABLED))) {
+                            act.pantallaPermisos.empezar();
                         } else {
                             act.pantallaPermisos.pedido = 0;
                             act.pantallaPermisos.activarInicio();
@@ -390,7 +398,7 @@ final class PantallaGuia extends Pantalla {
                         }
                     });
         } else {
-            botonGuia(t(R.string.gu_dar), true, inicio);
+            if (!act.pantallaPermisos.dando) botonGuia(t(R.string.gu_dar), true, inicio);
             botonGuia(
                     t(listo ? R.string.gu_continuar : R.string.gu_sin),
                     false,
@@ -725,7 +733,7 @@ final class PantallaGuia extends Pantalla {
                 new AlPulsar() {
                     void pulsar() {
                         if (Permisos.restringe(act) && Edicion.DEPURACION) {
-                            act.pantallaPermisos.asistente();
+                            guia(2);
                         } else {
                             act.pantallaPermisos.pedido = 0;
                             act.pantallaPermisos.activarInicio();
