@@ -1,0 +1,1 @@
+A tela do PIN mostra um código QR, o nome e o IP para abrir o controle web pelo celular.

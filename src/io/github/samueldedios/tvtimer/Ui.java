@@ -577,6 +577,19 @@ final class Ui {
             p.setColor(0xFF000000);
         }
 
+        /** Cuadrado, y más chico si no hay lugar. */
+        @Override
+        protected void onMeasure(int w, int h) {
+            int l = Math.min(tope(w), tope(h));
+            setMeasuredDimension(l, l);
+        }
+
+        private int tope(int medida) {
+            return MeasureSpec.getMode(medida) == MeasureSpec.UNSPECIFIED
+                    ? dp(getContext(), 170)
+                    : MeasureSpec.getSize(medida);
+        }
+
         @Override
         protected void onDraw(Canvas k) {
             // Puntos de tamaño entero, para que los bordes salgan nítidos.

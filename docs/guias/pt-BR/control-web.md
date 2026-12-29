@@ -26,6 +26,8 @@ Controle pelo celular ou PC, sem tocar na TV e sem instalar nada: a página é s
 
 **Cópia do histórico.** O detalhe fica 31 dias e o resumo de cada dia, 3 anos. Em **Histórico > Cópia do histórico**, **Exportar** baixa um arquivo e **Importar** o soma à TV: serve se você reinstalar o app ou trocar de TV. Os dias repetidos não se duplicam. Não inclui as capturas.
 
+**Para entrar rápido.** Ao abrir o TV Timer na TV, a tela do PIN mostra um código QR, o endereço fixo e o IP. Leia com o celular e digite sua senha.
+
 **Uma cor para cada TV.** Se você tem várias, dê uma cor a cada uma em **Configurações > Tela da TV**, ou na TV em **Aparência**: Azul, Noite, Vermelho ou Marinho. Ela tinge a página, a aba do navegador, os ajustes e a tela de bloqueio, e fica junto do nome da TV.
 
 ![O menu nas quatro cores](../../../docs/img/pt-BR/colores.png)

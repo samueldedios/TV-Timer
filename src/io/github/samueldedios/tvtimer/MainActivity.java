@@ -403,6 +403,7 @@ public class MainActivity extends Activity {
         ayuda.setGravity(Gravity.CENTER);
         if (m == ENTRAR) {
             datosLado();
+            entrarPorWeb();
             masUsadas(v);
         }
         // La hora y la espera por intentos fallidos avanzan solas mientras se vea esta pantalla.
@@ -483,6 +484,36 @@ public class MainActivity extends Activity {
                     reglas.motor.usado / (float) reglas.motor.limite);
         }
         if (noche >= 0) medidor(t(R.string.hora_dormir), reloj(noche), -1);
+    }
+
+    /**
+     * Al pie, cómo abrir el control web desde el celular: el código QR, el nombre fijo y la IP. Es
+     * solo la dirección: esta pantalla la ven los niños, así que no lleva el código que cambia la
+     * contraseña.
+     */
+    private void entrarPorWeb() {
+        String ip = control.mando.abierto() ? Compartir.ip() : null;
+        if (ip == null) return;
+        String u = ip + ":" + Web.PUERTO;
+        LinearLayout f = new LinearLayout(this), c = new LinearLayout(this);
+        f.setGravity(Gravity.CENTER_VERTICAL);
+        LinearLayout.LayoutParams p = new LinearLayout.LayoutParams(-1, 0, 1);
+        p.topMargin = dp(14);
+        lado.addView(f, p);
+        // El alto lo pone lo que quede libre. Va la IP: no todos los celulares entienden ".local".
+        LinearLayout marco = new LinearLayout(this);
+        marco.setGravity(Gravity.CENTER_VERTICAL);
+        marco.addView(new Ui.CodigoQr(this, "http://" + u), new LinearLayout.LayoutParams(-2, -2));
+        LinearLayout.LayoutParams q = new LinearLayout.LayoutParams(dp(100), -1);
+        q.rightMargin = dp(12);
+        f.addView(marco, q);
+        c.setOrientation(LinearLayout.VERTICAL);
+        f.addView(c, new LinearLayout.LayoutParams(0, -2, 1));
+        c.addView(Ui.texto(this, t(R.string.w_titulo), 14, Ui.SUAVE, false));
+        // Un nombre largo se parte antes de ".local", y no en cualquier letra.
+        String fija = control.mando.direccionFija().replace(".local", "\u200b.local");
+        c.addView(Ui.texto(this, fija, 15, Ui.TEXTO, true));
+        c.addView(Ui.texto(this, u, 14, Ui.SUAVE, false));
     }
 
     /** Hasta tres apps con más uso hoy, debajo del PIN. */

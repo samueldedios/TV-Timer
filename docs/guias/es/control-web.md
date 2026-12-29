@@ -26,6 +26,8 @@ Se maneja desde el celular o la PC, sin tocar el TV y sin instalar nada: la pág
 
 **Copia del historial.** El detalle se guarda 31 días y el resumen de cada día, 3 años. En **Historial > Copia del historial**, **Exportar** descarga un archivo e **Importar** lo suma al TV: sirve si reinstalas la app o cambias de TV. Los días repetidos no se duplican. No incluye las capturas.
 
+**Para entrar rápido.** Al abrir TV Timer en el TV, la pantalla del PIN muestra un código QR, la dirección fija y la IP. Escanéalo con el celular y escribe tu contraseña.
+
 **Color de cada TV.** Si tienes varios, dale a cada uno su color en **Configuración > Pantalla del TV**, o en el TV en **Apariencia**: Azul, Noche, Rojo o Marino. Tiñe la página, la pestaña del navegador, los ajustes y la pantalla de bloqueo, y va junto al nombre del TV.
 
 ![El menú en los cuatro colores](../../../docs/img/es/colores.png)

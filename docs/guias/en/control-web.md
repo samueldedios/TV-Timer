@@ -26,6 +26,8 @@ Manage it from a phone or PC without touching the TV or installing anything: the
 
 **History backup.** Details are kept for 31 days, and a summary of each day for 3 years. In **History > History backup**, **Export** downloads a file and **Import** adds it to the TV: useful if you reinstall the app or change TVs. Repeated days are not duplicated. Captures are not included.
 
+**To get in quickly.** When you open TV Timer on the TV, the PIN screen shows a QR code, the fixed address and the IP. Scan it with your phone and type your password.
+
 **A color for each TV.** If you have several, give each one its own color in **Settings > TV screen**, or on the TV in **Appearance**: Blue, Night, Red or Navy. It tints the page, the browser tab, the settings and the lock screen, and goes next to the TV's name.
 
 ![The menu in the four colors](../../../docs/img/en/colores.png)

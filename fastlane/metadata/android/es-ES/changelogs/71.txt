@@ -1,0 +1,1 @@
+La pantalla del PIN muestra un código QR, el nombre y la IP para entrar al control web desde el celular.
