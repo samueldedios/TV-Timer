@@ -1,7 +1,7 @@
 {
   "formato": "tvtimer-version",
-  "codigo": 63,
-  "version": "3.43.1",
+  "codigo": 64,
+  "version": "3.43.2",
   "minimo": 21,
   "notas": {
     "es": "Control remoto en la web, historial con calendario y actualizaciones desde la app.",
@@ -9,13 +9,13 @@
     "pt": "Controle remoto na web, histórico com calendário e atualizações pelo app."
   },
   "completa": {
-    "archivo": "TV-Timer-3.43.1.apk",
-    "sha256": "1491e73b03ba8f4beab0c6816f84914bec488da4a10d2cb2b273f9852a39e28b",
-    "bytes": 903673
+    "archivo": "TV-Timer-3.43.2.apk",
+    "sha256": "b5dcad0598c4d56c0d940ed26d134a74f3e5f800e321bab6e99446f278f8918f",
+    "bytes": 682636
   },
   "directa": {
-    "archivo": "TV-Timer-3.43.1-directa.apk",
-    "sha256": "c29a46c6f629fdc01e5739c570a27c9bf4b4060314ce74604c0dea3cddeea79d",
-    "bytes": 899368
+    "archivo": "TV-Timer-3.43.2-directa.apk",
+    "sha256": "877d30bd492411b178dc3e4b5a2def37478a1da60b2abe42190f45852e92eec0",
+    "bytes": 678331
   }
 }
