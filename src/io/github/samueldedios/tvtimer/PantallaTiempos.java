@@ -188,17 +188,9 @@ final class PantallaTiempos extends Pantalla {
     void permitidas(final Runnable atras) {
         LinearLayout v = base("permitidas", t(R.string.ap_titulo), t(R.string.ap_nota), atras);
         final boolean libre = reglas.permitidas == null;
-        fila(
-                        v,
-                        t(R.string.ap_todas),
-                        new AlPulsar() {
-                            void pulsar() {
-                                if (!libre) control.permitirTodas();
-                                permitidas(atras);
-                            }
-                        })
-                .sub(t(R.string.ap_todas_sub))
-                .encendido(libre, siNo(libre));
+        LinearLayout dos = linea(v);
+        paraTodas(dos, true, R.string.ap_todas, R.string.ap_todas_sub, atras);
+        paraTodas(dos, false, R.string.ap_ninguna, R.string.ap_ninguna_sub, atras);
         LinearLayout linea = null;
         for (final String p : new LinkedHashSet<String>(control.instaladas().values())) {
             if (linea == null || linea.getChildCount() == 4) linea = linea(v);
@@ -222,6 +214,23 @@ final class PantallaTiempos extends Pantalla {
             enCuadro(linea, a);
         }
         completar(linea);
+    }
+
+    /** Uno de los dos botones de arriba: marca todas las apps o las desmarca. */
+    private void paraTodas(
+            LinearLayout linea, final boolean si, int s, int sub, final Runnable atras) {
+        Ui.Fila f = new Ui.Fila(act, t(s)).sub(t(sub));
+        f.setOnClickListener(
+                new AlPulsar() {
+                    void pulsar() {
+                        control.permitirTodas(si);
+                        permitidas(atras);
+                    }
+                });
+        recordar(f);
+        LinearLayout.LayoutParams p = new LinearLayout.LayoutParams(0, -1, 1);
+        p.setMargins(dp(5), dp(5), dp(5), dp(5));
+        linea.addView(f, p);
     }
 
     private LinearLayout linea(LinearLayout v) {

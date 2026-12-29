@@ -679,8 +679,8 @@ final class Mando implements Web.Fuente, Ordenes.Aparato, Mandos.Imagenes {
     }
 
     @Override
-    public void permitirTodas() {
-        control.permitirTodas();
+    public void permitirTodas(boolean si) {
+        control.permitirTodas(si);
     }
 
     @Override

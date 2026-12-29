@@ -914,8 +914,9 @@ final class Control {
         datos.guardarConfig(reglas);
     }
 
-    void permitirTodas() {
-        reglas.permitidas = null;
+    /** Todas, también las que se instalen después; o ninguna, para marcar solo unas cuantas. */
+    void permitirTodas(boolean si) {
+        reglas.permitidas = si ? null : new TreeSet<String>();
         datos.guardarConfig(reglas);
     }
 
@@ -1498,7 +1499,10 @@ final class Control {
     String nombre(String p) {
         try {
             PackageManager m = contexto.getPackageManager();
-            return m.getApplicationLabel(m.getApplicationInfo(p, 0)).toString();
+            // Con espacios duros, "Google Play Store" se partía a media palabra.
+            return m.getApplicationLabel(m.getApplicationInfo(p, 0))
+                    .toString()
+                    .replace('\u00a0', ' ');
         } catch (PackageManager.NameNotFoundException e) {
             return p;
         }

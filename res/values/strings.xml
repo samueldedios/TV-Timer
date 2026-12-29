@@ -217,7 +217,7 @@
     <string name="in_quitar">Remove</string>
     <string name="in_quitar_seguro">Sure? Press OK again. The history is kept.</string>
     <string name="in_datos">Show TV details</string>
-    <string name="in_datos_sub">Below the circles: name, address, activity and time today</string>
+    <string name="in_datos_sub">Below the circles: name, address and activity. Time today always shows</string>
     <string name="in_activo">Active %1$s</string>
     <string name="in_hoy">Today %1$s</string>
     <string name="in_hoy_de">Today %1$s of %2$s</string>
@@ -242,8 +242,10 @@
     <string name="ap_titulo">Allowed apps</string>
     <string name="ap_sub">The ones a child can open. The rest are blocked</string>
     <string name="ap_nota">OK checks or unchecks. Apps that are not allowed are blocked; a grown-up can open them with their code. A new app starts as not allowed.</string>
-    <string name="ap_todas">Allow all</string>
-    <string name="ap_todas_sub">No list: every app is fine, new ones too</string>
+    <string name="ap_todas">Select all</string>
+    <string name="ap_todas_sub">New apps too</string>
+    <string name="ap_ninguna">Clear selection</string>
+    <string name="ap_ninguna_sub">Then check the ones you allow</string>
     <string name="ap_si">✓ Allowed</string>
     <string name="ap_no">Not allowed</string>
     <string name="ap_valor">%1$s of %2$s</string>
@@ -607,7 +609,7 @@
         <item>Purple</item>
     </string-array>
     <string-array name="ac_cambios">
-        <item>3.47.2|The PIN screen shows a QR code, the name and the IP to open web control from your phone. Children added from the web show up right away. Simpler permissions in the first setup.</item>
+        <item>3.47.3|The PIN screen shows a QR code, the name and the IP to open web control from your phone. Children added from the web show up right away. Simpler permissions in the first setup. Buttons to select or clear all apps.</item>
         <item>3.46.1|The opening animation has the new logo, in each TV\'s colors: light by day and dark at night.</item>
         <item>3.45|A color for each TV: Blue, Night, Red or Navy, in Appearance or on the web page. New logo.</item>
         <item>3.44|A single download: Turn on all features adds Shorts and channel blocking from the TV, with no PC. Privacy policy in About.</item>

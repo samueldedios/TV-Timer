@@ -217,7 +217,7 @@
     <string name="in_quitar">Quitar</string>
     <string name="in_quitar_seguro">¿Seguro? Pulsa OK otra vez. El historial no se borra.</string>
     <string name="in_datos">Mostrar datos del TV</string>
-    <string name="in_datos_sub">Al pie del ingreso: nombre, dirección, actividad y tiempo de hoy</string>
+    <string name="in_datos_sub">Al pie del ingreso: nombre, dirección y actividad. El tiempo de hoy sale siempre</string>
     <string name="in_activo">Activo %1$s</string>
     <string name="in_hoy">Hoy %1$s</string>
     <string name="in_hoy_de">Hoy %1$s de %2$s</string>
@@ -242,8 +242,10 @@
     <string name="ap_titulo">Apps permitidas</string>
     <string name="ap_sub">Las que un niño puede abrir. Las demás se bloquean</string>
     <string name="ap_nota">OK marca o desmarca. Las apps sin permitir quedan bloqueadas; un adulto puede abrirlas con su código. Una app nueva empieza sin permitir.</string>
-    <string name="ap_todas">Permitir todas</string>
-    <string name="ap_todas_sub">Sin lista: valen todas las apps, también las nuevas</string>
+    <string name="ap_todas">Seleccionar todas</string>
+    <string name="ap_todas_sub">También las apps nuevas</string>
+    <string name="ap_ninguna">Quitar la selección</string>
+    <string name="ap_ninguna_sub">Después marca las que sí</string>
     <string name="ap_si">✓ Permitida</string>
     <string name="ap_no">No permitida</string>
     <string name="ap_valor">%1$s de %2$s</string>
@@ -607,7 +609,7 @@
         <item>Morado</item>
     </string-array>
     <string-array name="ac_cambios">
-        <item>3.47.2|La pantalla del PIN muestra un código QR, el nombre y la IP para entrar al control web desde el celular. Los hijos creados desde la web salen al momento. Primera configuración con permisos más simples.</item>
+        <item>3.47.3|La pantalla del PIN muestra un código QR, el nombre y la IP para entrar al control web desde el celular. Los hijos creados desde la web salen al momento. Primera configuración con permisos más simples. Botones para seleccionar o quitar todas las apps.</item>
         <item>3.46.1|La animación de entrada lleva el logo nuevo, en los colores de cada TV: clara de día y oscura de noche.</item>
         <item>3.45|Un color para cada TV: Azul, Noche, Rojo o Marino, en Apariencia o en la web. Logo nuevo.</item>
         <item>3.44|Una sola descarga: Activar todas las funciones agrega el bloqueo de Shorts y canales desde el TV, sin PC. Política de privacidad en Acerca de.</item>

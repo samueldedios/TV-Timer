@@ -299,7 +299,7 @@ final class Demo implements Web.Fuente, Ordenes.Aparato {
     }
 
     public String version() {
-        return "3.47.2";
+        return "3.47.3";
     }
 
     public String[] contenido() {
@@ -405,8 +405,8 @@ final class Demo implements Web.Fuente, Ordenes.Aparato {
         else reglas.permitidas.remove(p);
     }
 
-    public void permitirTodas() {
-        reglas.permitidas = null;
+    public void permitirTodas(boolean si) {
+        reglas.permitidas = si ? null : new TreeSet<String>();
     }
 
     public List<Ingreso.Hijo> hijos() {

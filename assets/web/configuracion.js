@@ -158,14 +158,16 @@ async function temaApps(c) {
       return fila;
     }));
   }
-  const cuenta_ = el('p.chico', {}), todas = el('button.enlace', {onclick: async () => { if (await guardarOrden({que: 'permitirTodas'}, t('guardado'))) { pintar(); resumen(); } }}, t('ap_todas'));
+  const cuenta_ = el('p.chico', {}), paraTodas = (k, si) => el('button.enlace', {onclick: async () => { if (await guardarOrden({que: 'permitirTodas', si}, t('guardado'))) { pintar(); resumen(); } }}, t(k));
+  const todas = paraTodas('ap_todas', true), ninguna = paraTodas('ap_ninguna', false);
   function resumen() {
     todas.hidden = !aj.soloPermitidas;
+    ninguna.hidden = aj.soloPermitidas && !aj.apps.some(x => x.permitida);
     cuenta_.textContent = aj.soloPermitidas ? t('ap_cuantas', aj.apps.filter(x => x.permitida).length, aj.apps.length) : t('ap_libre');
   }
   pintar();
   resumen();
-  c.append(grupo(t('ap_titulo'), el('p.chico', {}, t('ap_nota')), cuenta_, todas), grupo(t('sb_apps'), el('p.chico', {}, t('sb_apps_d')), busca, lista));
+  c.append(grupo(t('ap_titulo'), el('p.chico', {}, t('ap_nota')), cuenta_, todas, ninguna), grupo(t('sb_apps'), el('p.chico', {}, t('sb_apps_d')), busca, lista));
 }
 
 async function temaDormir(c) {

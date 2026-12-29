@@ -131,8 +131,8 @@ final class Ordenes {
 
         void permitir(String app, boolean si);
 
-        /** Deja de haber una lista: valen todas las apps. */
-        void permitirTodas();
+        /** Todas las apps, y deja de haber una lista; o ninguna. */
+        void permitirTodas(boolean si);
 
         List<Ingreso.Hijo> hijos();
 
@@ -417,7 +417,7 @@ final class Ordenes {
                 if (!tv.instaladas().contains(app)) throw new Mal("valor");
                 tv.permitir(app, o.getBoolean("si"));
             } else if (que.equals("permitirTodas")) {
-                tv.permitirTodas();
+                tv.permitirTodas(o.optBoolean("si", true));
             } else if (que.equals("ciudad")) {
                 String s = o.getString("nombre");
                 if (s.length() > Pronostico.MAX_CIUDAD) throw new Mal("valor");

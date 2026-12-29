@@ -12,8 +12,8 @@ import android.widget.LinearLayout;
 import android.widget.TextView;
 
 /**
- * Al pie de los círculos: el tiempo de hoy y la hora de dormir en dos fichas y, debajo y en
- * pequeño, los datos del TV.
+ * Al pie de los círculos: el tiempo de hoy y la hora de dormir en dos fichas, que salen siempre, y
+ * debajo y en pequeño, los datos del TV, que se pueden ocultar.
  */
 final class PieDeInicio extends LinearLayout {
     private final Control control;
@@ -84,7 +84,6 @@ final class PieDeInicio extends LinearLayout {
         hoy.setText(control.hoyTexto());
         duerme.setText(noche);
         duerme.setVisibility(noche.length() > 0 ? VISIBLE : GONE);
-        fichas.setVisibility(todo ? VISIBLE : GONE);
         String[] d = control.datosTv();
         for (int i = 0; i < tv.length; i++) {
             // Sin los datos, queda solo la versión, que va al final.
