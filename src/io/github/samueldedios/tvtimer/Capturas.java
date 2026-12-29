@@ -87,7 +87,16 @@ final class Capturas {
 
     /** Hay de dónde sacar la imagen de la pantalla. */
     boolean puede() {
-        return porAccesibilidad() || Espejo.vivo() || depuracion.lista();
+        return via() != NINGUNA;
+    }
+
+    static final int NINGUNA = 0, ACCESIBILIDAD = 1, PERMISO = 2, DEPURACION = 3;
+
+    /** Por dónde sale la imagen ahora. Con PERMISO, Android deja un ícono en la pantalla. */
+    int via() {
+        return porAccesibilidad()
+                ? ACCESIBILIDAD
+                : Espejo.vivo() ? PERMISO : depuracion.lista() ? DEPURACION : NINGUNA;
     }
 
     private static boolean porAccesibilidad() {

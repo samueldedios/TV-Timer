@@ -201,6 +201,34 @@
     <string name="ac_nota">With love from Peru for my beloved children Elias and Débora</string>
     <string name="ac_novedades">What’s new</string>
     <string name="ac_todas">All changes: github.com/samueldedios/TV-Timer</string>
+    <string name="dv_titulo">This device</string>
+    <string name="dv_nota">Useful if something fails or you ask for help. No serial number or accounts are included.</string>
+    <string name="dv_equipo">Device</string>
+    <string name="dv_modelo">Model</string>
+    <string name="dv_android">Android</string>
+    <string name="dv_parche">Security patch</string>
+    <string name="dv_sistema">System version</string>
+    <string name="dv_chip">Processor</string>
+    <string name="dv_memoria">Memory</string>
+    <string name="dv_espacio">Storage</string>
+    <string name="dv_pantalla">Screen</string>
+    <string name="dv_red">Network</string>
+    <string name="dv_encendido">On for</string>
+    <string name="dv_version">Version</string>
+    <string name="dv_id">App ID</string>
+    <string name="dv_instalada">Installed</string>
+    <string name="dv_actualizada">Updated</string>
+    <string name="dv_imagen">Screen image</string>
+    <string name="dv_libre">%1$s free of %2$s</string>
+    <string name="dv_hasta">supports %1$s</string>
+    <string name="dv_cable">Cable</string>
+    <string name="dv_sin_red">Not connected</string>
+    <string name="dv_completa">full edition</string>
+    <string name="dv_directa">direct edition</string>
+    <string name="dv_img_no">Off</string>
+    <string name="dv_img_acc">Through Accessibility</string>
+    <string name="dv_img_permiso">With the Android permission. That is why a red icon shows at the top</string>
+    <string name="dv_img_adb">Through device debugging</string>
     <string name="ac_dev">Developer</string>
     <string name="ac_autor">Samuel Dedios</string>
     <string name="ac_tec">Technologies</string>
@@ -218,7 +246,7 @@
     <string name="rg_sinred">Connect the TV to your network to read it on your phone.</string>
     <string name="rg_titulo">Error log</string>
     <string name="rg_tv">Add what the TV recorded</string>
-    <string name="rg_tv_sub">Shows who closed the app. Needs USB debugging.</string>
+    <string name="rg_tv_sub">Shows who closed the app and which one reads the screen. Needs USB debugging.</string>
     <string name="rg_borrar">Clear the log</string>
     <string name="rg_vacio">Nothing recorded yet.</string>
     <string name="rg_lineas">Lines added: %1$s</string>
@@ -398,6 +426,7 @@
         <item>Helmet and knee pads on, let\'s skate!</item>
     </string-array>
     <string-array name="ac_cambios">
+        <item>3.39.1|About shows the device details.</item>
         <item>3.39|New web control: six sections and all the app settings.</item>
         <item>3.38|The app ID changed. Set this one up and uninstall the previous one.</item>
         <item>3.37|Link the TV to the TV Timer Server panel.</item>

@@ -7,7 +7,6 @@ import android.content.SharedPreferences;
 import android.content.res.Resources;
 import android.graphics.Bitmap;
 import android.net.wifi.WifiManager;
-import android.os.Build;
 import android.os.SystemClock;
 import android.provider.Settings;
 
@@ -644,8 +643,7 @@ final class Mando implements Web.Fuente, Ordenes.Aparato, Mandos.Imagenes {
                 .put("version", version())
                 .put("completa", completa())
                 .put("protegido", protegido())
-                .put("equipo", (Build.MANUFACTURER + " " + Build.MODEL).trim())
-                .put("android", Build.VERSION.RELEASE)
+                .put("dispositivo", dispositivo(r))
                 .put("inicio", control.inicio())
                 .put("permisos", p)
                 .put(
@@ -660,6 +658,14 @@ final class Mando implements Web.Fuente, Ordenes.Aparato, Mandos.Imagenes {
                 .put("autor", r.getString(R.string.ac_dev_d))
                 .put("tecnologias", r.getString(R.string.ac_tec_d))
                 .put("licencia", r.getString(R.string.ac_lic_d));
+    }
+
+    private JSONArray dispositivo(Resources r) {
+        JSONArray l = new JSONArray();
+        for (String[] x : Dispositivo.leer(control, r)) {
+            l.put(new JSONArray().put(x[0]).put(x[1]).put(x[2]));
+        }
+        return l;
     }
 
     private static JSONObject permiso(String k, boolean ok) throws JSONException {

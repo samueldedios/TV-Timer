@@ -214,7 +214,11 @@ input[type=checkbox], input[type=radio] { width: 22px; height: 22px; min-height:
 .estado b { color: var(--alerta); white-space: nowrap; }
 .ayuda details { margin: 0; border-top: 1px solid var(--linea); }
 .ayuda details > :last-child { padding-bottom: 14px; }
-.novedades > div { display: grid; grid-template-columns: 46px 1fr; gap: 10px; padding: 7px 0; }
+.datos > div { display: grid; grid-template-columns: minmax(132px, 38%) 1fr; gap: 10px; padding: 8px 0; border-top: 1px solid var(--linea); }
+.datos dt { color: var(--suave); }
+.datos dd { font-weight: 700; overflow-wrap: anywhere; }
+.datos + .boton { margin-top: 12px; }
+.novedades > div { display: grid; grid-template-columns: 56px 1fr; gap: 10px; padding: 7px 0; }
 .novedades dt { font-weight: 800; color: var(--marca); }
 .registro { max-height: 340px; overflow: auto; margin: 6px 0 12px; padding: 12px; border-radius: 12px; background: var(--hueco); font: 500 13px/1.5 ui-monospace, Consolas, monospace; white-space: pre-wrap; overflow-wrap: anywhere; }
 .acerca { display: flex; gap: 18px; align-items: flex-start; }

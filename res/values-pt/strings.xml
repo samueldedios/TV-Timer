@@ -201,6 +201,34 @@
     <string name="ac_nota">Com amor, do Peru, para meus amados filhos Elias e Débora</string>
     <string name="ac_novedades">Novidades</string>
     <string name="ac_todas">Todas as mudanças: github.com/samueldedios/TV-Timer</string>
+    <string name="dv_titulo">Este dispositivo</string>
+    <string name="dv_nota">Dados úteis se algo falhar ou se você pedir ajuda. Não incluem número de série nem contas.</string>
+    <string name="dv_equipo">Aparelho</string>
+    <string name="dv_modelo">Modelo</string>
+    <string name="dv_android">Android</string>
+    <string name="dv_parche">Patch de segurança</string>
+    <string name="dv_sistema">Versão do sistema</string>
+    <string name="dv_chip">Processador</string>
+    <string name="dv_memoria">Memória</string>
+    <string name="dv_espacio">Armazenamento</string>
+    <string name="dv_pantalla">Tela</string>
+    <string name="dv_red">Rede</string>
+    <string name="dv_encendido">Ligado há</string>
+    <string name="dv_version">Versão</string>
+    <string name="dv_id">Identificador</string>
+    <string name="dv_instalada">Instalado</string>
+    <string name="dv_actualizada">Atualizado</string>
+    <string name="dv_imagen">Imagem da tela</string>
+    <string name="dv_libre">%1$s livres de %2$s</string>
+    <string name="dv_hasta">aceita %1$s</string>
+    <string name="dv_cable">Cabo</string>
+    <string name="dv_sin_red">Sem conexão</string>
+    <string name="dv_completa">edição completa</string>
+    <string name="dv_directa">edição direta</string>
+    <string name="dv_img_no">Desativada</string>
+    <string name="dv_img_acc">Pela Acessibilidade</string>
+    <string name="dv_img_permiso">Com a permissão do Android. Por isso aparece um ícone vermelho no alto</string>
+    <string name="dv_img_adb">Pela depuração do aparelho</string>
     <string name="ac_dev">Desenvolvedor</string>
     <string name="ac_autor">Samuel Dedios</string>
     <string name="ac_tec">Tecnologias</string>
@@ -218,7 +246,7 @@
     <string name="rg_sinred">Conecte a TV à sua rede para ler no celular.</string>
     <string name="rg_titulo">Registro de erros</string>
     <string name="rg_tv">Adicionar o que a TV anotou</string>
-    <string name="rg_tv_sub">Mostra quem fechou o app. Precisa da Depuração USB.</string>
+    <string name="rg_tv_sub">Mostra quem fechou o app e qual lê a tela. Precisa da Depuração USB.</string>
     <string name="rg_borrar">Apagar o registro</string>
     <string name="rg_vacio">Ainda não há nada anotado.</string>
     <string name="rg_lineas">Linhas adicionadas: %1$s</string>
@@ -398,6 +426,7 @@
         <item>Capacete e joelheiras: vamos patinar!</item>
     </string-array>
     <string-array name="ac_cambios">
+        <item>3.39.1|Sobre mostra os dados do dispositivo.</item>
         <item>3.39|Controle web renovado: seis seções e toda a configuração do app.</item>
         <item>3.38|O identificador mudou. Configure esta e desinstale a anterior.</item>
         <item>3.37|Vincular a TV ao painel TV Timer Server.</item>

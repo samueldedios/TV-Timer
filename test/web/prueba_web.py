@@ -139,6 +139,7 @@ canal = a["canales"][0]
 ok(orden(que="canal", canal=canal["canal"], marcado=not canal["marcado"]) == 200 and aju()["canales"][0]["marcado"] != canal["marcado"] and orden(que="canal", canal="Uno que no se vio", marcado=True) == 400, "canales: se marcan solo los vistos en el TV")
 ay = {i: json.loads(pide("/api/ayuda?idioma=" + i, galleta=s1)[2]) for i in ("es", "en", "pt")}
 ok(all(x["version"] and x["permisos"] and x["novedades"] for x in ay.values()) and pide("/api/ayuda?idioma=xx", galleta=s1)[0] == 400, "ayuda en los tres idiomas")
+ok(all([d[0] for d in x["dispositivo"]][:2] == ["modelo", "android"] and all(len(d) == 3 and all(d) for d in x["dispositivo"]) for x in ay.values()), "ayuda: datos del dispositivo")
 ok(not any(k in json.dumps([ay, aju()]).lower() for k in ('"pin"', '"clave"', '"token"', '"secreto"')), "ni el PIN ni las claves salen por la web")
 ok(json.loads(pide("/api/registro", galleta=s1)[2])["lineas"] and orden(que="borrarRegistro") == 200 and len(json.loads(pide("/api/registro", galleta=s1)[2])["lineas"]) <= 1, "registro: se lee y se borra")
 ok(orden(que="probar") == 200 and orden(que="sesionCero") == 200 and orden(que="ajustes", ciclo=False) == 200 and orden(que="probar") == 400 and orden(que="ajustes", ciclo=True) == 200, "probar el bloqueo y sesion en cero")

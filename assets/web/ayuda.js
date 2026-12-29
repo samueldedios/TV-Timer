@@ -18,13 +18,20 @@ async function verAyuda(v) {
   v.replaceChildren(
     el('section.tarjeta', {}, el('h2', {}, t('ay_estado')), el('p.protege' + (x.protegido ? '.bien' : '.mal'), {}, t(x.protegido ? 'ay_bien' : 'ay_mal')),
       el('ul.estado', {}, x.permisos.map(p => ['admin', 'depuracion'].includes(p.cual) && !p.ok ? permiso('pm_' + p.cual, false, t('no_v'), true) : permiso('pm_' + p.cual, p.ok)), permiso('p_inicio', x.inicio === 1 || x.inicio === 3, inicio, x.inicio === 0)),
-      el('p.chico', {}, t('ay_permisos')), el('p.chico', {}, t('ay_equipo', x.equipo, x.android), el('br'), version)),
+      el('p.chico', {}, t('ay_permisos'))),
+    dispositivo(x.dispositivo),
     el('section.tarjeta', {}, el('h2', {}, t('ay_preguntas')), [1, 2, 3, 4, 5, 6, 7].map(i => plegado(t('f' + i), el('p', {}, t('f' + i + '_d')))), enlace(guia('instalar.md'), t('ver_guia'))),
     registro(),
     el('section.tarjeta', {}, el('h2', {}, t('ac_novedades')), el('dl.novedades', {}, novedades(x.novedades.slice(0, 3))), plegado(t('ver_mas'), el('dl.novedades', {}, novedades(x.novedades.slice(3))))),
     el('section.tarjeta.acerca', {}, el('img', {src: 'icono.png', alt: ''}), el('div', {}, el('h2', {}, t('ac_acerca')), el('p', {}, x.lema), el('p.chico', {}, version), el('p.dedica', {}, '♥ ' + x.nota),
       [['ac_dev', x.autor], ['ac_tec', x.tecnologias], ['ac_lic', x.licencia]].map(([k, s]) => plegado(t(k), el('p.parrafos', {}, s))),
       el('div.fila', {}, el('a.boton', {href: CODIGO, target: '_blank', rel: 'noopener noreferrer'}, t('ac_codigo')), el('a.boton', {href: CODIGO + '/issues', target: '_blank', rel: 'noopener noreferrer'}, t('ac_error'))), el('p.chico', {}, t('ac_estrella')))));
+}
+
+/** Lo que hace falta para pedir ayuda. Al copiarlo se deja fuera la dirección de red. */
+function dispositivo(l) {
+  return el('section.tarjeta', {}, el('h2', {}, t('ay_disp')), el('dl.datos', {}, l.map(([, n, s]) => el('div', {}, el('dt', {}, n), el('dd', {}, s)))),
+    el('button.boton', {onclick: () => copiar(l.filter(x => x[0] !== 'red').map(([, n, s]) => n + ': ' + s).join('\n'), 'ay_copiado')}, t('ay_copiar')));
 }
 
 /** El registro se pide solo si alguien lo abre. */
@@ -42,18 +49,18 @@ function registro() {
     pintar();
   }}, t('rg_ver'));
   caja.append(el('label.marca-solo', {}, filtro, ' ' + t('rg_problemas')), texto, el('div.fila', {},
-    el('button.boton', {onclick: () => copiar(vistas().join('\n'))}, t('rg_copiar')),
+    el('button.boton', {onclick: () => copiar(vistas().join('\n'), 'rg_copiado')}, t('rg_copiar')),
     el('button.boton', {onclick: () => descargar(new Blob([lineas.join('\n') + '\n'], {type: 'text/plain'}), 'tv-timer-registro.txt')}, t('rg_bajar')),
     el('button.boton.rojo', {onclick: () => confirmar(t('rg_borrar_t'), t('rg_borrar_d'), async () => { const si = await ordenar({que: 'borrarRegistro'}, t('rg_borrado')); if (si) { lineas = []; pintar(); } return si; })}, t('rg_borrar'))));
   return el('section.tarjeta', {}, el('h2', {}, t('rg')), el('p.chico', {}, t('rg_d')), ver, caja);
 }
 
 /** navigator.clipboard no existe en páginas sin https, que es como llega esta. */
-function copiar(s) {
+function copiar(s, hecho) {
   const e = el('textarea', {readonly: true, valor: s});
   document.body.append(e);
   e.select();
   const bien = document.execCommand('copy');
   e.remove();
-  avisar(t(bien ? 'rg_copiado' : 'e_otro'));
+  avisar(t(bien ? hecho : 'e_otro'));
 }

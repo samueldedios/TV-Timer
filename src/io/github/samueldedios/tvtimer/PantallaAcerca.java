@@ -64,6 +64,15 @@ final class PantallaAcerca extends Pantalla {
                         })
                 .valor(control.version());
         fila(
+                        v,
+                        t(R.string.dv_titulo),
+                        new AlPulsar() {
+                            void pulsar() {
+                                dispositivo();
+                            }
+                        })
+                .valor(Dispositivo.modelo());
+        fila(
                 v,
                 t(R.string.rg_titulo),
                 new AlPulsar() {
@@ -188,6 +197,10 @@ final class PantallaAcerca extends Pantalla {
                 try {
                     a = control.adb();
                     a.conectar(5555, 60000);
+                    String lee = Equipo.leePantalla(a.orden("dumpsys media_projection"));
+                    Registro.nota(
+                            "permiso para leer la pantalla en uso por: "
+                                    + (lee.isEmpty() ? "ninguna app" : lee));
                     String s =
                             a.orden(
                                     "logcat -b main,system,events,crash -v time -d | grep -iE"
@@ -220,6 +233,23 @@ final class PantallaAcerca extends Pantalla {
                         });
             }
         }.start();
+    }
+
+    private void dispositivo() {
+        LinearLayout v = base("dispositivo", t(R.string.dv_titulo), t(R.string.dv_nota), alAcerca);
+        seccion(v, t(R.string.dv_equipo));
+        for (String[] x : Dispositivo.leer(control, Idioma.de(act))) {
+            if (x[0].equals(Dispositivo.APP)) seccion(v, "TV Timer");
+            LinearLayout f = new LinearLayout(act);
+            f.setPadding(dp(4), dp(5), dp(4), dp(5));
+            f.addView(
+                    Ui.texto(act, x[1], 16, Ui.SUAVE, false),
+                    new LinearLayout.LayoutParams(dp(190), -2));
+            f.addView(
+                    Ui.texto(act, x[2], 16, Ui.TEXTO, false),
+                    new LinearLayout.LayoutParams(0, -2, 1));
+            v.addView(f);
+        }
     }
 
     private void hoja(String id, int nombre, int texto) {

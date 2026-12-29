@@ -333,6 +333,28 @@ public class Prueba {
                             && hh.semanal("a").get(1)[4] == 90,
                     "horario de una app");
             ok(
+                    Equipo.modelo("TCL", "TCL 55C745").equals("TCL 55C745")
+                            && Equipo.modelo("Google", "Chromecast").equals("Google Chromecast")
+                            && Equipo.modelo(null, "X96").equals("X96"),
+                    "dispositivo: la marca no se repite");
+            ok(
+                    Equipo.gigas(2040109466L, 1L << 30, false).equals("1.9 GB")
+                            && Equipo.gigas(8000000000L, 1000000000L, false).equals("8 GB")
+                            && Equipo.gigas(1500000000L, 1000000000L, true).equals("1,5 GB")
+                            && Equipo.lleva(200).equals("3 h 20 min")
+                            && Equipo.lleva(3180).equals("2 d 5 h"),
+                    "dispositivo: memoria y tiempo encendido");
+            ok(
+                    Equipo.leePantalla("Media Projection: \n(com.ejemplo.graba, uid=0): SCREEN\n")
+                                    .equals("com.ejemplo.graba")
+                            && Equipo.leePantalla("Media Projection: \nnull").isEmpty(),
+                    "dispositivo: quien lee la pantalla");
+            ok(
+                    Equipo.via("wlan0") == Equipo.WIFI
+                            && Equipo.via("eth0") == Equipo.CABLE
+                            && Equipo.via("tun0") == Equipo.OTRA,
+                    "dispositivo: tipo de red");
+            ok(
                     Equipo.breve(150).equals("2 h 30 min")
                             && Equipo.breve(120).equals("2 h")
                             && Equipo.breve(45).equals("45 min"),

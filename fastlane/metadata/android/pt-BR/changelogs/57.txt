@@ -1,0 +1,1 @@
+Sobre mostra os dados do dispositivo: modelo, Android, processador, memória, armazenamento, tela e rede. Também estão na web, em Ajuda, e podem ser copiados para pedir ajuda. Indica ainda por que o Android mostra um ícone vermelho quando a visão ao vivo usa a permissão dele.

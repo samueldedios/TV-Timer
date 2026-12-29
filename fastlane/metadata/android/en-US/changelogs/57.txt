@@ -1,0 +1,1 @@
+About shows the device details: model, Android, processor, memory, storage, screen and network. They are also on the web, in Help, and can be copied to ask for support. It also explains why Android shows a red icon when the live view uses its permission.

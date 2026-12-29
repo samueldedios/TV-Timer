@@ -109,6 +109,32 @@ final class Equipo {
                 : min / 60 + " h" + (min % 60 == 0 ? "" : " " + min % 60 + " min");
     }
 
+    /** Fabricante y modelo, sin repetir la marca cuando el modelo ya la trae. */
+    static String modelo(String marca, String modelo) {
+        String a = marca == null ? "" : marca.trim(), b = modelo == null ? "" : modelo.trim();
+        if (b.toLowerCase(Locale.ROOT).startsWith(a.toLowerCase(Locale.ROOT))) return b;
+        return (a + " " + b).trim();
+    }
+
+    /** 1.9 GB; con coma decimal en portugués. */
+    static String gigas(long bytes, long giga, boolean coma) {
+        String s = String.format(Locale.ROOT, "%.1f", (double) bytes / giga);
+        if (s.endsWith(".0")) s = s.substring(0, s.length() - 2);
+        return (coma ? s.replace('.', ',') : s) + " GB";
+    }
+
+    /** 45 min, 3 h 20 min o 2 d 5 h. */
+    static String lleva(long min) {
+        return min < 1440 ? breve((int) min) : min / 1440 + " d " + min % 1440 / 60 + " h";
+    }
+
+    static final int OTRA = 0, WIFI = 1, CABLE = 2;
+
+    /** Tipo de conexión según el nombre que Android le da: wlan0, eth0. */
+    static int via(String interfaz) {
+        return interfaz.startsWith("wlan") ? WIFI : interfaz.startsWith("eth") ? CABLE : OTRA;
+    }
+
     /**
      * Si el bloqueo sigue apartado para los ajustes. Se da 8 segundos para que abran, 90 para el
      * PIN, 5 minutos sin tocar nada una vez dentro, y 3 si la propia app llevó a una pantalla de
@@ -157,6 +183,12 @@ final class Equipo {
             r.append(r.length() == 0 ? "" : ", ").append(m.group(1)).append(' ').append(m.group(2));
         }
         return r.length() == 0 ? "-" : r.toString();
+    }
+
+    /** Lee "dumpsys media_projection": qué app tiene abierto el permiso de la pantalla, o "". */
+    static String leePantalla(String volcado) {
+        Matcher m = Pattern.compile("\\(([\\w.]+), uid=").matcher(volcado);
+        return m.find() ? m.group(1) : "";
     }
 
     static final int NADA = 0, PAUSAR = 1, TAPAR = 2, SILENCIAR = 4;

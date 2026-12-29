@@ -188,12 +188,18 @@ final class Compartir {
 
     /** Dirección del TV en la red de casa, o null si no está conectado. */
     static String ip() {
+        String[] r = red();
+        return r == null ? null : r[1];
+    }
+
+    /** {interfaz, dirección} de esa red, o null. */
+    static String[] red() {
         try {
             for (NetworkInterface n : Collections.list(NetworkInterface.getNetworkInterfaces())) {
                 if (n.isUp()) {
                     for (InetAddress a : Collections.list(n.getInetAddresses())) {
                         if (a instanceof Inet4Address && a.isSiteLocalAddress()) {
-                            return a.getHostAddress();
+                            return new String[] {n.getName(), a.getHostAddress()};
                         }
                     }
                 }

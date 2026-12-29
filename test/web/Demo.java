@@ -278,7 +278,7 @@ final class Demo implements Web.Fuente, Ordenes.Aparato {
     }
 
     public String version() {
-        return "3.39";
+        return "3.39.1";
     }
 
     public String[] contenido() {
@@ -413,8 +413,7 @@ final class Demo implements Web.Fuente, Ordenes.Aparato {
             return r.put("version", version())
                     .put("completa", completa)
                     .put("protegido", !sinPermisos)
-                    .put("equipo", "TCL Smart TV Pro")
-                    .put("android", "14")
+                    .put("dispositivo", dispositivo(e))
                     .put("inicio", 1)
                     .put("permisos", p)
                     .put(
@@ -425,6 +424,40 @@ final class Demo implements Web.Fuente, Ordenes.Aparato {
         } catch (Exception e) {
             throw new org.json.JSONException(e.toString());
         }
+    }
+
+    /** Un TV de ejemplo, con los nombres de cada dato en el idioma pedido. */
+    private org.json.JSONArray dispositivo(org.w3c.dom.Element e) {
+        java.util.Map<String, String> t = new java.util.HashMap<String, String>();
+        org.w3c.dom.NodeList l = e.getElementsByTagName("string");
+        for (int i = 0; i < l.getLength(); i++) {
+            org.w3c.dom.Element x = (org.w3c.dom.Element) l.item(i);
+            t.put(x.getAttribute("name"), x.getTextContent());
+        }
+        String[][] d = {
+            {"modelo", "TCL Smart TV Pro"},
+            {"android", "14 (API 34)"},
+            {"parche", "2026-09-05"},
+            {"sistema", "UTT2.240625.001"},
+            {"chip", "MediaTek MT9653, 4 × armeabi-v7a"},
+            {"memoria", String.format(t.get("dv_libre"), "1.2 GB", "2.8 GB")},
+            {"espacio", String.format(t.get("dv_libre"), "18.4 GB", "25.1 GB")},
+            {
+                "pantalla",
+                "1920 × 1080, 60 Hz (" + String.format(t.get("dv_hasta"), "3840 × 2160") + ")"
+            },
+            {"red", "Wi-Fi, 192.168.1.50"},
+            {"encendido", "3 h 20 min"},
+            {"app", version() + ", " + t.get(completa ? "dv_completa" : "dv_directa")},
+            {"id", "io.github.samueldedios.tvtimer"},
+            {"imagen", t.get("dv_img_acc")}
+        };
+        org.json.JSONArray r = new org.json.JSONArray();
+        for (String[] x : d) {
+            String n = t.get("dv_" + (x[0].equals("app") ? "version" : x[0]));
+            r.put(new org.json.JSONArray().put(x[0]).put(n).put(x[1]));
+        }
+        return r;
     }
 
     public String nombreTv() {

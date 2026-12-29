@@ -1,0 +1,1 @@
+Acerca de muestra los datos del dispositivo: modelo, Android, procesador, memoria, almacenamiento, pantalla y red. También están en la web, en Ayuda, y se pueden copiar para pedir ayuda. Indica además por qué Android muestra un ícono rojo cuando la vista en vivo usa su permiso.

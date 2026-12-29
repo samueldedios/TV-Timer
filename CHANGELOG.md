@@ -2,6 +2,15 @@
 
 Son del 27 y 28 de diciembre de 2026 y son versiones de prueba. La **directa** se instala desde el TV; la **completa**, con `adb`.
 
+## 3.39.1
+
+- **Acerca de > Este dispositivo:** modelo, Android y parche de seguridad, versión del sistema, procesador, memoria y almacenamiento libres, pantalla, red y tiempo encendido. También la edición instalada y cuándo se actualizó.
+- Los mismos datos en la web, en **Ayuda**, con un botón para copiarlos. La copia no lleva la dirección de red. No se leen el número de serie, la dirección MAC ni las cuentas.
+- Indica por dónde sale la imagen de la pantalla. Si es con el permiso de Android, el sistema muestra un ícono rojo arriba: ahora se explica ahí mismo.
+- **Registro de errores > Agregar lo que anotó el TV** anota también qué app tiene abierto ese permiso, por si el ícono es de otra.
+
+APK: [completa](apk/TV-Timer-3.39.1.apk), [directa](apk/TV-Timer-3.39.1-directa.apk)
+
 ## 3.39
 
 - **Control web renovado:** seis secciones, **TV, Estadísticas, Informe, Historial, Configuración y Ayuda / Acerca de TV Timer**. En la PC usa todo el ancho, con la lista a la izquierda; en el celular, los botones van abajo. El estado del TV se ve en todas.
@@ -11,7 +20,7 @@ Son del 27 y 28 de diciembre de 2026 y son versiones de prueba. La **directa** s
 - **Ayuda:** estado de los permisos, preguntas frecuentes, registro de la app (ver, copiar, descargar y borrar) y novedades.
 - Se instala encima de la 3.38 y conserva los ajustes. Los enlaces guardados de la página siguen sirviendo.
 
-APK: [completa](apk/TV-Timer-3.39.apk), [directa](apk/TV-Timer-3.39-directa.apk)
+APK: [completa](apk/anteriores/TV-Timer-3.39.apk), [directa](apk/anteriores/TV-Timer-3.39-directa.apk)
 
 ## 3.38
 
