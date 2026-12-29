@@ -550,6 +550,7 @@
         <item>Roxo</item>
     </string-array>
     <string-array name="ac_cambios">
+        <item>3.43|Os personagens também dormem e tomam café sem o modo filhos.</item>
         <item>3.42|De manhã, os personagens acordam e se arrumam para o dia.</item>
         <item>3.41|Cada criança vê seu tempo e seus apps. A configuração pode ser exportada e importada.</item>
         <item>3.40.1|Corrigido: uma palavra a mais na web com a TV bloqueada.</item>

@@ -4,7 +4,7 @@ set -e
 [ -n "$1" ] || { echo "Uso: $0 IP_DEL_TV:PUERTO"; exit 1; }
 P=io.github.samueldedios.tvtimer
 cd "$(dirname "$0")"
-APK=TV-Timer.apk; [ -f "$APK" ] || APK=apk/TV-Timer-3.42.apk
+APK=TV-Timer.apk; [ -f "$APK" ] || APK=apk/TV-Timer-3.43.apk
 adb connect "$1"
 adb -s "$1" install -r "$APK"
 adb -s "$1" shell appops set $P ACCESS_RESTRICTED_SETTINGS allow || true

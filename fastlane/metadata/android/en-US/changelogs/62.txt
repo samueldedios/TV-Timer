@@ -1,0 +1,1 @@
+The characters sleep at bedtime and get ready in the morning also without the children mode. Fixed: with the “who is watching” question off, the TV was left unlocked when bedtime ended; now it asks for the PIN.

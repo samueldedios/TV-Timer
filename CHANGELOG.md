@@ -1,6 +1,13 @@
 # Historial de versiones
 
-Son del 27 y 28 de diciembre de 2026 y son versiones de prueba. La **directa** se instala desde el TV; la **completa**, con `adb`.
+Son del 27 al 29 de diciembre de 2026 y son versiones de prueba. La **directa** se instala desde el TV; la **completa**, con `adb`.
+
+## 3.43
+
+- **Los personajes también duermen y se alistan sin el modo hijos** y con **Preguntar quién va a ver** apagado. Antes, si llegaba la hora de dormir con el TV esperando el PIN, no salían.
+- **Corregido:** con esa pregunta apagada, el TV quedaba libre por la mañana al terminar la hora de dormir. Ahora pide el PIN, salvo que un adulto haya levantado el horario de esa noche.
+
+APK: [completa](apk/TV-Timer-3.43.apk), [directa](apk/TV-Timer-3.43-directa.apk)
 
 ## 3.42
 
@@ -22,7 +29,7 @@ Son del 27 y 28 de diciembre de 2026 y son versiones de prueba. La **directa** s
 - **Corregido:** si los círculos no pueden salir al abrir la app, a los cuatro segundos se pide el PIN y se entra igual a los ajustes.
 - Si se apaga **Los niños entran sin código** o el bloqueo al encender durante el turno de un niño, deja de volver a su bienvenida.
 
-APK: [completa](apk/TV-Timer-3.42.apk), [directa](apk/TV-Timer-3.42-directa.apk)
+APK: [completa](apk/anteriores/TV-Timer-3.42.apk), [directa](apk/anteriores/TV-Timer-3.42-directa.apk)
 
 ## 3.41
 

@@ -550,6 +550,7 @@
         <item>Morado</item>
     </string-array>
     <string-array name="ac_cambios">
+        <item>3.43|Los personajes duermen y desayunan también sin el modo hijos.</item>
         <item>3.42|Por la mañana, los personajes se levantan y se alistan para el día.</item>
         <item>3.41|Cada niño ve su tiempo y sus apps. La configuración se exporta e importa.</item>
         <item>3.40.1|Corregido: una palabra de más en la web con el TV bloqueado.</item>

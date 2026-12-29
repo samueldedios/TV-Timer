@@ -463,6 +463,11 @@ final class Control {
         revisarSuspension(a, t);
         // Se acabó el tiempo mientras elegía: se muestra ese bloqueo, con su cuenta.
         if (ingreso.bienvenida && reglas.vigente(t) != Reglas.LIBRE) quitarEncendido();
+        // Sin preguntar quién va a ver, llegó la hora de dormir con el PIN en pantalla: salen los
+        // personajes durmiendo. El PIN sigue ahí con OK, y se pide otra vez por la mañana.
+        if (encendido && reglas.manual && !conIngreso() && reglas.vigente(t) == Reglas.SUENO) {
+            quitarEncendido();
+        }
         tipo = reglas.decidir(t, app, yt);
         if (tipo == Reglas.LIBRE && energia.isInteractive() && cerroApp()) {
             volverBienvenida();
@@ -678,21 +683,21 @@ final class Control {
 
     /**
      * Terminó la hora de dormir con el TV encendido: sigue la bienvenida del niño que estaba
-     * esperando o, si nadie había elegido, los círculos. Si la terminó un adulto, no.
+     * esperando o, si nadie había elegido, los círculos; sin la pregunta, el PIN. Si la terminó un
+     * adulto, no.
      */
     private void amanecer(long t) {
         if (alEncender() == 0
-                || !conIngreso()
                 || ingreso.padre
                 || t < reglas.permisoSueno
                 || reglas.suspendida(t)
                 || reglas.vigente(t) != Reglas.LIBRE) return;
         boolean falta = ingreso.pregunta;
         String quien = ingreso.quien;
-        if (!falta && quien.isEmpty()) return;
+        if (conIngreso() && !falta && quien.isEmpty()) return;
         Registro.nota("termina la hora de dormir");
         bloquearEncendido(false);
-        if (!falta) entrarNino(quien);
+        if (conIngreso() && !falta) entrarNino(quien);
     }
 
     /** Cómo llamar al niño que inició; vacío sin el modo hijos o si no se sabe. */

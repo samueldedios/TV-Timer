@@ -309,6 +309,48 @@ public final class PruebaTurnos {
         ok(!k.ingreso.bienvenida, "si se apaga en pleno turno, ya no vuelve");
     }
 
+    /** Dormir y desayunar se ven igual con hijos, sin hijos y sin preguntar quién va a ver. */
+    private static void nocheYmanana() throws Exception {
+        Object[][] modos = {
+            {"con hijos", "Mateo", 1, 1}, {"sin hijos", "Niños", 1, 0}, {"sin preguntar", "", 0, 0}
+        };
+        for (Object[] m : modos) {
+            String modo = m[0] + ": ", quien = (String) m[1];
+            // Prendido desde antes de dormir, y prendido de noche.
+            for (int hora : new int[] {20 * 60 + 25, 23 * 60, 6 * 60 + 10}) {
+                nuevo(
+                        hora,
+                        "duerme",
+                        "1230,1230",
+                        "despierta",
+                        "420,420",
+                        "ingreso",
+                        m[2],
+                        "modoHijos",
+                        m[3]);
+                if (!quien.isEmpty()) k.entrarNino(quien);
+                pasar(6 * 60);
+                boolean manana = hora < 12 * 60;
+                ok(k.cubierto() && k.tipo == Reglas.SUENO, modo + "de noche ve a los personajes");
+                ok(k.bloqueo.manana == manana, modo + "duermen de noche, se alistan de manana");
+                int abre = (7 * 60 - hora - 6 + 24 * 60) % (24 * 60);
+                if (!manana) {
+                    pasar((abre - 30) * 60);
+                    ok(k.tipo == Reglas.SUENO && k.bloqueo.manana, modo + "a las 06:30 se alistan");
+                    abre = 30;
+                }
+                pasar(abre * 60 + 5);
+                ok(k.cubierto() && k.tipo == Reglas.MANUAL, modo + "al abrir no queda libre solo");
+                ok(k.ingreso.bienvenida == !quien.isEmpty(), modo + "sigue su bienvenida o el PIN");
+            }
+        }
+        // Un adulto levanta el horario de esta noche: no se le vuelve a pedir nada.
+        nuevo(23 * 60, "duerme", "1230,1230", "despierta", "420,420", "ingreso", 0);
+        k.conceder(Reglas.SUENO, -1);
+        pasar(9 * 3600);
+        ok(libre(), "sin preguntar: lo que dio un adulto sigue por la manana");
+    }
+
     /** Todo lo que un niño puede tocar sin un código, en cualquier orden. */
     private static void toca(Random r) throws Exception {
         switch (r.nextInt(9)) {
@@ -394,6 +436,7 @@ public final class PruebaTurnos {
         abrirLaApp();
         programa();
         limites();
+        nocheYmanana();
         int fijas = hechas;
         azar(a.length > 0 ? Integer.parseInt(a[0]) : 300);
         System.out.println(fijas + " pruebas de turnos correctas, y un nino al azar sin fallas");
