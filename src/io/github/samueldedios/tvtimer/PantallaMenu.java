@@ -328,6 +328,7 @@ final class PantallaMenu extends Pantalla {
     private void rapida(final Runnable atras) {
         act.foco.put("rapida", 1);
         LinearLayout v = base("rapida", t(R.string.rapida), t(R.string.d_rapida), atras);
+        seccion(v, t(R.string.sb_perfiles));
         for (int i = 0; i < 3; i++) {
             final int k = i;
             fila(
@@ -346,6 +347,7 @@ final class PantallaMenu extends Pantalla {
                             })
                     .sub(detallePerfil(i));
         }
+        seccion(v, t(R.string.sb_otras));
         fila(
                         v,
                         t(R.string.gu_repetir),
@@ -371,6 +373,7 @@ final class PantallaMenu extends Pantalla {
 
     private void temas() {
         LinearLayout v = base("temas", t(R.string.tema), t(R.string.d_tema), act.alMenu);
+        seccion(v, t(R.string.sb_colores));
         final int[] n = {R.string.tema_hora, R.string.tema_claro, R.string.tema_oscuro};
         for (int i = 0; i < 3; i++) {
             final int k = i;
@@ -389,6 +392,7 @@ final class PantallaMenu extends Pantalla {
             hora(v, R.string.claro_desde, "claroDesde", control.temaDesde());
             hora(v, R.string.oscuro_desde, "oscuroDesde", control.temaHasta());
         }
+        seccion(v, t(R.string.sb_reposo));
         ajuste(
                 v,
                 t(R.string.reposo),

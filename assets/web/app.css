@@ -382,3 +382,4 @@ a.boton:not(.fuerte){color:inherit}
 .permiso input { width: 24px; height: 24px; accent-color: var(--dato); }
 .negada .abre { opacity: .55; }
 .aparte { margin-top: 14px; }
+.chico + .todo { margin-top: 10px; }

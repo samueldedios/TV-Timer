@@ -34,6 +34,7 @@ final class PantallaWeb extends Pantalla {
         LinearLayout v = base("web", t(R.string.w_titulo), t(R.string.w_nota), act.alMenu);
         String ip = Compartir.ip();
         if (x.activo()) ponerEnlace(x, ip);
+        seccion(v, t(R.string.sb_acceso));
         fila(
                         v,
                         t(R.string.w_activar),
@@ -57,6 +58,19 @@ final class PantallaWeb extends Pantalla {
                                 }
                             })
                     .sub(t(R.string.w_codigo_sub));
+        }
+        fila(
+                        v,
+                        t(R.string.us_titulo),
+                        new AlPulsar() {
+                            void pulsar() {
+                                usuario();
+                            }
+                        })
+                .sub(t(R.string.us_sub))
+                .valor(x.usuario());
+        if (x.activo() && x.acceso.configurado()) ponerOlvido(v, x);
+        if (x.activo()) {
             int n = x.acceso.abiertas(x.reloj());
             fila(
                             v,
@@ -70,6 +84,7 @@ final class PantallaWeb extends Pantalla {
                     .sub(t(R.string.w_cerrar_sub))
                     .valor(String.valueOf(n));
         }
+        seccion(v, t(R.string.sb_tv));
         fila(
                         v,
                         t(R.string.nt_titulo),
@@ -80,17 +95,7 @@ final class PantallaWeb extends Pantalla {
                         })
                 .sub(t(R.string.nt_sub, x.direccionFija()))
                 .valor(x.nombreTv());
-        fila(
-                        v,
-                        t(R.string.us_titulo),
-                        new AlPulsar() {
-                            void pulsar() {
-                                usuario();
-                            }
-                        })
-                .sub(t(R.string.us_sub))
-                .valor(x.usuario());
-        if (x.activo() && x.acceso.configurado()) ponerOlvido(v, x);
+        seccion(v, t(R.string.sb_vista));
         ponerVivo(v, x);
         final boolean cap = control.datos.prefs.getBoolean("capturas", false);
         if (x.puedeCapturas()) {
@@ -107,6 +112,7 @@ final class PantallaWeb extends Pantalla {
                     .encendido(cap, siNo(cap));
         }
         if (!Permisos.completa(act)) nota(v, t(R.string.w_directa), Ui.SUAVE);
+        seccion(v, t(R.string.sb_conexiones));
         fila(
                         v,
                         t(R.string.pn_titulo),

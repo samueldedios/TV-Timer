@@ -329,6 +329,7 @@ final class PantallaTiempos extends Pantalla {
             medidor(t(R.string.usada_hoy), dur(reglas.usadoApp(p)), -1);
         }
         if (hereda) nota(v, t(R.string.hereda_yt), Ui.ACENTO);
+        if (p == null) seccion(v, t(R.string.sb_por_dia));
         if (f == 1) {
             dia(v, t(R.string.cada_dia), p, s, 0, 6);
         } else if (f == 2) {
@@ -389,6 +390,7 @@ final class PantallaTiempos extends Pantalla {
                                         ? R.string.horario_1
                                         : f == 2 ? R.string.horario_2 : R.string.horario_3));
         if (p == null) {
+            seccion(v, t(R.string.sb_cambio));
             ajuste(
                     v,
                     t(R.string.reinicio_dia),
@@ -455,6 +457,7 @@ final class PantallaTiempos extends Pantalla {
                                 + "\n\n"
                                 + t(R.string.d_ajuste),
                         act.alMenu);
+        seccion(v, t(R.string.sb_limite));
         fila(
                         v,
                         t(R.string.yt_sesion),
@@ -506,6 +509,7 @@ final class PantallaTiempos extends Pantalla {
                                         * Motor.MIN;
                     }
                 });
+        seccion(v, t(R.string.sb_pantalla));
         ajuste(
                 v,
                 t(R.string.crono),
@@ -528,6 +532,7 @@ final class PantallaTiempos extends Pantalla {
                                 .apply();
                     }
                 });
+        seccion(v, t(R.string.sb_probar));
         fila(
                 v,
                 t(R.string.probar),

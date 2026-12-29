@@ -54,6 +54,7 @@ final class PantallaAcerca extends Pantalla {
         LinearLayout.LayoutParams q = new LinearLayout.LayoutParams(-1, -2);
         q.bottomMargin = dp(14);
         v.addView(n, q);
+        seccion(v, t(R.string.sb_app));
         fila(
                         v,
                         t(R.string.ac_novedades),
@@ -80,6 +81,7 @@ final class PantallaAcerca extends Pantalla {
                         registro();
                     }
                 });
+        seccion(v, t(R.string.sb_creditos));
         fila(
                         v,
                         t(R.string.ac_dev),

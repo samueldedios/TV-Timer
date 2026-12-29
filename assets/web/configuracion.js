@@ -122,7 +122,7 @@ async function temaRapida(c) {
 async function temaTiempo(c) {
   const s = semana(aj.tv, t('r_tv'));
   c.append(grupo(t('r_tv'), el('p.chico', {}, t('r_tv_d')), s.caja, botonGuardar(() => ({tv: s.valor()}))),
-    grupo('', elegir(t('reinicio_dia'), '', aj.reinicio, Array.from({length: 13}, (_, h) => [h, hm(h * 60)]), v => guardar({reinicio: +v}))));
+    grupo(t('sb_cambio'), elegir(t('reinicio_dia'), '', aj.reinicio, Array.from({length: 13}, (_, h) => [h, hm(h * 60)]), v => guardar({reinicio: +v}))));
 }
 
 async function temaYoutube(c) {
@@ -165,7 +165,7 @@ async function temaApps(c) {
   }
   pintar();
   resumen();
-  c.append(grupo(t('ap_titulo'), el('p.chico', {}, t('ap_nota')), cuenta_, todas), grupo('', busca, lista));
+  c.append(grupo(t('ap_titulo'), el('p.chico', {}, t('ap_nota')), cuenta_, todas), grupo(t('sb_apps'), el('p.chico', {}, t('sb_apps_d')), busca, lista));
 }
 
 async function temaDormir(c) {
@@ -175,13 +175,13 @@ async function temaDormir(c) {
     let si = aj.duerme[i] >= 0;
     return {caja: el('div', {}, llave(t(k), '', si, async n => { si = n; horas.hidden = !n; return true; }), horas), duerme: () => si ? aMinutos(de) : -1, despierta: () => aMinutos(hasta)};
   });
-  c.append(grupo('', el('p.chico', {}, t('dormir_d')), noches.map(x => x.caja), botonGuardar(() => ({duerme: noches.map(x => x.duerme()), despierta: noches.map(x => x.despierta())}))),
+  c.append(grupo(t('sb_noches'), el('p.chico', {}, t('dormir_d')), noches.map(x => x.caja), botonGuardar(() => ({duerme: noches.map(x => x.duerme()), despierta: noches.map(x => x.despierta())}))),
     grupo(t('ma_titulo'), el('p.chico', {}, t('ma_d')), llave(t('ma_colegio'), t('ma_colegio_d'), aj.opciones.colegio, n => opcion('colegio', n ? 1 : 0))));
 }
 
 async function temaContenido(c) {
   const o = aj.opciones;
-  c.append(grupo('', llave(t('v_ver'), t('v_d'), aj.vivo, n => guardarOrden({que: 'vivo', activo: n}, t('guardado'))), llave(t('capturas'), t('capturas_d'), aj.capturas, n => guardar({capturas: n}))));
+  c.append(grupo(t('sb_vista'), llave(t('v_ver'), t('v_d'), aj.vivo, n => guardarOrden({que: 'vivo', activo: n}, t('guardado'))), llave(t('capturas'), t('capturas_d'), aj.capturas, n => guardar({capturas: n}))));
   if (!aj.completa) { c.append(grupo('YouTube', el('p.chico', {}, t('directa')))); return; }
   c.append(grupo('YouTube', el('p.chico', {}, t('canales_d')), llave(t('shorts'), '', aj.sinShorts, n => guardar({sinShorts: n})),
     elegir(t('canales_t'), '', o.modoCanales, [0, 1, 2].map(i => [i, t('canales_' + i)]), async v => { const si = await opcion('modoCanales', v); if (si) redibujar(); return si; }),
@@ -195,13 +195,13 @@ async function temaPantalla(c) {
   const o = aj.opciones, tres = (k, l) => l.map((x, i) => [i, t(x)]);
   const hora = (texto, k) => { const e = el('input', {type: 'time', valor: hm(o[k]), onchange: () => opcion(k, aMinutos(e))}); return el('label.campo', {}, el('span', {}, texto), e); };
   c.append(
-    grupo('', elegir(t('crono'), '', o.cronometro, tres('', ['crono_0', 'crono_1', 'crono_2']), v => opcion('cronometro', v)),
-      elegir(t('reposo'), t('reposo_nota'), o.reposo, [0, 1, 2, 5, 10].map(m => [m, m ? dur(m * MIN) : t('nunca')]), v => opcion('reposo', v)),
-      llave(t('intro'), '', o.intro, n => opcion('intro', n ? 1 : 0))),
-    grupoClima(),
-    grupo('', elegir(t('tema'), '', o.tema, tres('', ['tema_hora', 'tema_claro', 'tema_oscuro']), async v => { const si = await opcion('tema', v); if (si) redibujar(); return si; }),
+    grupo(t('tema'), elegir(t('sb_colores'), '', o.tema, tres('', ['tema_hora', 'tema_claro', 'tema_oscuro']), async v => { const si = await opcion('tema', v); if (si) redibujar(); return si; }),
       o.tema === 0 && [hora(t('claro_desde'), 'claroDesde'), hora(t('oscuro_desde'), 'oscuroDesde')],
-      elegir(t('idioma'), t('d_idioma'), aj.idioma, [['', t('idioma_auto')], ['es', 'Español'], ['en', 'English'], ['pt', 'Português']], v => guardar({idioma: v}))));
+      elegir(t('idioma'), t('d_idioma'), aj.idioma, [['', t('idioma_auto')], ['es', 'Español'], ['en', 'English'], ['pt', 'Português']], v => guardar({idioma: v}))),
+    grupo(t('sb_pantalla'), elegir(t('crono'), '', o.cronometro, tres('', ['crono_0', 'crono_1', 'crono_2']), v => opcion('cronometro', v)),
+      llave(t('intro'), '', o.intro, n => opcion('intro', n ? 1 : 0)),
+      elegir(t('reposo'), t('reposo_nota'), o.reposo, [0, 1, 2, 5, 10].map(m => [m, m ? dur(m * MIN) : t('nunca')]), v => opcion('reposo', v))),
+    grupoClima());
 }
 
 /** La ciudad de la temperatura. La busca el TV, que tarda unos segundos en responder. */
@@ -226,8 +226,8 @@ async function temaSeguridad(c) {
   c.append(
     grupo(t('acceso'), el('p.chico', {}, t('d_acceso')), el('div.radios', {role: 'radiogroup', 'aria-label': t('acceso')}, ['acc_pin', 'acc_mixto', 'acc_op'].map((k, i) => el('label', {}, el('input', {type: 'radio', name: 'acceso', checked: o.acceso === i, onchange: async () => { await opcion('acceso', i); redibujar(); }}), el('span', {}, el('b', {}, t(k)), el('small', {}, t(k + '_d')))))),
       o.acceso > 0 && [elegir(t('dificultad'), t('nota_op'), o.nivelReto, [[1, t('dif_1')], [0, t('dif_0')]], v => opcion('nivelReto', v))]),
-    grupo('', elegir(t('al_encender'), '', o.alEncender, [[0, t('nunca')], [1, t('enc_reinicio')], [2, t('enc_siempre')]], v => opcion('alEncender', v)),
-      elegir(t('r_suspender'), t('suspender_d'), aj.suspension, minutos([15, 30, 60, 90, 120, 180, 240, 300, 360, 480, 720], aj.suspension), v => guardar({suspension: +v}))),
+    grupo(t('sb_encender'), elegir(t('al_encender'), '', o.alEncender, [[0, t('nunca')], [1, t('enc_reinicio')], [2, t('enc_siempre')]], v => opcion('alEncender', v))),
+    grupo(t('r_suspender'), elegir(t('su_dura'), t('suspender_d'), aj.suspension, minutos([15, 30, 60, 90, 120, 180, 240, 300, 360, 480, 720], aj.suspension), v => guardar({suspension: +v}))),
     soloTv(['st_pin', 'st_permisos']));
 }
 
@@ -235,14 +235,14 @@ async function temaSeguridad(c) {
 async function temaNinos(c) {
   const o = aj.opciones;
   const otra = async (cual, v) => { const si = await opcion(cual, v); if (si) redibujar(); return si; };
-  c.append(grupo('', el('p.chico', {}, t('in_d')), llave(t('in_ask'), '', o.ingreso, n => otra('ingreso', n ? 1 : 0))));
+  c.append(grupo(t('sb_encender'), el('p.chico', {}, t('in_d')), llave(t('in_ask'), '', o.ingreso, n => otra('ingreso', n ? 1 : 0))));
   if (!o.ingreso) return;
   c.append(
     grupo(t('in_hijos'), !aj.hijos.length && el('p.chico', {}, t('in_sin_hijos')), listaHijos(redibujar),
       aj.hijos.length > 0 && llave(t('in_modo'), t('in_modo_d'), o.modoHijos, n => opcion('modoHijos', n ? 1 : 0)),
       llave(t('in_solo'), t('in_solo_d'), o.ninoSolo, n => opcion('ninoSolo', n ? 1 : 0)), el('button.enlace', {onclick: () => ir('configuracion/apps')}, t('ap_ir'))),
-    grupo('', elegir(t('in_cada'), '', o.padreCada, [0, 30, 60, 120].map(m => [m, m ? dur(m * MIN) : t('nunca')]), v => opcion('padreCada', v)),
-      llave(t('in_datos'), t('in_datos_d'), o.datosTv, n => opcion('datosTv', n ? 1 : 0))));
+    grupo(t('sb_padre'), elegir(t('in_cada'), '', o.padreCada, [0, 30, 60, 120].map(m => [m, m ? dur(m * MIN) : t('nunca')]), v => opcion('padreCada', v))),
+    grupo(t('sb_inicio'), llave(t('in_datos'), t('in_datos_d'), o.datosTv, n => opcion('datosTv', n ? 1 : 0))));
 }
 
 const soloTv = l => grupo(t('solo_tv'), el('p.chico', {}, t('solo_tv_d')), el('ul.puntos', {}, l.map(k => el('li', {}, t(k)))));
@@ -264,8 +264,10 @@ async function temaTv(c) {
   c.append(
     grupo(t('r_nombre'), el('p.chico', {}, t('r_nombre_d')), el('label.campo', {}, el('span', {}, t('nombre')), nombre), el('p', {}, t('fija'), ' ', el('b.direccion', {}, direccion())),
       el('div.fila', {}, el('button.boton', {onclick: ev => guardarNombre(ev.currentTarget)}, t('guardar')), !porNombre() && el('button.boton', {onclick: pasar}, t('abrir_fija')))),
-    grupo(t('usuario'), el('label.campo', {}, el('span', {}, t('usuario')), usuario), el('p.chico', {}, t('cambiar_clave')),
-      el('div.fila', {}, el('button.boton', {onclick: ev => guardarUsuario(ev.currentTarget)}, t('guardar_usuario')), ['salir', 'salir_todas'].map(k => el('button.boton', {onclick: async () => { try { await pedir(k.replace('_', '-'), {}); } catch (e) { avisar(mensaje(e)); return; } entrada(); }}, t(k))))),
+    grupo(t('usuario'), el('label.campo', {}, el('span', {}, t('usuario')), usuario),
+      el('div.fila', {}, el('button.boton', {onclick: ev => guardarUsuario(ev.currentTarget)}, t('guardar_usuario')))),
+    grupo(t('sb_sesion'), el('p.chico', {}, t('cambiar_clave')),
+      el('div.fila', {}, ['salir', 'salir_todas'].map(k => el('button.boton', {onclick: async () => { try { await pedir(k.replace('_', '-'), {}); } catch (e) { avisar(mensaje(e)); return; } entrada(); }}, t(k))))),
     soloTv(['st_pin']));
 }
 

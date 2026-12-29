@@ -43,6 +43,7 @@ final class PantallaIngreso extends Pantalla {
     void ingreso() {
         LinearLayout v = base("ingreso", t(R.string.in_titulo), t(R.string.in_nota), atras);
         final boolean si = control.conIngreso();
+        seccion(v, t(R.string.pe_encender));
         fila(
                         v,
                         t(R.string.in_preguntar),
@@ -55,6 +56,7 @@ final class PantallaIngreso extends Pantalla {
                 .sub(t(R.string.in_preguntar_sub))
                 .encendido(si, siNo(si));
         if (!si) {
+            seccion(v, t(R.string.sb_inicio));
             filaClima(v);
             return;
         }
@@ -106,6 +108,7 @@ final class PantallaIngreso extends Pantalla {
                         poner("padreCada", paso(Ordenes.CADA, control.padreCada(), p));
                     }
                 });
+        seccion(v, t(R.string.sb_inicio));
         fila(
                         v,
                         t(R.string.in_datos),
