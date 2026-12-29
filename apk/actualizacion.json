@@ -1,21 +1,21 @@
 {
   "formato": "tvtimer-version",
-  "codigo": 68,
-  "version": "3.45",
+  "codigo": 69,
+  "version": "3.46",
   "minimo": 21,
   "notas": {
-    "es": "Un color para cada TV: Azul, Noche, Rojo o Marino, en Apariencia o en la web. Logo nuevo.",
-    "en": "A color for each TV: Blue, Night, Red or Navy, in Appearance or on the web page. New logo.",
-    "pt": "Uma cor para cada TV: Azul, Noite, Vermelho ou Marinho, em Aparência ou na web. Logo novo."
+    "es": "La animación de entrada lleva el logo nuevo, en los colores de cada TV.",
+    "en": "The opening animation has the new logo, in each TV's colors.",
+    "pt": "A animação de abertura traz o logo novo, nas cores de cada TV."
   },
   "completa": {
-    "archivo": "TV-Timer-3.45.apk",
-    "sha256": "a165ff9c8df91fe49b569c50ce389de2bb874a24b63dc6e437660a9243f9370e",
-    "bytes": 781689
+    "archivo": "TV-Timer-3.46.apk",
+    "sha256": "73e0d9aac4894768c0b658cd57f01a17fadb65e88f08babe448fdd7d50ea171a",
+    "bytes": 789881
   },
   "directa": {
-    "archivo": "TV-Timer-3.45-directa.apk",
-    "sha256": "5428c56d92abfd600feb2af32ac8b774320019fbb790924b82e68e6c56d00004",
-    "bytes": 781480
+    "archivo": "TV-Timer-3.46-directa.apk",
+    "sha256": "795a07251286d238bcf1a869ab92771afd18117eb0137719dd18610fbc89ec16",
+    "bytes": 785576
   }
 }
