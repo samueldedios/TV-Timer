@@ -1,21 +1,21 @@
 {
   "formato": "tvtimer-version",
-  "codigo": 71,
-  "version": "3.47",
+  "codigo": 72,
+  "version": "3.47.1",
   "minimo": 21,
   "notas": {
-    "es": "La pantalla del PIN muestra un código QR, el nombre y la IP para entrar al control web desde el celular.",
-    "en": "The PIN screen shows a QR code, the name and the IP to open web control from your phone.",
-    "pt": "A tela do PIN mostra um código QR, o nome e o IP para abrir o controle web pelo celular."
+    "es": "La pantalla del PIN muestra un código QR, el nombre y la IP para entrar al control web desde el celular. Los hijos creados desde la web salen al momento.",
+    "en": "The PIN screen shows a QR code, the name and the IP to open web control from your phone. Children added from the web show up right away.",
+    "pt": "A tela do PIN mostra um código QR, o nome e o IP para abrir o controle web pelo celular. Os filhos criados pela web aparecem na hora."
   },
   "completa": {
-    "archivo": "TV-Timer-3.47.apk",
-    "sha256": "f2699a929af99564cf2753c28099a8c163fd3b8fec99967c55411c8899ff63b1",
+    "archivo": "TV-Timer-3.47.1.apk",
+    "sha256": "effbf7256cec4354308c20c9cc32acdd74d7ce934bfadd5b86a217aeabdb3eba",
     "bytes": 789881
   },
   "directa": {
-    "archivo": "TV-Timer-3.47-directa.apk",
-    "sha256": "3331061ba6cd8ecc649825b6b9d6dc3c701e8f13db8fd5675b6c4da3bd36cd36",
+    "archivo": "TV-Timer-3.47.1-directa.apk",
+    "sha256": "432abf3dd3b1f936549f71b085397f889ae23875fe02f48945aaf330f5a36b81",
     "bytes": 785576
   }
 }
