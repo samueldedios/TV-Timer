@@ -299,7 +299,7 @@ final class Demo implements Web.Fuente, Ordenes.Aparato {
     }
 
     public String version() {
-        return "3.43.3";
+        return "3.43.4";
     }
 
     public String[] contenido() {
@@ -474,8 +474,10 @@ final class Demo implements Web.Fuente, Ordenes.Aparato {
 
     int canal;
 
-    public void canalVersion(int c) {
+    public boolean canalVersion(int c) {
+        if (version.equals("bajando")) return false;
         canal = c;
+        return true;
     }
 
     public boolean actualizar() {

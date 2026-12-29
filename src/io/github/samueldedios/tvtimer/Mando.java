@@ -725,8 +725,8 @@ final class Mando implements Web.Fuente, Ordenes.Aparato, Mandos.Imagenes {
     }
 
     @Override
-    public void canalVersion(int canal) {
-        Actualizador.de(control.contexto).ponerCanal(canal);
+    public boolean canalVersion(int canal) {
+        return Actualizador.de(control.contexto).ponerCanal(canal);
     }
 
     @Override

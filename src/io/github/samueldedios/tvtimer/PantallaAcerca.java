@@ -73,7 +73,7 @@ final class PantallaAcerca extends Pantalla {
                                     act.pantallaActualizar.ver();
                                 }
                             })
-                    .valor(act.pantallaActualizar.nueva());
+                    .valor(act.pantallaActualizar.resumen());
         }
         fila(
                         v,

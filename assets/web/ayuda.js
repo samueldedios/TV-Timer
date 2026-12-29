@@ -41,7 +41,8 @@ let mirando = 0;
 /** La versión nueva: qué trae, instalarla y buscar. Mientras baja, se mira más seguido. */
 function pintarVersion() {
   const c = document.getElementById('actualizar'), x = estado.actualizacion;
-  if (!c) return;
+  // Con la lista de canales abierta no se redibuja: se cerraría sola.
+  if (!c || c.contains(document.activeElement) && document.activeElement.tagName === 'SELECT') return;
   const mb = x.version && new Intl.NumberFormat(IDIOMA === 'pt' ? 'pt-BR' : IDIOMA, {maximumFractionDigits: 1}).format(x.bytes / 1048576);
   const va = {buscando: 'up_buscando', bajando: 'up_bajando', instalando: 'up_instalando', confirmar: 'up_confirmar', al_dia: 'up_al_dia'}[x.estado];
   c.replaceChildren(...[el('h2', {}, t('up_titulo')),
@@ -52,7 +53,7 @@ function pintarVersion() {
     botones(x.estado === 'hay' && [el('button.boton.fuerte', {onclick: () => confirmar(t('up_instalar', x.version), t('up_seguro'), () => ordenar({que: 'actualizar'}, t('up_pedida')))}, t('up_instalar', x.version)), 'qb_actualizar', mb],
       ['nada', 'hay', 'al_dia'].includes(x.estado) && [el('button.boton', {onclick: ev => ordenar({que: 'buscarVersion'}, t('up_buscando'), ev.currentTarget)}, t('up_buscar')), 'qb_buscar']),
     llave(t('up_avisar'), t('up_avisar_d'), x.avisa, n => ordenar({que: 'avisarVersion', activo: n}, t('guardado'))),
-    elegir(t('up_canal'), t('up_c_' + x.canal), x.canal, [['oficial', t('up_oficial')], ['desarrollo', t('up_desarrollo')]], v => ordenar({que: 'canalVersion', canal: v}, t('up_buscando')))].filter(Boolean));
+    elegir(t('up_canal'), t('up_c_' + x.canal), x.canal, [['oficial', t('up_oficial')], ['desarrollo', t('up_desarrollo')]], v => { document.activeElement.blur(); return ordenar({que: 'canalVersion', canal: v}, t('up_buscando')); })].filter(Boolean));
   clearTimeout(mirando);
   if (['buscando', 'bajando', 'instalando'].includes(x.estado)) mirando = setTimeout(refrescar, 1500);
 }

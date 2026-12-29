@@ -137,9 +137,12 @@ final class Actualizador {
                 0, Math.min(Version.DESARROLLO, prefs.getInt("canalVersion", Version.OFICIAL)));
     }
 
-    /** Al cambiar de canal se olvida lo encontrado y se busca de nuevo. */
-    void ponerCanal(int c) {
-        if (c == canal() || estado == BAJANDO || estado == INSTALANDO) return;
+    /**
+     * Al cambiar de canal se olvida lo encontrado y se busca de nuevo. Falso si está bajando una.
+     */
+    boolean ponerCanal(int c) {
+        if (c == canal()) return true;
+        if (estado == BAJANDO || estado == INSTALANDO) return false;
         Registro.nota("canal de versiones: " + Version.CANALES[c]);
         prefs.edit().putInt("canalVersion", c).remove("anuncio").remove("anuncioVisto").apply();
         nueva = null;
@@ -147,6 +150,7 @@ final class Actualizador {
         vuelta++;
         estado = NADA;
         buscar();
+        return true;
     }
 
     /** Cambia con el canal: lo que responda una búsqueda anterior ya no sirve. */

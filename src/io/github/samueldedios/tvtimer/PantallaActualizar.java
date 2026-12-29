@@ -26,6 +26,15 @@ final class PantallaActualizar extends Pantalla {
         return a.hay() ? a.nueva.nombre : "";
     }
 
+    /** Lo que se lee en el menú: la versión nueva o, si no hay, el canal. */
+    String resumen() {
+        return a.hay() ? a.nueva.nombre : t(canal());
+    }
+
+    private int canal() {
+        return a.canal() == Version.OFICIAL ? R.string.up_oficial : R.string.up_desarrollo;
+    }
+
     private final Runnable alCambiar =
             new Runnable() {
                 @Override
@@ -85,6 +94,22 @@ final class PantallaActualizar extends Pantalla {
             }
         }
         if (a.falla.length() > 0) nota(v, falla(), Ui.ALERTA);
+        seccion(v, t(R.string.up_canal));
+        int[] n = {R.string.up_oficial, R.string.up_desarrollo},
+                d = {R.string.up_oficial_d, R.string.up_desarrollo_d};
+        for (int i = 0; i < n.length; i++) {
+            final int c = i;
+            fila(
+                            v,
+                            t(n[i]),
+                            new AlPulsar() {
+                                void pulsar() {
+                                    if (!a.ponerCanal(c)) avisar(t(R.string.up_espera));
+                                }
+                            })
+                    .sub(t(d[i]))
+                    .valor(a.canal() == i ? "\u2713" : "");
+        }
         seccion(v, t(R.string.up_buscar_t));
         fila(
                         v,
@@ -105,22 +130,6 @@ final class PantallaActualizar extends Pantalla {
                         })
                 .sub(t(R.string.up_avisar_d))
                 .valor(siNo(a.avisa()));
-        seccion(v, t(R.string.up_canal));
-        int[] n = {R.string.up_oficial, R.string.up_desarrollo},
-                d = {R.string.up_oficial_d, R.string.up_desarrollo_d};
-        for (int i = 0; i < n.length; i++) {
-            final int c = i;
-            fila(
-                            v,
-                            t(n[i]),
-                            new AlPulsar() {
-                                void pulsar() {
-                                    a.ponerCanal(c);
-                                }
-                            })
-                    .sub(t(d[i]))
-                    .valor(a.canal() == i ? "\u2713" : "");
-        }
     }
 
     private String estado() {

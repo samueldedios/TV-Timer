@@ -54,14 +54,10 @@ def semana(uso=False):
 def encabezado(im, d, y):
     """Mismas medidas que PantallaBloqueo.ponerEncabezado: 852 x 66 dp."""
     svg = RAIZ / f"marca/tv-timer-logo-fondo-{'oscuro' if TXT == '#F2F6F7' else 'claro'}.svg"
-    im.alpha_composite(Image.open(io.BytesIO(subprocess.run(["rsvg-convert", "-h", "36", svg], check=True, capture_output=True).stdout)).convert("RGBA"), (54, y + 15)); x = 250
-    d.rectangle([x, y + 16, x + 1, y + 50], fill=CAR)
-    le = partir(S["lema"], 14, 188); assert len(le) <= 2, le
-    for n, l in enumerate(le): d.text((x + 14, y + 33 + (n - (len(le) - 1) / 2) * 19), l, font=let(14), fill=SUA, anchor="lm")
+    im.alpha_composite(Image.open(io.BytesIO(subprocess.run(["rsvg-convert", "-h", "36", svg], check=True, capture_output=True).stdout)).convert("RGBA"), (54, y + 15))
     sg = let(18).getlength(":45"); fe = S["_fecha"]
     d.text((906, y + 25), ":45", font=let(18), fill=TXT, anchor="rs"); d.text((906 - sg, y + 25), HORA, font=let(32), fill=TXT, anchor="rs"); d.text((906, y + 37), fe, font=let(14), fill=SUA, anchor="rm")
     d.text((906, y + 55), "19 °C", font=let(13), fill=TXT, anchor="rm"); termometro(im, 906 - int(let(13).getlength("19 °C")) - 19, y + 47)
-    assert 906 - let(14).getlength(fe) > x + 200, "encabezado"
 
 
 def termometro(im, x, y):
@@ -117,7 +113,7 @@ def ingreso(t):
     l = [("hoy", tex("in_hoy_de", "45 min", "2 h")), ("dormir", tex("in_duerme", "20:30"))]; an = [int(let(15).getlength(s)) + 50 for _, s in l]; x = 480 - (sum(an) + 8) / 2
     for (i, s), w in zip(l, an):
         d.rounded_rectangle([x, 479, x + w, 507], 14, fill=TAR); trazo(im, i, x + 12, 484.5, 17); d.text((x + 36, 493), s, font=let(15), fill=TXT, anchor="lm"); x += w + 8
-    l = ("TV Sala", "192.168.1.40", tex("in_activo", "3 h 12 min"), "TV Timer 3.43.3"); an = [let(13).getlength(s) for s in l]; x = 480 - (sum(an) + 63) / 2
+    l = ("TV Sala", "192.168.1.40", tex("in_activo", "3 h 12 min"), "TV Timer 3.43.4"); an = [let(13).getlength(s) for s in l]; x = 480 - (sum(an) + 63) / 2
     for n, (s, w) in enumerate(zip(l, an)):
         if n: d.line([x - 11, 516, x - 11, 526], fill=CAR)
         d.text((x, 521), s, font=let(13), fill=SUA, anchor="lm"); x += w + 21

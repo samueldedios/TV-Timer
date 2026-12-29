@@ -74,3 +74,5 @@ Desde la 3.43, TV Timer busca versiones nuevas en este repositorio dos veces al 
 - El PIN, los hijos, los límites y el historial se conservan.
 - Para dejar de buscar, apaga **Avisar si hay una versión nueva**.
 - **Canal:** el **oficial** es el recomendado. **Desarrollo** recibe las versiones antes, y pueden tener errores. Al volver al oficial, el TV se queda con la que tiene hasta que salga una oficial más nueva: Android no deja bajar de versión.
+
+![El canal se elige aquí, en el TV, o en la web](../../../docs/img/es/actualizaciones.png)

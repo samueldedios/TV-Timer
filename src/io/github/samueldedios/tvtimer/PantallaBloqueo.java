@@ -362,26 +362,14 @@ final class PantallaBloqueo {
         return t(R.string.su_boton, Equipo.breve(control.suspension()));
     }
 
-    /** Marca, lema, fecha y hora. */
+    /** El logo, la hora, la fecha y la temperatura. */
     private void ponerEncabezado(Context c, LinearLayout v) {
         // Encabezado: a la izquierda, la marca; a la derecha, la hora. Mismo ancho que el
         // contenido.
         LinearLayout cuando = new LinearLayout(c);
         barraHora = cuando;
         cuando.setGravity(Gravity.CENTER_VERTICAL);
-        LinearLayout.LayoutParams pl =
-                new LinearLayout.LayoutParams(control.dp(180), control.dp(36));
-        pl.rightMargin = control.dp(16);
-        cuando.addView(Ui.logo(c), pl);
-        View raya = new View(c);
-        raya.setBackgroundColor(Ui.CARRIL);
-        cuando.addView(raya, new LinearLayout.LayoutParams(control.dp(2), control.dp(34)));
-        TextView lema = texto(c, cuando, 14, Ui.SUAVE);
-        lema.setText(t(R.string.lema));
-        lema.setGravity(Gravity.START);
-        lema.setPadding(control.dp(12), 0, 0, 0);
-        lema.setMaxLines(2);
-        lema.getLayoutParams().width = control.dp(200);
+        cuando.addView(Ui.logo(c), new LinearLayout.LayoutParams(control.dp(180), control.dp(36)));
         cuando.addView(new View(c), new LinearLayout.LayoutParams(0, 1, 1));
         LinearLayout reloj = new LinearLayout(c);
         reloj.setOrientation(LinearLayout.VERTICAL);
@@ -406,7 +394,7 @@ final class PantallaBloqueo {
         ((LinearLayout.LayoutParams) fecha.getLayoutParams()).topMargin = control.dp(-9);
         // Cifras del mismo ancho, para que nada se mueva cada segundo.
         hora.setFontFeatureSettings("tnum");
-        for (TextView x : new TextView[] {lema, hora, fecha, grados}) {
+        for (TextView x : new TextView[] {hora, fecha, grados}) {
             x.setTypeface(Ui.redonda(c));
         }
         fecha.setPadding(0, 0, 0, 0);

@@ -323,6 +323,7 @@
     <string name="up_desarrollo_d">O mais novo, antes do oficial. Pode ter erros</string>
     <string name="up_f_canal">Esse canal ainda não tem versões.</string>
     <string name="up_f_espacio">Falta espaço na TV. Apague algum app e tente de novo.</string>
+    <string name="up_espera">Espere a atualização terminar.</string>
     <string name="up_f_red">Não foi possível conectar ao GitHub. Verifique a internet da TV e tente de novo.</string>
     <string name="up_f_archivo">O arquivo não chegou bem e não foi instalado. Tente de novo em alguns minutos.</string>
     <string name="up_f_cancelada">A instalação não foi aceita. Continua a versão anterior.</string>
@@ -577,7 +578,7 @@
         <item>Roxo</item>
     </string-array>
     <string-array name="ac_cambios">
-        <item>3.43.3|Controle remoto na web, histórico com calendário e atualizações pelo app.</item>
+        <item>3.43.4|Controle remoto na web, histórico com calendário e atualizações pelo app.</item>
         <item>3.42|De manhã, os personagens acordam e se arrumam para o dia.</item>
         <item>3.41|Cada criança vê seu tempo e seus apps. A configuração pode ser exportada e importada.</item>
         <item>3.40.1|Corrigido: uma palavra a mais na web com a TV bloqueada.</item>

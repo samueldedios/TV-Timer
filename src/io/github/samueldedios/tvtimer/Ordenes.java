@@ -159,8 +159,8 @@ final class Ordenes {
 
         void avisarVersion(boolean si);
 
-        /** Uno de {@link Version#CANALES}, por su lugar. */
-        void canalVersion(int canal);
+        /** Uno de {@link Version#CANALES}, por su lugar. Falso si se está bajando una versión. */
+        boolean canalVersion(int canal);
 
         /** Baja e instala la versión nueva. Falso si no hay o ya está en eso. */
         boolean actualizar();
@@ -426,7 +426,7 @@ final class Ordenes {
             } else if (que.equals("canalVersion")) {
                 int c = Arrays.asList(Version.CANALES).indexOf(o.getString("canal"));
                 if (c < 0) throw new Mal("valor");
-                tv.canalVersion(c);
+                if (!tv.canalVersion(c)) throw new Mal("bajando");
             } else if (que.equals("actualizar")) {
                 if (!tv.actualizar()) throw new Mal("sin_version");
             } else if (que.equals("borrarRegistro")) {
