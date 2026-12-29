@@ -158,7 +158,7 @@ It runs the tests and builds both editions. The first run creates `clave.jks`: k
 ## Documentation
 
 - **Families:** [Install](docs/guias/en/instalar.md), [Features](docs/guias/en/funciones.md), [Screens](docs/guias/en/pantallas.md), [Web control](docs/guias/en/control-web.md), [Permissions and compatibility](docs/guias/en/compatibilidad.md)
-- **Developers (in Spanish):** [Architecture, with a Spanish–English glossary](docs/ARQUITECTURA.md), [Contributing](CONTRIBUTING.md), [Security](SECURITY.md), [Home server](servidor/README.md), [Android 16](docs/ANDROID-16.md), [Independent review](docs/REVISION.md), [Changes](CHANGELOG.md)
+- **Developers (in Spanish):** [Architecture, with a Spanish–English glossary](docs/ARQUITECTURA.md), [Contributing](CONTRIBUTING.md), [Security](SECURITY.md), [Home server](servidor/README.md), [Android 16](docs/ANDROID-16.md), [Verification and audit](docs/VERIFICACION.md), [Independent review](docs/REVISION.md), [Changes](CHANGELOG.md)
 
 ## Help
 

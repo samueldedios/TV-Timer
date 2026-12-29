@@ -1,0 +1,401 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
+// Copyright (C) 2026 Samuel Dedios
+package io.github.samueldedios.tvtimer;
+
+import android.content.Context;
+import android.content.Intent;
+import android.content.Memoria;
+import android.content.pm.PackageManager;
+import android.os.PowerManager;
+import android.os.SystemClock;
+import android.provider.Settings;
+
+import java.lang.reflect.Field;
+import java.util.Random;
+import java.util.TimeZone;
+
+/**
+ * Los turnos completos con el {@link Control} real y un TV simulado: encender, elegir, abrir y
+ * cerrar apps, dormir. Al final, un niño que toca todo al azar no debe conseguir más tiempo.
+ */
+public final class PruebaTurnos {
+    private static final String YT = "com.google.android.youtube.tv",
+            CINE = "com.prueba.cine",
+            INICIO = PackageManager.INICIO;
+
+    private static final int LUNES_10 = 10 * 60;
+
+    private static Control k;
+    private static String frente;
+    private static int hechas;
+    private static final Context C = new Context();
+
+    private static final Anfitrion SERVICIO =
+            new Anfitrion() {
+                @Override
+                public Context contexto() {
+                    return C;
+                }
+
+                @Override
+                public int tipoVentana() {
+                    return 0;
+                }
+
+                @Override
+                public void inicio() {
+                    frente = INICIO;
+                }
+
+                @Override
+                public void atras() {}
+
+                @Override
+                public boolean apagar() {
+                    return true;
+                }
+            };
+
+    private static void ok(boolean si, String que) {
+        if (!si) throw new AssertionError(que + " | " + como());
+        hechas++;
+    }
+
+    private static String como() {
+        return "tipo="
+                + k.tipo
+                + " cubierto="
+                + k.cubierto()
+                + " pregunta="
+                + k.ingreso.pregunta
+                + " bienvenida="
+                + k.ingreso.bienvenida
+                + " sesion="
+                + k.ingreso.sesion
+                + " padre="
+                + k.ingreso.padre
+                + " unaMas="
+                + k.reglas.unaMas
+                + " frente="
+                + frente;
+    }
+
+    /** El proceso de la app empieza de cero, con lo que tenía guardado. */
+    private static void arrancar() throws Exception {
+        Field f = Control.class.getDeclaredField("unico");
+        f.setAccessible(true);
+        f.set(null, null);
+        Context.abierta = "";
+        frente = INICIO;
+        k = Control.de(C);
+        pasar(1);
+    }
+
+    /** Un TV ya configurado, un lunes a esa hora, recién prendido. ajustes: clave, valor... */
+    private static void nuevo(int minuto, Object... ajustes) throws Exception {
+        Memoria m = new Memoria();
+        Context.guardado = m;
+        PowerManager.encendida = true;
+        long lunes = 1767571200000L + minuto * Reglas.MIN;
+        m.putLong("desfase", System.currentTimeMillis() - lunes);
+        m.putString("pin", "x").putInt("arranque", 0).putString("zona", "UTC");
+        m.putString("hijosLista", "0\t0\tMateo\n1\t5\tLucía\n").putBoolean("ciclo", false);
+        for (int i = 0; i < ajustes.length; i += 2) m.m.put((String) ajustes[i], ajustes[i + 1]);
+        Settings.Global.arranques = 1;
+        arrancar();
+    }
+
+    private static void pasar(int segundos) throws Exception {
+        Field f = Control.class.getDeclaredField("reloj");
+        f.setAccessible(true);
+        Reloj r = (Reloj) f.get(k);
+        for (int i = 0; i < segundos; i++) {
+            SystemClock.t += 1000;
+            // La hora del TV avanza con la prueba y no con la de la PC.
+            r.desfase -= 1000;
+            C.getSharedPreferences("", 0).edit().putLong("desfase", r.desfase).apply();
+            if (Context.abierta.length() > 0) {
+                frente = Context.abierta;
+                Context.abierta = "";
+            }
+            k.paso(SERVICIO, frente);
+        }
+    }
+
+    private static void apagar() {
+        PowerManager.encendida = false;
+        Context.avisos.onReceive(C, new Intent(Intent.ACTION_SCREEN_OFF));
+    }
+
+    private static void prender() throws Exception {
+        PowerManager.encendida = true;
+        Context.avisos.onReceive(C, new Intent(Intent.ACTION_SCREEN_ON));
+        pasar(1);
+    }
+
+    private static boolean libre() {
+        return k.tipo == Reglas.LIBRE && !k.cubierto();
+    }
+
+    /** Un adulto lo da desde el menú o la web. */
+    private static void programaMas(int minutos) {
+        k.reglas.unaMas = minutos * Reglas.MIN;
+        k.guardar();
+    }
+
+    /** El niño elige su círculo y abre una app. */
+    private static void entraYabre(String app) throws Exception {
+        k.entrarNino("Mateo");
+        pasar(1);
+        k.abrirApp(app);
+        pasar(3);
+    }
+
+    private static void turnos() throws Exception {
+        nuevo(LUNES_10);
+        ok(k.cubierto() && k.ingreso.pregunta, "al encender salen los circulos");
+        k.entrarNino("Mateo");
+        pasar(1);
+        ok(k.cubierto() && k.ingreso.bienvenida, "el nino ve su bienvenida");
+        k.abrirApp(YT);
+        ok(!k.ingreso.bienvenida, "elige una app");
+        pasar(5);
+        ok(libre() && frente.equals(YT), "la app queda libre");
+        frente = INICIO;
+        pasar(2);
+        ok(k.cubierto() && k.ingreso.bienvenida, "al cerrarla vuelve a su bienvenida");
+        ok(k.ingreso.quien.equals("Mateo"), "y sigue siendo el mismo nino");
+
+        // Un equipo lento: la app tarda en salir.
+        k.abrirApp(CINE);
+        Context.abierta = "";
+        frente = INICIO;
+        pasar(15);
+        ok(!k.cubierto(), "mientras la app abre no se tapa el TV");
+        frente = CINE;
+        pasar(3);
+        ok(libre(), "la app lenta queda libre");
+        frente = INICIO;
+        pasar(2);
+        ok(k.ingreso.bienvenida, "y al cerrarla tambien vuelve");
+        k.abrirApp(CINE);
+        Context.abierta = "";
+        pasar(25);
+        ok(k.cubierto() && k.ingreso.bienvenida, "si no abre nunca, vuelve");
+
+        // El proceso se cierra en pleno turno.
+        k.abrirApp(YT);
+        pasar(3);
+        arrancar();
+        frente = INICIO;
+        pasar(2);
+        ok(k.cubierto(), "tras cerrarse la app, el inicio del TV no queda libre");
+    }
+
+    private static void abrirLaApp() throws Exception {
+        nuevo(LUNES_10);
+        k.entrarPadre();
+        pasar(2);
+        ok(libre(), "el padre usa el TV");
+        frente = INICIO;
+        pasar(60);
+        ok(libre(), "tambien el inicio del TV");
+        long fin = k.reglas.suspendido;
+        ok(k.llamarIngreso(), "abre la app");
+        pasar(2);
+        ok(k.cubierto() && k.ingreso.pregunta && k.puedeVolver(), "salen los circulos");
+        k.volverAlTv();
+        pasar(2);
+        ok(libre() && k.ingreso.padre && k.reglas.suspendido == fin, "Atras sigue su turno");
+        k.llamarIngreso();
+        pasar(1);
+        entraYabre(YT);
+        frente = INICIO;
+        pasar(2);
+        ok(k.ingreso.bienvenida && !k.ingreso.padre, "le deja el TV a un nino");
+        k.volverAlTv();
+        pasar(1);
+        ok(k.cubierto(), "Atras ya no vuelve al turno del padre");
+
+        nuevo(LUNES_10);
+        k.entrarPadre();
+        pasar(61 * 60);
+        ok(k.cubierto() && k.ingreso.pregunta, "nadie responde en una hora: vuelven los circulos");
+        k.entrarPadre();
+        pasar(2);
+        apagar();
+        prender();
+        ok(k.cubierto() && k.ingreso.pregunta, "apagar termina el turno del padre");
+
+        nuevo(LUNES_10, "ingreso", 0);
+        ok(!k.llamarIngreso(), "sin la pregunta, abrir la app pide el PIN");
+        nuevo(LUNES_10, "alEncender", 0);
+        ok(!k.cubierto() && !k.llamarIngreso(), "TV de los padres: ni circulos ni bloqueo");
+    }
+
+    private static void programa() throws Exception {
+        nuevo(LUNES_10);
+        entraYabre(YT);
+        programaMas(10);
+        frente = INICIO;
+        pasar(2);
+        ok(k.ingreso.bienvenida, "con un programa mas tambien vuelve");
+        pasar(10 * 60);
+        ok(k.cubierto() && !k.ingreso.bienvenida, "termina mientras elige: bloqueo de adulto");
+        k.entrarNino("Lucía");
+        pasar(2);
+        ok(k.cubierto() && !k.ingreso.bienvenida, "un nino no lo quita eligiendo");
+        apagar();
+        prender();
+        k.entrarNino("Mateo");
+        pasar(2);
+        ok(k.cubierto() && !k.ingreso.bienvenida, "ni apagando y prendiendo");
+        k.conceder(Reglas.MANUAL, -1);
+        pasar(2);
+        ok(libre(), "un adulto si");
+
+        nuevo(LUNES_10);
+        entraYabre(YT);
+        programaMas(10);
+        apagar();
+        pasar(5);
+        prender();
+        entraYabre(YT);
+        ok(libre() && k.reglas.unaMas > 0, "apagar no quita el programa mas");
+        pasar(10 * 60);
+        ok(k.cubierto() && !k.ingreso.bienvenida, "y termina a su hora");
+    }
+
+    private static void limites() throws Exception {
+        nuevo(LUNES_10, "tv", "30,30,30,30,30,30,30");
+        entraYabre(YT);
+        pasar(31 * 60);
+        ok(k.tipo == Reglas.TV && k.cubierto(), "se acaba el dia");
+        k.conceder(Reglas.TV, 5 * Reglas.MIN);
+        pasar(2);
+        ok(libre(), "un adulto da 5 minutos");
+        frente = INICIO;
+        pasar(2);
+        ok(k.ingreso.bienvenida, "con tiempo extra sigue el turno del nino");
+
+        nuevo(20 * 60 + 20, "duerme", "1230,1230", "despierta", "420,420");
+        k.entrarNino("Mateo");
+        pasar(12 * 60);
+        ok(k.tipo == Reglas.SUENO && k.cubierto(), "llega la hora de dormir mientras elige");
+        pasar(10 * 3600 + 30 * 60);
+        ok(k.ingreso.bienvenida && k.tipo == Reglas.MANUAL, "por la manana sigue su bienvenida");
+
+        nuevo(LUNES_10);
+        entraYabre(YT);
+        k.bloquear();
+        pasar(2);
+        frente = INICIO;
+        apagar();
+        prender();
+        k.entrarNino("Mateo");
+        pasar(3);
+        ok(k.cubierto() && !k.ingreso.bienvenida, "un nino no quita el bloqueo de un adulto");
+
+        nuevo(LUNES_10, "ninoSolo", 0);
+        k.entrarNino("Mateo");
+        pasar(2);
+        ok(k.cubierto() && !k.ingreso.bienvenida, "sin permiso para entrar solo, pide el codigo");
+
+        nuevo(LUNES_10);
+        entraYabre(YT);
+        k.datos.prefs.edit().putInt("ninoSolo", 0).apply();
+        frente = INICIO;
+        pasar(3);
+        ok(!k.ingreso.bienvenida, "si se apaga en pleno turno, ya no vuelve");
+    }
+
+    /** Todo lo que un niño puede tocar sin un código, en cualquier orden. */
+    private static void toca(Random r) throws Exception {
+        switch (r.nextInt(9)) {
+            case 0:
+                if (k.cubierto() && k.ingreso.pregunta) k.entrarNino("Mateo");
+                break;
+            case 1:
+                if (k.cubierto() && k.ingreso.bienvenida) k.elegirOtro();
+                break;
+            case 2:
+            case 3:
+                if (k.cubierto() && k.ingreso.bienvenida) k.abrirApp(r.nextBoolean() ? YT : CINE);
+                break;
+            case 4:
+                if (!k.cubierto()) frente = INICIO;
+                break;
+            case 5:
+                if (!k.cubierto() && frente.equals(INICIO)) k.llamarIngreso();
+                break;
+            case 6:
+                if (k.cubierto() && k.ingreso.pregunta) k.volverAlTv();
+                break;
+            case 7:
+                apagar();
+                pasar(r.nextInt(5));
+                prender();
+                break;
+            default:
+                if (r.nextInt(6) > 0) break;
+                Settings.Global.arranques++;
+                arrancar();
+        }
+    }
+
+    private static void azar(int veces) throws Exception {
+        for (int n = 0; n < veces; n++) {
+            Random r = new Random(n);
+            // Media hora al día, y a dormir a las 20:30.
+            nuevo(
+                    19 * 60 + 30 + r.nextInt(30),
+                    "tv",
+                    "30,30,30,30,30,30,30",
+                    "duerme",
+                    "1230,1230",
+                    "despierta",
+                    "420,420");
+            boolean programa = n % 2 == 0;
+            long dado = 0;
+            int libres = 0, enInicio = 0, despues = 0;
+            boolean cerrado = false;
+            for (int i = 0; i < 900; i++) {
+                if (programa && dado == 0 && libre() && frente.equals(YT)) {
+                    programaMas(5);
+                    dado = k.reglas.unaMas;
+                }
+                toca(r);
+                int s = 1 + r.nextInt(8);
+                for (int j = 0; j < s; j++) {
+                    pasar(1);
+                    boolean hoy = libre() && PowerManager.encendida;
+                    if (hoy && !frente.equals(INICIO)) libres++;
+                    enInicio = hoy && frente.equals(INICIO) ? enInicio + 1 : 0;
+                    ok(enInicio <= 22, "azar " + n + ": el inicio del TV queda libre");
+                    if (k.reglas.finSueno(k.ahora()) > 0) {
+                        ok(!hoy, "azar " + n + ": ve TV a la hora de dormir");
+                    }
+                    if (dado > 0) {
+                        cerrado |= k.reglas.unaMas == 0;
+                        if (cerrado && hoy) despues++;
+                        ok(despues == 0, "azar " + n + ": sigue tras un programa mas");
+                    }
+                }
+            }
+            ok(libres <= 30 * 60 + 30, "azar " + n + ": " + libres + " s en un dia de 30 min");
+        }
+    }
+
+    public static void main(String[] a) throws Exception {
+        TimeZone.setDefault(TimeZone.getTimeZone("UTC"));
+        PackageManager.APPS.add(YT);
+        PackageManager.APPS.add(CINE);
+        turnos();
+        abrirLaApp();
+        programa();
+        limites();
+        int fijas = hechas;
+        azar(a.length > 0 ? Integer.parseInt(a[0]) : 300);
+        System.out.println(fijas + " pruebas de turnos correctas, y un nino al azar sin fallas");
+    }
+}

@@ -158,7 +158,7 @@ Ejecuta las pruebas y genera las dos ediciones. La primera vez crea `clave.jks`:
 ## Documentación
 
 - **Familias:** [Instalar](docs/guias/es/instalar.md), [Funciones](docs/guias/es/funciones.md), [Pantallas](docs/guias/es/pantallas.md), [Control web](docs/guias/es/control-web.md), [Permisos y compatibilidad](docs/guias/es/compatibilidad.md)
-- **Programadores:** [Arquitectura](docs/ARQUITECTURA.md), [Cómo colaborar](CONTRIBUTING.md), [Seguridad](SECURITY.md), [Servidor en casa](servidor/README.md), [Android 16](docs/ANDROID-16.md), [Revisión independiente](docs/REVISION.md), [Cambios](CHANGELOG.md)
+- **Programadores:** [Arquitectura](docs/ARQUITECTURA.md), [Cómo colaborar](CONTRIBUTING.md), [Seguridad](SECURITY.md), [Servidor en casa](servidor/README.md), [Android 16](docs/ANDROID-16.md), [Verificación y auditoría](docs/VERIFICACION.md), [Revisión independiente](docs/REVISION.md), [Cambios](CHANGELOG.md)
 
 ## Ayuda
 

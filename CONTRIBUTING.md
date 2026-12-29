@@ -50,13 +50,17 @@ Lee [docs/ARQUITECTURA.md](docs/ARQUITECTURA.md). Lo esencial:
 | Qué | Dónde |
 |---|---|
 | Reglas, PIN, horarios, registro, QR | `test/Prueba.java` |
+| Turnos completos, con el `Control` real y un TV simulado: encender, elegir, abrir y cerrar apps, dormir | `test/turnos/` |
 | Textos en tres idiomas y textos fijos | `test/idiomas.py` |
 | Cliente `adb`, contra un TV simulado | `test/adb/` |
 | Animaciones | `test/grafico/` |
 | Control web: historial, órdenes, entrada y peticiones hostiles | `test/web/` |
 | Servidor, con el cliente Java real | `servidor/pruebas/` |
+| Enlaces de la documentación | `test/enlaces.py` |
 
-Un arreglo en las reglas lleva una prueba que falle sin él. La pantalla de bloqueo, el foco y el arranque **no tienen prueba automática**: si los cambias, pruébalo en un TV y di cuál.
+`./herramientas/verificar.sh` lo corre todo de una vez, con la auditoría. Qué revisa y qué falta mirar en un TV: [docs/VERIFICACION.md](docs/VERIFICACION.md).
+
+Un arreglo en las reglas lleva una prueba que falle sin él. El dibujo de la pantalla de bloqueo, el foco y el arranque **no tienen prueba automática**: si los cambias, pruébalo en un TV y di cuál.
 
 Para trabajar en la página del control web sin TV, tras `./compilar.sh`:
 

@@ -445,6 +445,7 @@ final class Control {
             Registro.nota("termina un programa más");
             salirIngreso();
             sinEncendido();
+            guardar();
         }
         if (pendiente) {
             if (reglas.vigente(t) == Reglas.LIBRE) {

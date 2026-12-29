@@ -35,6 +35,10 @@ javac -nowarn -encoding UTF-8 -d build/t src/io/github/samueldedios/tvtimer/{Mot
 java -cp build/t io.github.samueldedios.tvtimer.Prueba
 python3 test/idiomas.py
 python3 test/ficha.py
+# Los turnos: el Control de la app, con un TV simulado
+mkdir -p build/turnos
+javac -nowarn -encoding UTF-8 -source 8 -target 8 -bootclasspath "$J" -d build/turnos $(find test/turnos build/gen -name '*.java') src/io/github/samueldedios/tvtimer/{Control,Datos,Reglas,Motor,Ingreso,Intentos,Reloj,Equipo,Registro,Reto,Contenido,Anfitrion,Pin,Historial,Compartir,Adb,Ayudante}.java
+java -cp "build/turnos:$JSON:$J" io.github.samueldedios.tvtimer.PruebaTurnos 100
 mkdir -p build/adb
 javac -nowarn -encoding UTF-8 -d build/adb src/io/github/samueldedios/tvtimer/{Adb,Ayudante}.java test/adb/PruebaAdb.java
 python3 test/adb/prueba_adb.py

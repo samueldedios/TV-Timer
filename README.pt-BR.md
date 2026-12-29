@@ -158,7 +158,7 @@ Executa os testes e gera as duas edições. A primeira execução cria `clave.jk
 ## Documentação
 
 - **Famílias:** [Instalar](docs/guias/pt-BR/instalar.md), [Recursos](docs/guias/pt-BR/funciones.md), [Telas](docs/guias/pt-BR/pantallas.md), [Controle web](docs/guias/pt-BR/control-web.md), [Permissões e compatibilidade](docs/guias/pt-BR/compatibilidad.md)
-- **Programadores (em espanhol):** [Arquitetura](docs/ARQUITECTURA.md), [Como colaborar](CONTRIBUTING.md), [Segurança](SECURITY.md), [Servidor em casa](servidor/README.md), [Android 16](docs/ANDROID-16.md), [Revisão independente](docs/REVISION.md), [Mudanças](CHANGELOG.md)
+- **Programadores (em espanhol):** [Arquitetura](docs/ARQUITECTURA.md), [Como colaborar](CONTRIBUTING.md), [Segurança](SECURITY.md), [Servidor em casa](servidor/README.md), [Android 16](docs/ANDROID-16.md), [Verificação e auditoria](docs/VERIFICACION.md), [Revisão independente](docs/REVISION.md), [Mudanças](CHANGELOG.md)
 
 ## Ajuda
 
