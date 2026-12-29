@@ -15,7 +15,7 @@
 | ![Pedir ayuda a un adulto](../../../docs/img/es/n-adulto.png)<br>Pedir ayuda a un adulto | ![Cuenta final de 10 segundos](../../../docs/img/es/n-final.gif)<br>Cuenta final de 10 segundos |
 | ![Entrada al encender el TV](../../../docs/img/es/n-intro.gif)<br>Entrada al encender el TV | ![Cronómetro sobre YouTube](../../../docs/img/es/n-cronometro.png)<br>Cronómetro sobre YouTube |
 | ![Cronómetro en los últimos 5 minutos](../../../docs/img/es/n-cronometro-5.png)<br>Cronómetro en los últimos 5 minutos | ![De día, tema claro](../../../docs/img/es/n-claro.png)<br>De día, tema claro |
-| ![De noche, tema oscuro](../../../docs/img/es/n-oscuro.png)<br>De noche, tema oscuro |   |
+| ![De noche, tema oscuro](../../../docs/img/es/n-oscuro.png)<br>De noche, tema oscuro | ![Entrada de día, tema claro](../../../docs/img/es/n-intro-claro.gif)<br>Entrada de día, tema claro |
 
 ## Primera configuración
 

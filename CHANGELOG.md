@@ -2,11 +2,11 @@
 
 Son del 27 al 29 de diciembre de 2026 y son versiones de prueba. La **directa** es la que se instala desde el TV; la **completa** es la que baja la app al activar todas las funciones.
 
-## 3.46
+## 3.46.1
 
-- **Animación de entrada con el logo nuevo.** El televisor cae entre el gato y la osita, se encienden el «15 min» y el primer cuarto, y las letras del nombre saltan una por una. Usa el dibujo original de la marca y toma los colores del estilo de cada TV.
+- **Animación de entrada con el logo nuevo.** El televisor cae entre el gato y la osita, se encienden el «15 min» y el primer cuarto, y las letras del nombre saltan una por una. Usa el dibujo original de la marca y toma los colores de cada TV: de día sale con el tema claro y de noche con el oscuro, según lo elegido en **Apariencia**.
 
-APK: [completa](apk/TV-Timer-3.46.apk), [directa](apk/TV-Timer-3.46-directa.apk)
+APK: [completa](apk/TV-Timer-3.46.1.apk), [directa](apk/TV-Timer-3.46.1-directa.apk)
 
 ## 3.45
 

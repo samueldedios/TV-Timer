@@ -89,6 +89,20 @@ final class Colores {
         return coral(c) ? 0xFFCC6657 : 0xFFD99A2B;
     }
 
+    /** Los de la entrada animada, en el orden de {@link Lottie#marca}. */
+    static int[] entrada(int c, boolean claro) {
+        int[] t = tema(c, claro);
+        return new int[] {
+            t[FONDO],
+            tema(c, true)[ACENTO],
+            t[claro ? CARRIL : TARJETA],
+            t[TEXTO],
+            t[ACENTO],
+            // Una chispa blanca no se ve sobre fondo claro.
+            claro ? t[CASILLA2] : 0xFFFFFFFF
+        };
+    }
+
     /** Texto sobre {@link #luz}. */
     static int tinta(int c) {
         return tema(c, true)[TEXTO];

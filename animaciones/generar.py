@@ -397,7 +397,7 @@ def piezas(nombre):
 def intro():
     """Entrada al encender, de 480 x 270, con el logo de marca/. Todo ocurre en 96 cuadros (3,2 s); después queda quieta."""
     def hasta(*k, **e): return anim(*k, (T, k[-1][1]), **e)
-    # Los colores de la marca se escriben tal cual: Lottie.java los cambia en los TV de estilo Coral.
+    # Los colores de la marca, el piso y las chispas blancas son los de MARCA en Lottie.java, que los cambia con el tema y el color del TV.
     fondo = [g(el(0, 0, 100, 100), fl("#14222C"), p=(240, 135), s=hasta((0, [0, 0]), (6, [0, 0]), (20, [580, 580])), n="fondo"),
              g(el(0, 0, 100, 100), fl("#2C6CB5"), p=(240, 135), s=hasta((0, [0, 0]), (14, [580, 580])), n="aro")]
     LADO = 178  # deja libre, a cada lado, la mitad del alto del logo
@@ -436,7 +436,7 @@ def intro():
     logo = g(g(*nombre, n="nombre"), tele, p=(X, Y), s=(e * 100, e * 100), n="logo")
     cy, chispas = Y + (marco[2][1] + by) / 2 * e, []
     for i in range(10):
-        q = math.radians(i * 36 + 18); c = ("#FFC857", "#FF7FA8", "#9BE3B0", BLANCO)[i % 4]
+        q = math.radians(i * 36 + 18); c = ("#FFC857", "#FF7FA8", "#9BE3B0", "#FEFEFE")[i % 4]
         chispas.append(g(g(sh((0, -6), (1.8, -1.8), (6, 0), (1.8, 1.8), (0, 6), (-1.8, 1.8), (-6, 0), (-1.8, -1.8), cerrado=True), fl(c), st(c, 2)), p=hasta((0, [240 + 54 * math.cos(q), cy + 48 * math.sin(q)]), (50, [240 + 54 * math.cos(q), cy + 48 * math.sin(q)]), (68, [240 + 118 * math.cos(q), cy + 70 * math.sin(q)])),
                          s=hasta((0, [40, 40]), (50, [40, 40]), (60, [130, 130]), (72, [40, 40])), o=hasta((0, 0), (50, 0), (52, 100), (62, 100), (72, 0)), n="chispa"))
     return [capa("logo", 1, logo), capa("chispas", 2, *chispas), capa("personajes", 3, entra("gato", -1, ("#5DC98A", "#3A9A65"), "#4D8DF0", 0), entra("osa", 1, ("#FFC24D", "#E0A02E"), "#FF6F9F", 20)), capa("piso", 4, *piso), capa("fondo", 5, *fondo)]

@@ -69,6 +69,7 @@ final class Ui {
 
     static boolean claro;
     private static boolean coral;
+    private static int[] entrada;
 
     static {
         tema(false, 0);
@@ -99,6 +100,7 @@ final class Ui {
         CLARO = Colores.claro(color);
         TV = Colores.tv(color);
         coral = Colores.coral(color);
+        entrada = Colores.entrada(color, c);
         Dibujo.claro = c;
         Dibujo.luz = LUZ;
     }
@@ -446,6 +448,8 @@ final class Ui {
         private final Lottie l;
         private final PowerManager energia;
         private final Runnable fin;
+        private final boolean deDia = claro;
+        private final int[] marca = entrada;
         private long inicio;
         private boolean lista;
 
@@ -463,6 +467,11 @@ final class Ui {
                     > 0;
         }
 
+        /** Ya se ve moverse: cambiarle los colores se notaría. */
+        boolean empezo() {
+            return inicio > 0 && SystemClock.uptimeMillis() >= inicio;
+        }
+
         void terminar() {
             if (!lista) {
                 lista = true;
@@ -475,7 +484,7 @@ final class Ui {
             if (lista) return;
             // Con el TV apagado espera: empieza cuando la pantalla se enciende.
             if (!energia.isInteractive()) {
-                k.drawColor(FONDO);
+                k.drawColor(marca[0]);
                 inicio = 0;
                 postInvalidateDelayed(500);
                 return;
@@ -488,13 +497,15 @@ final class Ui {
                 return;
             }
             setAlpha(t < DURA - SALIDA ? 1 : (DURA - t) / (float) SALIDA);
-            k.drawColor(FONDO);
+            k.drawColor(marca[0]);
             float e = Math.max(getWidth() / l.ancho, getHeight() / l.alto);
             k.save();
             k.translate((getWidth() - l.ancho * e) / 2, (getHeight() - l.alto * e) / 2);
-            Lottie.coral = coral;
+            Lottie.claro = deDia;
+            Lottie.marca = marca;
             l.dibujar(k, e, t);
-            Lottie.coral = false;
+            Lottie.marca = null;
+            Lottie.claro = false;
             k.restore();
             postInvalidateDelayed(16);
         }

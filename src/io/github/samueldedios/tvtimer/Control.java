@@ -195,7 +195,10 @@ final class Control {
                             // La app que quedó detrás puede retomar el video al encender.
                             calladoDesde = tapadoEn = 0;
                         }
-                        if (prende && bloqueo.intro != null) bloqueo.intro.invalidate();
+                        if (prende && bloqueo.intro != null) {
+                            if (temaViejo()) rehacer();
+                            if (bloqueo.intro != null) bloqueo.intro.invalidate();
+                        }
                         if (prende || Intent.ACTION_DREAMING_STOPPED.equals(i.getAction())) {
                             bloqueo.despertar();
                         }
@@ -383,14 +386,19 @@ final class Control {
         faltaIntro = entrada && datos.prefs.getBoolean("intro", true);
         // Si ya había un bloqueo en pantalla, se rehace con la entrada.
         if (faltaIntro && bloqueo.capa != null && bloqueo.intro == null) {
-            Anfitrion a = bloqueo.dueno;
-            bloqueo.quitarCapa();
             tipo = Reglas.MANUAL;
-            bloqueo.mostrarCapa(a);
-            bloqueo.actualizar();
+            rehacer();
         }
         datos.prefs.edit().putBoolean("encendido", true).apply();
         guardar();
+    }
+
+    /** Arma otra vez el bloqueo que está en pantalla. */
+    private void rehacer() {
+        Anfitrion a = bloqueo.dueno;
+        bloqueo.quitarCapa();
+        bloqueo.mostrarCapa(a);
+        bloqueo.actualizar();
     }
 
     boolean cubierto() {
@@ -1016,6 +1024,19 @@ final class Control {
         panel.enviar(app, tipo);
     }
 
+    /**
+     * El bloqueo se armó con otros colores: era de noche y ya es de día, o al revés. La entrada
+     * también cuenta, mientras no haya empezado: espera con el TV apagado, a veces hasta el día
+     * siguiente.
+     */
+    private boolean temaViejo() {
+        return bloqueo.capa != null
+                && (bloqueo.intro == null || !bloqueo.intro.empezo())
+                && (bloqueo.capaClara != capaClara()
+                        || bloqueo.color != colorTv()
+                        || bloqueo.manana != (tipo == Reglas.SUENO && reglas.manana(ahora())));
+    }
+
     /** todo: el bloqueo cubre el TV entero, no una sola app. */
     private void pasoBloqueado(Anfitrion a, boolean todo) {
         suena = false;
@@ -1025,12 +1046,8 @@ final class Control {
             bloqueo.quitarCapa();
         }
         // Al pasar de día a noche se redibuja, si nadie está escribiendo.
-        if (bloqueo.capa != null
-                && bloqueo.intro == null
+        if (temaViejo()
                 && bloqueo.fase == 0
-                && (bloqueo.capaClara != capaClara()
-                        || bloqueo.color != colorTv()
-                        || bloqueo.manana != (tipo == Reglas.SUENO && reglas.manana(ahora())))
                 && bloqueo.pin.pin.pos == 0
                 && !bloqueo.ocupado()
                 && bloqueo.opciones.getVisibility() != View.VISIBLE) {

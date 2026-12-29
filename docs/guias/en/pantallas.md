@@ -15,7 +15,7 @@
 | ![Ask a grown-up for help](../../../docs/img/en/n-adulto.png)<br>Ask a grown-up for help | ![Final 10-second countdown](../../../docs/img/en/n-final.gif)<br>Final 10-second countdown |
 | ![Intro when the TV turns on](../../../docs/img/en/n-intro.gif)<br>Intro when the TV turns on | ![Timer over YouTube](../../../docs/img/en/n-cronometro.png)<br>Timer over YouTube |
 | ![Timer in the last 5 minutes](../../../docs/img/en/n-cronometro-5.png)<br>Timer in the last 5 minutes | ![Daytime, light theme](../../../docs/img/en/n-claro.png)<br>Daytime, light theme |
-| ![Nighttime, dark theme](../../../docs/img/en/n-oscuro.png)<br>Nighttime, dark theme |   |
+| ![Nighttime, dark theme](../../../docs/img/en/n-oscuro.png)<br>Nighttime, dark theme | ![Intro by day, light theme](../../../docs/img/en/n-intro-claro.gif)<br>Intro by day, light theme |
 
 ## First-time setup
 

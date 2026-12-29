@@ -13,13 +13,21 @@ final class PantallaBloqueo {
         final Posicion pin = new Posicion();
     }
 
+    static final class Intro extends View {
+        boolean va;
+
+        boolean empezo() {
+            return va;
+        }
+    }
+
     static final class Posicion {
         int pos;
     }
 
     Object capa;
     Anfitrion dueno;
-    View intro;
+    Intro intro;
     final Pines pin = new Pines();
     final View opciones = new View();
     final AudioManager.OnAudioFocusChangeListener foco = null;
@@ -38,6 +46,7 @@ final class PantallaBloqueo {
         dueno = a;
         tipoCapa = control.tipo;
         capaClara = control.capaClara();
+        color = control.colorTv();
         manana = control.tipo == Reglas.SUENO && control.reglas.manana(control.ahora());
     }
 

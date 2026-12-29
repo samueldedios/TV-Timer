@@ -35,30 +35,18 @@ final class Lottie {
     static int adorno;
 
     /**
-     * La entrada lleva el logo: en los TV de estilo Coral, sus colores y los del fondo pasan a los
-     * de ese estilo.
+     * Para la entrada, que lleva el logo: los colores con que se dibujan los de {@link #MARCA}, en
+     * el mismo orden; ver {@link Colores#entrada}. Nulo en las demás.
      */
-    static boolean coral;
+    static int[] marca;
 
-    private static int deCoral(int c) {
-        switch (c) {
-            case 0x14222C:
-                return 0x1B2559;
-            case 0x2C6CB5:
-                return 0xC9304A;
-            case 0x1A3141:
-                return 0x27336F;
-            case 0xF2F6F7:
-                return 0xFFF5F1;
-            case 0xFFC857:
-                return 0xFF8A78;
-            default:
-                return c;
-        }
-    }
+    /** Fondo, aro, piso, logo, acento y chispas, como los escribe animaciones/generar.py. */
+    private static final int[] MARCA = {0x14222C, 0x2C6CB5, 0x1A3141, 0xF2F6F7, 0xFFC857, 0xFEFEFE};
 
     private static int tono(int c, boolean trazo) {
-        if (coral) return deCoral(c);
+        if (marca != null) {
+            for (int i = 0; i < MARCA.length; i++) if (c == MARCA[i]) return marca[i] & 0xFFFFFF;
+        }
         if (adorno != 0) {
             if (c == 0x3E8EDB || c == 0xFF6F9F) return adorno & 0xFFFFFF;
             if (c == 0xE8487E) return Dibujo.mezcla(adorno, 0, .25f) & 0xFFFFFF;

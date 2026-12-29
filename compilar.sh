@@ -61,7 +61,7 @@ mkdir -p build/panel
 javac -nowarn -encoding UTF-8 -cp "$JSON" -d build/panel $(find test/panel build/gen -name '*.java') src/io/github/samueldedios/tvtimer/{Panel,RedPanel,Reporte,Cliente,Reglas,Motor,Equipo}.java
 java -cp "build/panel:$JSON" io.github.samueldedios.tvtimer.PruebaPanel
 mkdir -p build/g
-javac -nowarn -encoding UTF-8 -cp "$JSON" -d build/g test/grafico/android/graphics/*.java src/io/github/samueldedios/tvtimer/{Dibujo,Lottie}.java test/grafico/Previa.java
+javac -nowarn -encoding UTF-8 -cp "$JSON" -d build/g test/grafico/android/graphics/*.java src/io/github/samueldedios/tvtimer/{Colores,Dibujo,Lottie}.java test/grafico/Previa.java
 java -Djava.awt.headless=true -cp "build/g:$JSON" io.github.samueldedios.tvtimer.Previa res/raw
 mkdir -p build/claro; java -Djava.awt.headless=true -cp "build/g:$JSON" io.github.samueldedios.tvtimer.Previa res/raw build/claro assets/nunito.ttf claro
 fi

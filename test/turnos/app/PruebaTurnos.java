@@ -151,7 +151,27 @@ public final class PruebaTurnos {
         pasar(3);
     }
 
+    /** De noche se apaga el TV con la entrada lista, y se prende ya de día. */
+    private static void amanecer(boolean empezo) throws Exception {
+        nuevo(5 * 60 + 50);
+        apagar();
+        k.bloqueo.intro = new PantallaBloqueo.Intro();
+        k.bloqueo.intro.va = empezo;
+        ok(!k.bloqueo.capaClara, "antes de las 6, tema oscuro");
+        // Con el TV apagado puede no correr ningún paso.
+        Field f = Control.class.getDeclaredField("reloj");
+        f.setAccessible(true);
+        ((Reloj) f.get(k)).desfase -= 20 * Reglas.MIN;
+        PowerManager.encendida = true;
+        Context.avisos.onReceive(C, new Intent(Intent.ACTION_SCREEN_ON));
+        ok(
+                k.bloqueo.capaClara != empezo,
+                empezo ? "una entrada en curso no cambia" : "la entrada sale con el tema del dia");
+    }
+
     private static void turnos() throws Exception {
+        amanecer(false);
+        amanecer(true);
         nuevo(LUNES_10);
         ok(k.cubierto() && k.ingreso.pregunta, "al encender salen los circulos");
         k.entrarNino("Mateo");
