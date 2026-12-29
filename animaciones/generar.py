@@ -64,6 +64,7 @@ def rasgos(quien, q, boca):
     """Orejas, hocico y adornos. Devuelve lo que va delante de los ojos, en la frente y detrás de la cabeza."""
     c, c2, claro, inte = q["c"], q["c2"], q["claro"], q["interior"]
     if boca == "feliz": bo = g(g(el(0, -61.5, 7, 4), fl(ROSA)), g(sh((-7, -70, 0, 0, 4.5, 1.5), (7, -70, -4.5, 1.5, 0, 9), (-7, -70, 0, 9, 0, 0), cerrado=True), fl(TINTA)), n="boca")
+    elif boca == "risa": bo = g(g(el(0, -60, 9, 5), fl(ROSA)), g(sh((-10, -71, 0, 0, 6, 1.5), (10, -71, -6, 1.5, 0, 13), (-10, -71, 0, 13, 0, 0), cerrado=True), fl(TINTA)), n="boca")
     elif boca == "o": bo = g(el(0, -67, 7, 8), fl(TINTA), n="boca", s=rep(72, (0, [100, 100]), (.5, [80, 60]), (1, [100, 100])), p=(0, -67), a=(0, -67))
     else: bo = g(sh((-8, -71, 0, 0, 1, 5), (0, -71, -1, 5, 1, 5), (8, -71, -1, 5, 0, 0)), st(TINTA, 2.6), n="boca")
     if quien == "gato":
@@ -87,6 +88,7 @@ def nino(x, y, quien, brazo_i=0, brazo_d=0, salto=0, giro=0, aplasta=(100, 100),
     if ojos == "abiertos":
         pup = lambda: g(g(el(-2, -3, 3.4, 3.4), fl(BLANCO)), g(el(0, 0, 9, 11), fl(TINTA)), p=mira)
         ojo = [g(*[g(pup(), p=(s * 13, -91)) for s in (-1, 1)], *[g(el(s * 13, -91, 17, 19), fl(BLANCO)) for s in (-1, 1)], p=(0, -91), a=(0, -91), s=anim(*parp), n="ojos")]
+    elif ojos == "risa": ojo = [g(sh((s * 13 - 7, -88, 0, 0, 2, -8), (s * 13 + 7, -88, -2, -8, 0, 0)), st(TINTA, 3.4), n="ojo") for s in (-1, 1)]
     else: ojo = [g(sh((s * 14 - 6, -90, 0, 0, 2, 5), (s * 14 + 6, -90, -2, 5, 0, 0)), st(TINTA, 3), n="ojo") for s in (-1, 1)]
     delante, frente, orejas = rasgos(quien, q, boca)
     if gorro: frente = [g(g(el(33, -121, 11, 11), fl(BLANCO)), g(rc(0, -109, 46, 9, 4.5), fl(BLANCO)), g(sh((-21, -110, 0, 0, 2, -20), (4, -134, -14, -2, 16, 2), (32, -121, -4, -10, 0, 0), (21, -110, 0, 0, 0, 0), cerrado=True), fl("#6E8FE8")), n="gorro")]
@@ -276,6 +278,17 @@ def saluda(quien, al_lado=False):
     return [capa("saludo", 1, g(n, p=(94, 218), s=(158, 158), n="personaje"))]
 
 
+def feliz(quien):
+    """Lo eligieron: da un saltito con los ojos risueños y levanta el pulgar. La app usa el primer segundo y medio."""
+    q = GATO if quien == "gato" else OSA
+    crece = lambda *k: anim(*[(t, [z, z]) for t, z in k], (T, [100, 100]))
+    pulgar = g(g(rc(-1.5, -10.5, 7.5, 17, 3.7), fl(q["c"])), g(sh((1, -2), (7, -2)), sh((1, 3), (7, 3)), st(q["c2"], 1.6)), g(rc(1, 1, 18, 15, 6), fl(q["c"])), p=(17, -13), s=crece((0, 0), (6, 0), (14, 125), (20, 100)), n="pulgar")
+    pulgar["it"].insert(0, pulgar["it"].pop(1))
+    brazo = g(pulgar, g(sh((0, 0, 0, 0, 12, 8), (17, -8, 3, 8, 0, 0)), st(q["c2"], 10)), p=(19, -50), r=anim((0, 30), (12, -6), (18, 0), (T, 0)), n="brazo")
+    return [capa("feliz", 1, g(nino(0, 0, quien, brazos=(brazo,), ojos="risa", boca="risa", salto=anim((0, [0, 0]), (8, [0, -7]), (15, [0, 0]), (22, [0, -4]), (29, [0, 0]), (T, [0, 0])),
+            giro=anim((0, 0), (12, 5), (30, 3), (T, 0)), aplasta=anim((0, [100, 100]), (4, [105, 95]), (9, [97, 104]), (16, [103, 97]), (22, [100, 100]), (T, [100, 100]))), p=(94, 218), s=(158, 158), n="personaje"))]
+
+
 def reloj():
     """Despertador de 200 x 200 con fondo transparente. La app escribe el número en el centro."""
     c = 100
@@ -355,6 +368,8 @@ def saluda_gato(): return saluda("gato")
 def saluda_osita(): return saluda("osa")
 def mira_gato(): return saluda("gato", True)
 def mira_osita(): return saluda("osa", True)
+def feliz_gato(): return feliz("gato")
+def feliz_osita(): return feliz("osa")
 
 
 
@@ -423,7 +438,7 @@ if __name__ == "__main__":
     datos = json.dumps({"gato": trazos("gato"), "osita": trazos("osa")}, separators=(",", ":"))
     (AQUI.parent / "assets/web/caras.js").write_text("// SPDX-License-Identifier: GPL-3.0-or-later\n// Copyright (C) 2026 Samuel Dedios\n//\n// El gato y la osita como trazados. Lo crea animaciones/generar.py: no se edita a mano.\n'use strict';\n\nconst CARAS = " + datos + ";\n")
     RAW.mkdir(exist_ok=True)
-    for f, w, h in ((pelota, 400, 230), (libro, 400, 230), (baile, 400, 230), (pintar, 400, 230), (bicicleta, 400, 230), (patines, 400, 230), (dormir, 400, 230), (candado, 400, 230), (reloj, 200, 200), (saluda_gato, 200, 200), (saluda_osita, 200, 200), (mira_gato, 200, 200), (mira_osita, 200, 200), (intro, 480, 270)):
+    for f, w, h in ((pelota, 400, 230), (libro, 400, 230), (baile, 400, 230), (pintar, 400, 230), (bicicleta, 400, 230), (patines, 400, 230), (dormir, 400, 230), (candado, 400, 230), (reloj, 200, 200), (saluda_gato, 200, 200), (saluda_osita, 200, 200), (mira_gato, 200, 200), (mira_osita, 200, 200), (feliz_gato, 200, 200), (feliz_osita, 200, 200), (intro, 480, 270)):
         n = f.__name__
         d = json.dumps({"v": "5.7.4", "fr": 30, "ip": 0, "op": T, "w": w, "h": h, "nm": n, "ddd": 0, "assets": [], "layers": f(), "markers": [], "meta": {"g": "TV Timer", "a": "Samuel Dedios"}}, separators=(",", ":"))
         (AQUI / f"{n}.json").write_text(d)

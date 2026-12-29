@@ -9,7 +9,7 @@
 | Accessibility | Know which app is on screen and show the lock |
 | Display over other apps and Usage access | Backup if Accessibility is turned off |
 | Notifications | See the title and channel playing in YouTube. It does not read notifications |
-| Internet | Web control inside your network and sending to your server. Both off by default |
+| Internet | Web control inside your network and sending to your server. Both off by default. If you set your city, also the temperature from open-meteo.com |
 | Device admin (optional) | Makes uninstalling harder |
 
 ## Compatibility

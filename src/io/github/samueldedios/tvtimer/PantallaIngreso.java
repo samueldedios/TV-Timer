@@ -12,6 +12,7 @@ import android.widget.LinearLayout;
 import android.widget.TextView;
 
 import java.util.List;
+import java.util.TimeZone;
 
 /** Ajustes de "¿Quién va a ver?": si se pregunta, los hijos y el turno del padre. */
 final class PantallaIngreso extends Pantalla {
@@ -53,7 +54,10 @@ final class PantallaIngreso extends Pantalla {
                         })
                 .sub(t(R.string.in_preguntar_sub))
                 .encendido(si, siNo(si));
-        if (!si) return;
+        if (!si) {
+            filaClima(v);
+            return;
+        }
         final boolean ver = control.conDatos();
         if (control.alEncender() == 0) nota(v, t(R.string.in_nunca), Ui.ALERTA);
         seccion(v, t(R.string.in_hijos));
@@ -100,6 +104,62 @@ final class PantallaIngreso extends Pantalla {
                         })
                 .sub(t(R.string.in_datos_sub))
                 .encendido(ver, siNo(ver));
+        filaClima(v);
+    }
+
+    private void filaClima(LinearLayout v) {
+        String c = control.clima.ciudad();
+        fila(
+                        v,
+                        t(R.string.cl_titulo),
+                        new AlPulsar() {
+                            void pulsar() {
+                                clima();
+                            }
+                        })
+                .sub(t(R.string.cl_sub))
+                .valor(c.length() == 0 ? t(R.string.cl_ninguna) : c);
+    }
+
+    /** La ciudad de la temperatura. No se consulta nada hasta que se guarda una. */
+    private void clima() {
+        LinearLayout v = base("clima", t(R.string.cl_titulo), t(R.string.cl_nota), alIngreso);
+        final Clima k = control.clima;
+        String c = k.ciudad();
+        final EditText e =
+                campo(
+                        v,
+                        t(R.string.cl_ciudad),
+                        c.length() == 0 ? Clima.sugerida(TimeZone.getDefault().getID()) : c,
+                        false);
+        e.setFilters(new InputFilter[] {new InputFilter.LengthFilter(Pronostico.MAX_CIUDAD)});
+        final TextView estado = nota(v, k.estado(), Ui.ACENTO);
+        k.alTerminar =
+                new Runnable() {
+                    @Override
+                    public void run() {
+                        estado.setText(k.estado());
+                    }
+                };
+        fila(
+                v,
+                t(R.string.guardar),
+                new AlPulsar() {
+                    void pulsar() {
+                        k.poner(e.getText().toString());
+                        estado.setText(k.estado());
+                    }
+                });
+        if (c.length() == 0) return;
+        fila(
+                v,
+                t(R.string.in_quitar),
+                new AlPulsar() {
+                    void pulsar() {
+                        k.poner("");
+                        ingreso();
+                    }
+                });
     }
 
     /** Una tarjeta por hijo, con su personaje, y otra para agregar. */

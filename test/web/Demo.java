@@ -389,6 +389,20 @@ final class Demo implements Web.Fuente, Ordenes.Aparato {
         hijos.remove(i);
     }
 
+    String ciudad = "";
+
+    public String ciudad() {
+        return ciudad;
+    }
+
+    public String clima() {
+        return ciudad.isEmpty() ? "" : ciudad + "  \u00b7  19 °C";
+    }
+
+    public void ponerCiudad(String s) {
+        ciudad = s.trim();
+    }
+
     public long despierto() {
         return 3 * Reglas.HORA + 12 * Reglas.MIN;
     }

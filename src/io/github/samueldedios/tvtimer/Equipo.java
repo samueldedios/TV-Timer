@@ -148,6 +148,9 @@ final class Equipo {
     /** Cuánto dura un saludo, que es la animación entera, y un vaivén de descanso. */
     static final long SALUDO = 4800, VAIVEN = 3734;
 
+    /** Lo que dura la alegría del personaje elegido, antes de entrar. */
+    static final long ALEGRIA = 1700;
+
     /** Cada cuánto saluda: los hermanos se contestan; el que está solo descansa más. */
     static final long CICLO_HIJOS = SALUDO + 2 * VAIVEN, CICLO_TURNO = SALUDO + 3 * VAIVEN;
 

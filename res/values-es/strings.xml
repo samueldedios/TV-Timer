@@ -198,6 +198,13 @@
     <string name="in_hoy">Hoy %1$s</string>
     <string name="in_hoy_de">Hoy %1$s de %2$s</string>
     <string name="in_duerme">Duerme %1$s</string>
+    <string name="cl_titulo">Temperatura</string>
+    <string name="cl_sub">Junto a la fecha, debajo de la hora</string>
+    <string name="cl_ninguna">Sin ciudad</string>
+    <string name="cl_ciudad">Ciudad, país</string>
+    <string name="cl_buscando">Buscando…</string>
+    <string name="cl_no_esta">No se encontró. Revisa el nombre y la conexión.</string>
+    <string name="cl_nota">Escribe tu ciudad. Se consulta a open-meteo.com cada media hora y solo mientras se ve esa pantalla. Recibe la zona aproximada y la dirección de internet de la casa, nada más. Sin ciudad, no se consulta nada.</string>
     <string name="al_encender">Bloquear al encender el TV</string>
     <string name="enc_reinicio">Solo al reiniciar</string>
     <string name="enc_siempre">Siempre</string>
@@ -271,7 +278,7 @@
     <string name="ac_tec">Tecnologías</string>
     <string name="ac_lic">Licencia</string>
     <string name="ac_dev_d">Samuel Dedios\nIngeniero de sistemas e informática\nLima, Perú\n\nCódigo, ayuda y sugerencias:\ngithub.com/samueldedios/TV-Timer</string>
-    <string name="ac_tec_d">App: Java y Android SDK, de Android 5.0 a 16. Sin bibliotecas externas.\n\nAnimaciones: Lottie, con dibujos y reproductor propios.\n\nLetra: Nunito, con licencia SIL Open Font.\n\nPermisos sin PC: cliente adb propio, solo hacia este TV.\n\nServidor opcional: Python, FastAPI, SQLite, Prometheus y Docker.</string>
+    <string name="ac_tec_d">App: Java y Android SDK, de Android 5.0 a 16. Sin bibliotecas externas.\n\nAnimaciones: Lottie, con dibujos y reproductor propios.\n\nLetra: Nunito, con licencia SIL Open Font.\n\nTemperatura: Open-Meteo.com, CC BY 4.0.\n\nPermisos sin PC: cliente adb propio, solo hacia este TV.\n\nServidor opcional: Python, FastAPI, SQLite, Prometheus y Docker.</string>
     <string name="ac_lic_d">Copyright © 2026 Samuel Dedios\n\nTV Timer es software libre: puedes usarlo, estudiarlo, compartirlo y modificarlo según la Licencia Pública General de GNU (GPL), versión 3 o posterior. Si distribuyes una versión modificada, debes hacerlo con la misma licencia y entregar su código.\n\nSe ofrece sin ninguna garantía.\n\nTexto completo: gnu.org/licenses/gpl-3.0\nCódigo: github.com/samueldedios/TV-Timer</string>
     <string name="rg_d">Lo más nuevo primero; los problemas, en rojo. No guarda el PIN ni qué videos se ven.</string>
     <string name="rg_celular">Escanéalo con el celular, en la misma wifi, para leerlo o mandarlo:</string>

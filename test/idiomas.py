@@ -4,7 +4,7 @@ import xml.etree.ElementTree as ET
 R = pathlib.Path(__file__).resolve().parents[1]
 
 # Nombres propios y claves internas
-PROPIOS = {"ingreso", "hijo", "dispositivo", "panel", "nombre", "usuario", "YouTube: ", "guia", "YouTube ", "registro", "compartir", "acerca", "desarrollador", "tecnologias", "licencia", "novedades", "GPL-3.0", "TV Timer ", "asistente", "tema", "temas", "claroDesde", "oscuroDesde", "cronometro", "nivelReto", "acceso", "mano", "inicio", "rapida", "Shorts", "\\u2039  TV Timer", "menu", "idiomas", "apps", "semana", "ciclo", "dormir", "unaMas", "contenido", "permisos", "consentir", "servidor", "sans-serif-medium", "OVERLAY_PERMISSION", "package:", "TV Timer", "limite", "YouTube"}
+PROPIOS = {"ingreso", "clima", "hijo", "dispositivo", "panel", "nombre", "usuario", "YouTube: ", "guia", "YouTube ", "registro", "compartir", "acerca", "desarrollador", "tecnologias", "licencia", "novedades", "GPL-3.0", "TV Timer ", "asistente", "tema", "temas", "claroDesde", "oscuroDesde", "cronometro", "nivelReto", "acceso", "mano", "inicio", "rapida", "Shorts", "\\u2039  TV Timer", "menu", "idiomas", "apps", "semana", "ciclo", "dormir", "unaMas", "contenido", "permisos", "consentir", "servidor", "sans-serif-medium", "OVERLAY_PERMISSION", "package:", "TV Timer", "limite", "YouTube"}
 
 
 def leer(d):

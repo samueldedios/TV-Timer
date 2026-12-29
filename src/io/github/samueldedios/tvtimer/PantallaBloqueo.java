@@ -268,14 +268,24 @@ final class PantallaBloqueo {
         lema.setMaxLines(2);
         lema.getLayoutParams().width = control.dp(200);
         cuando.addView(new View(c), new LinearLayout.LayoutParams(0, 1, 1));
-        fecha = texto(c, cuando, 17, Ui.SUAVE);
-        hora = texto(c, cuando, 44, Ui.TEXTO);
+        LinearLayout reloj = new LinearLayout(c);
+        reloj.setOrientation(LinearLayout.VERTICAL);
+        reloj.setGravity(Gravity.END);
+        cuando.addView(reloj, new LinearLayout.LayoutParams(-2, -2));
+        hora = texto(c, reloj, 40, Ui.TEXTO);
+        fecha = texto(c, reloj, 14, Ui.SUAVE);
+        for (TextView x : new TextView[] {hora, fecha}) {
+            x.setGravity(Gravity.END);
+            x.setIncludeFontPadding(false);
+        }
+        // Las cifras no bajan de la línea: ese hueco lo aprovecha la fecha.
+        ((LinearLayout.LayoutParams) fecha.getLayoutParams()).topMargin = control.dp(-9);
         // Cifras del mismo ancho, para que nada se mueva cada segundo.
         hora.setFontFeatureSettings("tnum");
         for (TextView x : new TextView[] {marca, lema, hora, fecha}) x.setTypeface(Ui.redonda(c));
-        fecha.setPadding(0, control.dp(3), control.dp(12), 0);
+        fecha.setPadding(0, 0, 0, 0);
         hora.setPadding(0, 0, 0, 0);
-        v.addView(cuando, new LinearLayout.LayoutParams(control.dp(852), control.dp(60)));
+        v.addView(cuando, new LinearLayout.LayoutParams(control.dp(852), control.dp(66)));
     }
 
     /** El personaje, su globo y cuánto falta. */
@@ -837,7 +847,9 @@ final class PantallaBloqueo {
         SpannableString reloj = new SpannableString(hm + sg);
         reloj.setSpan(new RelativeSizeSpan(.55f), hm.length(), hm.length() + sg.length(), 0);
         hora.setText(reloj);
-        fecha.setText(control.fechaTexto(t));
+        control.clima.refrescar();
+        String g = control.clima.texto();
+        fecha.setText(control.fechaTexto(t) + (g.length() == 0 ? "" : "   \u00b7   " + g));
     }
 
     /** Por qué está bloqueado, en pocas palabras. */

@@ -644,6 +644,21 @@ final class Mando implements Web.Fuente, Ordenes.Aparato, Mandos.Imagenes {
     }
 
     @Override
+    public String clima() {
+        return control.clima.estado();
+    }
+
+    @Override
+    public String ciudad() {
+        return control.clima.ciudad();
+    }
+
+    @Override
+    public void ponerCiudad(String s) {
+        control.clima.poner(s);
+    }
+
+    @Override
     public long despierto() {
         return SystemClock.uptimeMillis();
     }

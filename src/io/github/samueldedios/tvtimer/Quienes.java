@@ -146,9 +146,12 @@ final class Quienes extends LinearLayout {
 
     private boolean entro;
 
+    /** Entre que se elige a un niño y se abre su bienvenida. */
+    private boolean celebra;
+
     /** Deja todo invisible, a la espera de {@link #entrar}. */
     void ocultar() {
-        entro = false;
+        entro = celebra = false;
         if (!Ui.Intro.permitida(getContext())) return;
         preparar(titulo, -18);
         preparar(ayuda, 0);
@@ -187,12 +190,13 @@ final class Quienes extends LinearLayout {
 
     /** Hay algo escrito a medias: no conviene redibujar. */
     boolean ocupado() {
-        return conPin() && pin.pin.pos > 0;
+        return celebra || conPin() && pin.pin.pos > 0;
     }
 
     /** ahora viene de elapsedRealtime. */
     void tecla(int k, long ahora) {
         tocado = ahora;
+        if (celebra) return;
         if (conPin()) {
             if (k == KeyEvent.KEYCODE_BACK) {
                 cerrarPin();
@@ -215,9 +219,30 @@ final class Quienes extends LinearLayout {
                 pin.limpiar();
                 pin.setVisibility(VISIBLE);
             } else {
-                control.entrarNino(nombre(cual, R.string.in_nino));
+                elegir(cual);
             }
         }
+    }
+
+    /** El personaje elegido se alegra un momento, y entra. */
+    private void elegir(final int i) {
+        final String s = nombre(i, R.string.in_nino);
+        if (!Ui.Intro.permitida(getContext())) {
+            control.entrarNino(s);
+            return;
+        }
+        celebra = true;
+        ((Ui.Personaje) ((LinearLayout) circulos.getChildAt(i)).getChildAt(0)).celebrar();
+        postDelayed(
+                new Runnable() {
+                    @Override
+                    public void run() {
+                        boolean sigue = celebra;
+                        celebra = false;
+                        if (sigue && isAttachedToWindow()) control.entrarNino(s);
+                    }
+                },
+                Equipo.ALEGRIA);
     }
 
     private void cerrarPin() {

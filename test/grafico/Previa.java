@@ -26,6 +26,8 @@ public class Previa {
         "saluda_osita",
         "mira_gato",
         "mira_osita",
+        "feliz_gato",
+        "feliz_osita",
         "intro"
     };
 
@@ -66,13 +68,14 @@ public class Previa {
             int w = (int) l.ancho, h = (int) l.alto;
             if (l.duracion() != Dibujo.BUCLE) throw new AssertionError(n + ": duración");
             Lottie.claro = cl && !n.equals("dormir") && !n.equals("intro") && !n.equals("reloj");
-            // El último cuadro debe parecerse al primero tanto como dos cuadros seguidos
+            // Salvo en las que se ven una vez, el último cuadro debe parecerse al primero tanto
+            // como dos cuadros seguidos
             // cualesquiera.
             double corte =
                     dif(
                             cuadro(w, h, c -> l.dibujar(c, 1, 4767)),
                             cuadro(w, h, c -> l.dibujar(c, 1, 0)));
-            if (corte > 3 && !n.equals("intro"))
+            if (corte > 3 && !n.equals("intro") && !n.startsWith("feliz"))
                 throw new AssertionError(n + ": el bucle salta " + corte);
             if (a.length > 1)
                 for (int i = 0; i < 144; i++) {

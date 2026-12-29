@@ -9,7 +9,7 @@
 | Accesibilidad | Saber qué app está en pantalla y mostrar el bloqueo |
 | Mostrar sobre otras apps y Acceso a uso | Respaldo si se desactiva Accesibilidad |
 | Notificaciones | Ver título y canal de lo que suena en YouTube. No lee notificaciones |
-| Internet | Control web dentro de tu red y envío a tu servidor. Los dos vienen apagados |
+| Internet | Control web dentro de tu red y envío a tu servidor. Los dos vienen apagados. Si pones tu ciudad, también la temperatura de open-meteo.com |
 | Administrador (opcional) | Dificultar la desinstalación |
 
 ## Compatibilidad

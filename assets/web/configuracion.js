@@ -178,9 +178,27 @@ async function temaPantalla(c) {
     grupo('', elegir(t('crono'), '', o.cronometro, tres('', ['crono_0', 'crono_1', 'crono_2']), v => opcion('cronometro', v)),
       elegir(t('reposo'), t('reposo_nota'), o.reposo, [0, 1, 2, 5, 10].map(m => [m, m ? dur(m * MIN) : t('nunca')]), v => opcion('reposo', v)),
       llave(t('intro'), '', o.intro, n => opcion('intro', n ? 1 : 0))),
+    grupoClima(),
     grupo('', elegir(t('tema'), '', o.tema, tres('', ['tema_hora', 'tema_claro', 'tema_oscuro']), async v => { const si = await opcion('tema', v); if (si) redibujar(); return si; }),
       o.tema === 0 && [hora(t('claro_desde'), 'claroDesde'), hora(t('oscuro_desde'), 'oscuroDesde')],
       elegir(t('idioma'), t('d_idioma'), aj.idioma, [['', t('idioma_auto')], ['es', 'Español'], ['en', 'English'], ['pt', 'Português']], v => guardar({idioma: v}))));
+}
+
+/** La ciudad de la temperatura. La busca el TV, que tarda unos segundos en responder. */
+function grupoClima() {
+  const ciudad = el('input', {type: 'text', maxlength: 60, autocomplete: 'off', placeholder: t('cl_ejemplo'), valor: aj.ciudad});
+  const dice = el('p', {role: 'status'}, aj.clima);
+  const poner = async b => {
+    if (!await guardarOrden({que: 'ciudad', nombre: ciudad.value}, t('guardado'), b)) return;
+    for (let i = 0; i < 10 && ciudad.value.trim() && !aj.ciudad && ciudad.isConnected; i++) {
+      dice.textContent = aj.clima;
+      await new Promise(r => setTimeout(r, 1500));
+      try { aj = await pedir('ajustes'); } catch (e) { if (e.clave !== 'red') throw e; }
+    }
+    dice.textContent = aj.clima;
+  };
+  return grupo(t('cl_titulo'), el('p.chico', {}, t('cl_nota')), el('label.campo', {}, el('span', {}, t('cl_ciudad')), ciudad), dice,
+    el('button.boton', {onclick: ev => poner(ev.currentTarget)}, t('guardar')));
 }
 
 async function temaSeguridad(c) {

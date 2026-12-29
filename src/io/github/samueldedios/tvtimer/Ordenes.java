@@ -130,6 +130,14 @@ final class Ordenes {
 
         void quitarHijo(int i);
 
+        /** La ciudad de la temperatura, con su estado; vacío si no hay. */
+        String clima();
+
+        String ciudad();
+
+        /** Busca la ciudad en segundo plano; vacía, la quita. */
+        void ponerCiudad(String s);
+
         /** Milisegundos de actividad desde el último reinicio, sin contar el reposo. */
         long despierto();
 
@@ -268,6 +276,8 @@ final class Ordenes {
                 .put("canales", canales())
                 .put("hijos", hijos())
                 .put("colores", lista(Ingreso.COLORES))
+                .put("ciudad", tv.ciudad())
+                .put("clima", tv.clima())
                 .put("apps", apps);
     }
 
@@ -364,6 +374,10 @@ final class Ordenes {
                                 entero(o, "color", 0, Ingreso.COLORES.length - 1)));
             } else if (que.equals("quitarHijo")) {
                 tv.quitarHijo(entero(o, "cual", 0, tv.hijos().size() - 1));
+            } else if (que.equals("ciudad")) {
+                String s = o.getString("nombre");
+                if (s.length() > Pronostico.MAX_CIUDAD) throw new Mal("valor");
+                tv.ponerCiudad(s);
             } else if (que.equals("borrarRegistro")) {
                 Registro.borrar();
             } else if (que.equals("borrarHistorial")) {

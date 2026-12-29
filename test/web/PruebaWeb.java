@@ -129,7 +129,7 @@ final class PruebaWeb {
         ok(c.list().length == 0, "historial: borrar no deja archivos");
     }
 
-    static void ordenes(File c) {
+    static void ordenes(File c) throws Exception {
         Demo d = new Demo(c, 1798497600000L + 22 * Reglas.HORA);
         Reglas r = d.reglas;
         ok(error(d, "{\"que\":\"bloquear\"}") == null && r.manual, "orden: bloquear");
@@ -184,6 +184,26 @@ final class PruebaWeb {
                 "sin_permisos".equals(error(d, "{\"que\":\"bloquear\"}")),
                 "orden: avisa si faltan permisos");
         d.completa = false;
+        Pronostico.Lugar l =
+                Pronostico.ciudad(
+                        "{\"results\":[{\"name\":\"Lima\",\"latitude\":-12.04318,"
+                                + "\"longitude\":-77.02824,\"admin1\":\"Lima\","
+                                + "\"country\":\"Perú\"}]}");
+        ok(
+                l.nombre.equals("Lima, Perú")
+                        && Pronostico.urlTemperatura(l).contains("latitude=-12.0&longitude=-77.0&")
+                        && Pronostico.Lugar.leer(l.escribir()).lon == -77
+                        && Pronostico.Lugar.leer("x\ty\tz") == null
+                        && Pronostico.ciudad("{}") == null
+                        && Pronostico.urlCiudad("São Paulo, x&y", "pt")
+                                .endsWith("S%C3%A3o+Paulo%2C+x%26y"),
+                "temperatura: la ciudad se busca y se guarda sin su punto exacto");
+        double g = Pronostico.temperatura("{\"current\":{\"temperature_2m\":19.6}}");
+        ok(
+                Pronostico.grados(g, false).equals("20 °C")
+                        && Pronostico.grados(g, true).equals("67 °F")
+                        && Pronostico.grados(-.2, false).equals("0 °C"),
+                "temperatura: grados enteros, en Celsius o Fahrenheit");
         ok(
                 "sin_vivo".equals(error(d, "{\"que\":\"ajustes\",\"capturas\":true}")),
                 "orden: las capturas necesitan ver la pantalla");

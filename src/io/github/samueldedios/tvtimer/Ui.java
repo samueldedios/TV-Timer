@@ -267,20 +267,27 @@ final class Ui {
 
         private static final long TURNO = 50000;
         private static final int[] DE_FRENTE = {R.raw.saluda_gato, R.raw.saluda_osita},
-                DE_LADO = {R.raw.mira_gato, R.raw.mira_osita};
+                DE_LADO = {R.raw.mira_gato, R.raw.mira_osita},
+                FELIZ = {R.raw.feliz_gato, R.raw.feliz_osita};
         private final Path recorte = new Path();
         private final Paint pincel = new Paint(Paint.ANTI_ALIAS_FLAG);
-        private Lottie[] l;
+        private Lottie[] l, feliz;
         private int[] adornos;
         private boolean espejo;
         private long desfase;
         private boolean elegido;
+
+        /** Cuándo empezó a celebrar y quién; 0 si no. */
+        private long celebra;
+
+        private int quien;
 
         /** El círculo general: los dos personajes, con sus colores de siempre. */
         Personaje(Context c) {
             super(c);
             l = new Lottie[] {lottie(c, DE_FRENTE[0]), lottie(c, DE_FRENTE[1])};
             adornos = new int[] {Ingreso.COLORES[0], Ingreso.COLORES[6]};
+            feliz = new Lottie[] {lottie(c, FELIZ[0]), lottie(c, FELIZ[1])};
         }
 
         /**
@@ -298,7 +305,16 @@ final class Ui {
         void poner(Ingreso.Hijo h, int mira) {
             l = new Lottie[] {lottie(getContext(), (mira == 0 ? DE_FRENTE : DE_LADO)[h.quien])};
             adornos = new int[] {Ingreso.COLORES[h.color]};
+            feliz = new Lottie[] {lottie(getContext(), FELIZ[h.quien])};
             espejo = mira < 0;
+            invalidate();
+        }
+
+        /** Pulgar arriba: el que está a la vista se alegra porque lo eligieron. */
+        void celebrar() {
+            long t = SystemClock.uptimeMillis() - inicio;
+            quien = (int) (t / TURNO % l.length);
+            celebra = Math.max(1, t);
             invalidate();
         }
 
@@ -311,12 +327,13 @@ final class Ui {
         @Override
         void cuadro(Canvas k, long t) {
             boolean turnos = l.length > 1;
-            int i = turnos && animar ? (int) (t / TURNO % l.length) : 0;
+            boolean alegre = celebra > 0;
+            int i = alegre ? quien : turnos && animar ? (int) (t / TURNO % l.length) : 0;
             long d = turnos ? t % TURNO : t + desfase;
             float w = getWidth(), h = getHeight(), lado = w / AIRE, r = lado / 2;
             float x = w / 2, y = h - r - dp * 2;
             int fondo = fondo(adornos[i]);
-            if (turnos && t >= TURNO) {
+            if (turnos && t >= TURNO && !alegre) {
                 // El color cambia mientras el personaje está oculto.
                 fondo = Dibujo.mezcla(fondo(adornos[1 - i]), fondo, d / 400f);
             }
@@ -327,10 +344,14 @@ final class Ui {
             pincel.setStrokeWidth(dp * (elegido ? 6 : 3));
             pincel.setColor(elegido ? LUZ : Dibujo.mezcla(fondo, 0xFFFFFFFF, .22f));
             k.drawCircle(x, y, r - dp, pincel);
-            if (l[i] == null) return;
+            Lottie dibujado = alegre ? feliz[i] : l[i];
+            if (dibujado == null) return;
             float fuera = 0, oculto = 0;
             long cuadro = 870;
-            if (animar) {
+            if (alegre) {
+                cuadro = Math.min(t - celebra, Equipo.ALEGRIA);
+                fuera = Math.min(1, cuadro / 250f);
+            } else if (animar) {
                 long ciclo = turnos ? Equipo.CICLO_TURNO : Equipo.CICLO_HIJOS;
                 // Antes de ocultarse ya no empieza otro saludo.
                 long u = turnos && d > TURNO - Equipo.SALUDO ? Equipo.SALUDO + d : d % ciclo;
@@ -349,12 +370,13 @@ final class Ui {
                 recorte.addCircle(x, y, r - dp, Path.Direction.CW);
             }
             k.clipPath(recorte);
-            float e = lado / l[i].ancho * (.86f + .28f * fuera);
-            k.translate(x, y + r + lado * (.09f - .07f * fuera + oculto));
+            // En reposo se ve de los hombros arriba; al saludar saca la cabeza del círculo.
+            float e = lado / dibujado.ancho * 1.2f;
+            k.translate(x, y + r + lado * (.5f - .42f * fuera + oculto));
             k.scale(espejo ? -e : e, e);
-            k.translate(-l[i].ancho / 2, -218);
+            k.translate(-dibujado.ancho / 2, -218);
             Lottie.adorno = adornos[i];
-            l[i].dibujar(k, 1, cuadro);
+            dibujado.dibujar(k, 1, cuadro);
             Lottie.adorno = 0;
             k.restore();
             // La mitad de abajo del borde queda delante del personaje.

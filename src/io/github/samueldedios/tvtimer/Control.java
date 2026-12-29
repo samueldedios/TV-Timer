@@ -70,6 +70,7 @@ final class Control {
     final Historial historial;
     final Capturas capturas;
     final Mando mando;
+    final Clima clima;
     private final Reloj reloj = new Reloj();
     final Context contexto;
 
@@ -150,6 +151,7 @@ final class Control {
         panel = new Panel(c, this);
         historial = new Historial(new File(c.getFilesDir(), "historial"));
         capturas = new Capturas(this);
+        clima = new Clima(this);
         mando = new Mando(this);
         cargarIngreso();
         long t = ahora();

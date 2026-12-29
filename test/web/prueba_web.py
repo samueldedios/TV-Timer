@@ -142,6 +142,7 @@ ok([hijo(2, "Leo", 0, 2), hijo(3, "Eva", 1, 3), hijo(4, "Uno mas")] == [200, 200
 ok([orden(que="quitarHijo", cual=x) for x in (4, -1, 3, 2, 2)] == [400, 400, 200, 200, 400] and len(aju()["hijos"]) == 2 and est()["despierto"] > 0, "hijos: se quitan")
 ok(orden(que="opcion", cual="padreCada", valor=45) == 400, "padre: cada cuanto se pregunta, solo de la lista")
 hijo(0, "Mateo")
+ok(orden(que="ciudad", nombre="Cusco") == 200 and aju()["ciudad"] == "Cusco" and orden(que="ciudad", nombre="x" * 61) == 400 and orden(que="ciudad", nombre="") == 200 and aju()["clima"] == "", "temperatura: poner y quitar la ciudad")
 canal = a["canales"][0]
 ok(orden(que="canal", canal=canal["canal"], marcado=not canal["marcado"]) == 200 and aju()["canales"][0]["marcado"] != canal["marcado"] and orden(que="canal", canal="Uno que no se vio", marcado=True) == 400, "canales: se marcan solo los vistos en el TV")
 ay = {i: json.loads(pide("/api/ayuda?idioma=" + i, galleta=s1)[2]) for i in ("es", "en", "pt")}
