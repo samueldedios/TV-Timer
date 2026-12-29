@@ -4,6 +4,11 @@ Son del 27 y 28 de diciembre de 2026 y son versiones de prueba. La **directa** s
 
 ## 3.42
 
+- **Menú ordenado por categorías,** iguales en el TV y en la web: **Tiempos**, **Niños y seguridad** y **Este TV**. En el TV, además, lo de ahora mismo va primero.
+- **Ingreso al TV** ya no está dentro de Permisos y PIN: tiene su botón en el menú, con los nombres de los niños. En la web también es una sección propia.
+- **Permisos y PIN** se divide en permisos, código, al encender y suspender. **El día se reinicia a las** pasó a **Tiempo de TV**.
+- **Pantalla de inicio más fácil de leer:** al pie, lo visto hoy y la hora de dormir van primero y más grandes; el nombre del TV, su dirección y el tiempo de actividad, debajo.
+- **Web, sección TV:** el tiempo que queda va destacado, y los botones se separan en **Tiempo de hoy** y **El TV**.
 - **Al abrir la app** salen los círculos de «¿Quién va a ver?», igual que al encender. Sirve para cambiar de niño o para que entre un padre. **Atrás** vuelve al TV si ya estaba libre. Los ajustes, con el PIN, están en el engranaje.
 - **Al cerrar una app, el niño vuelve a su bienvenida** y no al inicio del TV, ni con el botón Inicio. Para usar el inicio entra un padre con su código.
 - **«Protección activa»** se ve abajo a la izquierda en esa pantalla; OK lleva a los permisos.

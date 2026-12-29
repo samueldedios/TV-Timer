@@ -19,7 +19,7 @@
 
 ## Primera configuración
 
-Al instalarla, el gato y la osita guían a los padres: bienvenida, PIN y cuatro pasos. Se puede salir y seguir después, o repetirla con el botón **Asistente** del menú.
+Al instalarla, el gato y la osita guían a los padres: bienvenida, PIN y cuatro pasos. Se puede salir y seguir después, o repetirla con el botón **Asistente de configuración**, en **Configuración rápida**.
 
 | | |
 |:---:|:---:|

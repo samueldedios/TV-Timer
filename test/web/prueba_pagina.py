@@ -4,7 +4,7 @@ import json, pathlib, shutil, subprocess, sys, tempfile
 from playwright.sync_api import sync_playwright
 
 RAIZ, CP = pathlib.Path(__file__).resolve().parents[2], "build/web:/usr/share/java/json-android.jar"
-TEMAS = "rapida tiempo youtube apps dormir contenido pantalla seguridad tv copia conexiones".split()
+TEMAS = "tiempo youtube apps dormir rapida ninos seguridad contenido pantalla tv copia conexiones".split()
 SECCIONES = ["tv", "estadisticas", "informe", "historial", "configuracion", "ayuda"]
 mal, n = [], 0
 
@@ -67,7 +67,7 @@ with sync_playwright() as p:
     g = pagina(w, st, "es-PE", 390, 844); ver(g, url, "tv")
     ok([b.inner_text().strip() for b in g.locator("nav button").all()] == ["TV", "Estadísticas", "Informe", "Historial", "Configuración", "Ayuda"], "los seis botones")
     g.locator("nav button[data-k=configuracion]").click(); g.wait_for_selector(".temas"); ok(not g.locator(".detalle").is_visible(), "celular: primero la lista")
-    g.locator(".temas button").nth(4).click(); g.wait_for_selector(".noche"); ok(not g.locator(".temas").is_visible(), "celular: al entrar, solo el tema")
+    g.locator(".temas button").nth(3).click(); g.wait_for_selector(".noche"); ok(not g.locator(".temas").is_visible(), "celular: al entrar, solo el tema")
     g.go_back(); g.wait_for_selector(".temas:visible"); ok(g.url.endswith("#configuracion"), "atras vuelve a la lista")
     for viejo, nuevo in (("ahora", "tv"), ("reglas", "configuracion"), ("nada", "tv")):
         ver(g, url, viejo); ok(g.evaluate("location.hash") == "#" + nuevo, f"enlace viejo {viejo}")
@@ -98,7 +98,7 @@ with sync_playwright() as p:
     ok(leer()["opciones"]["claroDesde"] == 390, "pantalla: hora del tema claro")
     ver(g, url, "configuracion/seguridad"); g.locator("input[type=radio]").nth(2).click(); g.wait_for_timeout(600)
     ok(leer()["opciones"]["acceso"] == 2 and g.locator(".detalle label.campo", has_text="Dificultad").count() == 1, "proteccion: por operacion aparece la dificultad")
-    ver(g, url, "configuracion/seguridad"); g.locator(".hijo").first.click(); g.locator(".editar input[type=text]").fill("Sofía"); g.locator(".quienes input").nth(1).check(force=True); g.locator(".colores input").nth(7).check(force=True); g.locator(".editar .fuerte").click(); g.wait_for_timeout(700)
+    ver(g, url, "configuracion/ninos"); g.locator(".hijo").first.click(); g.locator(".editar input[type=text]").fill("Sofía"); g.locator(".quienes input").nth(1).check(force=True); g.locator(".colores input").nth(7).check(force=True); g.locator(".editar .fuerte").click(); g.wait_for_timeout(700)
     ok(leer()["hijos"][0] == {"nombre": "Sofía", "quien": 1, "color": 7} and g.locator(".hijo b").first.inner_text() == "Sofía", "hijos: cambiar nombre, personaje y color")
     g.locator(".hijo.nuevo").click(); g.locator(".editar input[type=text]").fill("Leo"); g.keyboard.press("Enter"); g.wait_for_timeout(700)
     ok(len(leer()["hijos"]) == 3 and g.locator(".hijo").count() == 4, "hijos: agregar, con Enter")

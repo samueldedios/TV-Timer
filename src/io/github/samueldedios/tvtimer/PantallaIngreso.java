@@ -24,7 +24,7 @@ final class PantallaIngreso extends Pantalla {
             new Runnable() {
                 @Override
                 public void run() {
-                    act.pantallaPermisos.permisos();
+                    act.pantallaMenu.menu();
                 }
             };
 

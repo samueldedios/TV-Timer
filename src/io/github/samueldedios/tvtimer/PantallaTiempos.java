@@ -388,6 +388,22 @@ final class PantallaTiempos extends Pantalla {
                                 f == 1
                                         ? R.string.horario_1
                                         : f == 2 ? R.string.horario_2 : R.string.horario_3));
+        if (p == null) {
+            ajuste(
+                    v,
+                    t(R.string.reinicio_dia),
+                    new Ui.Ajuste() {
+                        @Override
+                        public String texto() {
+                            return MainActivity.reloj(reglas.reinicio * 60);
+                        }
+
+                        @Override
+                        public void mover(int p) {
+                            reglas.reinicio = Math.max(0, Math.min(12, reglas.reinicio + p));
+                        }
+                    });
+        }
     }
 
     private void dia(

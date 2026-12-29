@@ -146,6 +146,14 @@
     <string name="perfil_3">Flexível</string>
     <string name="perfil_d">YouTube: %1$s · Pausa: %2$s\nDormir: %3$s durante a semana e %4$s no fim de semana</string>
     <string name="perfil_no">Configurar manualmente</string>
+    <string name="g_ahora">Agora</string>
+    <string name="g_tiempos">Tempos</string>
+    <string name="g_ninos">Crianças e segurança</string>
+    <string name="g_tv">Esta TV</string>
+    <string name="pe_permisos">Permissões</string>
+    <string name="pe_codigo">Código de adultos</string>
+    <string name="pe_encender">Ao ligar</string>
+    <string name="pe_pausa">Suspender</string>
     <string name="f_hoy">Hoje</string>
     <string name="f_bloquear">Bloquear agora</string>
     <string name="f_apps">Apps</string>
@@ -355,7 +363,6 @@
     <string name="gu_probar">Testar 1 minuto</string>
     <string name="gu_hoy">Hoje dá para ver TV</string>
     <string name="gu_dar">Dar as permissões</string>
-    <string name="gu_boton">Assistente</string>
     <string name="ajustes">Ajustes</string>
     <string name="gu_t0">Boas-vindas!</string>
     <string name="gu_t1">Escolha um perfil</string>

@@ -44,7 +44,7 @@ for idioma, sufijo in (("es-PE", "es"), ("en-US", "en"), ("pt-BR", "pt-BR")):
             if k == "historial": g.locator(".dias button").first.click(); g.wait_for_timeout(700)
             g.screenshot(path=dir_ / f"{i}.png")
         juntar([dir_ / f"{i}.png" for i in (1, 2, 3, 4)], SALIDA / sufijo / "web-celular.png")
-        h = c.new_page(); h.goto(url + "#configuracion/seguridad"); h.wait_for_selector(".hijos"); h.wait_for_timeout(500)
+        h = c.new_page(); h.goto(url + "#configuracion/ninos"); h.wait_for_selector(".hijos"); h.wait_for_timeout(500)
         h.evaluate("scrollTo(0, document.querySelector('.hijos').closest('section').getBoundingClientRect().top + scrollY - 80)"); h.wait_for_timeout(300); h.screenshot(path=dir_ / "h1.png")
         h.locator(".hijo").nth(1).click(); h.wait_for_timeout(400); h.screenshot(path=dir_ / "h2.png")
         h.goto(url + "#configuracion/apps"); h.reload(); h.wait_for_selector(".permiso"); h.locator(".permiso input").nth(0).click(); h.wait_for_timeout(600); h.screenshot(path=dir_ / "p1.png")

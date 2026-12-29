@@ -19,7 +19,7 @@
 
 ## First-time setup
 
-After installation, the cat and the bear guide parents: a welcome, the PIN and four steps. You can leave and continue later, or repeat it with the **Setup** button in the menu.
+After installation, the cat and the bear guide parents: a welcome, the PIN and four steps. You can leave and continue later, or repeat it with the **Setup assistant** button in **Quick setup**.
 
 | | |
 |:---:|:---:|

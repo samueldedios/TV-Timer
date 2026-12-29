@@ -34,6 +34,7 @@ final class PantallaPermisos extends Pantalla {
                 base("permisos", t(R.string.permisos_pin), t(R.string.d_permisos), act.alMenu);
         final boolean completa = Permisos.completa(act);
         final boolean on = autoListo();
+        seccion(v, t(R.string.pe_permisos));
         fila(
                         v,
                         t(R.string.au_titulo),
@@ -139,21 +140,28 @@ final class PantallaPermisos extends Pantalla {
                             })
                     .encendido(admin, siNo(admin));
         }
-        ponerSuspension(v);
-        ajuste(
+        seccion(v, t(R.string.pe_codigo));
+        fila(
+                        v,
+                        t(R.string.acceso),
+                        new AlPulsar() {
+                            void pulsar() {
+                                acceso();
+                            }
+                        })
+                .valor(
+                        t(
+                                new int[] {R.string.acc_pin, R.string.acc_mixto, R.string.acc_op}
+                                        [control.acceso()]));
+        fila(
                 v,
-                t(R.string.reinicio_dia),
-                new Ui.Ajuste() {
-                    @Override
-                    public String texto() {
-                        return MainActivity.reloj(reglas.reinicio * 60);
-                    }
-
-                    @Override
-                    public void mover(int p) {
-                        reglas.reinicio = Math.max(0, Math.min(12, reglas.reinicio + p));
+                t(R.string.cambiar_pin),
+                new AlPulsar() {
+                    void pulsar() {
+                        act.pedirPin(MainActivity.CREAR);
                     }
                 });
+        seccion(v, t(R.string.pe_encender));
         ajuste(
                 v,
                 t(R.string.al_encender),
@@ -180,31 +188,6 @@ final class PantallaPermisos extends Pantalla {
                                 .apply();
                     }
                 });
-        fila(
-                        v,
-                        t(R.string.in_titulo),
-                        new AlPulsar() {
-                            void pulsar() {
-                                act.pantallaIngreso.ingreso();
-                            }
-                        })
-                .sub(t(R.string.in_quien))
-                .valor(
-                        !control.conIngreso()
-                                ? siNo(false)
-                                : control.conNombres() ? nombres() : siNo(true));
-        fila(
-                        v,
-                        t(R.string.acceso),
-                        new AlPulsar() {
-                            void pulsar() {
-                                acceso();
-                            }
-                        })
-                .valor(
-                        t(
-                                new int[] {R.string.acc_pin, R.string.acc_mixto, R.string.acc_op}
-                                        [control.acceso()]));
         final Ui.Fila[] in = new Ui.Fila[1];
         in[0] =
                 fila(
@@ -220,14 +203,15 @@ final class PantallaPermisos extends Pantalla {
         in[0].encendido(
                 control.datos.prefs.getBoolean("intro", true),
                 siNo(control.datos.prefs.getBoolean("intro", true)));
-        fila(
-                v,
-                t(R.string.cambiar_pin),
-                new AlPulsar() {
-                    void pulsar() {
-                        act.pedirPin(MainActivity.CREAR);
-                    }
-                });
+        seccion(v, t(R.string.pe_pausa));
+        ponerSuspension(v);
+    }
+
+    /** Los nombres de los hijos o, sin ellos, si se pregunta quién va a ver. */
+    String quienes() {
+        return control.conIngreso() && control.conNombres()
+                ? nombres()
+                : siNo(control.conIngreso());
     }
 
     /** Cómo lograr que el TV deje iniciar la app. Lleva a Safety Guard en los TCL. */

@@ -22,7 +22,10 @@ import android.os.Looper;
 import android.os.PowerManager;
 import android.os.SystemClock;
 import android.provider.Settings;
+import android.text.SpannableString;
 import android.text.TextUtils;
+import android.text.style.ForegroundColorSpan;
+import android.text.style.RelativeSizeSpan;
 import android.view.KeyEvent;
 import android.view.View;
 import android.view.WindowManager;
@@ -559,26 +562,30 @@ final class Control {
         return datos.prefs.getInt("datosTv", 1) == 1;
     }
 
-    String datosTv() {
+    CharSequence datosTv() {
         long ahora = ahora();
-        List<String> l = new ArrayList<String>();
+        List<String> hoy = new ArrayList<String>(), l = new ArrayList<String>();
         l.add(mando.nombreTv());
         String ip = Compartir.ip();
         l.add(ip == null ? t(R.string.dv_sin_red) : ip);
         l.add(t(R.string.in_activo, Equipo.lleva(SystemClock.uptimeMillis() / Reglas.MIN)));
         String visto = Equipo.breve((int) (reglas.usadoTv / Reglas.MIN));
         int limite = reglas.tv[reglas.hoy(ahora)], duerme = reglas.duermeHoy(ahora);
-        l.add(
+        hoy.add(
                 limite > 0
                         ? t(R.string.in_hoy_de, visto, Equipo.breve(limite))
                         : t(R.string.in_hoy, visto));
         if (duerme >= 0) {
-            l.add(
+            hoy.add(
                     t(
                             R.string.in_duerme,
                             String.format(Locale.ROOT, "%02d:%02d", duerme / 60, duerme % 60)));
         }
-        return TextUtils.join("   \u00b7   ", l);
+        String s = "   \u00b7   ", dia = TextUtils.join(s, hoy);
+        SpannableString r = new SpannableString(dia + "\n" + TextUtils.join(s, l));
+        r.setSpan(new RelativeSizeSpan(.8f), dia.length(), r.length(), 0);
+        r.setSpan(new ForegroundColorSpan(Ui.SUAVE), dia.length(), r.length(), 0);
+        return r;
     }
 
     List<Ingreso.Hijo> hijos() {

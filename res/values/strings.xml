@@ -146,6 +146,14 @@
     <string name="perfil_3">Flexible</string>
     <string name="perfil_d">YouTube: %1$s · Break: %2$s\nBedtime: %3$s on school nights, %4$s on weekends</string>
     <string name="perfil_no">Set it up myself</string>
+    <string name="g_ahora">Now</string>
+    <string name="g_tiempos">Time limits</string>
+    <string name="g_ninos">Children and safety</string>
+    <string name="g_tv">This TV</string>
+    <string name="pe_permisos">Permissions</string>
+    <string name="pe_codigo">Grown-up code</string>
+    <string name="pe_encender">At power-on</string>
+    <string name="pe_pausa">Suspend</string>
     <string name="f_hoy">Today</string>
     <string name="f_bloquear">Lock now</string>
     <string name="f_apps">Apps</string>
@@ -355,7 +363,6 @@
     <string name="gu_probar">Test for 1 minute</string>
     <string name="gu_hoy">TV time today</string>
     <string name="gu_dar">Grant permissions</string>
-    <string name="gu_boton">Setup</string>
     <string name="ajustes">Settings</string>
     <string name="gu_t0">Welcome!</string>
     <string name="gu_t1">Choose a profile</string>

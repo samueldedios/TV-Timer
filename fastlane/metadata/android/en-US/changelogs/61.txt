@@ -1,1 +1,1 @@
-Opening the app shows who is watching. When a child closes an app, they return to their own screen instead of the TV home. At bedtime the characters sleep; from 6 a.m. they get ready for school. Messages use the child’s name.
+Menu sorted by category. Opening the app shows who is watching. When a child closes an app, they return to their own screen instead of the TV home. At bedtime the characters sleep; from 6 a.m. they get ready for school. Messages use the child’s name.

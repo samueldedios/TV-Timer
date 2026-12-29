@@ -298,9 +298,14 @@ function pintarTv(v) {
     sala.append(el('h1', {}, s.app ? s.titulo || t('viendo', s.nombre) : t('inicio_tv')));
     if (s.titulo) sala.append(el('p', {}, [s.canal, s.nombre].filter(Boolean).join(', ')));
     if (s.suspendida) sala.append(el('p.suspendida', {}, t(s.quien === '*' ? 'in_padre' : 'suspendida', hora(s.suspendida))));
-    if (s.quien && s.quien !== '*') sala.append(el('p', {}, t('in_inicio', s.quien)));
-    if (s.despierto >= MIN) sala.append(el('small', {}, t('in_activo', dur(s.despierto))));
-    if (!s.suspendida) sala.append(s.unaMas > 0 ? bajando('p', 'quedan_programa', s.unaMas) : s.queda === null ? el('p', {}, t('sin_limite_ahora')) : bajando('p', 'quedan', s.queda));
+    // Lo importante, cuánto queda, va grande; quién y desde cuándo, al final y en pequeño.
+    if (!s.suspendida) {
+      const q = s.unaMas > 0 ? bajando('p', 'quedan_programa', s.unaMas) : s.queda === null ? el('p', {}, t('sin_limite_ahora')) : bajando('p', 'quedan', s.queda);
+      q.classList.add('queda');
+      sala.append(q);
+    }
+    const detalles = [s.quien && s.quien !== '*' && t('in_inicio', s.quien), s.despierto >= MIN && t('in_activo', dur(s.despierto))].filter(Boolean);
+    if (detalles.length) sala.append(el('ul.detalles', {}, detalles.map(x => el('li', {}, x))));
   } else {
     const d = Math.floor((s.abre + s.zona) / DIA);
     sala.append(el('h1', {}, soloApp ? t('app_bloqueada', s.nombre) : t('bloqueado')), s.elige || s.bienvenida ? el('p', {}, t(s.bienvenida ? 'ni_elige' : 'in_elige', s.quien)) : '',
@@ -326,12 +331,13 @@ function pintarTv(v) {
       el('h2', {}, t('mas_tiempo')), el('div.tres', {}, [15, 30, 60].map(x => el('button.boton', {onclick: orden({que: 'conceder', min: x}, 'h_dado')}, t('dar', dur(x * MIN))))));
   }
   const dura = dur(s.suspension * MIN);
-  mando.append(el('h2', {}, t('acciones')), el('div.acciones', {},
+  mando.append(el('h2', {}, t('ac_tiempo')), el('div.acciones', {},
     !s.suspendida && accion('pausa', t('suspender_corto', dura), () => confirmar(t('suspender', dura), t('suspender_d'), () => ordenar({que: 'suspender', activo: true}, t('h_suspendida')))),
-    accion('cero', t('cero'), () => confirmar(t('cero'), t('cero_d'), () => ordenar({que: 'ponerEnCero'}, t('cero_listo')))),
+    accion('cero', t('cero'), () => confirmar(t('cero'), t('cero_d'), () => ordenar({que: 'ponerEnCero'}, t('cero_listo'))))),
+  el('h2', {}, t('ac_equipo')), el('div.acciones.equipo', {},
     s.enUso && s.capturas && libre && accion('foto', t('capturar'), orden({que: 'capturar'}, 'h_captura')),
-    s.enUso && accion('apagar', t('apagar'), () => confirmar(t('apagar'), t('apagar_d'), apagar)),
-    accion('reiniciar', t('reiniciar'), () => confirmar(t('reiniciar'), t('reiniciar_d'), reiniciar))));
+    accion('reiniciar', t('reiniciar'), () => confirmar(t('reiniciar'), t('reiniciar_d'), reiniciar)),
+    s.enUso && accion('apagar', t('apagar'), () => confirmar(t('apagar'), t('apagar_d'), apagar))));
 
   const apps = s.apps.sort((a, b) => b.ms - a.ms), mayor = Math.max(1, ...apps.map(x => x.ms)), tope = s.limiteTv >= 0 ? s.limiteTv * MIN + s.extraTv : 0;
   const parte = tope > 0 ? s.usadoTv / tope : 0, barra = el('i' + (parte >= 1 ? '.fin' : ''));

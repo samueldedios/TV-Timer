@@ -172,17 +172,17 @@ final class PantallaBloqueo {
         quienes = new Quienes(c, control);
         v.addView(quienes, new LinearLayout.LayoutParams(-2, -2));
         f.addView(v, new FrameLayout.LayoutParams(-1, -1));
-        datos = Ui.texto(c, "", 13, Ui.SUAVE, false);
+        datos = Ui.texto(c, "", 16, Ui.TEXTO, false);
         datos.setTypeface(Ui.redonda(c));
-        datos.setAlpha(.75f);
         datos.setGravity(Gravity.CENTER);
-        datos.setSingleLine(true);
+        datos.setLineSpacing(control.dp(2), 1);
+        datos.setMaxLines(2);
         datos.setEllipsize(TextUtils.TruncateAt.END);
         // Entre "Protección activa" y el engranaje, aunque el TV tenga un nombre largo.
         FrameLayout.LayoutParams pd = new FrameLayout.LayoutParams(-1, -2, Gravity.BOTTOM);
         pd.leftMargin = control.dp(225);
-        pd.rightMargin = control.dp(110);
-        pd.bottomMargin = control.dp(16);
+        pd.rightMargin = control.dp(225);
+        pd.bottomMargin = control.dp(12);
         f.addView(datos, pd);
         ponerEsquina(c, f);
         ponerEntrada(c, f);

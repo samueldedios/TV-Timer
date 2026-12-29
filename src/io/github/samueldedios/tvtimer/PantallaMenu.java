@@ -8,6 +8,7 @@ import android.net.Uri;
 import android.provider.Settings;
 import android.view.View;
 import android.widget.LinearLayout;
+import android.widget.TextView;
 
 import java.util.Arrays;
 
@@ -36,6 +37,7 @@ final class PantallaMenu extends Pantalla {
         LinearLayout v = base("menu", "TV Timer", t(R.string.d_menu), null);
         boolean ok = Permisos.activa(act);
         act.datosLado();
+        renglon = null;
         int lim = reglas.tv[reglas.hoy(control.ahora())];
         if (ok && Permisos.autoInicio(act) && control.inicio() == 2) {
             fila(
@@ -84,12 +86,12 @@ final class PantallaMenu extends Pantalla {
                             })
                     .sub(t(R.string.su_hasta, control.horaTexto(reglas.suspendido)));
         }
-        renglon = null;
+        grupo(v, R.string.g_ahora);
         ficha(
                 v,
                 R.drawable.i_hoy,
                 t(R.string.f_hoy),
-                dur(reglas.usadoTv),
+                Equipo.breve((int) (reglas.usadoTv / Motor.MIN)),
                 new AlPulsar() {
                     void pulsar() {
                         act.pantallaTiempos.hoy();
@@ -114,6 +116,17 @@ final class PantallaMenu extends Pantalla {
                     void pulsar() {
                         if (!lista()) return;
                         control.bloquear();
+                    }
+                });
+        grupo(v, R.string.g_tiempos);
+        ficha(
+                v,
+                R.drawable.i_tv,
+                t(R.string.f_tv),
+                limite(lim),
+                new AlPulsar() {
+                    void pulsar() {
+                        act.pantallaTiempos.semana(t(R.string.total_tv), null, 0, act.alMenu);
                     }
                 });
         ficha(
@@ -149,16 +162,6 @@ final class PantallaMenu extends Pantalla {
                 });
         ficha(
                 v,
-                R.drawable.i_tv,
-                t(R.string.f_tv),
-                limite(lim),
-                new AlPulsar() {
-                    void pulsar() {
-                        act.pantallaTiempos.semana(t(R.string.total_tv), null, 0, act.alMenu);
-                    }
-                });
-        ficha(
-                v,
                 R.drawable.i_dormir,
                 t(R.string.f_dormir),
                 noche(),
@@ -189,6 +192,17 @@ final class PantallaMenu extends Pantalla {
                         rapida(act.alMenu);
                     }
                 });
+        grupo(v, R.string.g_ninos);
+        ficha(
+                v,
+                R.drawable.i_perfil,
+                t(R.string.in_titulo),
+                act.pantallaPermisos.quienes(),
+                new AlPulsar() {
+                    void pulsar() {
+                        act.pantallaIngreso.ingreso();
+                    }
+                });
         ficha(
                 v,
                 R.drawable.i_permisos,
@@ -197,6 +211,29 @@ final class PantallaMenu extends Pantalla {
                 new AlPulsar() {
                     void pulsar() {
                         act.pantallaPermisos.permisos();
+                    }
+                });
+        ficha(
+                v,
+                R.drawable.i_web,
+                t(R.string.w_titulo),
+                siNo(control.mando.activo()),
+                new AlPulsar() {
+                    void pulsar() {
+                        act.pantallaWeb.web();
+                    }
+                });
+        grupo(v, R.string.g_tv);
+        ficha(
+                v,
+                R.drawable.i_tema,
+                t(R.string.tema),
+                t(
+                        new int[] {R.string.tema_hora, R.string.tema_claro, R.string.tema_oscuro}
+                                [control.tema()]),
+                new AlPulsar() {
+                    void pulsar() {
+                        temas();
                     }
                 });
         int i = Math.max(0, Arrays.asList(Idioma.CODIGOS).indexOf(Idioma.elegido(act)));
@@ -212,54 +249,37 @@ final class PantallaMenu extends Pantalla {
                 });
         ficha(
                 v,
-                R.drawable.i_tema,
-                t(R.string.tema),
-                t(
-                        new int[] {R.string.tema_hora, R.string.tema_claro, R.string.tema_oscuro}
-                                [control.tema()]),
+                R.drawable.i_ayuda,
+                t(R.string.ac_titulo),
+                control.version(),
                 new AlPulsar() {
                     void pulsar() {
-                        temas();
+                        act.pantallaAcerca.acerca();
                     }
                 });
-        ficha(
-                v,
-                R.drawable.i_web,
-                t(R.string.w_titulo),
-                siNo(control.mando.activo()),
-                new AlPulsar() {
-                    void pulsar() {
-                        act.pantallaWeb.web();
-                    }
-                });
-        while (renglon.getChildCount() < 3) renglon.addView(new View(act), hueco());
-        // Las 12 tarjetas llenan la pantalla: el asistente y Acerca de van abajo, en el panel
-        // izquierdo.
-        act.lado.addView(new View(act), new LinearLayout.LayoutParams(1, 0, 1));
-        LinearLayout dos = new LinearLayout(act);
-        for (final boolean guiar : new boolean[] {true, false}) {
-            Ui.Fila f = new Ui.Fila(act, t(guiar ? R.string.gu_boton : R.string.ac_titulo));
-            f.setPadding(dp(12), dp(8), 0, dp(8));
-            f.setOnClickListener(
-                    new AlPulsar() {
-                        void pulsar() {
-                            if (guiar) {
-                                act.pantallaGuia.repetirGuia();
-                            } else {
-                                act.pantallaAcerca.acerca();
-                            }
-                        }
-                    });
-            LinearLayout.LayoutParams p = new LinearLayout.LayoutParams(0, -2, 1);
-            if (guiar) p.rightMargin = dp(8);
-            dos.addView(f, p);
+        completar();
+    }
+
+    /** El nombre de una categoría; lo que sigue empieza en un renglón nuevo. */
+    private void grupo(LinearLayout v, int nombre) {
+        boolean primero = renglon == null;
+        completar();
+        renglon = null;
+        TextView x = Ui.texto(act, t(nombre), 14, Ui.ACENTO, true);
+        x.setPadding(dp(6), primero ? 0 : dp(8), 0, dp(3));
+        v.addView(x);
+    }
+
+    /** El último renglón guarda el ancho de las columnas aunque le falten tarjetas. */
+    private void completar() {
+        while (renglon != null && renglon.getChildCount() < 3) {
+            renglon.addView(new View(act), hueco());
         }
-        act.lado.addView(dos, new LinearLayout.LayoutParams(-1, -2));
     }
 
     private LinearLayout.LayoutParams hueco() {
-        LinearLayout.LayoutParams p = new LinearLayout.LayoutParams(0, dp(104), 1);
-        p.setMargins(dp(5), dp(5), dp(5), dp(5));
+        LinearLayout.LayoutParams p = new LinearLayout.LayoutParams(0, dp(64), 1);
+        p.setMargins(dp(4), dp(4), dp(4), dp(4));
         return p;
     }
 

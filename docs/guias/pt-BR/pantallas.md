@@ -19,7 +19,7 @@
 
 ## Primeira configuração
 
-Ao instalar, o gato e a ursinha guiam os pais: boas-vindas, PIN e quatro passos. Dá para sair e continuar depois, ou repetir com o botão **Assistente** do menu.
+Ao instalar, o gato e a ursinha guiam os pais: boas-vindas, PIN e quatro passos. Dá para sair e continuar depois, ou repetir com o botão **Assistente de configuração**, em **Configuração rápida**.
 
 | | |
 |:---:|:---:|

@@ -876,24 +876,29 @@ final class Ui {
         Ficha(Context c, int dibujo, String t, String v, boolean alerta) {
             super(c);
             this.alerta = alerta;
-            setOrientation(VERTICAL);
             setGravity(Gravity.CENTER_VERTICAL);
             setFocusable(true);
             setClickable(true);
-            setPadding(dp(c, 16), dp(c, 8), dp(c, 12), dp(c, 8));
+            setPadding(dp(c, 12), dp(c, 4), dp(c, 8), dp(c, 4));
             setContentDescription(v.length() == 0 ? t : t + ", " + v);
             icono = new ImageView(c);
             icono.setImageResource(dibujo);
-            addView(icono, new LayoutParams(dp(c, 30), dp(c, 30)));
-            titulo = texto(c, t, 16, TEXTO, true);
-            titulo.setMaxLines(1);
+            addView(icono, new LayoutParams(dp(c, 26), dp(c, 26)));
+            LinearLayout dice = new LinearLayout(c);
+            dice.setOrientation(VERTICAL);
+            LayoutParams p = new LayoutParams(0, -2, 1);
+            p.leftMargin = dp(c, 10);
+            addView(dice, p);
+            titulo = texto(c, t, 15, TEXTO, true);
+            // Sin un valor debajo, el nombre puede usar los dos renglones.
+            titulo.setMaxLines(v.length() == 0 ? 2 : 1);
             titulo.setEllipsize(TextUtils.TruncateAt.END);
-            titulo.setPadding(0, dp(c, 6), 0, 0);
-            addView(titulo);
-            valor = texto(c, v, 14, SUAVE, false);
+            dice.addView(titulo);
+            valor = texto(c, v, 13, SUAVE, false);
             valor.setMaxLines(1);
             valor.setEllipsize(TextUtils.TruncateAt.END);
-            addView(valor);
+            valor.setVisibility(v.length() == 0 ? GONE : VISIBLE);
+            dice.addView(valor);
             pintar(false);
         }
 

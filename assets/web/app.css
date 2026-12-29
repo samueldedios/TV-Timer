@@ -95,6 +95,8 @@ h4 { margin: 10px 0 0; font-size: 16px; }
 .sala h1 { text-wrap: balance; }
 .sala p { color: var(--suave); }
 .sala h1 { font-size: 24px; }
+.sala .queda { margin-top: 10px; font-size: 21px; font-weight: 800; color: var(--tinta); }
+.detalles { display: flex; flex-wrap: wrap; justify-content: center; gap: 2px 18px; margin-top: 6px; font-size: 14px; color: var(--suave); }
 .lado { margin-bottom: 20px; }
 .mando { display: grid; gap: 10px; }
 .mando h2 { font-size: 16px; margin-top: 8px; }
@@ -102,6 +104,8 @@ h4 { margin: 10px 0 0; font-size: 16px; }
 .tres .boton { padding: 8px 4px; }
 .acciones { display: grid; grid-template-columns: repeat(auto-fit, minmax(138px, 1fr)); gap: 10px; }
 .accion { display: flex; align-items: center; gap: 10px; min-height: 58px; padding: 8px 12px; border-radius: 14px; background: var(--fondo); font-size: 15px; font-weight: 700; line-height: 1.2; text-align: left; }
+.equipo { grid-template-columns: repeat(auto-fit, minmax(88px, 1fr)); }
+.equipo .accion { flex-direction: column; justify-content: center; gap: 6px; padding: 12px 6px; text-align: center; }
 .accion svg { color: var(--marca); }
 .accion:active:not(:disabled) { transform: translateY(2px); }
 .mando .boton.fuerte { min-height: 58px; font-size: 19px; width: 100%; }
@@ -183,7 +187,9 @@ dialog .fila { margin-top: 12px; }
 .espera { padding: 40px 0; text-align: center; color: var(--suave); }
 
 /* Configuración: lista de temas y, al lado o al entrar, sus ajustes */
-.temas { display: grid; gap: 2px; background: var(--panel); border-radius: 18px; padding: 6px; }
+.temas { display: grid; gap: 18px; }
+.categoria { display: grid; gap: 2px; background: var(--panel); border-radius: 18px; padding: 12px 6px 6px; }
+.categoria h2 { font-size: 15px; color: var(--suave); padding: 0 12px 4px; }
 .temas button { display: flex; align-items: center; gap: 14px; min-height: 60px; padding: 8px 12px; border-radius: 13px; text-align: left; }
 .temas button::after { content: "›"; margin-left: auto; font-size: 24px; color: var(--suave); }
 .temas svg { color: var(--marca); }
@@ -302,8 +308,10 @@ p.mal:empty { display: none; }
   .ayuda > section { break-inside: avoid; margin: 0 0 22px; }
   .configuracion, .configuracion.dentro { display: grid; grid-template-columns: 330px minmax(0, 860px); gap: 26px; align-items: start; }
   .dentro > .temas { display: grid; }
-  .temas { position: sticky; top: 26px; }
-  .temas button { min-height: 56px; }
+  /* En una ventana baja, la lista se recorre sola y no se corta */
+  .temas { position: sticky; top: 26px; max-height: calc(100vh - 52px); overflow-y: auto; scrollbar-width: thin; border-radius: 18px; }
+  .temas { gap: 14px; }
+  .temas button { min-height: 50px; padding-block: 5px; }
   .temas button:hover { background: var(--fondo); }
   .temas button::after, .volver { display: none; }
   .detalle { display: grid; gap: 18px; }
