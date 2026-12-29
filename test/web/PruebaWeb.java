@@ -38,7 +38,7 @@ final class PruebaWeb {
                 new String(
                         Files.readAllBytes(new File("apk/actualizacion.json").toPath()), "UTF-8");
         if (!s.contains(de)) throw new AssertionError("no esta " + de);
-        return Version.leer(s.replace(de, a), instalada, sdk, completa);
+        return Version.leer(Version.OFICIAL, s.replace(de, a), instalada, sdk, completa);
     }
 
     private static void versiones() throws Exception {
@@ -50,6 +50,29 @@ final class PruebaWeb {
                         && !c.archivo.contains("directa")
                         && d.archivo.endsWith("-directa.apk"),
                 "version nueva: cada edicion baja la suya");
+        String j =
+                new String(
+                        Files.readAllBytes(new File("apk/actualizacion.json").toPath()), "UTF-8");
+        Version b = Version.leer(Version.BETA, j, 1, 34, true),
+                f =
+                        Version.leer(
+                                Version.ALFA,
+                                j.replace("\"codigo\": ", "\"codigo\": 9"),
+                                1,
+                                34,
+                                true);
+        ok(
+                b.url().contains("/TV-Timer/beta/apk/")
+                        && f.url().contains("/TV-Timer/alfa/apk/")
+                        && Version.anuncio(Version.OFICIAL).contains("/main/apk/"),
+                "canales: cada uno sale de su rama");
+        ok(
+                Version.mejor(c, b) == c
+                        && Version.mejor(c, f) == f
+                        && Version.mejor(f, null) == f
+                        && Version.mejor(null, b) == b
+                        && Version.mejor(null, null) == null,
+                "canales: gana la mas nueva y, si es la misma, la del canal mas probado");
         ok(
                 anuncio("{", "{", c.codigo, 34, true) == null
                         && anuncio("{", "{", c.codigo + 1, 34, true) == null

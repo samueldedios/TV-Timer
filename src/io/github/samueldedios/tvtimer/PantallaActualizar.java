@@ -52,6 +52,14 @@ final class PantallaActualizar extends Pantalla {
                         t(R.string.up_titulo),
                         t(R.string.ac_version, control.version()) + "\n\n" + t(R.string.up_d),
                         act.alMenu);
+        String[] u = a.ultima();
+        if (u.length == 2) {
+            boolean bien = u[1].equals("1");
+            nota(
+                    v,
+                    t(bien ? R.string.up_quedo : R.string.up_quedo_mal, u[0]),
+                    bien ? Ui.TEXTO : Ui.ALERTA);
+        }
         if (a.hay()) {
             seccion(v, "TV Timer " + a.nueva.nombre);
             nota(v, a.nueva.notas(t(R.string.k_codigo)), Ui.TEXTO).setTextSize(17);
@@ -97,6 +105,22 @@ final class PantallaActualizar extends Pantalla {
                         })
                 .sub(t(R.string.up_avisar_d))
                 .valor(siNo(a.avisa()));
+        seccion(v, t(R.string.up_canal));
+        int[] n = {R.string.up_oficial, R.string.up_beta, R.string.up_alfa},
+                d = {R.string.up_oficial_d, R.string.up_beta_d, R.string.up_alfa_d};
+        for (int i = 0; i < n.length; i++) {
+            final int c = i;
+            fila(
+                            v,
+                            t(n[i]),
+                            new AlPulsar() {
+                                void pulsar() {
+                                    a.ponerCanal(c);
+                                }
+                            })
+                    .sub(t(d[i]))
+                    .valor(a.canal() == i ? "\u2713" : "");
+        }
     }
 
     private String estado() {
@@ -115,6 +139,8 @@ final class PantallaActualizar extends Pantalla {
     }
 
     private String falla() {
+        if (a.falla.equals("canal")) return t(R.string.up_f_canal);
+        if (a.falla.equals("espacio")) return t(R.string.up_f_espacio);
         return t(
                 a.falla.equals("red")
                         ? R.string.up_f_red

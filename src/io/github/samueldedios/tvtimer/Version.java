@@ -10,20 +10,26 @@ import org.json.JSONObject;
  * herramientas/anunciar.py. Aquí se revisa entero antes de usarlo. Sin dependencias de Android.
  */
 final class Version {
-    /** De aquí salen el anuncio y los APK; ninguna otra dirección vale. */
-    static final String BASE = "https://raw.githubusercontent.com/samueldedios/TV-Timer/main/apk/";
+    static final int OFICIAL = 0, BETA = 1, ALFA = 2;
 
-    static final String ANUNCIO = BASE + "actualizacion.json", FORMATO = "tvtimer-version";
+    /** Los canales, del más probado al más nuevo, y la rama de donde sale cada uno. */
+    static final String[] CANALES = {"oficial", "beta", "alfa"}, RAMAS = {"main", "beta", "alfa"};
+
+    /** De aquí salen los anuncios y los APK; ninguna otra dirección vale. */
+    private static final String BASE = "https://raw.githubusercontent.com/samueldedios/TV-Timer/";
+
+    static final String FORMATO = "tvtimer-version";
     static final long MAX_APK = 40L << 20;
     static final int MAX_NOTAS = 600;
 
-    final int codigo;
+    final int codigo, canal;
     final String nombre, archivo, sha256;
     final long bytes;
     private final JSONObject notas;
 
-    private Version(int codigo, String nombre, JSONObject apk, JSONObject notas)
+    private Version(int canal, int codigo, String nombre, JSONObject apk, JSONObject notas)
             throws JSONException {
+        this.canal = canal;
         this.codigo = codigo;
         this.nombre = nombre;
         this.notas = notas;
@@ -40,13 +46,14 @@ final class Version {
     }
 
     /** null si no hay una más nueva para este TV. */
-    static Version leer(String json, int instalada, int sdk, boolean completa)
+    static Version leer(int canal, String json, int instalada, int sdk, boolean completa)
             throws JSONException {
         JSONObject o = new JSONObject(json);
         if (!FORMATO.equals(o.getString("formato"))) throw new JSONException("formato");
         int codigo = o.getInt("codigo");
         if (codigo <= instalada || sdk < o.getInt("minimo")) return null;
         return new Version(
+                canal,
                 codigo,
                 o.getString("version"),
                 o.getJSONObject(completa ? "completa" : "directa"),
@@ -66,7 +73,18 @@ final class Version {
         return r;
     }
 
+    static String anuncio(int canal) {
+        return BASE + RAMAS[canal] + "/apk/actualizacion.json";
+    }
+
     String url() {
-        return BASE + archivo;
+        return BASE + RAMAS[canal] + "/apk/" + archivo;
+    }
+
+    /**
+     * La más nueva de las dos. Con la misma en dos canales, vale la primera: la del más probado.
+     */
+    static Version mejor(Version a, Version b) {
+        return b == null || a != null && a.codigo >= b.codigo ? a : b;
     }
 }

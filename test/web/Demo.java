@@ -449,7 +449,10 @@ final class Demo implements Web.Fuente, Ordenes.Aparato {
                         .put("avisa", avisa)
                         .put("estado", version)
                         .put("avance", 45)
-                        .put("falla", "");
+                        .put("falla", "")
+                        .put("canal", Version.CANALES[canal])
+                        .put("quedo", "9.8")
+                        .put("activa", true);
         if (version.equals("nada") || version.equals("al_dia")) return o;
         return o.put("version", "9.9")
                 .put("bytes", 870000)
@@ -467,6 +470,12 @@ final class Demo implements Web.Fuente, Ordenes.Aparato {
 
     public void avisarVersion(boolean si) {
         avisa = si;
+    }
+
+    int canal;
+
+    public void canalVersion(int c) {
+        canal = c;
     }
 
     public boolean actualizar() {

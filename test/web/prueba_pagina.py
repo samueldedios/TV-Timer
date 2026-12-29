@@ -179,6 +179,8 @@ with sync_playwright() as p:
     manda("version hay"); ver(g, url, "tv"); g.locator(".nueva button").click(); g.wait_for_selector("#actualizar .fuerte"); ok("9.9" in g.locator("#actualizar").inner_text(), "version: el aviso lleva a actualizar")
     g.locator("#actualizar .fuerte").click(); g.locator("dialog .rojo").click(); g.wait_for_timeout(600); ok("45" in g.locator("#actualizar .protege").inner_text() and g.locator("#actualizar .fuerte").count() == 0, "version: al confirmar empieza a bajar")
     g.locator("#actualizar .llave").click(); g.wait_for_timeout(500); ok(g.evaluate("pedir('estado')")["actualizacion"]["avisa"] is False, "version: se puede dejar de buscar")
+    g.locator("#actualizar select").select_option("alfa"); g.wait_for_timeout(500); ok(g.evaluate("pedir('estado')")["actualizacion"]["canal"] == "alfa" and "prueba" in g.locator("#actualizar label.campo").inner_text(), "version: cambiar de canal")
+    ok(g.evaluate("pedir('orden', {que: 'canalVersion', canal: 'otro'}).then(() => 1, e => e.clave)") == "valor", "version: un canal que no existe se rechaza")
     manda("version al_dia")
     # Cada apartado, ajuste y botón dice para qué sirve
     for idioma in ("es-PE", "en-US", "pt-BR"):

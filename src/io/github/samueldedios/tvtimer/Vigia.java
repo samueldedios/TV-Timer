@@ -83,7 +83,7 @@ public class Vigia extends Service implements Anfitrion {
                     principal.postDelayed(this, control.proximoSegundo());
                     try {
                         paso();
-                        Actualizador.de(Vigia.this).revisar();
+                        Actualizador.de(Vigia.this).revisar(Vigia.this);
                         fallo = "";
                     } catch (RuntimeException e) {
                         // El mismo error cada segundo se anota una vez.

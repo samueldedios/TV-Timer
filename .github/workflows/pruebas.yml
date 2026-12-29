@@ -2,7 +2,7 @@ name: Pruebas
 
 on:
   push:
-    branches: [main]
+    branches: [main, beta, alfa]
   pull_request:
 
 # Solo lee el código: no publica nada ni usa secretos.

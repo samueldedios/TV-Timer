@@ -314,6 +314,17 @@
     <string name="up_instalando">Instalando…</string>
     <string name="up_avisar">Avisar si hay una versión nueva</string>
     <string name="up_avisar_d">Se busca dos veces al día. No se instala nada sin que lo pidas</string>
+    <string name="up_quedo">Actualizado a la %1$s. La protección está activa.</string>
+    <string name="up_quedo_mal">Actualizado a la %1$s, pero la protección no volvió. Un adulto debe abrir TV Timer.</string>
+    <string name="up_canal">Canal</string>
+    <string name="up_oficial">Oficial</string>
+    <string name="up_oficial_d">La más probada. Para la casa</string>
+    <string name="up_beta">Beta</string>
+    <string name="up_beta_d">Antes que la oficial. Puede tener algún error</string>
+    <string name="up_alfa">Alfa</string>
+    <string name="up_alfa_d">Recién hecha. Solo para un TV de pruebas</string>
+    <string name="up_f_canal">Ese canal todavía no tiene versiones.</string>
+    <string name="up_f_espacio">Falta espacio en el TV. Borra alguna app y prueba otra vez.</string>
     <string name="up_f_red">No se pudo conectar con GitHub. Revisa el internet del TV y prueba otra vez.</string>
     <string name="up_f_archivo">El archivo no llegó bien y no se instaló. Prueba otra vez en unos minutos.</string>
     <string name="up_f_cancelada">No se aceptó la instalación. Sigue la versión de antes.</string>

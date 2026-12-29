@@ -29,16 +29,17 @@ def crear():
     notas = {}
     for k, d in IDIOMAS.items():
         cambios = {x.text.split("|")[0]: x.text.split("|", 1)[1] for x in ET.parse(R / f"res/{d}/strings.xml").getroot().find("string-array[@name='ac_cambios']")}
-        notas[k] = cambios[version].replace("\\'", "'").replace('\\"', '"')
+        notas[k] = cambios.get(version, "").replace("\\'", "'").replace('\\"', '"')
     minimo = int(re.search(r'minSdkVersion="(\d+)"', (R / "AndroidManifest.xml").read_text())[1])
     return {"formato": "tvtimer-version", "codigo": codigo, "version": version, "minimo": minimo, "notas": notas,
             "completa": datos(completa), "directa": datos(completa.with_name(completa.stem + "-directa.apk"))}
 
 
-nuevo = json.dumps(crear(), ensure_ascii=False, indent=2) + "\n"
 if "--revisar" in sys.argv:
-    if not ANUNCIO.exists() or ANUNCIO.read_text() != nuevo: sys.exit("apk/actualizacion.json no coincide con los APK. Ejecuta python3 herramientas/anunciar.py")
-    print("anuncio de la versión", json.loads(nuevo)["version"])
+    # Las notas no se comparan: mientras se prepara otra versión, las del código ya son las suyas.
+    igual = lambda o: {k: v for k, v in o.items() if k != "notas"}
+    if not ANUNCIO.exists() or igual(json.loads(ANUNCIO.read_text())) != igual(crear()): sys.exit("apk/actualizacion.json no coincide con los APK. Ejecuta python3 herramientas/anunciar.py")
+    print("anuncio de la versión", crear()["version"])
 else:
-    ANUNCIO.write_text(nuevo)
+    ANUNCIO.write_text(json.dumps(crear(), ensure_ascii=False, indent=2) + "\n")
     print("escrito", ANUNCIO.relative_to(R))

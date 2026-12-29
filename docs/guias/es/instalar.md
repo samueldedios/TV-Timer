@@ -73,3 +73,4 @@ Desde la 3.43, TV Timer busca versiones nuevas en este repositorio dos veces al 
 - Desde Android 12 suele instalarse sin más preguntas. En los anteriores hay que aceptar en el TV.
 - El PIN, los hijos, los límites y el historial se conservan.
 - Para dejar de buscar, apaga **Avisar si hay una versión nueva**.
+- **Canal:** el **oficial** es el recomendado. **Beta** y **alfa** reciben las versiones antes, y pueden tener errores. Al volver al oficial, el TV se queda con la que tiene hasta que salga una oficial más nueva: Android no deja bajar de versión.

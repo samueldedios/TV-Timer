@@ -28,9 +28,10 @@ import java.security.NoSuchAlgorithmException;
 import java.util.Arrays;
 
 /**
- * Busca versiones nuevas de TV Timer en su repositorio y, cuando un adulto lo pide, baja el APK y
- * se lo da al instalador de Android. Se comprueba la huella del archivo; Android exige además que
- * tenga la misma firma que la app instalada. Todo se llama desde el hilo principal.
+ * Busca versiones nuevas de TV Timer en su repositorio, en el canal elegido y en los más probados,
+ * y, cuando un adulto lo pide, baja el APK y se lo da al instalador de Android. Se comprueba la
+ * huella del archivo; Android exige además que tenga la misma firma que la app instalada. Todo se
+ * llama desde el hilo principal.
  */
 final class Actualizador {
     static final int NADA = 0,
@@ -47,6 +48,12 @@ final class Actualizador {
     };
 
     private static final long CADA = 12 * 3600000L, REINTENTO = 3600000L, AL_INICIO = 90000L;
+
+    /** Si el instalador no contesta en este tiempo, se deja de esperar. */
+    private static final long PACIENCIA = 180000L;
+
+    /** Cuánto se espera, tras actualizar, a que la protección vuelva. */
+    private static final long VUELTA = 60000L;
 
     private static Actualizador unico;
 
@@ -70,7 +77,7 @@ final class Actualizador {
     /** De 0 a 100, mientras baja. */
     int avance;
 
-    /** Vacía, o "red", "archivo", "cancelada", "instalar". */
+    /** Vacía, o "red", "canal", "archivo", "espacio", "cancelada", "instalar". */
     String falla = "";
 
     /** La pantalla de Android para aceptar la instalación, cuando la pide. */
@@ -96,9 +103,57 @@ final class Actualizador {
             Registro.error("actualizador", e);
         }
         puede = permiso;
+        if (!puede) return;
         // Lo que se encontró antes de reiniciar sigue valiendo, si no se instaló ya.
-        String s = prefs.getString("anuncio", "");
-        if (puede && s.length() > 0) anotar(s);
+        String[] a = prefs.getString("anuncio", "").split("\n", 2);
+        if (a.length == 2 && a[0].matches("[0-2]")) {
+            try {
+                nueva = leer(Integer.parseInt(a[0]), a[1]);
+            } catch (JSONException e) {
+                Registro.problema("versión nueva: el anuncio guardado no se entiende");
+            }
+        }
+        estado = nueva == null ? NADA : HAY;
+        int pedida = prefs.getInt("actualizaA", 0);
+        if (pedida > instalada) {
+            // El TV se apagó o el instalador no terminó.
+            prefs.edit().remove("actualizaA").apply();
+            falla = "instalar";
+        } else if (pedida > 0) {
+            porVer = SystemClock.elapsedRealtime() + VUELTA;
+        }
+    }
+
+    /** elapsedRealtime en que se mira si la protección volvió; 0 si no se acaba de actualizar. */
+    private long porVer;
+
+    private Version leer(int canal, String s) throws JSONException {
+        return Version.leer(
+                canal, s, instalada, Build.VERSION.SDK_INT, Permisos.completa(contexto));
+    }
+
+    int canal() {
+        return Math.max(0, Math.min(Version.ALFA, prefs.getInt("canalVersion", Version.OFICIAL)));
+    }
+
+    /** Al cambiar de canal se olvida lo encontrado y se busca de nuevo. */
+    void ponerCanal(int c) {
+        if (c == canal() || estado == BAJANDO || estado == INSTALANDO) return;
+        Registro.nota("canal de versiones: " + Version.CANALES[c]);
+        prefs.edit().putInt("canalVersion", c).remove("anuncio").remove("anuncioVisto").apply();
+        nueva = null;
+        confirmar = null;
+        vuelta++;
+        estado = NADA;
+        buscar();
+    }
+
+    /** Cambia con el canal: lo que responda una búsqueda anterior ya no sirve. */
+    private int vuelta;
+
+    /** Lo último que se instaló desde aquí y cómo quedó: "3.44|1" si la protección volvió. */
+    String[] ultima() {
+        return prefs.getString("actualizada", "").split("\\|");
     }
 
     /** Falso en la edición de F-Droid, que se actualiza desde su propia tienda. */
@@ -125,8 +180,13 @@ final class Actualizador {
     }
 
     /** Lo llama el servicio cada segundo; consulta dos veces al día. */
-    void revisar() {
+    void revisar(Anfitrion a) {
         long e = SystemClock.elapsedRealtime();
+        if (porVer > 0 && e >= porVer) comprobar(a);
+        if (estado == INSTALANDO && e - desde > PACIENCIA) {
+            Registro.problema("actualizar: el instalador no contestó");
+            poner(HAY, "instalar");
+        }
         if (e < proxima || !avisa() || ocupado()) return;
         long pasado = System.currentTimeMillis() - prefs.getLong("anuncioVisto", 0);
         if (pasado >= 0 && pasado < CADA) {
@@ -136,55 +196,97 @@ final class Actualizador {
         buscar();
     }
 
+    /** Tras actualizar, dice en el TV y en la página si la protección volvió. */
+    private void comprobar(Anfitrion a) {
+        porVer = 0;
+        boolean bien = Permisos.activa(contexto);
+        String v = Control.de(contexto).version();
+        prefs.edit()
+                .remove("actualizaA")
+                .putString("actualizada", v + "|" + (bien ? 1 : 0))
+                .apply();
+        String s = Idioma.t(contexto, bien ? R.string.up_quedo : R.string.up_quedo_mal, v);
+        if (bien) {
+            Registro.nota("actualizada a la " + v + ": la protección está activa");
+        } else {
+            Registro.problema("actualizada a la " + v + ": la protección no volvió");
+        }
+        if (Permisos.superponer(contexto)) Control.de(contexto).avisos.mostrarBanner(a, s);
+        cambio();
+    }
+
+    /** La respuesta a una búsqueda: la versión, su anuncio y qué falló. */
+    private static final class Hallazgo {
+        Version version;
+        String anuncio = "", falla = "";
+    }
+
+    /** Mira el canal elegido y los más probados. Fuera del hilo principal. */
+    private Hallazgo consultar(int canal) {
+        Hallazgo h = new Hallazgo();
+        int leidos = 0;
+        boolean red = false;
+        for (int c = 0; c <= canal; c++) {
+            try {
+                String s = Pronostico.pedir(Version.anuncio(c));
+                Version v = leer(c, s);
+                leidos++;
+                if (Version.mejor(h.version, v) == h.version) continue;
+                h.version = v;
+                h.anuncio = c + "\n" + s;
+            } catch (IOException | JSONException | RuntimeException e) {
+                // Un canal puede estar vacío: GitHub contesta 404.
+                boolean vacio = "HTTP 404".equals(e.getMessage());
+                red |= !vacio;
+                if (!vacio) Registro.problema("versión nueva, " + Version.CANALES[c] + ": " + e);
+            }
+        }
+        if (h.version == null && red) {
+            h.falla = "red";
+        } else if (leidos == 0) {
+            h.falla = "canal";
+        }
+        return h;
+    }
+
     void buscar() {
         if (!puede || ocupado()) return;
         poner(BUSCANDO, "");
         proxima = SystemClock.elapsedRealtime() + REINTENTO;
+        final int canal = canal(), v = vuelta;
         new Thread("version") {
             @Override
             public void run() {
-                String s = null;
-                try {
-                    s = Pronostico.pedir(Version.ANUNCIO);
-                } catch (IOException | RuntimeException e) {
-                    Registro.problema("versión nueva: " + e);
-                }
-                final String x = s;
+                final Hallazgo h = consultar(canal);
                 principal.post(
                         new Runnable() {
                             @Override
                             public void run() {
-                                leido(x);
+                                if (v == vuelta) encontrado(h);
                             }
                         });
             }
         }.start();
     }
 
-    private void leido(String s) {
-        if (s == null || !anotar(s)) {
-            poner(nueva == null ? NADA : HAY, "red");
+    private void encontrado(Hallazgo h) {
+        if (h.falla.length() > 0) {
+            poner(nueva == null ? NADA : HAY, h.falla);
             return;
         }
-        proxima = SystemClock.elapsedRealtime() + CADA;
-        prefs.edit()
-                .putString("anuncio", nueva == null ? "" : s)
-                .putLong("anuncioVisto", System.currentTimeMillis())
-                .apply();
+        guardar(h);
         if (nueva != null) Registro.nota("hay una versión nueva: " + nueva.nombre);
-        cambio();
+        poner(nueva == null ? AL_DIA : HAY, "");
     }
 
-    private boolean anotar(String s) {
-        try {
-            nueva = Version.leer(s, instalada, Build.VERSION.SDK_INT, Permisos.completa(contexto));
-            estado = nueva == null ? AL_DIA : HAY;
-            falla = "";
-            return true;
-        } catch (JSONException e) {
-            Registro.problema("versión nueva: el anuncio no se entiende");
-            return false;
-        }
+    /** Sin versión, también olvida una que se retiró. */
+    private void guardar(Hallazgo h) {
+        nueva = h.version;
+        proxima = SystemClock.elapsedRealtime() + CADA;
+        prefs.edit()
+                .putString("anuncio", h.anuncio)
+                .putLong("anuncioVisto", System.currentTimeMillis())
+                .apply();
     }
 
     /** Baja e instala. Falso si no hay nada nuevo o ya está en eso. */
@@ -195,28 +297,29 @@ final class Actualizador {
             cambio();
             return true;
         }
-        final Version v = nueva;
         avance = avisado = 0;
         poner(BAJANDO, "");
-        Registro.nota("actualizar a la " + v.nombre);
+        final int canal = canal();
         new Thread("actualizar") {
             @Override
             public void run() {
-                String mal = "";
-                try {
-                    preparar(v);
-                } catch (Distinto e) {
-                    mal = "archivo";
-                    Registro.problema("actualizar: el archivo no es el anunciado");
-                } catch (IOException e) {
-                    mal = "red";
-                    Registro.error("actualizar", e);
-                } catch (NoSuchAlgorithmException | RuntimeException e) {
-                    mal = "instalar";
-                    Registro.error("actualizar", e);
+                // El anuncio guardado puede ser de ayer: la versión pudo cambiar o retirarse.
+                final Hallazgo h = consultar(canal);
+                String mal = h.falla;
+                if (mal.length() == 0) {
+                    principal.post(
+                            new Runnable() {
+                                @Override
+                                public void run() {
+                                    guardar(h);
+                                    if (h.version == null) poner(AL_DIA, "");
+                                }
+                            });
+                    if (h.version == null) return;
+                    mal = intentar(h.version);
                 }
+                if (mal.length() == 0) return;
                 final String m = mal;
-                if (m.length() == 0) return;
                 principal.post(
                         new Runnable() {
                             @Override
@@ -228,6 +331,36 @@ final class Actualizador {
         }.start();
         return true;
     }
+
+    /** Vacío si ya se le entregó al instalador; si no, qué falló. */
+    private String intentar(Version v) {
+        Registro.nota("actualizar a la " + v.nombre + ", canal " + Version.CANALES[v.canal]);
+        // Android guarda una copia, la revisa y la optimiza: hace falta más que el archivo.
+        if (contexto.getFilesDir().getUsableSpace() < 4 * v.bytes + (30L << 20)) return "espacio";
+        try {
+            preparar(v);
+            return "";
+        } catch (Distinto e) {
+            Registro.problema("actualizar: el archivo no es el anunciado");
+            return "archivo";
+        } catch (Red e) {
+            Registro.error("actualizar", e);
+            return "red";
+        } catch (IOException | NoSuchAlgorithmException | RuntimeException e) {
+            Registro.error("actualizar", e);
+            return "instalar";
+        }
+    }
+
+    /** Falló la conexión, y no el instalador. */
+    private static final class Red extends IOException {
+        Red(IOException e) {
+            super(e.toString());
+        }
+    }
+
+    /** elapsedRealtime en que se entregó al instalador. */
+    private long desde;
 
     private static final class Distinto extends IOException {}
 
@@ -250,9 +383,13 @@ final class Actualizador {
                     new Runnable() {
                         @Override
                         public void run() {
-                            if (estado == BAJANDO) poner(INSTALANDO, "");
+                            if (estado != BAJANDO) return;
+                            desde = SystemClock.elapsedRealtime();
+                            poner(INSTALANDO, "");
                         }
                     });
+            // Al terminar, Android cierra la app: se anota antes para comprobarlo después.
+            prefs.edit().putInt("actualizaA", v.codigo).commit();
             s.commit(respuesta(id));
             listo = true;
         } finally {
@@ -273,11 +410,10 @@ final class Actualizador {
             c.setRequestProperty("User-Agent", "TV-Timer");
             // Sin comprimir: así el tamaño que llega es el del archivo.
             c.setRequestProperty("Accept-Encoding", "identity");
-            if (c.getResponseCode() != 200) throw new IOException("HTTP " + c.getResponseCode());
             byte[] x = new byte[32768];
-            try (InputStream e = c.getInputStream();
+            try (InputStream e = abrir(c);
                     OutputStream o = s.openWrite("tvtimer", 0, v.bytes)) {
-                for (int n; (n = e.read(x)) > 0; ) {
+                for (int n; (n = leer(e, x)) > 0; ) {
                     van += n;
                     if (van > v.bytes) throw new Distinto();
                     o.write(x, 0, n);
@@ -292,6 +428,23 @@ final class Actualizador {
         StringBuilder b = new StringBuilder();
         for (byte y : h.digest()) b.append(String.format("%02x", y));
         if (van != v.bytes || !b.toString().equals(v.sha256)) throw new Distinto();
+    }
+
+    private static InputStream abrir(HttpURLConnection c) throws Red {
+        try {
+            if (c.getResponseCode() == 200) return c.getInputStream();
+            throw new IOException("HTTP " + c.getResponseCode());
+        } catch (IOException e) {
+            throw new Red(e);
+        }
+    }
+
+    private static int leer(InputStream e, byte[] x) throws Red {
+        try {
+            return e.read(x);
+        } catch (IOException f) {
+            throw new Red(f);
+        }
     }
 
     private int avisado;
@@ -341,8 +494,13 @@ final class Actualizador {
         }
         confirmar = null;
         if (que == PackageInstaller.STATUS_SUCCESS) return;
+        prefs.edit().remove("actualizaA").apply();
         Registro.problema("actualizar: " + que + " " + detalle);
-        poner(HAY, que == PackageInstaller.STATUS_FAILURE_ABORTED ? "cancelada" : "instalar");
+        poner(
+                nueva == null ? NADA : HAY,
+                que == PackageInstaller.STATUS_FAILURE_ABORTED
+                        ? "cancelada"
+                        : que == PackageInstaller.STATUS_FAILURE_STORAGE ? "espacio" : "instalar");
     }
 
     private void poner(int e, String mal) {
@@ -363,9 +521,13 @@ final class Actualizador {
                         .put("avisa", avisa())
                         .put("estado", ESTADOS[estado])
                         .put("avance", avance)
-                        .put("falla", falla);
+                        .put("falla", falla)
+                        .put("canal", Version.CANALES[canal()]);
+        String[] u = ultima();
+        if (u.length == 2) o.put("quedo", u[0]).put("activa", u[1].equals("1"));
         if (nueva != null) {
             o.put("version", nueva.nombre).put("bytes", nueva.bytes).put("notas", nueva.notas());
+            o.put("de", Version.CANALES[nueva.canal]);
         }
         return o;
     }
