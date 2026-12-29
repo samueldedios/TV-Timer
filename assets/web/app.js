@@ -42,7 +42,7 @@ const TRAZOS = {
   rayo: 'M13 3L5 14h6l-1 7l8-11h-6z', reloj: 'M12 3a9 9 0 1 0 0 18a9 9 0 1 0 0-18M12 7v5l3.5 2', video: 'M3 6h18v12H3zM10 9.2v5.6l4.8-2.8z',
   apps: 'M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h6v6h-6z', luna: 'M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5z', filtro: 'M4 5h16l-6 8v6l-4-2v-4z',
   pantalla: 'M12 7a5 5 0 1 0 0 10a5 5 0 1 0 0-10M12 2v2M12 20v2M2 12h2M20 12h2M5 5l1.4 1.4M17.6 17.6L19 19M5 19l1.4-1.4M17.6 6.4L19 5',
-  escudo: 'M12 3l7 3v5c0 5-3 8-7 10c-4-2-7-5-7-10V6z', persona: 'M12 4a4 4 0 1 0 0 8a4 4 0 1 0 0-8M4.5 20c.8-4 3.8-5.5 7.5-5.5s6.7 1.5 7.5 5.5', enlace: 'M10 14a4 4 0 0 0 6 .4l3-3a4 4 0 0 0-5.7-5.7l-1.5 1.5M14 10a4 4 0 0 0-6-.4l-3 3a4 4 0 0 0 5.7 5.7l1.5-1.5',
+  escudo: 'M12 3l7 3v5c0 5-3 8-7 10c-4-2-7-5-7-10V6z', persona: 'M12 4a4 4 0 1 0 0 8a4 4 0 1 0 0-8M4.5 20c.8-4 3.8-5.5 7.5-5.5s6.7 1.5 7.5 5.5', copia: 'M12 3v11M8 10l4 4 4-4M5 17v3h14v-3', enlace: 'M10 14a4 4 0 0 0 6 .4l3-3a4 4 0 0 0-5.7-5.7l-1.5 1.5M14 10a4 4 0 0 0-6-.4l-3 3a4 4 0 0 0 5.7 5.7l1.5-1.5',
 };
 const icono = k => dibujo('svg', {viewBox: '0 0 24 24', 'aria-hidden': 'true'}, dibujo('path', {d: TRAZOS[k]}));
 
@@ -97,7 +97,10 @@ async function pedir(ruta, cuerpo) {
   throw new Falla(j.error || 'otro', j);
 }
 
-const mensaje = e => e.clave === 'red' ? t('sin_tv') : e.clave === 'espera' ? t('e_espera', cuenta(e.datos.segundos * 1000)) : T['e_' + e.clave] ? t('e_' + e.clave) : t('e_otro');
+/** Un dato del archivo que no vale: dónde está y qué se esperaba. */
+const enArchivo = d => d.error === 'config_clave' ? t('cf_clave', d.donde) : t('cf_valor', d.donde, d.valor || '…', d.espera);
+
+const mensaje = e => e.datos && e.datos.donde ? enArchivo(e.datos) : e.clave === 'red' ? t('sin_tv') : e.clave === 'espera' ? t('e_espera', cuenta(e.datos.segundos * 1000)) : T['e_' + e.clave] ? t('e_' + e.clave) : t('e_otro');
 
 /** Manda una orden, avisa y refresca. Devuelve si salió bien. */
 async function ordenar(orden, hecho, boton) {
@@ -300,7 +303,7 @@ function pintarTv(v) {
     if (!s.suspendida) sala.append(s.unaMas > 0 ? bajando('p', 'quedan_programa', s.unaMas) : s.queda === null ? el('p', {}, t('sin_limite_ahora')) : bajando('p', 'quedan', s.queda));
   } else {
     const d = Math.floor((s.abre + s.zona) / DIA);
-    sala.append(el('h1', {}, soloApp ? t('app_bloqueada', s.nombre) : t('bloqueado')), s.elige ? el('p', {}, t('in_elige')) : '',
+    sala.append(el('h1', {}, soloApp ? t('app_bloqueada', s.nombre) : t('bloqueado')), s.elige || s.bienvenida ? el('p', {}, t(s.bienvenida ? 'ni_elige' : 'in_elige', s.quien)) : '',
       el('p', {}, s.abre < 0 ? t('solo_adulto') : falta < 20 * HORA ? t('abre', hora(s.abre)) : t('abre_dia', fecha(d, {weekday: 'long'}), hora(s.abre))));
   }
 

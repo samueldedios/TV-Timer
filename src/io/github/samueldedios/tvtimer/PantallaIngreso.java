@@ -62,6 +62,19 @@ final class PantallaIngreso extends Pantalla {
         if (control.alEncender() == 0) nota(v, t(R.string.in_nunca), Ui.ALERTA);
         seccion(v, t(R.string.in_hijos));
         ponerHijos(v);
+        final boolean solo = control.ninoSolo();
+        fila(
+                        v,
+                        t(R.string.in_solo),
+                        new AlPulsar() {
+                            void pulsar() {
+                                poner("ninoSolo", solo ? 0 : 1);
+                                ingreso();
+                            }
+                        })
+                .sub(t(R.string.in_solo_sub))
+                .encendido(solo, siNo(solo));
+        act.pantallaTiempos.filaPermitidas(v, alIngreso);
         seccion(v, t(R.string.in_padre));
         ajuste(
                 v,

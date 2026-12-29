@@ -12,6 +12,8 @@ Controle pelo celular ou PC, sem tocar na TV e sem instalar nada: a página é s
 
 ![Filhos, pelo celular: nome, personagem e cor](../../../docs/img/pt-BR/web-hijos.png)
 
+![Apps permitidos e cópia da configuração](../../../docs/img/pt-BR/web-apps.png)
+
 1. Na TV, abra **Controle web** e ative. Vem desligado.
 2. Escaneie o código QR com o celular, na mesma rede, e escolha seu usuário e crie uma senha de 8 caracteres ou mais. O usuário fica fixo ao entrar; mude em **Configurações > Esta TV e sua conta** ou na TV.
 3. Dê um nome à TV em **Controle web > Nome da TV**, por exemplo “TV Sala”. A partir daí você abre com `http://tv-sala.local:9994`, mesmo que o IP mude. Guarde esse endereço nos favoritos: a sessão dura 30 dias e se renova com o uso.
@@ -19,6 +21,8 @@ Controle pelo celular ou PC, sem tocar na TV e sem instalar nada: a página é s
 **Relatório em PDF.** Em **Relatório**, escolha o período. O principal aparece ali mesmo, e você pode abrir ou baixar o PDF. São até 9 lâminas para ver ou comentar em família: o principal, tempo por dia, apps, horas, dias da semana, bloqueios e três perguntas para conversar. É montado no seu navegador; nenhum dado sai da sua rede.
 
 ![Relatório em PDF: capa, o principal e tempo por dia](../../../docs/img/pt-BR/informe.png)
+
+**Cópia da configuração.** Em **Configuração > Exportar e importar** você baixa um arquivo JSON com os filhos, os tempos, os apps permitidos e os demais ajustes. Serve para outra TV ou para não repetir tudo se reinstalar. Pode ser editado à mão: os nomes estão em espanhol, traz uma ajuda no início e aceita só uma parte, por exemplo a lista de filhos. Se algo estiver mal escrito, diz em que linha ou em que dado, e não muda nada. Não inclui o PIN, as senhas nem o vínculo com o painel. [Ver um exemplo](../../ejemplos/configuracion.json)
 
 **Cópia do histórico.** O detalhe fica 31 dias e o resumo de cada dia, 3 anos. Em **Histórico > Cópia do histórico**, **Exportar** baixa um arquivo e **Importar** o soma à TV: serve se você reinstalar o app ou trocar de TV. Os dias repetidos não se duplicam. Não inclui as capturas.
 

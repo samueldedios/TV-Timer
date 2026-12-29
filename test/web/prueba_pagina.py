@@ -1,10 +1,10 @@
 """La página del control web en un navegador real, con un TV simulado: cada ajuste llega al TV y nada se sale de la pantalla.
 Antes: ./compilar.sh. Necesita: pip install playwright; playwright install chromium"""
-import pathlib, shutil, subprocess, sys, tempfile
+import json, pathlib, shutil, subprocess, sys, tempfile
 from playwright.sync_api import sync_playwright
 
 RAIZ, CP = pathlib.Path(__file__).resolve().parents[2], "build/web:/usr/share/java/json-android.jar"
-TEMAS = "rapida tiempo youtube apps dormir contenido pantalla seguridad tv conexiones".split()
+TEMAS = "rapida tiempo youtube apps dormir contenido pantalla seguridad tv copia conexiones".split()
 SECCIONES = ["tv", "estadisticas", "informe", "historial", "configuracion", "ayuda"]
 mal, n = [], 0
 
@@ -38,7 +38,7 @@ def entrar(w, url, codigo):
 def pagina(w, estado, idioma, ancho, alto, tema="light"):
     g = w.new_context(locale=idioma, viewport={"width": ancho, "height": alto}, color_scheme=tema, storage_state=estado, accept_downloads=True).new_page()
     g.on("pageerror", lambda e: ok(False, f"error de la pagina: {e}"))
-    g.on("console", lambda m: m.type == "error" and ok(False, f"consola: {m.text}"))
+    g.on("console", lambda m: m.type == "error" and "400" not in m.text and ok(False, f"consola: {m.text}"))
     return g
 
 
@@ -104,6 +104,20 @@ with sync_playwright() as p:
     ok(len(leer()["hijos"]) == 3 and g.locator(".hijo").count() == 4, "hijos: agregar, con Enter")
     g.locator(".hijo").nth(2).click(); g.locator(".editar .rojo").click(); ok(len(leer()["hijos"]) == 3, "hijos: quitar pide confirmar"); g.locator(".editar .rojo").click(); g.wait_for_timeout(700)
     ok(len(leer()["hijos"]) == 2 and g.locator(".editar").count() == 0, "hijos: quitar")
+    ver(g, url, "configuracion/apps"); g.locator(".permiso input").first.click(); g.wait_for_timeout(500); a = leer()
+    ok(a["soloPermitidas"] and sum(not x["permitida"] for x in a["apps"]) == 1 and g.locator(".negada").count() == 1, "apps: quitar el permiso de una")
+    ver(g, url, "configuracion/copia")
+    with g.expect_download() as d: g.locator(".detalle a.fuerte").click()
+    t0 = pathlib.Path(d.value.path()).read_text(); o = json.loads(t0)
+    ok(d.value.suggested_filename.startswith("configuracion-") and o["hijos"][0]["nombre"] == "Sofía" and "\n  " in t0, "configuracion: se descarga y se lee")
+    def sube(t): g.locator("input[type=file]").set_input_files({"name": "c.json", "mimeType": "application/json", "buffer": t.encode()}); g.wait_for_timeout(400)
+    o["hijos"].append({"nombre": "Leo", "color": "Verde"}); sube(json.dumps(o)); g.locator("dialog .rojo").click(); g.wait_for_timeout(700)
+    ok([h["nombre"] for h in leer()["hijos"]][-1] == "Leo" and leer()["hijos"][-1]["color"] == 2, "configuracion: agregar un hijo en el archivo")
+    o["hijos"][2]["color"] = "fucsia"; sube(json.dumps(o)); g.locator("dialog .rojo").click(); g.wait_for_timeout(500)
+    ok("hijos 3, color" in g.locator("dialog .mal").inner_text() and "turquesa" in g.locator("dialog .mal").inner_text(), "configuracion: dice donde esta el error"); g.keyboard.press("Escape")
+    sube(t0.replace('"hijos": [', '"hijos": [,')); ok(f"línea {t0[:t0.index('"hijos": [')].count(chr(10)) + 1}." in g.locator(".detalle .mal").inner_text(), "configuracion: dice la linea mal escrita")
+    ok(g.evaluate("[lineaDelError('{\\n\"a\": 1\\n\"b\": 2}'), lineaDelError('{\"a\": [1, 2\\n}'), lineaDelError('{\\n\\n\"a: 1}')]") == [3, 2, 3], "configuracion: falta una coma, un corchete o una comilla")
+    g.evaluate("pedir('orden', {que: 'quitarHijo', cual: 2})"); g.evaluate("pedir('orden', {que: 'permitirTodas'})")
     ver(g, url, "historial"); ok({"Mateo", "Lucía"} & {x.inner_text() for x in g.locator(".quien").all()}, "historial: dice quien inicio")
     ver(g, url, "configuracion/contenido"); g.evaluate("pedir('orden', {que: 'opcion', cual: 'modoCanales', valor: 1})"); ver(g, url, "configuracion/contenido")
     g.locator(".canales input").first.click(); g.wait_for_timeout(300); ok(leer()["canales"][0]["marcado"] == g.locator(".canales input").first.is_checked(), "canales: marcar")

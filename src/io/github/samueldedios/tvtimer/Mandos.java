@@ -39,15 +39,22 @@ final class Mandos {
         if (escribe) {
             if (ruta.equals("reiniciar")) return i.reiniciar();
             if (ruta.equals("apagar")) return i.apagar();
-            if (!ruta.equals("orden") && !ruta.equals("importar")) return null;
+            if (!ruta.equals("orden")
+                    && !ruta.equals("importar")
+                    && !ruta.equals("importar-configuracion")) return null;
             try {
                 if (ruta.equals("importar")) {
                     return Web.Respuesta.json(200, o.importar(cuerpo, h, r.dia, r.zona).toString());
+                }
+                if (ruta.equals("importar-configuracion")) {
+                    return Web.Respuesta.json(200, o.config.importar(cuerpo).toString());
                 }
                 o.aplicar(cuerpo);
                 return Web.Respuesta.json(200, "{}");
             } catch (Ordenes.Mal e) {
                 return Web.Respuesta.error(400, e.getMessage());
+            } catch (ArchivoConfig.Error e) {
+                return Web.Respuesta.json(400, e.json().toString());
             }
         }
         if (ruta.equals("estado")) return Web.Respuesta.json(200, o.estado().toString());
@@ -77,6 +84,11 @@ final class Mandos {
         if (ruta.equals("exportar")) {
             Web.Respuesta x = Web.Respuesta.json(200, o.exportar(h, r.dia, r.zona).toString());
             x.archivo = "historial-" + o.archivo() + ".json";
+            return x;
+        }
+        if (ruta.equals("exportar-configuracion")) {
+            Web.Respuesta x = Web.Respuesta.json(200, o.config.exportar());
+            x.archivo = "configuracion-" + o.archivo() + ".json";
             return x;
         }
         if (ruta.equals("vivo")) return i.pantalla();

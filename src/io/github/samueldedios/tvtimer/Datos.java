@@ -107,6 +107,7 @@ final class Datos {
         r.tv = semana(prefs.getString("tv", "-1,-1,-1,-1,-1,-1,-1"));
         r.limites.clear();
         r.juntas = prefs.getBoolean("juntas", true);
+        r.permitidas = prefs.contains("permitidas") ? conjunto("permitidas") : null;
         try {
             JSONObject l = json("limites");
             for (Iterator<String> i = l.keys(); i.hasNext(); ) {
@@ -120,11 +121,16 @@ final class Datos {
 
     void guardarConfig(Reglas r) {
         Map<String, String> l = new HashMap<String, String>();
-        for (Map.Entry<String, int[]> e : r.limites.entrySet()) {
-            l.put(e.getKey(), unir(e.getValue()));
+        for (Map.Entry<String, int[]> x : r.limites.entrySet()) {
+            l.put(x.getKey(), unir(x.getValue()));
         }
-        prefs.edit()
-                .putBoolean("ciclo", r.ciclo)
+        SharedPreferences.Editor e = prefs.edit();
+        if (r.permitidas == null) {
+            e.remove("permitidas");
+        } else {
+            e.putStringSet("permitidas", new TreeSet<String>(r.permitidas));
+        }
+        e.putBoolean("ciclo", r.ciclo)
                 .putInt("limite", (int) (r.motor.limite / Motor.MIN))
                 .putInt("bloqueo", (int) (r.motor.bloqueo / Motor.MIN))
                 .putInt("reinicio", r.reinicio)

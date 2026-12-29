@@ -205,6 +205,27 @@
     <string name="cl_buscando">Buscando…</string>
     <string name="cl_no_esta">Não encontrada. Confira o nome e a conexão.</string>
     <string name="cl_nota">Digite sua cidade. Consulta open-meteo.com a cada meia hora e só enquanto essa tela aparece. Recebe a área aproximada e o endereço de internet da casa, nada mais. Sem cidade, nada é consultado.</string>
+    <string name="ni_hola">Oi, %1$s!</string>
+    <string name="ni_hola_todos">Oi!</string>
+    <string name="ni_tienes">Você tem %1$s para ver estes apps</string>
+    <string name="ni_elige">Escolha o que quer ver</string>
+    <string name="ni_nada">Agora não há apps permitidos. Chame um adulto.</string>
+    <string name="ni_queda">Resta</string>
+    <string name="ni_visto">Visto hoje</string>
+    <string name="ni_duerme">Hora de dormir</string>
+    <string name="ni_termino">Acabou por hoje</string>
+    <string name="ni_ayuda_esquina">Ajustes para adultos. OK para entrar</string>
+    <string name="ap_titulo">Apps permitidos</string>
+    <string name="ap_sub">Os que uma criança pode abrir. Os outros são bloqueados</string>
+    <string name="ap_nota">OK marca ou desmarca. Os apps não permitidos ficam bloqueados; um adulto pode abri-los com seu código. Um app novo começa sem permissão.</string>
+    <string name="ap_todas">Permitir todos</string>
+    <string name="ap_todas_sub">Sem lista: valem todos os apps, também os novos</string>
+    <string name="ap_si">✓ Permitido</string>
+    <string name="ap_no">Não permitido</string>
+    <string name="ap_valor">%1$s de %2$s</string>
+    <string name="ap_vale">Todos</string>
+    <string name="in_solo">As crianças entram sem código</string>
+    <string name="in_solo_sub">Se tiverem tempo, escolhem um app. Desligado, um adulto digita seu código</string>
     <string name="al_encender">Bloquear ao ligar a TV</string>
     <string name="enc_reinicio">Só ao reiniciar</string>
     <string name="enc_siempre">Sempre</string>
@@ -480,6 +501,7 @@
         <item>Roxo</item>
     </string-array>
     <string-array name="ac_cambios">
+        <item>3.41|Cada criança vê seu tempo e seus apps. A configuração pode ser exportada e importada.</item>
         <item>3.40.1|Corrigido: uma palavra a mais na web com a TV bloqueada.</item>
         <item>3.40|Ao ligar, escolha quem assiste: crianças ou pais.</item>
         <item>3.39.1|Sobre mostra os dados do dispositivo.</item>

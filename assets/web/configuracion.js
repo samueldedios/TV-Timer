@@ -21,6 +21,7 @@ const TEMAS = {
   pantalla: {icono: 'pantalla', titulo: 'c_pantalla', valor: a => t(['tema_hora', 'tema_claro', 'tema_oscuro'][a.opciones.tema]), ver: temaPantalla},
   seguridad: {icono: 'escudo', titulo: 'c_seguridad', valor: a => t(['acc_pin', 'acc_mixto', 'acc_op'][a.opciones.acceso]), ver: temaSeguridad},
   tv: {icono: 'persona', titulo: 'c_tv', valor: a => a.nombre, ver: temaTv},
+  copia: {icono: 'copia', titulo: 'c_copia', valor: () => '', ver: temaCopia},
   conexiones: {icono: 'enlace', titulo: 'c_conexiones', valor: () => '', ver: temaConexiones},
 };
 
@@ -142,11 +143,21 @@ async function temaApps(c) {
           if (await guardar({app: x.app, limite: l}, ev.currentTarget)) { x.limite = l.some(m => m >= 0) ? l : null; n.textContent = dice(x); }
         }}, t('guardar'))));
       }}, deApp(x.app), el('b', {}, x.nombre), n);
-      return el('li', {}, b, dentro);
+      const marca = el('input', {type: 'checkbox', checked: x.permitida, 'aria-label': t('ap_permitir', x.nombre), onchange: async () => {
+        if (await guardarOrden({que: 'permitir', app: x.app, si: marca.checked}, t('guardado'))) { x.permitida = marca.checked; resumen(); fila.classList.toggle('negada', !x.permitida); } else marca.checked = !marca.checked;
+      }});
+      const fila = el('li', {class: x.permitida ? null : 'negada'}, el('div.con-marca', {}, el('label.permiso', {}, marca), b), dentro);
+      return fila;
     }));
   }
+  const cuenta_ = el('p.chico', {}), todas = el('button.enlace', {onclick: async () => { if (await guardarOrden({que: 'permitirTodas'}, t('guardado'))) { pintar(); resumen(); } }}, t('ap_todas'));
+  function resumen() {
+    todas.hidden = !aj.soloPermitidas;
+    cuenta_.textContent = aj.soloPermitidas ? t('ap_cuantas', aj.apps.filter(x => x.permitida).length, aj.apps.length) : t('ap_libre');
+  }
   pintar();
-  c.append(grupo('', busca, lista));
+  resumen();
+  c.append(grupo(t('ap_titulo'), el('p.chico', {}, t('ap_nota')), cuenta_, todas), grupo('', busca, lista));
 }
 
 async function temaDormir(c) {
@@ -219,6 +230,7 @@ async function grupoIngreso(o) {
   if (!o.ingreso) return g;
   g.append(...[el('h3', {}, t('in_hijos')), !aj.hijos.length && el('p.chico', {}, t('in_sin_hijos')), listaHijos(redibujar)].filter(Boolean));
   if (aj.hijos.length) g.append(llave(t('in_modo'), t('in_modo_d'), o.modoHijos, n => opcion('modoHijos', n ? 1 : 0)));
+  g.append(llave(t('in_solo'), t('in_solo_d'), o.ninoSolo, n => opcion('ninoSolo', n ? 1 : 0)), el('button.enlace', {onclick: () => ir('configuracion/apps')}, t('ap_ir')));
   g.append(elegir(t('in_cada'), '', o.padreCada, [0, 30, 60, 120].map(m => [m, m ? dur(m * MIN) : t('nunca')]), v => opcion('padreCada', v)), llave(t('in_datos'), t('in_datos_d'), o.datosTv, n => opcion('datosTv', n ? 1 : 0)));
   return g;
 }
@@ -244,7 +256,64 @@ async function temaTv(c) {
       el('div.fila', {}, el('button.boton', {onclick: ev => guardarNombre(ev.currentTarget)}, t('guardar')), !porNombre() && el('button.boton', {onclick: pasar}, t('abrir_fija')))),
     grupo(t('usuario'), el('label.campo', {}, el('span', {}, t('usuario')), usuario), el('p.chico', {}, t('cambiar_clave')),
       el('div.fila', {}, el('button.boton', {onclick: ev => guardarUsuario(ev.currentTarget)}, t('guardar_usuario')), ['salir', 'salir_todas'].map(k => el('button.boton', {onclick: async () => { try { await pedir(k.replace('_', '-'), {}); } catch (e) { avisar(mensaje(e)); return; } entrada(); }}, t(k))))),
-    grupo(t('copia_ir'), el('p.chico', {}, t('copia_d')), el('button.enlace', {onclick: () => ir('historial')}, t('historial'))));
+    soloTv(['st_pin']));
+}
+
+// ---- Exportar e importar ----
+
+async function temaCopia(c) {
+  const archivo = el('input', {type: 'file', accept: '.json,application/json', hidden: true, onchange: async () => {
+    const f = archivo.files[0];
+    archivo.value = '';
+    if (f) importarConfiguracion(f.size > 256 << 10 ? '' : await f.text(), dice);
+  }});
+  const dice = el('p.mal', {role: 'alert'});
+  c.append(
+    grupo(t('cf_titulo'), el('p.chico', {}, t('cf_d')),
+      el('div.fila', {}, el('a.boton.fuerte', {href: '/api/exportar-configuracion', download: ''}, t('exportar')), el('button.boton', {onclick: () => { dice.textContent = ''; archivo.click(); }}, t('importar')), archivo), dice,
+      el('p.chico.aparte', {}, t('cf_editar'))),
+    grupo(t('copia'), el('p.chico', {}, t('copia_d')), el('button.enlace', {onclick: () => ir('historial')}, t('historial'))));
+}
+
+/** En qué línea está el error de un archivo editado a mano. Los navegadores no siempre lo dicen. */
+function lineaDelError(texto) {
+  const pieza = /\s*(?:([[\]{}:,])|("(?:[^"\\\n]|\\.)*"|-?\d+(?:\.\d+)?(?:[eE][+-]?\d+)?|true|false|null))/y;
+  let i = 0;
+  const donde = () => { while (/\s/.test(texto[i] || '')) i++; return texto.slice(0, i).split('\n').length; };
+  const toma = () => { pieza.lastIndex = i; const m = pieza.exec(texto); if (m) i = pieza.lastIndex; return m ? m[1] || 'v' + m[2] : ''; };
+  const mira = () => { const a = i, x = toma(); i = a; return x; };
+  // Devuelve si el valor está bien; si no, "i" queda donde falla.
+  const valor = () => {
+    const abre = mira(), cierra = {'[': ']', '{': '}'}[abre];
+    if (abre[0] === 'v') return !!toma();
+    if (!cierra) return false;
+    toma();
+    if (mira() === cierra) return !!toma();
+    for (;;) {
+      if (abre === '{') { if (!mira().startsWith('v"')) return false; toma(); if (mira() !== ':') return false; toma(); }
+      if (!valor()) return false;
+      const x = mira();
+      if (x === cierra) return !!toma();
+      if (x !== ',') return false;
+      toma();
+    }
+  };
+  valor();
+  return donde();
+}
+
+function importarConfiguracion(texto, dice) {
+  let o;
+  try { o = JSON.parse(texto); } catch (e) { dice.textContent = texto.trim().startsWith('{') ? t('cf_linea', lineaDelError(texto)) : t('e_archivo_config'); return; }
+  if (!o || o.formato !== 'tvtimer-configuracion') { dice.textContent = t('e_archivo_config'); return; }
+  const nombres = Array.isArray(o.hijos) ? o.hijos.map(h => h && h.nombre).filter(Boolean).join(', ') : '';
+  confirmar(t('importar'), t('cf_seguro') + (nombres ? ' ' + t('cf_hijos', nombres) : ''), async () => {
+    const r = await pedir('importar-configuracion', texto);
+    dice.textContent = '';
+    avisar(r.faltan.length ? t('cf_faltan', r.faltan.slice(0, 4).join(', ')) : t('cf_listo'));
+    redibujar();
+    return true;
+  });
 }
 
 async function temaConexiones(c) {

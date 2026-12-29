@@ -196,7 +196,7 @@ final class Web {
     }
 
     private boolean traeArchivo(Peticion q) {
-        return q.ruta.equals("/api/importar")
+        return (q.ruta.equals("/api/importar") || q.ruta.equals("/api/importar-configuracion"))
                 && "1".equals(q.cabecera("x-tvtimer"))
                 && acceso.valida(q.cookie(COOKIE), fuente.reloj());
     }

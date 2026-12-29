@@ -123,6 +123,14 @@ final class Ordenes {
         /** El TV espera que se elija quién va a ver. */
         boolean elige();
 
+        /** Un niño está eligiendo qué app abrir. */
+        boolean bienvenida();
+
+        void permitir(String app, boolean si);
+
+        /** Deja de haber una lista: valen todas las apps. */
+        void permitirTodas();
+
         List<Ingreso.Hijo> hijos();
 
         /** Cambia uno, o lo agrega si el lugar es el que sigue al último. */
@@ -169,6 +177,7 @@ final class Ordenes {
         {"modoCanales", 2},
         {"ingreso", 1},
         {"modoHijos", 1},
+        {"ninoSolo", 1},
         {"datosTv", 1},
         {"padreCada", 120}
     };
@@ -180,11 +189,13 @@ final class Ordenes {
     private final Reglas reglas;
     private final Aparato tv;
     final Historico historico;
+    final ArchivoConfig config;
 
     Ordenes(Reglas reglas, Aparato tv, Historico historico) {
         this.historico = historico;
         this.reglas = reglas;
         this.tv = tv;
+        config = new ArchivoConfig(reglas, tv, this);
     }
 
     private static Object tiempo(long ms) {
@@ -238,6 +249,7 @@ final class Ordenes {
                 .put("suspension", tv.suspension())
                 .put("quien", tv.quien())
                 .put("elige", tv.elige())
+                .put("bienvenida", tv.bienvenida())
                 .put("despierto", tv.despierto())
                 .put("apps", apps);
     }
@@ -250,6 +262,9 @@ final class Ordenes {
                     new JSONObject()
                             .put("app", p)
                             .put("nombre", tv.nombre(p))
+                            .put(
+                                    "permitida",
+                                    reglas.permitidas == null || reglas.permitidas.contains(p))
                             .put("comoYoutube", !reglas.clave(p).equals(p))
                             .put("limite", l == null ? JSONObject.NULL : lista(l)));
         }
@@ -278,6 +293,7 @@ final class Ordenes {
                 .put("colores", lista(Ingreso.COLORES))
                 .put("ciudad", tv.ciudad())
                 .put("clima", tv.clima())
+                .put("soloPermitidas", reglas.permitidas != null)
                 .put("apps", apps);
     }
 
@@ -374,6 +390,12 @@ final class Ordenes {
                                 entero(o, "color", 0, Ingreso.COLORES.length - 1)));
             } else if (que.equals("quitarHijo")) {
                 tv.quitarHijo(entero(o, "cual", 0, tv.hijos().size() - 1));
+            } else if (que.equals("permitir")) {
+                String app = o.getString("app");
+                if (!tv.instaladas().contains(app)) throw new Mal("valor");
+                tv.permitir(app, o.getBoolean("si"));
+            } else if (que.equals("permitirTodas")) {
+                tv.permitirTodas();
             } else if (que.equals("ciudad")) {
                 String s = o.getString("nombre");
                 if (s.length() > Pronostico.MAX_CIUDAD) throw new Mal("valor");
@@ -437,7 +459,7 @@ final class Ordenes {
         tv.guardarEstado();
     }
 
-    private void ajustar(JSONObject o) throws JSONException, Mal {
+    void ajustar(JSONObject o) throws JSONException, Mal {
         // Primero se revisa todo; después se cambia.
         int[] tvN = o.has("tv") ? dias(o.getJSONArray("tv"), 7, -1, MAX_LIMITE) : null,
                 duerme = o.has("duerme") ? dias(o.getJSONArray("duerme"), 4, -1, 1439) : null,
@@ -807,7 +829,7 @@ final class Ordenes {
     }
 
     /** Cuántas llaves se abren unas dentro de otras. Demasiadas agotarían la pila al leerlas. */
-    private static int hondo(String s) {
+    static int hondo(String s) {
         int n = 0, max = 0;
         boolean texto = false;
         for (int i = 0; i < s.length(); i++) {
@@ -820,7 +842,7 @@ final class Ordenes {
         return max;
     }
 
-    private static boolean sinLimite(int[] l) {
+    static boolean sinLimite(int[] l) {
         for (int x : l) if (x >= 0) return false;
         return true;
     }

@@ -184,7 +184,12 @@ final class Quienes extends LinearLayout {
                 .setInterpolator(new DecelerateInterpolator(2));
     }
 
-    private boolean conPin() {
+    /** El foco está en el engranaje, a la derecha del último círculo. */
+    boolean enEsquina() {
+        return cual > ninos;
+    }
+
+    boolean conPin() {
         return pin.getVisibility() == VISIBLE;
     }
 
@@ -212,7 +217,15 @@ final class Quienes extends LinearLayout {
         } else if (k == KeyEvent.KEYCODE_DPAD_LEFT) {
             cual = Math.max(0, cual - 1);
         } else if (k == KeyEvent.KEYCODE_DPAD_RIGHT) {
-            cual = Math.min(ninos, cual + 1);
+            cual = Math.min(ninos + 1, cual + 1);
+        } else if (k == KeyEvent.KEYCODE_DPAD_DOWN) {
+            cual = ninos + 1;
+        } else if (k == KeyEvent.KEYCODE_DPAD_UP) {
+            if (enEsquina()) cual = 0;
+        } else if (k == KeyEvent.KEYCODE_MENU
+                || k == KeyEvent.KEYCODE_SETTINGS
+                || (enEsquina() && PinVista.esOk(k))) {
+            control.abrirAjustes();
         } else if (PinVista.esOk(k)) {
             if (esPadre(cual)) {
                 mal = false;
@@ -294,7 +307,10 @@ final class Quienes extends LinearLayout {
                                     control.contexto,
                                     pin.esReto() ? R.string.ayuda_op : R.string.ayuda_pin);
         } else {
-            s = Idioma.t(control.contexto, R.string.in_ayuda);
+            s =
+                    Idioma.t(
+                            control.contexto,
+                            enEsquina() ? R.string.ni_ayuda_esquina : R.string.in_ayuda);
         }
         ayuda.setText(s);
         for (int i = 0; i < circulos.getChildCount(); i++) {

@@ -49,6 +49,8 @@ Las marcadas con ● no usan Android y se prueban en la PC.
 | | `Permisos` | Qué permisos hay y cuáles faltan |
 | **Bloqueo** | `PantallaBloqueo` | Dibuja, atiende las teclas, atenúa y recupera la pantalla de bloqueo |
 | | `Quienes` | Los círculos de «¿Quién va a ver?» y el código del padre |
+| **Bienvenida del niño** | `Bienvenida` | Tiempo y apps que puede abrir un niño; el TV sigue bloqueado hasta que elige |
+| **Copia de la configuración** | `ArchivoConfig` ● | JSON editable: revisa todo el archivo antes de aplicar algo y dice dónde está el error |
 | | `AvisosEnPantalla` | Avisos breves, cuenta final, cronómetro y la pregunta al padre |
 | | `Cubierta` | Pantalla propia, por si algo oculta la ventana |
 | **Servicios** | `Vigia` | Servicio en primer plano, con «Acceso a uso» |

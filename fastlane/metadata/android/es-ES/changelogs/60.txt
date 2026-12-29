@@ -1,0 +1,1 @@
+A cada niño lo saludan por su nombre y ve cuánto tiempo tiene y qué apps puede abrir. Las apps permitidas se marcan en el TV o en la web. Engranaje en la pantalla de ingreso. Exporta e importa toda la configuración desde la web, en un archivo que se puede editar.

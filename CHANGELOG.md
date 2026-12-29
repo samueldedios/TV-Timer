@@ -2,12 +2,21 @@
 
 Son del 27 y 28 de diciembre de 2026 y son versiones de prueba. La **directa** se instala desde el TV; la **completa**, con `adb`.
 
+## 3.41
+
+- **Bienvenida de cada niño.** Si tiene tiempo, su personaje lo saluda por su nombre, le dice cuánto le queda y muestra las apps que puede abrir. Elige una y se abre. Ya no hace falta el código de un adulto; se puede volver a pedir en **Ingreso al TV > Los niños entran sin código**. Si no tiene tiempo, sale el bloqueo de siempre, con su cuenta.
+- **Apps permitidas.** Se marcan una por una, en el TV (**Apps > Apps permitidas**) o en la web (**Configuración > Apps y límites**). Las que no están marcadas se bloquean; un adulto puede abrirlas con su código. Mientras no se desmarque ninguna, valen todas.
+- **Engranaje abajo a la derecha,** en «¿Quién va a ver?» y en la bienvenida, para ir directo a los ajustes.
+- **Exportar e importar la configuración** desde la web: hijos, tiempos, apps permitidas y demás ajustes, en un archivo JSON con nombres claros que se puede editar a mano. Si algo está mal escrito, dice dónde y no cambia nada. No incluye el PIN ni las contraseñas. [Ejemplo](docs/ejemplos/configuracion.json)
+
+APK: [completa](apk/TV-Timer-3.41.apk), [directa](apk/TV-Timer-3.41-directa.apk)
+
 ## 3.40.1
 
 - La página web mostraba la palabra «false» en la sección **TV** cuando el TV estaba bloqueado. Corregido.
 - Pantallas de las guías al día: ingreso, hijos, y la fecha con la temperatura debajo de la hora.
 
-APK: [completa](apk/TV-Timer-3.40.1.apk), [directa](apk/TV-Timer-3.40.1-directa.apk)
+APK: [completa](apk/anteriores/TV-Timer-3.40.1.apk), [directa](apk/anteriores/TV-Timer-3.40.1-directa.apk)
 
 ## 3.40
 

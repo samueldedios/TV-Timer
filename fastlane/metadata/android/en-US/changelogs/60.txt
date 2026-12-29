@@ -1,0 +1,1 @@
+Each child is greeted by name and sees how much time is left and which apps they can open. Choose the allowed apps on the TV or the web. Gear on the sign-in screen. Export and import all settings from the web, in a file you can edit.

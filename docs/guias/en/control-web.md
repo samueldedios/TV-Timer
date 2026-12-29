@@ -12,6 +12,8 @@ Manage it from a phone or PC without touching the TV or installing anything: the
 
 ![Children, from the phone: name, character and color](../../../docs/img/en/web-hijos.png)
 
+![Allowed apps and settings backup](../../../docs/img/en/web-apps.png)
+
 1. On the TV, open **Web control** and turn it on. It is off by default.
 2. Scan the QR code with your phone, on the same network, and choose your username and create a password of 8 characters or more. The username stays filled in when you sign in; change it in **Settings > This TV and your account** or on the TV.
 3. Name the TV in **Web control > TV name**, for example “TV Bedroom”. From then on you open it at `http://tv-bedroom.local:9994`, even if its IP changes. Bookmark that address: the session lasts 30 days and renews as you use it.
@@ -19,6 +21,8 @@ Manage it from a phone or PC without touching the TV or installing anything: the
 **PDF report.** In **Report**, choose the period. The main points appear right there, and you can open or download the PDF. It has up to 9 slides to look at or discuss as a family: the main points, time per day, apps, hours, days of the week, locks and three questions to talk about. It is built in your browser; no data leaves your network.
 
 ![PDF report: cover, main points and time per day](../../../docs/img/en/informe.png)
+
+**Settings backup.** In **Settings > Export and import** you download a JSON file with the children, times, allowed apps and the other settings. Use it on another TV, or to avoid repeating them if you reinstall. You can edit it by hand: names are in Spanish, help comes at the top, and it accepts just one part, such as the list of children. If something is misspelled, it tells you the line or the item and changes nothing. It does not include the PIN, passwords or the panel link. [See an example](../../ejemplos/configuracion.json)
 
 **History backup.** Details are kept for 31 days, and a summary of each day for 3 years. In **History > History backup**, **Export** downloads a file and **Import** adds it to the TV: useful if you reinstall the app or change TVs. Repeated days are not duplicated. Captures are not included.
 

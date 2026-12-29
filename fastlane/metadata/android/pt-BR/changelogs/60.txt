@@ -1,0 +1,1 @@
+Cada criança é saudada pelo nome e vê quanto tempo tem e quais apps pode abrir. Os apps permitidos são marcados na TV ou na web. Engrenagem na tela de entrada. Exporte e importe toda a configuração pela web, em um arquivo que pode ser editado.

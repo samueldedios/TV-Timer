@@ -419,6 +419,36 @@ public class Prueba {
                             && Ingreso.mira(2, 3) == -1
                             && Ingreso.mira(2, 4) == 1,
                     "hijos: se miran de dos en dos");
+            Reglas pe = new Reglas();
+            pe.permitidas = new java.util.TreeSet<String>();
+            pe.permitidas.add("si");
+            pe.sistema.add("inicio");
+            ok(
+                    pe.decidir(0, "si", false) == Reglas.LIBRE
+                            && pe.decidir(0, "inicio", false) == Reglas.LIBRE
+                            && pe.decidir(0, "", false) == Reglas.LIBRE
+                            && pe.decidir(0, "no", false) == Reglas.APP
+                            && pe.hasta == -1
+                            && pe.queda(0, "no", false) == 0,
+                    "permitidas: solo las marcadas, sin tocar el inicio del TV");
+            pe.extra(Reglas.APP, "no", 15 * Reglas.MIN, 0);
+            ok(
+                    pe.decidir(0, "no", false) == Reglas.LIBRE
+                            && pe.queda(0, "no", false) == 15 * Reglas.MIN,
+                    "permitidas: un adulto da tiempo a otra app");
+            pe.suspender(0, Reglas.HORA);
+            ok(pe.decidir(1, "otra", false) == Reglas.LIBRE, "permitidas: el padre las ve todas");
+            ok(
+                    Equipo.herramienta("com.android.tv.settings")
+                            && Equipo.herramienta("com.android.vending")
+                            && !Equipo.herramienta("com.google.android.youtube.tv")
+                            && !Equipo.herramienta("com.netflix.ninja"),
+                    "permitidas: ajustes y tiendas no se ofrecen a los ninos");
+            Ingreso bi = new Ingreso();
+            bi.nino("Ana");
+            bi.bienvenida = true;
+            bi.salir();
+            ok(!bi.bienvenida && bi.quien.equals("Ana"), "bienvenida: termina y recuerda quien");
             java.util.List<Ingreso.Hijo> hs = new java.util.ArrayList<Ingreso.Hijo>();
             for (int i = 0; i < 5; i++) hs.add(new Ingreso.Hijo("N" + i, i % 2, i));
             java.util.List<Ingreso.Hijo> le =

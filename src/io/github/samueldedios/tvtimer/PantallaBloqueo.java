@@ -95,6 +95,15 @@ final class PantallaBloqueo {
     /** "¿Quién va a ver?", en lugar de todo lo que va debajo del encabezado. */
     Quienes quienes;
 
+    /** Las apps de un niño que entró con tiempo; null mientras no toca. */
+    private Bienvenida bienvenida;
+
+    /** Abajo a la derecha: volver a elegir quién ve, y los ajustes. */
+    private LinearLayout esquina;
+
+    /** En la bienvenida, el botón elegido de la esquina: 0 cambiar, 1 ajustes. */
+    private int botonEsquina = 1;
+
     private LinearLayout cuerpo;
 
     /** Nombre, dirección y tiempos, al pie de los círculos. */
@@ -164,6 +173,7 @@ final class PantallaBloqueo {
                 new FrameLayout.LayoutParams(-2, -2, Gravity.BOTTOM | Gravity.CENTER_HORIZONTAL);
         pd.bottomMargin = control.dp(16);
         f.addView(datos, pd);
+        ponerEsquina(c, f);
         ponerEntrada(c, f);
         ponerVentana(a, f);
         capa = f;
@@ -176,6 +186,82 @@ final class PantallaBloqueo {
         control.audio.requestAudioFocus(
                 foco, AudioManager.STREAM_MUSIC, AudioManager.AUDIOFOCUS_GAIN);
         control.pausar();
+    }
+
+    private void ponerEsquina(Context c, FrameLayout f) {
+        bienvenida = null;
+        botonEsquina = 1;
+        esquina = new LinearLayout(c);
+        int[] dibujos = {R.drawable.i_perfil, R.drawable.i_ajustes},
+                dicen = {R.string.in_quien, R.string.ajustes};
+        for (int i = 0; i < 2; i++) {
+            final int cual = i;
+            ImageView v = new ImageView(c);
+            v.setImageResource(dibujos[i]);
+            v.setContentDescription(t(dicen[i]));
+            v.setOnClickListener(
+                    new View.OnClickListener() {
+                        @Override
+                        public void onClick(View x) {
+                            if (cual == 1) {
+                                control.abrirAjustes();
+                            } else {
+                                control.elegirOtro();
+                                actualizar();
+                            }
+                        }
+                    });
+            v.setFocusable(false);
+            LinearLayout.LayoutParams p =
+                    new LinearLayout.LayoutParams(control.dp(52), control.dp(50));
+            p.leftMargin = control.dp(10);
+            esquina.addView(v, p);
+        }
+        FrameLayout.LayoutParams p =
+                new FrameLayout.LayoutParams(-2, -2, Gravity.BOTTOM | Gravity.RIGHT);
+        p.rightMargin = control.dp(48);
+        p.bottomMargin = control.dp(12);
+        f.addView(esquina, p);
+    }
+
+    /** elige: se ven los círculos; ve: las apps de un niño. */
+    private void actualizarEsquina(boolean elige, boolean ve) {
+        esquina.setVisibility(
+                fase == 0 && (ve || (elige && intro == null && !quienes.conPin()))
+                        ? View.VISIBLE
+                        : View.GONE);
+        esquina.getChildAt(0).setVisibility(ve ? View.VISIBLE : View.GONE);
+        boolean foco = ve ? bienvenida.enEsquina() : quienes.enEsquina();
+        for (int i = 0; i < 2; i++) {
+            ImageView v = (ImageView) esquina.getChildAt(i);
+            boolean es = foco && i == (ve ? botonEsquina : 1);
+            v.setBackground(
+                    es
+                            ? Ui.boton(control.contextoTele, Ui.LUZ, 0xFFD99A2B)
+                            : Ui.boton(control.contextoTele, Ui.BOTON, Ui.BOTON2));
+            v.setPadding(control.dp(12), control.dp(10), control.dp(12), control.dp(14));
+            v.setColorFilter(es ? Ui.TINTA : Ui.TEXTO);
+        }
+    }
+
+    /** Alguien está escribiendo o acaba de elegir: no conviene redibujar. */
+    boolean ocupado() {
+        return quienes.ocupado() || (bienvenida != null && bienvenida.ocupado());
+    }
+
+    private void teclaBienvenida(int k) {
+        if (bienvenida == null || bienvenida.tecla(k)) return;
+        if (k == KeyEvent.KEYCODE_BACK) {
+            control.elegirOtro();
+        } else if (k == KeyEvent.KEYCODE_MENU || k == KeyEvent.KEYCODE_SETTINGS) {
+            control.abrirAjustes();
+        } else if (bienvenida.enEsquina()) {
+            if (k == KeyEvent.KEYCODE_DPAD_LEFT) botonEsquina = 0;
+            if (k == KeyEvent.KEYCODE_DPAD_RIGHT) botonEsquina = 1;
+            if (!PinVista.esOk(k)) return;
+            if (botonEsquina == 1) control.abrirAjustes();
+            else control.elegirOtro();
+        }
     }
 
     /** El fondo, que recibe las teclas, los toques y el puntero antes que nada. */
@@ -200,6 +286,7 @@ final class PantallaBloqueo {
                             return true;
                         }
                         if (control.ingreso.pregunta
+                                || control.ingreso.bienvenida
                                 || pin.getVisibility() == VISIBLE
                                 || opciones.getVisibility() == VISIBLE) {
                             super.dispatchTouchEvent(e);
@@ -545,6 +632,7 @@ final class PantallaBloqueo {
                                     if (reposo != r) return;
                                     centro.setVisibility(View.INVISIBLE);
                                     datos.setVisibility(View.GONE);
+                                    esquina.setVisibility(View.GONE);
                                 }
                             });
         }
@@ -765,8 +853,17 @@ final class PantallaBloqueo {
         long min = e / 60000;
         centro.setTranslationX(control.dp((int) (min % 5 - 2) * 6));
         centro.setTranslationY(control.dp((int) (min / 5 % 5 - 2) * 3));
-        boolean elige = control.ingreso.pregunta;
-        cuerpo.setVisibility(elige ? View.GONE : View.VISIBLE);
+        boolean elige = control.ingreso.pregunta,
+                ve = !elige && control.ingreso.bienvenida && control.tipo == Reglas.MANUAL;
+        if (ve && bienvenida == null) {
+            bienvenida = new Bienvenida(capa.getContext(), control);
+            centro.addView(bienvenida, new LinearLayout.LayoutParams(-2, -2));
+        } else if (!ve && bienvenida != null) {
+            centro.removeView(bienvenida);
+            bienvenida = null;
+        }
+        actualizarEsquina(elige, ve);
+        cuerpo.setVisibility(elige || ve ? View.GONE : View.VISIBLE);
         quienes.setVisibility(elige ? View.VISIBLE : View.GONE);
         // Con la entrada del encendido encima, los círculos esperan a que termine.
         if (elige && intro == null) {
@@ -781,6 +878,12 @@ final class PantallaBloqueo {
             barraHora.setVisibility(View.VISIBLE);
             mensaje.setText(t(R.string.in_quien));
             quienes.actualizar(e);
+            return;
+        }
+        if (ve) {
+            barraHora.setVisibility(View.VISIBLE);
+            mensaje.setText(t(R.string.ni_elige));
+            bienvenida.actualizar(t);
             return;
         }
         String s = motivo(t), m;
@@ -1063,6 +1166,11 @@ final class PantallaBloqueo {
             quienes.tecla(k, e);
             // Al entrar un padre el bloqueo se retira: no se dibuja la bienvenida por un instante.
             if (!control.ingreso.padre) actualizar();
+            return true;
+        }
+        if (control.ingreso.bienvenida) {
+            teclaBienvenida(k);
+            actualizar();
             return true;
         }
         if (o ? teclaOpciones(k) : p ? teclaPin(k, e) : teclaInicio(k)) actualizar();

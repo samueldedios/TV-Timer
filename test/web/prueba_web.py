@@ -126,8 +126,8 @@ ok([pide("/api/orden", {"que": "ajustes", "suspension": x}, s1)[0] for x in (45,
 orden = lambda g=s1, **x: pide("/api/orden", x, g)[0]
 aju = lambda: json.loads(pide("/api/ajustes", galleta=s1)[2])
 a = aju()
-ok(set(a["opciones"]) == {"cronometro", "alEncender", "acceso", "nivelReto", "intro", "tema", "claroDesde", "oscuroDesde", "reposo", "modoCanales", "ingreso", "modoHijos", "padreCada", "datosTv"} and len(a["perfiles"]) == 3, "ajustes: estan todos los de la app")
-topes = {"cronometro": 2, "alEncender": 2, "acceso": 2, "nivelReto": 1, "intro": 1, "tema": 2, "claroDesde": 1439, "oscuroDesde": 1439, "reposo": 10, "modoCanales": 2, "ingreso": 1, "modoHijos": 1, "padreCada": 120, "datosTv": 1}
+ok(set(a["opciones"]) == {"cronometro", "alEncender", "acceso", "nivelReto", "intro", "tema", "claroDesde", "oscuroDesde", "reposo", "modoCanales", "ingreso", "modoHijos", "ninoSolo", "padreCada", "datosTv"} and len(a["perfiles"]) == 3, "ajustes: estan todos los de la app")
+topes = {"cronometro": 2, "alEncender": 2, "acceso": 2, "nivelReto": 1, "intro": 1, "tema": 2, "claroDesde": 1439, "oscuroDesde": 1439, "reposo": 10, "modoCanales": 2, "ingreso": 1, "modoHijos": 1, "ninoSolo": 1, "padreCada": 120, "datosTv": 1}
 ok(all(orden(que="opcion", cual=k, valor=v) == 200 and aju()["opciones"][k] == v for k, t in topes.items() for v in (t, 0)), "opcion: cada una se guarda")
 ok(all(orden(que="opcion", cual=k, valor=v) == 400 for k, t in topes.items() for v in (t + 1, -1, "x", None)) and orden(que="opcion", cual="reposo", valor=3) == 400 and orden(que="opcion", cual="pin", valor=1) == 400, "opcion: fuera de rango o desconocida se rechaza")
 for i in range(3): orden(que="perfil", cual=i); ok(aju()["perfil"] == i and aju()["sesion"] == a["perfiles"][i][0], f"configuracion rapida {i + 1}")
@@ -142,6 +142,24 @@ ok([hijo(2, "Leo", 0, 2), hijo(3, "Eva", 1, 3), hijo(4, "Uno mas")] == [200, 200
 ok([orden(que="quitarHijo", cual=x) for x in (4, -1, 3, 2, 2)] == [400, 400, 200, 200, 400] and len(aju()["hijos"]) == 2 and est()["despierto"] > 0, "hijos: se quitan")
 ok(orden(que="opcion", cual="padreCada", valor=45) == 400, "padre: cada cuanto se pregunta, solo de la lista")
 hijo(0, "Mateo")
+# Configuración en un archivo (3.41)
+c, cab, b = pide("/api/exportar-configuracion", galleta=s1); cfg = json.loads(b)
+ok(c == 200 and 'filename="configuracion-' in cab and cfg["hijos"][1] == {"nombre": "Lucía", "personaje": "osita", "color": "rosado"} and cfg["tiempo_de_tv"]["sabado"] == 180, "configuracion: se exporta con nombres claros")
+ok(list(cfg)[:6] == ["formato", "version", "app", "tv", "ayuda", "hijos"] and list(cfg["tiempo_de_tv"])[0] == "lunes" and b'\n    {"nombre": "Mateo", "personaje": "gato", "color": "azul"},\n' in (b if isinstance(b, bytes) else b.encode()), "configuracion: en orden y un hijo por linea")
+ok(pide("/api/exportar-configuracion")[0] == 401 and pide("/api/importar-configuracion", cfg)[0] in (0, 400, 401), "configuracion: exige sesion")
+sube = lambda x: (lambda r: (r[0], json.loads(r[2])))(pide("/api/importar-configuracion", x, s1))
+antes = aju(); ok(sube(cfg)[0] == 200 and aju() == antes, "configuracion: importar lo mismo no cambia nada")
+F = {"formato": "tvtimer-configuracion"}
+ok(sube({**F, "hijos": [{"nombre": "Ana"}, {"nombre": "Leo", "personaje": "Gato", "color": "Rojo"}]})[0] == 200 and aju()["hijos"] == [{"nombre": "Ana", "quien": 0, "color": 0}, {"nombre": "Leo", "quien": 0, "color": 5}] and aju()["tv"] == antes["tv"], "configuracion: un archivo con solo una parte")
+ok(sube({**F, "tiempo_de_tv": "Sin límite", "hora_de_dormir": {"viernes": {"duerme": "21:30", "despierta": "8:00"}, "domingo": "no"}, "el_dia_se_reinicia": "05:00", "pantalla": {"tema": "Oscuro", "claro_desde": "06:30"}, "apps": [{"nombre": "Youtube", "permitida": False, "tiempo": 45}, {"nombre": "No existe", "tiempo": 10}], "solo_apps_permitidas": True})[1]["faltan"] == ["No existe"], "configuracion: apps por su nombre, y avisa las que faltan")
+x = aju(); y = next(a_ for a_ in x["apps"] if a_["nombre"] == "YouTube")
+ok(x["tv"] == [-1] * 7 and x["duerme"][1] == 1290 and x["duerme"][3] == -1 and x["reinicio"] == 5 and x["opciones"]["tema"] == 2 and x["opciones"]["claroDesde"] == 390 and y["limite"] == [45] * 7 and not y["permitida"] and x["soloPermitidas"], "configuracion: horas, dias y palabras con tilde o mayuscula")
+malos = [({"hijos": [{"nombre": "A", "color": "fucsia"}]}, "hijos 1, color"), ({"hijos": [{"nombre": ""}] * 5}, "hijos"), ({"hijos": [{"nmbre": "A"}]}, "hijos 1, nmbre"), ({"tiempo_de_tv": {"lunes": 60}}, "tiempo_de_tv"), ({"tiempo_de_tv": -5}, "tiempo_de_tv"), ({"hora_de_dormir": {"viernes": {"duerme": "25:00", "despierta": "07:00"}}}, "hora_de_dormir, viernes, duerme"), ({"pantalla": {"atenuar_en_minutos": 3}}, "pantalla, atenuar_en_minutos"), ({"otra": 1}, "otra"), ({"apps": [{"paquete": "../x"}]}, "apps 1, paquete"), ({"youtube": {"sesion_minutos": 0}}, "youtube, sesion_minutos")]
+for m, d in malos:
+    r = sube({**F, "proteccion": {"acceso_de_adultos": "operacion"}, "tiempo_de_tv": 30, **m}); ok(r[0] == 400 and r[1]["donde"] == d and aju() == x, f"configuracion mala, no cambia nada: {d}")
+ok([sube(m)[1]["error"] for m in ({}, {"formato": "tvtimer-historial"}, {**F, "version": 2}, {**F, "hijos": [[[[[[[[1]]]]]]]]})] == ["archivo_config", "archivo_config", "archivo_nuevo", "archivo_config"], "configuracion: otro archivo, uno mas nuevo o uno raro")
+ok(sube(cfg)[0] == 200 and aju() == antes, "configuracion: volver a la copia deja todo igual")
+ok(orden(que="permitir", app="demo.juegos", si=False) == 200 and [a_["app"] for a_ in aju()["apps"] if not a_["permitida"]] == ["demo.juegos"] and orden(que="permitir", app="no.esta", si=True) == 400 and orden(que="permitirTodas") == 200 and not aju()["soloPermitidas"], "apps permitidas: marcar, y volver a todas")
 ok(orden(que="ciudad", nombre="Cusco") == 200 and aju()["ciudad"] == "Cusco" and orden(que="ciudad", nombre="x" * 61) == 400 and orden(que="ciudad", nombre="") == 200 and aju()["clima"] == "", "temperatura: poner y quitar la ciudad")
 canal = a["canales"][0]
 ok(orden(que="canal", canal=canal["canal"], marcado=not canal["marcado"]) == 200 and aju()["canales"][0]["marcado"] != canal["marcado"] and orden(que="canal", canal="Uno que no se vio", marcado=True) == 400, "canales: se marcan solo los vistos en el TV")

@@ -264,4 +264,16 @@ final class Equipo {
                 && !app.endsWith(".permissioncontroller")
                 && !app.endsWith(".packageinstaller");
     }
+
+    /** Ajustes, tiendas y similares: no se le ofrecen a un niño si nadie las marcó. */
+    static boolean herramienta(String p) {
+        for (String x :
+                new String[] {
+                    "settings", "vending", "market", "appstore", "store", "launcher", "file",
+                    "installer", "browser", "chrome", "setup", "update", "adb", "vpn"
+                }) {
+            if (p.toLowerCase(Locale.ROOT).contains(x)) return true;
+        }
+        return false;
+    }
 }

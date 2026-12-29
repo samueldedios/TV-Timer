@@ -283,7 +283,7 @@ final class Demo implements Web.Fuente, Ordenes.Aparato {
     }
 
     public String version() {
-        return "3.40.1";
+        return "3.41";
     }
 
     public String[] contenido() {
@@ -348,10 +348,11 @@ final class Demo implements Web.Fuente, Ordenes.Aparato {
             "oscuroDesde",
             "ingreso",
             "modoHijos",
+            "ninoSolo",
             "padreCada",
             "datosTv"
         };
-        int[] x = {1, 2, 1, 1, 360, 1080, 1, 1, 60, 1};
+        int[] x = {1, 2, 1, 1, 360, 1080, 1, 1, 1, 60, 1};
         for (int i = 0; i < n.length; i++) if (n[i].equals(k)) return x[i];
         return k.equals("reposo") ? 2 : 0;
     }
@@ -373,6 +374,22 @@ final class Demo implements Web.Fuente, Ordenes.Aparato {
 
     public boolean elige() {
         return false;
+    }
+
+    public boolean bienvenida() {
+        return false;
+    }
+
+    public void permitir(String p, boolean si) {
+        if (reglas.permitidas == null) {
+            reglas.permitidas = new java.util.TreeSet<String>(nombres.keySet());
+        }
+        if (si) reglas.permitidas.add(p);
+        else reglas.permitidas.remove(p);
+    }
+
+    public void permitirTodas() {
+        reglas.permitidas = null;
     }
 
     public List<Ingreso.Hijo> hijos() {

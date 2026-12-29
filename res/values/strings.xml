@@ -205,6 +205,27 @@
     <string name="cl_buscando">Searching…</string>
     <string name="cl_no_esta">Not found. Check the name and the connection.</string>
     <string name="cl_nota">Type your city. It asks open-meteo.com every half hour, only while that screen is showing. It gets the approximate area and your home internet address, nothing else. With no city, nothing is requested.</string>
+    <string name="ni_hola">Hi, %1$s!</string>
+    <string name="ni_hola_todos">Hi!</string>
+    <string name="ni_tienes">You have %1$s for these apps</string>
+    <string name="ni_elige">Choose what to watch</string>
+    <string name="ni_nada">No apps are allowed right now. Call a grown-up.</string>
+    <string name="ni_queda">Time left</string>
+    <string name="ni_visto">Watched today</string>
+    <string name="ni_duerme">Bedtime</string>
+    <string name="ni_termino">Done for today</string>
+    <string name="ni_ayuda_esquina">Settings for grown-ups. OK to enter</string>
+    <string name="ap_titulo">Allowed apps</string>
+    <string name="ap_sub">The ones a child can open. The rest are blocked</string>
+    <string name="ap_nota">OK checks or unchecks. Apps that are not allowed are blocked; a grown-up can open them with their code. A new app starts as not allowed.</string>
+    <string name="ap_todas">Allow all</string>
+    <string name="ap_todas_sub">No list: every app is fine, new ones too</string>
+    <string name="ap_si">✓ Allowed</string>
+    <string name="ap_no">Not allowed</string>
+    <string name="ap_valor">%1$s of %2$s</string>
+    <string name="ap_vale">All</string>
+    <string name="in_solo">Children enter without a code</string>
+    <string name="in_solo_sub">If they have time, they choose an app. When off, a grown-up types their code</string>
     <string name="al_encender">Lock when the TV turns on</string>
     <string name="enc_reinicio">Only after a restart</string>
     <string name="enc_siempre">Always</string>
@@ -480,6 +501,7 @@
         <item>Purple</item>
     </string-array>
     <string-array name="ac_cambios">
+        <item>3.41|Each child sees their time and their apps. Settings can be exported and imported.</item>
         <item>3.40.1|Fixed: a stray word on the web while the TV was locked.</item>
         <item>3.40|At power-on, choose who is watching: children or parent.</item>
         <item>3.39.1|About shows the device details.</item>

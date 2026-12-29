@@ -5,8 +5,10 @@ package io.github.samueldedios.tvtimer;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.HashMap;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 
 /** Todas las reglas de bloqueo, sin dependencias de Android. Días: 0 = lunes ... 6 = domingo. */
 final class Reglas {
@@ -83,7 +85,22 @@ final class Reglas {
         return semana(diaDe(pared));
     }
 
+    /** Apps que un adulto marcó como permitidas; null si no lo ha hecho y valen todas. */
+    Set<String> permitidas;
+
+    /** La pantalla de inicio y otras partes del TV, que no se pueden marcar ni deben bloquearse. */
+    final Set<String> sistema = new HashSet<String>();
+
+    boolean negada(String app) {
+        return permitidas != null
+                && app.length() > 0
+                && !permitidas.contains(app)
+                && !sistema.contains(app);
+    }
+
     int limiteApp(long pared, String app) {
+        // Una app sin permitir es como una con cero minutos: un adulto puede darle tiempo.
+        if (negada(app)) return 0;
         int[] l = limites.get(clave(app));
         return l == null ? -1 : l[hoy(pared)];
     }

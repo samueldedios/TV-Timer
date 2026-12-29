@@ -1,5 +1,5 @@
 """Arma los GIF de las pantallas para niños con los cuadros de test/grafico/Previa.java. Uso: animaciones.py carpeta_cuadros"""
-import pathlib, subprocess, sys, tempfile
+import pathlib, re, subprocess, sys, tempfile
 import xml.etree.ElementTree as ET
 from PIL import Image, ImageDraw, ImageFont
 RAIZ = pathlib.Path(__file__).parents[1]
@@ -105,7 +105,17 @@ def ingreso(t):
     letrero(S["in_ayuda"], 17, SUA, y + 399, llega(700))
     pie = "     ·     ".join(("TV Sala", "192.168.1.40", tex("in_activo", "3 h 12 min"), tex("in_hoy_de", "45 min", "2 h"), tex("in_duerme", "20:30")))
     letrero(pie, 13, mezcla("#B9CCD8", FON, .25), 515, 1)
+    boton(d, 860, 478, 52, 50, "", 17); rueda(im, 871, 486)
     return im
+
+
+def rueda(im, x, y):
+    """El engranaje de res/drawable/i_ajustes.xml, en 30 x 30."""
+    g = Image.new("L", (240, 240)); q = ImageDraw.Draw(g); z = lambda a, b: (a * 10, b * 10)
+    ruta = ET.parse(RAIZ / "res/drawable/i_ajustes.xml").getroot().find("path").get("{http://schemas.android.com/apk/res/android}pathData")
+    p = [z(float(a), float(b)) for a, b in re.findall(r"([\d.]+),([\d.]+)", ruta.split("z")[0])]
+    q.line(p + p[:2], fill=255, width=20, joint="curve"); q.ellipse([88, 88, 152, 152], outline=255, width=20)
+    g = g.resize((30, 30), Image.LANCZOS); im.paste(Image.new("RGB", (30, 30), TXT), (x, y), g)
 
 
 def bloqueo(i, esc, globo, falta, men, tiempo="", barra=False, abajo="boton", titulo=None, cartas=None):
@@ -143,12 +153,7 @@ def bloqueo(i, esc, globo, falta, men, tiempo="", barra=False, abajo="boton", ti
         y += 72
     if abajo == "boton":
         su = tex("su_boton", "3 h"); ws = let(17).getlength(su) + 44; w = let(17).getlength(S["k_padres"]) + 48; x = 480 - (w + ws + 76) / 2; boton(d, x, y, w, 51, S["k_padres"], 17, "#C62F33", "#8A1C20", "#FFFFFF"); boton(d, x + w + 10, y, ws, 51, su, 17); w += ws + 10; boton(d, x + w + 10, y, 56, 51, "", 17)
-        import re
-        g = Image.new("L", (240, 240)); q = ImageDraw.Draw(g); z = lambda a, b: (a * 10, b * 10)
-        ruta = ET.parse(RAIZ / "res/drawable/i_ajustes.xml").getroot().find("path").get("{http://schemas.android.com/apk/res/android}pathData")
-        p = [z(float(a), float(b)) for a, b in re.findall(r"([\d.]+),([\d.]+)", ruta.split("z")[0])]
-        q.line(p + p[:2], fill=255, width=20, joint="curve"); q.ellipse([88, 88, 152, 152], outline=255, width=20)
-        g = g.resize((30, 30), Image.LANCZOS); im.paste(Image.new("RGB", (30, 30), TXT), (int(x + w + 23), int(y + 8)), g)
+        rueda(im, int(x + w + 23), int(y + 8))
     elif abajo == "op":
         d.text((480, y + 18), "7x − 12 = 4x + 72", font=let(32), fill=ACE, anchor="mm"); y += 46
         for n, s in enumerate(("2", "8")):

@@ -95,6 +95,9 @@ final class Ingreso {
     /** Entró un padre y nadie ha terminado su turno. */
     boolean padre;
 
+    /** Un niño con tiempo está eligiendo qué app abrir. */
+    boolean bienvenida;
+
     /** Cuándo toca preguntarle si sigue ahí. */
     long proxima;
 
@@ -104,11 +107,13 @@ final class Ingreso {
     /** El TV acaba de encender: lo anterior ya no vale. */
     void encender() {
         pregunta = true;
+        bienvenida = false;
         padre = false;
         quien = "";
     }
 
     void nino(String nombre) {
+        bienvenida = false;
         pregunta = false;
         padre = false;
         quien = nombre;
@@ -116,6 +121,7 @@ final class Ingreso {
 
     /** cada: minutos entre preguntas; 0 no pregunta. */
     void padre(long ahora, int cada) {
+        bienvenida = false;
         pregunta = false;
         padre = true;
         quien = PADRE;
@@ -129,6 +135,7 @@ final class Ingreso {
 
     /** Se decidió desde otro lado, como la web o los ajustes: ya no hay nada que elegir. */
     void salir() {
+        bienvenida = false;
         pregunta = false;
         padre = false;
         if (quien.equals(PADRE)) quien = "";

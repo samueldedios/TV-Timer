@@ -12,6 +12,7 @@ import java.util.Comparator;
 import java.util.HashSet;
 import java.util.LinkedHashSet;
 import java.util.List;
+import java.util.Set;
 import java.util.TreeMap;
 
 /** Uso de hoy, límites por app, sesiones de YouTube, hora de dormir y contenido. */
@@ -150,9 +151,99 @@ final class PantallaTiempos extends Pantalla {
         LinearLayout v = base("apps", t(R.string.limites_app), t(R.string.d_apps), act.alMenu);
         medidor(t(R.string.s_con), "" + con.size(), -1);
         medidor(t(R.string.usado_hoy), dur(reglas.usadoTv), -1);
+        filaPermitidas(
+                v,
+                new Runnable() {
+                    @Override
+                    public void run() {
+                        apps();
+                    }
+                });
         grupo(v, t(R.string.s_con), con);
         grupo(v, t(R.string.mas_usadas), hoy);
         grupo(v, t(R.string.s_todas), resto);
+    }
+
+    /** "Apps permitidas: 5 de 12", que abre la lista para marcarlas. */
+    void filaPermitidas(LinearLayout v, final Runnable atras) {
+        Set<String> todas = new LinkedHashSet<String>(control.instaladas().values());
+        int n = 0;
+        for (String p : todas) if (reglas.permitidas == null || !reglas.negada(p)) n++;
+        fila(
+                        v,
+                        t(R.string.ap_titulo),
+                        new AlPulsar() {
+                            void pulsar() {
+                                permitidas(atras);
+                            }
+                        })
+                .sub(t(R.string.ap_sub))
+                .valor(
+                        reglas.permitidas == null
+                                ? t(R.string.ap_vale)
+                                : t(R.string.ap_valor, "" + n, "" + todas.size()));
+    }
+
+    /** Una tarjeta por app: OK la marca o la desmarca. */
+    void permitidas(final Runnable atras) {
+        LinearLayout v = base("permitidas", t(R.string.ap_titulo), t(R.string.ap_nota), atras);
+        final boolean libre = reglas.permitidas == null;
+        fila(
+                        v,
+                        t(R.string.ap_todas),
+                        new AlPulsar() {
+                            void pulsar() {
+                                if (!libre) control.permitirTodas();
+                                permitidas(atras);
+                            }
+                        })
+                .sub(t(R.string.ap_todas_sub))
+                .encendido(libre, siNo(libre));
+        LinearLayout linea = null;
+        for (final String p : new LinkedHashSet<String>(control.instaladas().values())) {
+            if (linea == null || linea.getChildCount() == 4) linea = linea(v);
+            final boolean si = libre || reglas.permitidas.contains(p);
+            Ui.App a =
+                    new Ui.App(
+                            act,
+                            p,
+                            control.nombre(p),
+                            t(si ? R.string.ap_si : R.string.ap_no),
+                            -1,
+                            !si);
+            a.setOnClickListener(
+                    new AlPulsar() {
+                        void pulsar() {
+                            control.permitir(p, !si);
+                            permitidas(atras);
+                        }
+                    });
+            recordar(a);
+            enCuadro(linea, a);
+        }
+        completar(linea);
+    }
+
+    private LinearLayout linea(LinearLayout v) {
+        LinearLayout r = new LinearLayout(act);
+        r.setClipChildren(false);
+        v.addView(r);
+        return r;
+    }
+
+    private void enCuadro(LinearLayout linea, View a) {
+        LinearLayout.LayoutParams q = new LinearLayout.LayoutParams(0, dp(138), 1);
+        q.setMargins(dp(5), dp(5), dp(5), dp(5));
+        linea.addView(a, q);
+    }
+
+    /** Rellena la última línea, para que sus tarjetas no se estiren. */
+    private void completar(LinearLayout linea) {
+        while (linea != null && linea.getChildCount() < 4) {
+            LinearLayout.LayoutParams q = new LinearLayout.LayoutParams(0, 1, 1);
+            q.setMargins(dp(5), 0, dp(5), 0);
+            linea.addView(new View(act), q);
+        }
     }
 
     private void grupo(LinearLayout v, String titulo, List<String> ps) {
@@ -161,11 +252,7 @@ final class PantallaTiempos extends Pantalla {
         long t = control.ahora();
         LinearLayout linea = null;
         for (final String p : ps) {
-            if (linea == null || linea.getChildCount() == 4) {
-                linea = new LinearLayout(act);
-                linea.setClipChildren(false);
-                v.addView(linea);
-            }
+            if (linea == null || linea.getChildCount() == 4) linea = linea(v);
             final String nombre = control.nombre(p);
             int lim = reglas.limiteApp(t, p);
             long u = reglas.usadoApp(p), tope = lim * Motor.MIN + reglas.bonoApp(p);
@@ -205,15 +292,9 @@ final class PantallaTiempos extends Pantalla {
             // Al ponerle límite, la app cambia de grupo: el foco la sigue.
             if (p.equals(ultimaApp)) act.foco.put("apps", act.cuenta);
             recordar(a);
-            LinearLayout.LayoutParams q = new LinearLayout.LayoutParams(0, dp(138), 1);
-            q.setMargins(dp(5), dp(5), dp(5), dp(5));
-            linea.addView(a, q);
+            enCuadro(linea, a);
         }
-        while (linea.getChildCount() < 4) {
-            LinearLayout.LayoutParams q = new LinearLayout.LayoutParams(0, 1, 1);
-            q.setMargins(dp(5), 0, dp(5), 0);
-            linea.addView(new View(act), q);
-        }
+        completar(linea);
     }
 
     /**

@@ -12,6 +12,8 @@ Se maneja desde el celular o la PC, sin tocar el TV y sin instalar nada: la pág
 
 ![Hijos, desde el celular: nombre, personaje y color](../../../docs/img/es/web-hijos.png)
 
+![Apps permitidas y copia de la configuración](../../../docs/img/es/web-apps.png)
+
 1. En el TV, entra a **Control web** y actívalo. Viene apagado.
 2. Escanea el código QR con el celular, en la misma red, y elige tu usuario y crea una contraseña de 8 caracteres o más. El usuario queda fijo al entrar; se cambia en **Configuración > Este TV y tu cuenta** o en el TV.
 3. Ponle nombre al TV en **Control web > Nombre del TV**, por ejemplo «TV Sala». Desde entonces lo abres con `http://tv-sala.local:9994`, aunque cambie la IP. Guarda esa dirección en favoritos: la sesión dura 30 días y se renueva con el uso.
@@ -19,6 +21,8 @@ Se maneja desde el celular o la PC, sin tocar el TV y sin instalar nada: la pág
 **Informe en PDF.** En **Informe**, elige el periodo. Ves lo principal ahí mismo y puedes abrir el PDF o descargarlo. Son hasta 9 láminas para ver o comentar en familia: lo principal, tiempo por día, apps, horas, días de la semana, bloqueos y tres preguntas para conversar. Se arma en tu navegador; ningún dato sale de tu red.
 
 ![Informe en PDF: portada, lo principal y tiempo por día](../../../docs/img/es/informe.png)
+
+**Copia de la configuración.** En **Configuración > Exportar e importar** se descarga un archivo JSON con los hijos, los tiempos, las apps permitidas y los demás ajustes. Sirve para otro TV o para no repetirlos si reinstalas. Se puede editar a mano: los nombres están en español, trae una ayuda al inicio y acepta solo una parte, por ejemplo la lista de hijos. Si algo está mal escrito, dice en qué línea o en qué dato, y no cambia nada. No incluye el PIN, las contraseñas ni el vínculo con el panel. [Ver un ejemplo](../../ejemplos/configuracion.json)
 
 **Copia del historial.** El detalle se guarda 31 días y el resumen de cada día, 3 años. En **Historial > Copia del historial**, **Exportar** descarga un archivo e **Importar** lo suma al TV: sirve si reinstalas la app o cambias de TV. Los días repetidos no se duplican. No incluye las capturas.
 

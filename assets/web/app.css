@@ -367,3 +367,10 @@ a.boton:not(.fuerte){color:inherit}
 
 /* En el historial, quién inició va en su propia línea */
 .que .quien { display: table; margin-left: 0; }
+
+/* Apps permitidas: la marca va delante de cada app */
+.con-marca { display: grid; grid-template-columns: 44px 1fr; align-items: center; }
+.permiso { display: grid; place-items: center; min-height: 48px; cursor: pointer; }
+.permiso input { width: 24px; height: 24px; accent-color: var(--dato); }
+.negada .abre { opacity: .55; }
+.aparte { margin-top: 14px; }

@@ -37,15 +37,19 @@ import java.security.interfaces.RSAPublicKey;
 import java.security.spec.RSAKeyGenParameterSpec;
 import java.text.SimpleDateFormat;
 import java.util.ArrayList;
+import java.util.Collections;
+import java.util.Comparator;
 import java.util.Date;
 import java.util.HashMap;
 import java.util.HashSet;
+import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 import java.util.Set;
 import java.util.TimeZone;
 import java.util.TreeMap;
+import java.util.TreeSet;
 
 /**
  * Une las reglas con el TV: cada segundo mira qué app se ve, cuenta el tiempo y decide si avisar o
@@ -413,6 +417,7 @@ final class Control {
         }
         if (!actual.equals(app)) {
             reconocer(actual);
+            if (!esApp(actual) || lanzador(actual) == null) reglas.sistema.add(actual);
             if (bloqueo.capa != null) {
                 Registro.nota("cambia la app en pantalla durante el bloqueo: " + actual);
             }
@@ -432,14 +437,15 @@ final class Control {
                 boolean falta = ingreso.pregunta;
                 String quien = ingreso.quien;
                 bloquearEncendido();
-                if (!falta && !quien.isEmpty()) ingreso.nino(quien);
-                guardarIngreso();
+                if (!falta && !quien.isEmpty()) entrarNino(quien);
             } else if (energia.isInteractive()) {
                 pendiente = false;
             }
         }
         revisarPadre(a, t);
         revisarSuspension(a, t);
+        // Se acabó el tiempo mientras elegía: se muestra ese bloqueo, con su cuenta.
+        if (ingreso.bienvenida && reglas.vigente(t) != Reglas.LIBRE) quitarEncendido();
         tipo = reglas.decidir(t, app, yt);
         if (tipo != Reglas.LIBRE && enAjustes()) {
             // Los ajustes piden su propio PIN. El tiempo de bloqueo sigue corriendo.
@@ -607,6 +613,7 @@ final class Control {
         ingreso.padre = datos.prefs.getBoolean("inPadre", false);
         ingreso.proxima = datos.prefs.getLong("inProxima", 0);
         ingreso.quien = datos.prefs.getString("inQuien", "");
+        ingreso.bienvenida = conIngreso() && datos.prefs.getBoolean("inBienvenida", false);
     }
 
     private void guardarIngreso() {
@@ -616,6 +623,7 @@ final class Control {
                 .putBoolean("inPadre", ingreso.padre)
                 .putLong("inProxima", ingreso.proxima)
                 .putString("inQuien", ingreso.quien)
+                .putBoolean("inBienvenida", ingreso.bienvenida)
                 .apply();
     }
 
@@ -629,7 +637,116 @@ final class Control {
         // El registro se comparte para pedir ayuda: no lleva nombres.
         Registro.nota("ingreso: un niño");
         ingreso.nino(nombre);
+        ingreso.bienvenida =
+                ninoSolo() && encendido && reglas.manual && reglas.vigente(ahora()) == Reglas.LIBRE;
         guardarIngreso();
+    }
+
+    /** Si tiene tiempo, un niño entra sin el código de un adulto. */
+    boolean ninoSolo() {
+        return datos.prefs.getInt("ninoSolo", 1) == 1;
+    }
+
+    /** El hijo que inició, para mostrar su personaje; null si entró por el círculo general. */
+    Ingreso.Hijo hijoActual() {
+        if (!conNombres()) return null;
+        for (Ingreso.Hijo h : hijos()) if (h.nombre.equals(ingreso.quien)) return h;
+        return null;
+    }
+
+    /** Deja de valer el bloqueo del encendido, sin olvidar quién inició. */
+    private void quitarEncendido() {
+        reglas.manual = false;
+        ingreso.bienvenida = false;
+        sinEncendido();
+        guardarIngreso();
+        guardar();
+    }
+
+    /** Un niño eligió una app: se abre y queda contando con las reglas de siempre. */
+    void abrirApp(String p) {
+        Intent i = lanzador(p);
+        if (i == null) return;
+        try {
+            Context c = bloqueo.dueno == null ? contexto : bloqueo.dueno.contexto();
+            c.startActivity(i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK));
+        } catch (RuntimeException e) {
+            Registro.error("no se pudo abrir la app elegida", e);
+            return;
+        }
+        Registro.nota("un niño abre una app: " + p);
+        quitarEncendido();
+    }
+
+    Intent lanzador(String p) {
+        PackageManager m = contexto.getPackageManager();
+        Intent i = m.getLeanbackLaunchIntentForPackage(p);
+        return i == null ? m.getLaunchIntentForPackage(p) : i;
+    }
+
+    /**
+     * Lo que puede abrir un niño hoy. Si un adulto no ha marcado cuáles, no se ofrecen los ajustes
+     * ni las tiendas. Primero YouTube y las que tienen tiempo propio; después, las más usadas.
+     */
+    List<String> appsDeNinos() {
+        final long t = ahora();
+        List<String> r = new ArrayList<String>();
+        for (String p : new LinkedHashSet<String>(instaladas().values())) {
+            if (reglas.permitidas == null && Equipo.herramienta(p)) continue;
+            if (esApp(p) && reglas.limiteApp(t, p) != 0 && lanzador(p) != null) r.add(p);
+        }
+        Collections.sort(
+                r,
+                new Comparator<String>() {
+                    @Override
+                    public int compare(String a, String b) {
+                        int x = orden(a), y = orden(b);
+                        if (x != y) return x < y ? -1 : 1;
+                        long u = Reglas.de(reglas.usado, a), v = Reglas.de(reglas.usado, b);
+                        return u < v ? 1 : u > v ? -1 : 0;
+                    }
+
+                    private int orden(String p) {
+                        return esYoutube(p) ? 0 : reglas.limiteApp(t, p) > 0 ? 1 : 2;
+                    }
+                });
+        return r;
+    }
+
+    /** Minutos que quedan para una app, contando los del TV y la hora de dormir; -1 sin límite. */
+    int minutosPara(String p) {
+        long q = reglas.queda(ahora(), p, esYoutube(p));
+        return q >= Reglas.INF ? -1 : q <= 0 ? 0 : (int) Math.max(1, q / Reglas.MIN);
+    }
+
+    /** Lo más que puede ver ahora: el tiempo de la app que más tiene. */
+    int minutosDeNino(List<String> apps) {
+        int r = apps.isEmpty() ? minutosPara("") : 0;
+        for (String p : apps) {
+            int m = minutosPara(p);
+            if (m < 0) return -1;
+            r = Math.max(r, m);
+        }
+        return r;
+    }
+
+    /** Un adulto marca o desmarca una app. La primera vez parte de tenerlas todas. */
+    void permitir(String p, boolean si) {
+        Set<String> n =
+                new TreeSet<String>(
+                        reglas.permitidas == null ? instaladas().values() : reglas.permitidas);
+        if (si) {
+            n.add(p);
+        } else {
+            n.remove(p);
+        }
+        reglas.permitidas = n;
+        datos.guardarConfig(reglas);
+    }
+
+    void permitirTodas() {
+        reglas.permitidas = null;
+        datos.guardarConfig(reglas);
     }
 
     /** Entra un padre con su código: el TV queda sin bloqueos, y se le pregunta cada tanto. */
@@ -643,6 +760,7 @@ final class Control {
     /** Desde la bienvenida se vuelve a los círculos, sin perder quién había iniciado. */
     void elegirOtro() {
         ingreso.pregunta = true;
+        ingreso.bienvenida = false;
         guardarIngreso();
     }
 
@@ -746,7 +864,7 @@ final class Control {
                 && bloqueo.fase == 0
                 && bloqueo.capaClara != (claro() && tipo != Reglas.SUENO)
                 && bloqueo.pin.pin.pos == 0
-                && !bloqueo.quienes.ocupado()
+                && !bloqueo.ocupado()
                 && bloqueo.opciones.getVisibility() != View.VISIBLE) {
             bloqueo.quitarCapa();
         }

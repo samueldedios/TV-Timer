@@ -237,6 +237,7 @@ final class Mando implements Web.Fuente, Ordenes.Aparato, Mandos.Imagenes {
                 !escribe
                         && !ruta.equals("estado")
                         && !ruta.equals("ajustes")
+                        && !ruta.equals("exportar-configuracion")
                         && !ruta.equals("ayuda");
         boolean espera =
                 ruta.equals("reiniciar") || ruta.equals("apagar") || ruta.equals("importar");
@@ -568,6 +569,7 @@ final class Mando implements Web.Fuente, Ordenes.Aparato, Mandos.Imagenes {
         if (k.equals("modoCanales")) return control.modoCanales;
         if (k.equals("ingreso")) return control.conIngreso() ? 1 : 0;
         if (k.equals("modoHijos")) return control.modoHijos() ? 1 : 0;
+        if (k.equals("ninoSolo")) return control.ninoSolo() ? 1 : 0;
         if (k.equals("datosTv")) return control.conDatos() ? 1 : 0;
         if (k.equals("padreCada")) return control.padreCada();
         throw new IllegalArgumentException(k);
@@ -626,6 +628,22 @@ final class Mando implements Web.Fuente, Ordenes.Aparato, Mandos.Imagenes {
     @Override
     public boolean elige() {
         return control.ingreso.pregunta;
+    }
+
+    @Override
+    public boolean bienvenida() {
+        return control.ingreso.bienvenida;
+    }
+
+    @Override
+    public void permitir(String app, boolean si) {
+        Registro.nota("control web: " + (si ? "permite " : "no permite ") + app);
+        control.permitir(app, si);
+    }
+
+    @Override
+    public void permitirTodas() {
+        control.permitirTodas();
     }
 
     @Override

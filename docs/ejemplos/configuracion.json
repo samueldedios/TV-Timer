@@ -1,0 +1,76 @@
+{
+  "formato": "tvtimer-configuracion",
+  "version": 1,
+  "app": "TV Timer 3.41",
+  "tv": "TV Sala",
+  "ayuda": [
+    "Este archivo se puede editar. Lo que borres de él no cambia en el TV.",
+    "hijos: hasta 4. personaje: gato, osita. color: azul, turquesa, verde, amarillo, naranja, rojo, rosado, morado",
+    "Los tiempos van en minutos: 90 es 1 hora y media. También sin_limite o bloqueada, entre comillas.",
+    "Un tiempo puede ser uno para todos los días o uno por día: lunes, martes, miercoles, jueves, viernes, sabado, domingo",
+    "Las horas van como 20:30, entre comillas. Una noche sin hora de dormir: no",
+    "No incluye el PIN ni las contraseñas."
+  ],
+  "hijos": [
+    {"nombre": "Mateo", "personaje": "gato", "color": "azul"},
+    {"nombre": "Lucía", "personaje": "osita", "color": "rosado"}
+  ],
+  "tiempo_de_tv": {
+    "lunes": 120,
+    "martes": 120,
+    "miercoles": 120,
+    "jueves": 120,
+    "viernes": 120,
+    "sabado": 180,
+    "domingo": 180
+  },
+  "el_dia_se_reinicia": "04:00",
+  "hora_de_dormir": {
+    "lunes_a_jueves": {"duerme": "20:30", "despierta": "07:00"},
+    "viernes": {"duerme": "21:30", "despierta": "08:00"},
+    "sabado": {"duerme": "22:00", "despierta": "08:00"},
+    "domingo": {"duerme": "20:30", "despierta": "07:00"}
+  },
+  "youtube": {
+    "por_sesiones": true,
+    "sesion_minutos": 30,
+    "descanso_minutos": 120,
+    "incluir_smarttube_y_tizentube": true,
+    "bloquear_shorts": false,
+    "canales": "todos",
+    "canales_marcados": []
+  },
+  "ingreso": {
+    "preguntar_quien_va_a_ver": true,
+    "un_circulo_por_hijo": true,
+    "ninos_entran_sin_codigo": true,
+    "mostrar_datos_del_tv": true,
+    "preguntar_al_padre_cada_minutos": 60,
+    "turno_del_padre_minutos": 180
+  },
+  "pantalla": {
+    "tema": "segun_la_hora",
+    "claro_desde": "06:00",
+    "oscuro_desde": "18:00",
+    "cronometro": "en_youtube",
+    "atenuar_en_minutos": 2,
+    "animacion_de_entrada": true,
+    "idioma": "el_del_tv",
+    "ciudad": "Lima, Perú"
+  },
+  "proteccion": {
+    "bloquear_al_encender": "siempre",
+    "acceso_de_adultos": "pin",
+    "operacion": "mas_de_12"
+  },
+  "solo_apps_permitidas": true,
+  "apps": [
+    {"nombre": "Ajustes", "permitida": false, "tiempo": "bloqueada", "paquete": "com.android.tv.settings"},
+    {"nombre": "Cine familiar", "permitida": true, "tiempo": "sin_limite", "paquete": "demo.pelis"},
+    {"nombre": "Cuentos en casa", "permitida": true, "tiempo": "sin_limite", "paquete": "demo.cuentos"},
+    {"nombre": "Dibujos TV", "permitida": true, "tiempo": "sin_limite", "paquete": "demo.dibujos"},
+    {"nombre": "Juegos de memoria", "permitida": true, "tiempo": "sin_limite", "paquete": "demo.juegos"},
+    {"nombre": "Música", "permitida": true, "tiempo": "sin_limite", "paquete": "demo.musica"},
+    {"nombre": "YouTube", "permitida": true, "tiempo": {"lunes": 60, "martes": 60, "miercoles": 60, "jueves": 60, "viernes": 60, "sabado": 90, "domingo": 90}, "paquete": "com.google.android.youtube.tv"}
+  ]
+}
