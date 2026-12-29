@@ -64,6 +64,17 @@ final class PantallaAcerca extends Pantalla {
                             }
                         })
                 .valor(control.version());
+        if (act.pantallaActualizar.puede()) {
+            fila(
+                            v,
+                            t(R.string.up_titulo),
+                            new AlPulsar() {
+                                void pulsar() {
+                                    act.pantallaActualizar.ver();
+                                }
+                            })
+                    .valor(act.pantallaActualizar.nueva());
+        }
         fila(
                         v,
                         t(R.string.dv_titulo),

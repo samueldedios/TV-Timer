@@ -55,7 +55,7 @@ app_js = "".join((R / "assets/web" / f).read_text() for f in ("app.js", "remoto.
 for d in ("en", "pt"):
     errores += [f"web {d}: {k}" for k in web["es"].keys() ^ web[d].keys()]
     errores += [f"web {d}: huecos distintos en {k}" for k in web["es"].keys() & web[d].keys() if sorted(re.findall(r"\{\d\}", web["es"][k])) != sorted(re.findall(r"\{\d\}", web[d][k]))]
-errores += [f"web sin usar: {k}" for k in web["es"] if not re.match(r"[eb]_|c[tn]_|q[cb]?_|(canales|perfil|inf_l|f)_?\d|acc_\w+_d|pm_", k) and f"'{k}'" not in app_js]
+errores += [f"web sin usar: {k}" for k in web["es"] if not re.match(r"[eb]_|up_f_|c[tn]_|q[cb]?_|(canales|perfil|inf_l|f)_?\d|acc_\w+_d|pm_", k) and f"'{k}'" not in app_js]
 errores += [f"web sin texto: {k}" for k in re.findall(r"\bt\('(\w+)'", app_js) if k not in web["es"] and not k.endswith("_") and k not in ("f", "inf_l")]
 ver = re.search(r'versionName="([^"]+)"', (R / "AndroidManifest.xml").read_text())[1]
 errores += [f"{d}: las novedades no empiezan por {ver}" for d in ("values", "values-es", "values-pt") if not leer(d)["ac_cambios:0"].startswith(ver + "|")]

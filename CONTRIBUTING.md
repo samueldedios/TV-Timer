@@ -33,6 +33,7 @@ Lee [docs/ARQUITECTURA.md](docs/ARQUITECTURA.md). Lo esencial:
 ## Documentación
 
 - La portada va en `README.md`, `README.en.md` y `README.pt-BR.md`, corta. El detalle va en `docs/guias/<idioma>/`. Un cambio se escribe en los tres idiomas.
+- Al publicar una versión, `herramientas/anunciar.py` escribe `apk/actualizacion.json`, el anuncio que lee la app. Va en el mismo commit que los APK; `compilar.sh` avisa si no coinciden.
 - Al publicar una versión se cambian la etiqueta y los botones de descarga; `test/idiomas.py` avisa si se olvida.
 - Los botones e iconos salen de `docs/botones.py`; las pantallas, de `docs/imagenes.py`. No se editan a mano.
 - Se espera un trato respetuoso: [CODE_OF_CONDUCT.md](CODE_OF_CONDUCT.md).

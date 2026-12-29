@@ -710,6 +710,27 @@ final class Mando implements Web.Fuente, Ordenes.Aparato, Mandos.Imagenes {
     }
 
     @Override
+    public JSONObject actualizacion() throws JSONException {
+        return Actualizador.de(control.contexto).json();
+    }
+
+    @Override
+    public void buscarVersion() {
+        Actualizador.de(control.contexto).buscar();
+    }
+
+    @Override
+    public void avisarVersion(boolean si) {
+        Actualizador.de(control.contexto).avisar(si);
+    }
+
+    @Override
+    public boolean actualizar() {
+        Registro.nota("control web: actualizar la app");
+        return Actualizador.de(control.contexto).actualizar();
+    }
+
+    @Override
     public void probar() {
         Registro.nota("control web: probar el bloqueo");
         control.finAjustes();

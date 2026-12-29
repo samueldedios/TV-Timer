@@ -223,7 +223,7 @@
     <string name="in_hoy_de">Hoy %1$s de %2$s</string>
     <string name="in_duerme">Duerme %1$s</string>
     <string name="cl_titulo">Temperatura</string>
-    <string name="cl_sub">Junto a la fecha, debajo de la hora</string>
+    <string name="cl_sub">Al costado de la hora</string>
     <string name="cl_ninguna">Sin ciudad</string>
     <string name="cl_ciudad">Ciudad, país</string>
     <string name="cl_buscando">Buscando…</string>
@@ -300,6 +300,24 @@
     <string name="ac_titulo">Acerca de</string>
     <string name="ac_version">Versión %1$s</string>
     <string name="ac_nota">Con amor desde Perú para mis amados hijos Elias y Débora</string>
+    <string name="up_titulo">Actualizaciones</string>
+    <string name="up_d">Se buscan en el repositorio de TV Timer en GitHub. Al instalar se conservan el PIN, los hijos y los límites.</string>
+    <string name="up_hay">Hay una versión nueva: %1$s</string>
+    <string name="up_hay_sub">Mira qué trae e instálala desde aquí</string>
+    <string name="up_instalar">Actualizar a la %1$s</string>
+    <string name="up_instalar_d">Baja %1$s MB. TV Timer se cierra unos segundos y vuelve solo</string>
+    <string name="up_buscar_t">Buscar</string>
+    <string name="up_buscar">Buscar ahora</string>
+    <string name="up_buscando">Buscando…</string>
+    <string name="up_al_dia">Tienes la última</string>
+    <string name="up_bajando">Bajando: %1$d %%</string>
+    <string name="up_instalando">Instalando…</string>
+    <string name="up_avisar">Avisar si hay una versión nueva</string>
+    <string name="up_avisar_d">Se busca dos veces al día. No se instala nada sin que lo pidas</string>
+    <string name="up_f_red">No se pudo conectar con GitHub. Revisa el internet del TV y prueba otra vez.</string>
+    <string name="up_f_archivo">El archivo no llegó bien y no se instaló. Prueba otra vez en unos minutos.</string>
+    <string name="up_f_cancelada">No se aceptó la instalación. Sigue la versión de antes.</string>
+    <string name="up_f_instalar">Android no dejó instalarla. Permite a TV Timer instalar apps en los ajustes del TV o usa la PC.</string>
     <string name="ac_novedades">Novedades</string>
     <string name="ac_todas">Todos los cambios: github.com/samueldedios/TV-Timer</string>
     <string name="dv_titulo">Este dispositivo</string>
@@ -550,7 +568,7 @@
         <item>Morado</item>
     </string-array>
     <string-array name="ac_cambios">
-        <item>3.43|Control remoto y encendido desde la web.</item>
+        <item>3.43|Control remoto en la web, historial con calendario y actualizaciones desde la app.</item>
         <item>3.42|Por la mañana, los personajes se levantan y se alistan para el día.</item>
         <item>3.41|Cada niño ve su tiempo y sus apps. La configuración se exporta e importa.</item>
         <item>3.40.1|Corregido: una palabra de más en la web con el TV bloqueado.</item>

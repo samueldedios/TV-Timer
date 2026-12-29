@@ -4,7 +4,9 @@ package io.github.samueldedios.tvtimer;
 
 import android.content.Context;
 import android.graphics.PixelFormat;
+import android.graphics.PorterDuff;
 import android.graphics.Rect;
+import android.graphics.drawable.Drawable;
 import android.graphics.drawable.GradientDrawable;
 import android.media.AudioManager;
 import android.os.SystemClock;
@@ -76,7 +78,7 @@ final class PantallaBloqueo {
     };
 
     private int desde;
-    private TextView hora, fecha;
+    private TextView hora, fecha, grados;
     private View barraHora;
     private Ui.BarraViva barra;
     private LinearLayout centro;
@@ -392,9 +394,19 @@ final class PantallaBloqueo {
         reloj.setOrientation(LinearLayout.VERTICAL);
         reloj.setGravity(Gravity.END);
         cuando.addView(reloj, new LinearLayout.LayoutParams(-2, -2));
-        hora = texto(c, reloj, 40, Ui.TEXTO);
+        // La temperatura, con su termómetro, al costado de la hora.
+        LinearLayout alto = new LinearLayout(c);
+        alto.setGravity(Gravity.CENTER_VERTICAL);
+        reloj.addView(alto, new LinearLayout.LayoutParams(-2, -2));
+        grados = texto(c, alto, 20, Ui.TEXTO);
+        Drawable termometro = c.getDrawable(R.drawable.i_grados).mutate();
+        termometro.setColorFilter(Ui.ACENTO, PorterDuff.Mode.SRC_IN);
+        termometro.setBounds(0, 0, control.dp(24), control.dp(24));
+        grados.setCompoundDrawables(termometro, null, null, null);
+        grados.setCompoundDrawablePadding(control.dp(4));
+        hora = texto(c, alto, 40, Ui.TEXTO);
         fecha = texto(c, reloj, 14, Ui.SUAVE);
-        for (TextView x : new TextView[] {hora, fecha}) {
+        for (TextView x : new TextView[] {hora, fecha, grados}) {
             x.setGravity(Gravity.END);
             x.setIncludeFontPadding(false);
         }
@@ -402,9 +414,12 @@ final class PantallaBloqueo {
         ((LinearLayout.LayoutParams) fecha.getLayoutParams()).topMargin = control.dp(-9);
         // Cifras del mismo ancho, para que nada se mueva cada segundo.
         hora.setFontFeatureSettings("tnum");
-        for (TextView x : new TextView[] {marca, lema, hora, fecha}) x.setTypeface(Ui.redonda(c));
+        for (TextView x : new TextView[] {marca, lema, hora, fecha, grados}) {
+            x.setTypeface(Ui.redonda(c));
+        }
         fecha.setPadding(0, 0, 0, 0);
         hora.setPadding(0, 0, 0, 0);
+        grados.setPadding(0, 0, control.dp(18), 0);
         v.addView(cuando, new LinearLayout.LayoutParams(control.dp(852), control.dp(66)));
     }
 
@@ -999,7 +1014,9 @@ final class PantallaBloqueo {
         hora.setText(reloj);
         control.clima.refrescar();
         String g = control.clima.texto();
-        fecha.setText(control.fechaTexto(t) + (g.length() == 0 ? "" : "   \u00b7   " + g));
+        grados.setText(g);
+        grados.setVisibility(g.length() == 0 ? View.GONE : View.VISIBLE);
+        fecha.setText(control.fechaTexto(t));
     }
 
     /** Por qué está bloqueado, en pocas palabras. */

@@ -31,6 +31,57 @@ final class PruebaWeb {
         }
     }
 
+    /** El anuncio de la app, con un campo cambiado. */
+    private static Version anuncio(String de, String a, int instalada, int sdk, boolean completa)
+            throws Exception {
+        String s =
+                new String(
+                        Files.readAllBytes(new File("apk/actualizacion.json").toPath()), "UTF-8");
+        if (!s.contains(de)) throw new AssertionError("no esta " + de);
+        return Version.leer(s.replace(de, a), instalada, sdk, completa);
+    }
+
+    private static void versiones() throws Exception {
+        Version c = anuncio("{", "{", 1, 34, true), d = anuncio("{", "{", 1, 34, false);
+        ok(
+                c.url()
+                                .startsWith(
+                                        "https://raw.githubusercontent.com/samueldedios/TV-Timer/main/apk/")
+                        && !c.archivo.contains("directa")
+                        && d.archivo.endsWith("-directa.apk"),
+                "version nueva: cada edicion baja la suya");
+        ok(
+                anuncio("{", "{", c.codigo, 34, true) == null
+                        && anuncio("{", "{", c.codigo + 1, 34, true) == null
+                        && anuncio("{", "{", c.codigo - 1, 34, true) != null
+                        && anuncio("{", "{", 1, 20, true) == null,
+                "version nueva: ni la misma, ni una anterior, ni una que el TV no admite");
+        ok(
+                c.notas("es").length() > 0
+                        && c.notas("xx").equals(c.notas("en"))
+                        && c.notas().length() == 3,
+                "version nueva: novedades en su idioma");
+        String[][] malos = {
+            {"\"TV-Timer-" + c.nombre + ".apk", "\"../TV-Timer-" + c.nombre + ".apk"},
+            {"\"TV-Timer-" + c.nombre + ".apk", "\"https://otro.sitio/x.apk"},
+            {c.sha256, "1234"},
+            {"\"bytes\": " + c.bytes, "\"bytes\": 999999999"},
+            {"\"bytes\": " + c.bytes, "\"bytes\": 0"},
+            {"tvtimer-version", "otro"},
+            {"\"" + c.nombre + "\"", "\"<b>9</b>\""},
+            {"{", "["}
+        };
+        for (String[] m : malos) {
+            boolean mal = false;
+            try {
+                anuncio(m[0], m[1], 1, 34, true);
+            } catch (org.json.JSONException e) {
+                mal = true;
+            }
+            ok(mal, "version nueva: se rechaza un anuncio con " + m[1]);
+        }
+    }
+
     public static void main(String[] a) throws Exception {
         File c = Files.createTempDirectory("tv").toFile();
         historial(new File(c, "h"));
@@ -48,6 +99,7 @@ final class PruebaWeb {
                         && x.getJSONObject("apps").getLong("demo.cuentos") == 300000
                         && e.ordenes.dia(e.historial, 9).getJSONArray("tramos").length() == 1,
                 "estadisticas: la pantalla de inicio no cuenta");
+        versiones();
         ok(
                 tipo("RIFF....WEBPVP8 ").equals("image/webp")
                         && tipo("\u0089PNG........").equals("image/png")

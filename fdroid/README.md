@@ -31,6 +31,10 @@ Con la receta aceptada, F-Droid detecta cada etiqueta nueva y publica la versió
 
 Agrega `changelogs/<versionCode>.txt` en los tres idiomas, con 500 letras como máximo. `compilar.sh` avisa si falta.
 
+## Actualizaciones
+
+La app de GitHub se actualiza sola; la de F-Droid no. Con `SIN_FIRMA`, `compilar.sh` quita del manifiesto los permisos de instalar, y sin ellos la función no aparece ni consulta nada.
+
 ## Firma
 
 F-Droid firma con su propia clave. Quien instaló el APK de GitHub debe desinstalarlo para pasar a la versión de F-Droid, y al revés. La compilación ya es repetible; para compartir la misma firma, los APK de GitHub tendrían que armarse con esta misma receta y declararse en `Binaries` y `AllowedAPKSigningKeys`.

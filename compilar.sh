@@ -35,6 +35,7 @@ javac -nowarn -encoding UTF-8 -d build/t src/io/github/samueldedios/tvtimer/{Mot
 java -cp build/t io.github.samueldedios.tvtimer.Prueba
 python3 test/idiomas.py
 python3 test/ficha.py
+python3 herramientas/anunciar.py --revisar
 # Los turnos: el Control de la app, con un TV simulado
 mkdir -p build/turnos
 javac -nowarn -encoding UTF-8 -source 8 -target 8 -bootclasspath "$J" -d build/turnos $(find test/turnos build/gen -name '*.java') src/io/github/samueldedios/tvtimer/{Control,Datos,Reglas,Motor,Ingreso,Intentos,Reloj,Equipo,Registro,Reto,Contenido,Anfitrion,Pin,Historial,Compartir,Adb,Ayudante}.java
@@ -43,7 +44,7 @@ mkdir -p build/adb
 javac -nowarn -encoding UTF-8 -d build/adb src/io/github/samueldedios/tvtimer/{Adb,Ayudante}.java test/adb/PruebaAdb.java
 python3 test/adb/prueba_adb.py
 mkdir -p build/web
-javac -nowarn -encoding UTF-8 -cp "$JSON" -d build/web src/io/github/samueldedios/tvtimer/{Motor,Reglas,Ingreso,Equipo,Pronostico,Intentos,Registro,Acceso,Web,Historial,ArchivoConfig,Ordenes,Historico,Mandos,Teclas,NombreRed}.java test/web/*.java
+javac -nowarn -encoding UTF-8 -cp "$JSON" -d build/web src/io/github/samueldedios/tvtimer/{Motor,Reglas,Ingreso,Equipo,Pronostico,Intentos,Registro,Acceso,Web,Historial,ArchivoConfig,Version,Ordenes,Historico,Mandos,Teclas,NombreRed}.java test/web/*.java
 java -cp "build/web:$JSON" io.github.samueldedios.tvtimer.PruebaWeb
 python3 test/web/prueba_web.py "build/web:$JSON"
 mkdir -p build/panel
@@ -77,6 +78,8 @@ armar() {
 # Edición directa: sin Accesibilidad, notificaciones ni administrador
 mkdir -p build/directa
 sed '/<!--completa-->/,/<!--\/completa-->/d' AndroidManifest.xml > build/directa/AndroidManifest.xml
+# F-Droid actualiza desde su tienda: su edición no puede instalar nada
+[ -z "$SIN_FIRMA" ] || sed -i '/<!--propia-->/,/<!--\/propia-->/d' build/directa/AndroidManifest.xml
 cp -r res build/directa/res
 rm build/directa/res/xml/accesibilidad.xml build/directa/res/xml/admin.xml
 armar build/directa/AndroidManifest.xml build/directa/res "TV-Timer-directa${SIN_FIRMA:+-sin-firma}.apk"

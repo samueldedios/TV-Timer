@@ -64,3 +64,12 @@ La app se llamaba Pausa TV. Desde la 3.0 tiene otro identificador y otra firma, 
 ## Si olvidas el PIN
 
 `adb uninstall io.github.samueldedios.tvtimer` (si activaste el administrador, quítalo primero en los ajustes de seguridad del TV).
+
+## Actualizar desde la app
+
+Desde la 3.43, TV Timer busca versiones nuevas en este repositorio dos veces al día. Cuando hay una, avisa en el menú de ajustes del TV y en la web. Se instala desde **Acerca de > Actualizaciones** con **Actualizar**; no se instala nada sin pedirlo.
+
+- La primera vez, Android puede pedir que permitas a TV Timer instalar apps. **Dar permisos con un botón** también da ese permiso.
+- Desde Android 12 suele instalarse sin más preguntas. En los anteriores hay que aceptar en el TV.
+- El PIN, los hijos, los límites y el historial se conservan.
+- Para dejar de buscar, apaga **Avisar si hay una versión nueva**.

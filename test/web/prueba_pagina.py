@@ -169,6 +169,17 @@ with sync_playwright() as p:
     g.locator("nav button[data-k=ayuda]").click(); g.wait_for_timeout(400); ok(g.locator(".pildora.mal").is_visible(), "el estado se ve en las demas secciones")
     g.locator(".pildora").click(); g.wait_for_selector(".tres"); g.locator(".tres .boton").first.click(); g.wait_for_timeout(500); ok(g.locator(".pildora.mal").count() == 0, "dar 15 minutos")
     g.locator(".accion").first.click(); g.locator("dialog button").last.click(); g.wait_for_timeout(500); ok(g.locator(".pildora.luz").count() == 1, "suspender")
+    # Versión nueva: se avisa, se pide confirmar y se ve cómo va
+    for idioma in ("es-PE", "en-US", "pt-BR"):
+        h = pagina(w, st, idioma, 360, 740)
+        for e in ("nada", "hay", "bajando", "instalando", "confirmar", "al_dia"):
+            manda("version " + e); ver(h, url, "acerca"); ok(not h.evaluate(MIDE) and not h.evaluate(SUELTOS) and h.locator("#actualizar .fuerte").count() == (e == "hay"), f"{idioma} version {e}")
+        h.context.close()
+    ver(g, url, "tv"); ok(g.locator(".nueva").count() == 0, "version: sin aviso si esta al dia")
+    manda("version hay"); ver(g, url, "tv"); g.locator(".nueva button").click(); g.wait_for_selector("#actualizar .fuerte"); ok("9.9" in g.locator("#actualizar").inner_text(), "version: el aviso lleva a actualizar")
+    g.locator("#actualizar .fuerte").click(); g.locator("dialog .rojo").click(); g.wait_for_timeout(600); ok("45" in g.locator("#actualizar .protege").inner_text() and g.locator("#actualizar .fuerte").count() == 0, "version: al confirmar empieza a bajar")
+    g.locator("#actualizar .llave").click(); g.wait_for_timeout(500); ok(g.evaluate("pedir('estado')")["actualizacion"]["avisa"] is False, "version: se puede dejar de buscar")
+    manda("version al_dia")
     # Cada apartado, ajuste y botón dice para qué sirve
     for idioma in ("es-PE", "en-US", "pt-BR"):
         h = pagina(w, st, idioma, 390, 740); ver(h, url, "configuracion"); temas = [x.get_attribute("data-k") for x in h.locator(".temas button").all()]

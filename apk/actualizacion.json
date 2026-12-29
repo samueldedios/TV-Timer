@@ -1,0 +1,21 @@
+{
+  "formato": "tvtimer-version",
+  "codigo": 61,
+  "version": "3.42",
+  "minimo": 21,
+  "notas": {
+    "es": "Por la mañana, los personajes se levantan y se alistan para el día.",
+    "en": "In the morning, the characters get up and get ready for the day.",
+    "pt": "De manhã, os personagens acordam e se arrumam para o dia."
+  },
+  "completa": {
+    "archivo": "TV-Timer-3.42.apk",
+    "sha256": "20ec4eee416c48cea8f409a68068e57991895ab3f7a9873031c1069c5646b646",
+    "bytes": 866672
+  },
+  "directa": {
+    "archivo": "TV-Timer-3.42-directa.apk",
+    "sha256": "f464b397de2d170eb491bab075113c2e472003479ac3e00e8cc84c7a254e9d68",
+    "bytes": 862367
+  }
+}

@@ -4,11 +4,13 @@ Son del 27 al 29 de diciembre de 2026 y son versiones de prueba. La **directa** 
 
 ## 3.43
 
+- **La app se actualiza desde GitHub.** Busca una versión nueva dos veces al día y avisa en el menú del TV y en la web; se instala desde **Acerca de > Actualizaciones** solo si un adulto lo pide. Comprueba el archivo antes de instalarlo y conserva el PIN y los ajustes. La búsqueda se puede apagar.
 - **Control remoto en la web:** flechas, OK, Atrás, Inicio, Menú, volumen, silencio y pausa, desde **TV > Control remoto**. En TV Timer funciona siempre; en las demás apps, con la edición completa desde Android 13 o con la Depuración USB activada.
 - **Encender y apagar el TV** con un botón, en la web. Encender funciona si el TV sigue en la red mientras está en espera.
 - **La web explica cada cosa:** cada sección, tema, ajuste y botón dice en una frase para qué sirve. En la lista de Configuración, el valor actual va en azul.
 - **Historial con calendario,** como el de un grabador de cámaras (DVR), en vez de una lista: los días con información llevan una esquina de color. Ahora también se puede entrar a los días de hace más de un mes, que muestran su resumen.
 - **Ayuda** queda sola en el menú de la web. **Acerca de** pasa junto a la versión: abajo a la izquierda en la PC y al final de cada página en el celular.
+- **La temperatura** va al costado de la hora, con el icono de un termómetro.
 - **Fecha abreviada** en la pantalla de bienvenida y en la de bloqueo: «Mar, 29 dic 2026».
 - **La versión de la app** se ve al pie de la pantalla principal, en letra pequeña.
 - **Más seguro:** mientras se escribe un PIN en los ajustes, no hay vista en vivo ni capturas.

@@ -73,6 +73,7 @@ Las marcadas con ● no usan Android y se prueban en la PC.
 | | `Mando` | Lo une con el TV y pasa las órdenes al hilo principal |
 | | `Historial` ● | 31 días de uso y bloqueos, un archivo por día |
 | | `Historico` ● | Resumen de cada día durante 3 años; lo que se exporta e importa |
+| | `Actualizador`, `Version` ●, `Instalado` | Busca la versión nueva en GitHub, la baja, comprueba su huella y la entrega al instalador de Android |
 | | `Remoto`, `Teclas` ●, `Encender` | Control remoto de la web: teclas dentro de la app, por Accesibilidad o por la depuración local, y prender la pantalla |
 | | `Capturas` | Miniaturas del historial y vista en vivo, por Accesibilidad, `PantallaAdb` o `Espejo` |
 | | `PantallaAdb`, `Cuadro` ● | La pantalla por la depuración local, reducida según llega |

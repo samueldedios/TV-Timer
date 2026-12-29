@@ -50,6 +50,7 @@ public class MainActivity extends Activity {
     PantallaPermisos pantallaPermisos;
     PantallaGuia pantallaGuia;
     PantallaAcerca pantallaAcerca;
+    PantallaActualizar pantallaActualizar;
     PantallaServidor pantallaServidor;
     PantallaWeb pantallaWeb;
     PantallaPanel pantallaPanel;
@@ -102,6 +103,7 @@ public class MainActivity extends Activity {
         pantallaPermisos = new PantallaPermisos(this);
         pantallaGuia = new PantallaGuia(this);
         pantallaAcerca = new PantallaAcerca(this);
+        pantallaActualizar = new PantallaActualizar(this);
         actual = this;
         control.diagnostico.hito("mano");
         Vigia.iniciar(this);
@@ -299,6 +301,7 @@ public class MainActivity extends Activity {
         }
         tapada = false;
         if (modo == DENTRO && clave.equals("web")) pantallaWeb.alVolver();
+        if (modo == DENTRO && clave.equals("actualizar")) pantallaActualizar.ver();
     }
 
     @Override
@@ -312,6 +315,7 @@ public class MainActivity extends Activity {
 
     @Override
     protected void onDestroy() {
+        if (pantallaActualizar != null) pantallaActualizar.soltar();
         if (actual == this) {
             actual = null;
             dentro = false;

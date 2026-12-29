@@ -223,7 +223,7 @@
     <string name="in_hoy_de">Today %1$s of %2$s</string>
     <string name="in_duerme">Bedtime %1$s</string>
     <string name="cl_titulo">Temperature</string>
-    <string name="cl_sub">Next to the date, below the clock</string>
+    <string name="cl_sub">Next to the clock</string>
     <string name="cl_ninguna">No city</string>
     <string name="cl_ciudad">City, country</string>
     <string name="cl_buscando">Searching…</string>
@@ -300,6 +300,24 @@
     <string name="ac_titulo">About</string>
     <string name="ac_version">Version %1$s</string>
     <string name="ac_nota">With love from Peru for my beloved children Elias and Débora</string>
+    <string name="up_titulo">Updates</string>
+    <string name="up_d">They are looked up in the TV Timer repository on GitHub. Installing keeps the PIN, the children and the limits.</string>
+    <string name="up_hay">New version available: %1$s</string>
+    <string name="up_hay_sub">See what\'s new and install it from here</string>
+    <string name="up_instalar">Update to %1$s</string>
+    <string name="up_instalar_d">Downloads %1$s MB. TV Timer closes for a few seconds and comes back by itself</string>
+    <string name="up_buscar_t">Check</string>
+    <string name="up_buscar">Check now</string>
+    <string name="up_buscando">Checking…</string>
+    <string name="up_al_dia">You have the latest</string>
+    <string name="up_bajando">Downloading: %1$d%%</string>
+    <string name="up_instalando">Installing…</string>
+    <string name="up_avisar">Tell me when there is a new version</string>
+    <string name="up_avisar_d">Checked twice a day. Nothing is installed unless you ask</string>
+    <string name="up_f_red">Could not connect to GitHub. Check the TV\'s internet and try again.</string>
+    <string name="up_f_archivo">The file did not arrive correctly and was not installed. Try again in a few minutes.</string>
+    <string name="up_f_cancelada">The installation was not accepted. The previous version stays.</string>
+    <string name="up_f_instalar">Android did not allow it. Allow TV Timer to install apps in the TV settings, or use a PC.</string>
     <string name="ac_novedades">What’s new</string>
     <string name="ac_todas">All changes: github.com/samueldedios/TV-Timer</string>
     <string name="dv_titulo">This device</string>
@@ -550,7 +568,7 @@
         <item>Purple</item>
     </string-array>
     <string-array name="ac_cambios">
-        <item>3.43|Remote control and power button on the web.</item>
+        <item>3.43|Remote control on the web, history with a calendar and updates from the app.</item>
         <item>3.42|In the morning, the characters get up and get ready for the day.</item>
         <item>3.41|Each child sees their time and their apps. Settings can be exported and imported.</item>
         <item>3.40.1|Fixed: a stray word on the web while the TV was locked.</item>

@@ -63,6 +63,17 @@ final class PantallaMenu extends Pantalla {
                             })
                     .sub(t(R.string.anterior_sub));
         }
+        if (act.pantallaActualizar.nueva().length() > 0) {
+            fila(
+                            v,
+                            t(R.string.up_hay, act.pantallaActualizar.nueva()),
+                            new AlPulsar() {
+                                void pulsar() {
+                                    act.pantallaActualizar.ver();
+                                }
+                            })
+                    .sub(t(R.string.up_hay_sub));
+        }
         if (!ok) {
             fila(
                             v,

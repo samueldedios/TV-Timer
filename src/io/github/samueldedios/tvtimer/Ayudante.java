@@ -29,6 +29,7 @@ final class Ayudante {
                 new String[] {
                     "SYSTEM_ALERT_WINDOW",
                     "GET_USAGE_STATS",
+                    "REQUEST_INSTALL_PACKAGES",
                     "AUTO_START",
                     "APP_AUTO_START",
                     "ASSOC_START"

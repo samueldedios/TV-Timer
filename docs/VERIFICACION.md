@@ -44,6 +44,7 @@ Esto no se puede comprobar en la PC. Conviene hacerlo en un TV con la marca que 
 - [ ] **Control remoto de la web:** en los círculos, en los ajustes, en el inicio del TV y en YouTube. Con el TV bloqueado, nada se mueve detrás.
 - [ ] **Encender y apagar** desde la web, también tras 10 minutos en espera.
 - [ ] **Sonido:** nada sigue sonando detrás del bloqueo.
+- [ ] **Actualizar desde la app** a la versión siguiente, desde el TV y desde la web: baja, pide aceptar si hace falta, y al volver la protección sigue activa.
 - [ ] **Actualizar** encima de la versión anterior conserva el PIN, los hijos y los límites.
 
 ## 3. Si algo falla

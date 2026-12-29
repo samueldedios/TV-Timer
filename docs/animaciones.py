@@ -58,9 +58,21 @@ def encabezado(im, d, y):
     d.rectangle([x, y + 16, x + 1, y + 50], fill=CAR)
     le = partir(S["lema"], 14, 188); assert len(le) <= 2, le
     for n, l in enumerate(le): d.text((x + 14, y + 33 + (n - (len(le) - 1) / 2) * 19), l, font=let(14), fill=SUA, anchor="lm")
-    sg = let(22).getlength(":45"); fe = S["_fecha"] + "   ·   19 °C"
+    sg = let(22).getlength(":45"); fe = S["_fecha"]
     d.text((906, y + 41), ":45", font=let(22), fill=TXT, anchor="rs"); d.text((906 - sg, y + 41), HORA, font=let(40), fill=TXT, anchor="rs"); d.text((906, y + 55), fe, font=let(14), fill=SUA, anchor="rm")
-    assert 906 - let(14).getlength(fe) > x + 200, "encabezado"
+    h = 906 - int(sg + let(40).getlength(HORA)) - 18; g = let(20).getlength("19 °C")
+    d.text((h, y + 27), "19 °C", font=let(20), fill=TXT, anchor="rm"); termometro(im, int(h - g - 28), y + 15)
+    assert h - g - 28 > x + 200, "encabezado"
+
+
+def termometro(im, x, y):
+    """res/drawable/i_grados.xml, en 24 x 24."""
+    g = Image.new("L", (240, 240)); q = ImageDraw.Draw(g)
+    q.ellipse([65, 130, 165, 230], fill=255); q.rounded_rectangle([80, 15, 150, 190], 35, fill=255)
+    q.ellipse([85, 150, 145, 210], fill=0); q.rounded_rectangle([100, 35, 130, 180], 15, fill=0)
+    q.line([115, 90, 115, 170], fill=255, width=20)
+    for b in (50, 90): q.rounded_rectangle([170, b - 10, 210, b + 10], 10, fill=255)
+    g = g.resize((24, 24), Image.LANCZOS); im.paste(Image.new("RGB", (24, 24), LUZ), (x, y), g)
 
 
 mezcla = lambda a, b, f: tuple(round(int(a[k:k + 2], 16) * (1 - f) + int(b[k:k + 2], 16) * f) for k in (1, 3, 5))

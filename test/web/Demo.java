@@ -163,6 +163,7 @@ final class Demo implements Web.Fuente, Ordenes.Aparato {
             if (l.equals("adb")) d.adb = true;
             if (l.equals("negro")) d.negro = true;
             if (l.equals("ciclo")) d.reglas.motor.bloquear(83 * Reglas.MIN);
+            if (l.startsWith("version ")) d.version = l.substring(8);
             if (l.equals("libre")) d.reglas.motor.liberar();
             if (!l.equals("codigo") && !l.equals("olvido")) System.out.println("ok");
             System.out.flush();
@@ -434,6 +435,44 @@ final class Demo implements Web.Fuente, Ordenes.Aparato {
 
     public void ponerCiudad(String s) {
         ciudad = s.trim();
+    }
+
+    /** nada, hay, bajando, confirmar...: lo cambia la prueba. */
+    String version = "al_dia";
+
+    boolean avisa = true;
+
+    public org.json.JSONObject actualizacion() throws org.json.JSONException {
+        org.json.JSONObject o =
+                new org.json.JSONObject()
+                        .put("puede", true)
+                        .put("avisa", avisa)
+                        .put("estado", version)
+                        .put("avance", 45)
+                        .put("falla", "");
+        if (version.equals("nada") || version.equals("al_dia")) return o;
+        return o.put("version", "9.9")
+                .put("bytes", 870000)
+                .put(
+                        "notas",
+                        new org.json.JSONObject()
+                                .put("es", "Lo nuevo de prueba.")
+                                .put("en", "Test news.")
+                                .put("pt", "Novidade de teste."));
+    }
+
+    public void buscarVersion() {
+        version = version.equals("hay") ? "hay" : "al_dia";
+    }
+
+    public void avisarVersion(boolean si) {
+        avisa = si;
+    }
+
+    public boolean actualizar() {
+        if (!version.equals("hay")) return false;
+        version = "bajando";
+        return true;
     }
 
     public long despierto() {

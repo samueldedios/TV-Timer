@@ -152,6 +152,16 @@ final class Ordenes {
         /** Milisegundos de actividad desde el último reinicio, sin contar el reposo. */
         long despierto();
 
+        /** Cómo va la búsqueda de una versión nueva; ver {@link Actualizador#json}. */
+        JSONObject actualizacion() throws JSONException;
+
+        void buscarVersion();
+
+        void avisarVersion(boolean si);
+
+        /** Baja e instala la versión nueva. Falso si no hay o ya está en eso. */
+        boolean actualizar();
+
         /** Bloquea YouTube un minuto, para ver cómo queda. */
         void probar();
 
@@ -256,6 +266,7 @@ final class Ordenes {
                 .put("elige", tv.elige())
                 .put("bienvenida", tv.bienvenida())
                 .put("despierto", tv.despierto())
+                .put("actualizacion", tv.actualizacion())
                 .put("apps", apps);
     }
 
@@ -405,6 +416,12 @@ final class Ordenes {
                 String s = o.getString("nombre");
                 if (s.length() > Pronostico.MAX_CIUDAD) throw new Mal("valor");
                 tv.ponerCiudad(s);
+            } else if (que.equals("buscarVersion")) {
+                tv.buscarVersion();
+            } else if (que.equals("avisarVersion")) {
+                tv.avisarVersion(o.getBoolean("activo"));
+            } else if (que.equals("actualizar")) {
+                if (!tv.actualizar()) throw new Mal("sin_version");
             } else if (que.equals("borrarRegistro")) {
                 Registro.borrar();
             } else if (que.equals("borrarHistorial")) {

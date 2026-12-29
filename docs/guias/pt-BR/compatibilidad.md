@@ -10,6 +10,7 @@
 | Sobrepor a outros apps e Acesso ao uso | Reserva caso a Acessibilidade seja desativada |
 | Notificações | Ver o título e o canal do que toca no YouTube. Não lê notificações |
 | Internet | Controle web dentro da sua rede e envio ao seu servidor. Os dois vêm desligados. Se você puser sua cidade, também a temperatura de open-meteo.com |
+| Instalar apps | Só para que o TV Timer instale suas próprias versões novas, quando você pede |
 | Administrador (opcional) | Dificultar a desinstalação |
 
 ## Compatibilidade

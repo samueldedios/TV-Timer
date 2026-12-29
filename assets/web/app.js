@@ -245,6 +245,7 @@ async function refrescar() {
     reloj = performance.now();
     pintarPildora();
     if (pestana === 'tv') pintarTv(document.getElementById('vista'));
+    if (pestana === 'acerca') pintarVersion();
   } catch (e) {
     if (pestana === 'tv' || e.clave === 'sesion') fallo(e); else pintarPildora(true);
   }
@@ -355,7 +356,8 @@ function pintarTv(v) {
   const apps = s.apps.sort((a, b) => b.ms - a.ms), mayor = Math.max(1, ...apps.map(x => x.ms)), tope = s.limiteTv >= 0 ? s.limiteTv * MIN + s.extraTv : 0;
   const parte = tope > 0 ? s.usadoTv / tope : 0, barra = el('i' + (parte >= 1 ? '.fin' : ''));
   barra.style.width = Math.min(100, parte * 100) + '%';
-  v.replaceChildren(!s.protegido && el('p.nota.mal', {role: 'alert'}, t('faltan_permisos')) || '',
+  const act = s.actualizacion;
+  v.replaceChildren(!s.protegido && el('p.nota.mal', {role: 'alert'}, t('faltan_permisos')) || act.version && el('p.nota.nueva', {}, el('b', {}, t('up_hay', act.version)), ' ', el('button.enlace', {onclick: () => ir('acerca')}, t('up_ver'))) || '',
     el('section.lado', {}, el('div.tele', {}, vidrio), sala),
     el('section.tarjeta.orden', {}, mando),
     el('section.tarjeta.hoy', {}, el('div.entre', {}, el('h2', {}, t('hoy')), el('b.num', {}, s.limiteTv >= 0 ? t('de_limite', dur(s.usadoTv), dur(tope)) : dur(s.usadoTv))),
@@ -666,8 +668,8 @@ function ampliar(f, titulo) {
 /** Un botón con dos renglones: qué es y para qué sirve. */
 const conNota = (texto, nota) => el('span.dos', {}, el('b', {}, t(texto)), el('small', {}, t(nota)));
 
-/** Botones con su explicación al lado. pares: [botón, clave del texto] */
-const botones = (...pares) => el('ul.botones', {}, pares.filter(Boolean).map(([b, k]) => el('li', {}, b, el('small', {}, t(k)))));
+/** Botones con su explicación al lado. pares: [botón, clave del texto, huecos] */
+const botones = (...pares) => el('ul.botones', {}, pares.filter(Boolean).map(([b, k, ...v]) => el('li', {}, b, el('small', {}, t(k, ...v)))));
 
 /** accion devuelve si salió bien; si no, la ventana queda abierta. */
 function confirmar(titulo, texto, accion) {
