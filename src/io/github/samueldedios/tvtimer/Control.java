@@ -348,6 +348,7 @@ final class Control {
 
     /** entrada: con la animación del encendido, si está activada. */
     private void bloquearEncendido(boolean entrada) {
+        antes = null;
         if (!datos.hayPin() || !Permisos.configurada(contexto, datos)) return;
         // El turno de un padre no pasa de un encendido a otro: el siguiente puede ser un niño.
         if (ingreso.padre) {
@@ -453,6 +454,10 @@ final class Control {
         // Se acabó el tiempo mientras elegía: se muestra ese bloqueo, con su cuenta.
         if (ingreso.bienvenida && reglas.vigente(t) != Reglas.LIBRE) quitarEncendido();
         tipo = reglas.decidir(t, app, yt);
+        if (tipo == Reglas.LIBRE && energia.isInteractive() && cerroApp()) {
+            volverBienvenida();
+            tipo = reglas.decidir(t, app, yt);
+        }
         if (tipo != Reglas.LIBRE && enAjustes()) {
             // Los ajustes piden su propio PIN. El tiempo de bloqueo sigue corriendo.
             if (MainActivity.visible && bloqueo.capa != null) bloqueo.quitarCapa();
@@ -620,6 +625,7 @@ final class Control {
         ingreso.proxima = datos.prefs.getLong("inProxima", 0);
         ingreso.quien = datos.prefs.getString("inQuien", "");
         ingreso.bienvenida = conIngreso() && datos.prefs.getBoolean("inBienvenida", false);
+        ingreso.sesion = conIngreso() && datos.prefs.getBoolean("inSesion", false);
     }
 
     private void guardarIngreso() {
@@ -630,10 +636,12 @@ final class Control {
                 .putLong("inProxima", ingreso.proxima)
                 .putString("inQuien", ingreso.quien)
                 .putBoolean("inBienvenida", ingreso.bienvenida)
+                .putBoolean("inSesion", ingreso.sesion)
                 .apply();
     }
 
     private void salirIngreso() {
+        antes = null;
         ingreso.salir();
         guardarIngreso();
     }
@@ -642,11 +650,13 @@ final class Control {
     void entrarNino(String nombre) {
         // El registro se comparte para pedir ayuda: no lleva nombres.
         Registro.nota("ingreso: un niño");
+        antes = null;
         ingreso.nino(nombre);
         // De noche, o en un descanso, ve esa pantalla en lugar de la que pide el código.
         if (encendido && reglas.manual && reglas.vigente(ahora()) != Reglas.LIBRE) {
             quitarEncendido();
         }
+        ingreso.sesion = ninoSolo();
         ingreso.bienvenida =
                 ninoSolo() && encendido && reglas.manual && reglas.vigente(ahora()) == Reglas.LIBRE;
         guardarIngreso();
@@ -674,6 +684,69 @@ final class Control {
     /** Cómo llamar al niño que inició; vacío sin el modo hijos o si no se sabe. */
     String nombreDelNino() {
         return conNombres() && !ingreso.quien.equals(Ingreso.PADRE) ? ingreso.quien : "";
+    }
+
+    /** Cómo estaba el TV cuando alguien abrió la app; null si los círculos salieron solos. */
+    private Antes antes;
+
+    /** Lo que se deja en pausa mientras se elige quién va a ver, por si se arrepienten. */
+    private final class Antes {
+        final long suspendido = reglas.suspendido, unaMas = reglas.unaMas;
+        final long proxima = ingreso.proxima;
+        final boolean padre = ingreso.padre, sesion = ingreso.sesion;
+        final String quien = ingreso.quien;
+    }
+
+    /**
+     * Alguien abrió la app desde el inicio del TV: salen los círculos, como al encender. Falso si
+     * aquí no se pregunta o falta un permiso; entonces se entra con el PIN, como siempre.
+     */
+    boolean llamarIngreso() {
+        if (alEncender() == 0
+                || !conIngreso()
+                || !Permisos.configurada(contexto, datos)
+                || !Permisos.activa(contexto)) return false;
+        finAjustes();
+        if (cubierto()) return true;
+        Registro.nota("ingreso: se abrió la app");
+        antes = new Antes();
+        reglas.suspendido = 0;
+        ingreso.encender();
+        if (reglas.vigente(ahora()) == Reglas.LIBRE) {
+            reglas.bloquearAlEncender();
+            encendido = true;
+            datos.prefs.edit().putBoolean("encendido", true).apply();
+        }
+        faltaIntro = false;
+        bloqueo.quieto = SystemClock.elapsedRealtime();
+        guardarIngreso();
+        guardar();
+        return true;
+    }
+
+    /** Se puede volver al TV sin elegir: ya estaba libre cuando abrieron la app. */
+    boolean puedeVolver() {
+        return antes != null;
+    }
+
+    /** Se arrepintieron: todo sigue como estaba. */
+    void volverAlTv() {
+        if (antes == null) return;
+        Antes x = antes;
+        antes = null;
+        Registro.nota("ingreso: vuelven al TV sin elegir");
+        reglas.manual = false;
+        reglas.suspendido = x.suspendido;
+        reglas.unaMas = x.unaMas;
+        ingreso.pregunta = false;
+        ingreso.padre = x.padre;
+        ingreso.sesion = x.sesion;
+        ingreso.proxima = x.proxima;
+        ingreso.quien = x.quien;
+        guardarIngreso();
+        sinEncendido();
+        guardar();
+        retirarBloqueo();
     }
 
     /** Falso en vacaciones: por la mañana no se habla del colegio. */
@@ -707,6 +780,26 @@ final class Control {
         guardar();
     }
 
+    private boolean cerroApp() {
+        return conIngreso()
+                && !reglas.suspendida(ahora())
+                && ingreso.volvio(
+                        inicios().contains(app), esApp(app), SystemClock.elapsedRealtime());
+    }
+
+    /** El niño cerró la app: en lugar del inicio del TV, ve otra vez las suyas. */
+    private void volverBienvenida() {
+        Registro.nota("el niño vuelve a su bienvenida");
+        reglas.manual = true;
+        encendido = true;
+        datos.prefs.edit().putBoolean("encendido", true).apply();
+        faltaIntro = false;
+        bloqueo.quieto = SystemClock.elapsedRealtime();
+        ingreso.bienvenida = true;
+        guardarIngreso();
+        guardar();
+    }
+
     /** Un niño eligió una app: se abre y queda contando con las reglas de siempre. */
     void abrirApp(String p) {
         Intent i = lanzador(p);
@@ -719,6 +812,7 @@ final class Control {
             return;
         }
         Registro.nota("un niño abre una app: " + p);
+        ingreso.abre(SystemClock.elapsedRealtime());
         quitarEncendido();
     }
 
@@ -865,7 +959,11 @@ final class Control {
     /** Tiempo extra para el bloqueo de ahora; ms menor que cero lo quita. */
     void conceder(int cual, long ms) {
         reglas.extra(cual, app, ms, ahora());
+        // Más tiempo para seguir viendo no termina el turno del niño; quitar el bloqueo, sí.
+        boolean sigue = ingreso.sesion && cual != Reglas.MANUAL;
         salirIngreso();
+        ingreso.sesion = sigue;
+        guardarIngreso();
         suceso("extra", Reglas.MOTIVOS[cual], (int) (ms < 0 ? -1 : ms / Reglas.MIN));
         sinEncendido();
         guardar();
@@ -962,6 +1060,11 @@ final class Control {
     }
 
     void abrirAjustes() {
+        abrirAjustes(false);
+    }
+
+    /** permisos: tras el PIN, directo a los permisos y no al menú. */
+    void abrirAjustes(boolean permisos) {
         Registro.nota("se abren los ajustes desde el bloqueo");
         ajustesDesde = SystemClock.elapsedRealtime();
         vioAjustes = false;
@@ -975,6 +1078,7 @@ final class Control {
                     .startActivity(
                             new Intent(bloqueo.dueno.contexto(), MainActivity.class)
                                     .putExtra("pin", true)
+                                    .putExtra("permisos", permisos)
                                     .addFlags(
                                             Intent.FLAG_ACTIVITY_NEW_TASK
                                                     | Intent.FLAG_ACTIVITY_CLEAR_TOP

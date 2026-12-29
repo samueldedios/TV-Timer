@@ -128,7 +128,7 @@ public class MainActivity extends Activity {
     }
 
     @Override
-    protected void onNewIntent(Intent i) {
+    protected void onNewIntent(final Intent i) {
         super.onNewIntent(i);
         setIntent(i);
         // Desde el engranaje del bloqueo se pide el PIN siempre, aunque los ajustes ya estuvieran
@@ -139,6 +139,17 @@ public class MainActivity extends Activity {
             pedirPin(ENTRAR);
             visible = true;
             toque = SystemClock.elapsedRealtime();
+            // onStart puede llegar después y también lo mira.
+            getWindow()
+                    .getDecorView()
+                    .postDelayed(
+                            new Runnable() {
+                                @Override
+                                public void run() {
+                                    i.removeExtra("pin");
+                                }
+                            },
+                            2000);
         }
     }
 
@@ -158,10 +169,48 @@ public class MainActivity extends Activity {
         if (vuelve || (modo == DENTRO && clave.equals("asistente") && pantallaPermisos.dando)) {
             alVolver();
         } else if (control.datos.hayPin()) {
-            pedirPin(ENTRAR);
+            // Desde el inicio del TV salen los círculos; el PIN es para el engranaje.
+            if (conDestino() || !control.llamarIngreso()) {
+                pedirPin(ENTRAR);
+                // Vale una vez: Android repite el mismo pedido al volver a abrir la app.
+                getIntent().removeExtra("pin");
+            } else {
+                esperarIngreso();
+            }
         } else {
             pantallaGuia.bienvenida();
         }
+    }
+
+    /** La abrieron para algo de los ajustes, y no desde el inicio del TV. */
+    private boolean conDestino() {
+        Intent i = getIntent();
+        return i.getBooleanExtra("pin", false) || i.hasExtra("servidor") || i.hasExtra("panel");
+    }
+
+    /** Un fondo liso hasta que aparezcan los círculos encima, y se cierra. */
+    private void esperarIngreso() {
+        modo = ENTRAR;
+        pin = null;
+        final View fondo = new View(this);
+        fondo.setBackgroundColor(Ui.FONDO);
+        setContentView(fondo);
+        final long desde = SystemClock.elapsedRealtime();
+        fondo.postDelayed(
+                new Runnable() {
+                    @Override
+                    public void run() {
+                        // Entretanto tocaron el engranaje: ya se ve el PIN.
+                        if (pin != null || modo != ENTRAR) return;
+                        if (control.cubierto() || SystemClock.elapsedRealtime() - desde > 4000) {
+                            finish();
+                            overridePendingTransition(0, 0);
+                        } else {
+                            fondo.postDelayed(this, 100);
+                        }
+                    }
+                },
+                300);
     }
 
     /** Se cerró la pantalla de Android que abrió la app: se muestra cómo quedó. */
@@ -468,6 +517,8 @@ public class MainActivity extends Activity {
                         || (k >= KeyEvent.KEYCODE_0 && k <= KeyEvent.KEYCODE_9)
                         || (k >= KeyEvent.KEYCODE_NUMPAD_0 && k <= KeyEvent.KEYCODE_NUMPAD_9);
         if (modo == DENTRO || !util) return super.dispatchKeyEvent(e);
+        // Mientras aparecen los círculos todavía no hay dónde escribir.
+        if (pin == null) return true;
         if (e.getAction() == KeyEvent.ACTION_DOWN) {
             boolean flecha = k >= KeyEvent.KEYCODE_DPAD_UP && k <= KeyEvent.KEYCODE_DPAD_RIGHT;
             int falta = modo == ENTRAR ? control.intentos.espera(SystemClock.elapsedRealtime()) : 0;
@@ -526,6 +577,9 @@ public class MainActivity extends Activity {
             pantallaServidor.servidor();
         } else if (getIntent().hasExtra("panel")) {
             pantallaPanel.panel();
+        } else if (getIntent().getBooleanExtra("permisos", false)) {
+            getIntent().removeExtra("permisos");
+            pantallaPermisos.permisos();
         } else if (pantallaGuia.guia > 0 && !pantallaPermisos.verPrueba()) {
             pantallaGuia.guia(pantallaGuia.guia);
         } else if (pantallaGuia.guia == 0) {

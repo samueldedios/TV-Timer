@@ -87,6 +87,9 @@ final class Ingreso {
         return cuantos < 2 ? 0 : i % 2 == 0 && i < cuantos - 1 ? 1 : -1;
     }
 
+    /** Lo que puede tardar en abrirse una app en un equipo lento. */
+    static final long ESPERA = 20000;
+
     static final int NADA = 0, PREGUNTAR = 1, VENCIDO = 2;
 
     /** Falta elegir quién va a ver: se muestran los círculos en lugar de la bienvenida. */
@@ -98,6 +101,29 @@ final class Ingreso {
     /** Un niño con tiempo está eligiendo qué app abrir. */
     boolean bienvenida;
 
+    /** Turno de un niño que entró solo: al cerrar una app vuelve a su bienvenida. */
+    boolean sesion;
+
+    /** La app que eligió ya se vio en pantalla, y cuándo la eligió. */
+    private boolean vista = true;
+
+    private long abierta;
+
+    /** Se está abriendo una app: hasta que aparezca se sigue viendo el inicio del TV. */
+    void abre(long ahora) {
+        vista = false;
+        abierta = ahora;
+    }
+
+    /**
+     * Si toca volver a la bienvenida: cerró la app, o la que eligió no llegó a abrirse. ahora no
+     * depende del reloj del TV.
+     */
+    boolean volvio(boolean enInicio, boolean enApp, long ahora) {
+        if (enApp) vista = true;
+        return sesion && enInicio && (vista || ahora - abierta > ESPERA);
+    }
+
     /** Cuándo toca preguntarle si sigue ahí. */
     long proxima;
 
@@ -107,13 +133,13 @@ final class Ingreso {
     /** El TV acaba de encender: lo anterior ya no vale. */
     void encender() {
         pregunta = true;
-        bienvenida = false;
+        bienvenida = sesion = false;
         padre = false;
         quien = "";
     }
 
     void nino(String nombre) {
-        bienvenida = false;
+        bienvenida = sesion = false;
         pregunta = false;
         padre = false;
         quien = nombre;
@@ -121,7 +147,7 @@ final class Ingreso {
 
     /** cada: minutos entre preguntas; 0 no pregunta. */
     void padre(long ahora, int cada) {
-        bienvenida = false;
+        bienvenida = sesion = false;
         pregunta = false;
         padre = true;
         quien = PADRE;
@@ -135,7 +161,7 @@ final class Ingreso {
 
     /** Se decidió desde otro lado, como la web o los ajustes: ya no hay nada que elegir. */
     void salir() {
-        bienvenida = false;
+        bienvenida = sesion = false;
         pregunta = false;
         padre = false;
         if (quien.equals(PADRE)) quien = "";

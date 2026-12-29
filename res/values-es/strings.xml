@@ -235,6 +235,9 @@
     <string name="k_pausa_n">¡%1$s, hora de una pausa!</string>
     <string name="k_falta_n">¡%2$s, falta poco! %1$s</string>
     <string name="k_llamar">¡%1$s!</string>
+    <string name="in_ayuda_estado">OK para ver los permisos</string>
+    <string name="in_ayuda_volver">Elige con las flechas y OK. Atrás vuelve al TV</string>
+    <string name="in_inactiva">Protección inactiva</string>
     <string name="al_encender">Bloquear al encender el TV</string>
     <string name="enc_reinicio">Solo al reiniciar</string>
     <string name="enc_siempre">Siempre</string>

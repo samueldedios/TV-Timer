@@ -184,9 +184,14 @@ final class Quienes extends LinearLayout {
                 .setInterpolator(new DecelerateInterpolator(2));
     }
 
-    /** El foco está en el engranaje, a la derecha del último círculo. */
+    /** El foco está en el engranaje, abajo a la derecha. */
     boolean enEsquina() {
-        return cual > ninos;
+        return cual == ninos + 1;
+    }
+
+    /** El foco está en "Protección activa", abajo a la izquierda. */
+    boolean enEstado() {
+        return cual == ninos + 2;
     }
 
     boolean conPin() {
@@ -214,14 +219,19 @@ final class Quienes extends LinearLayout {
                     cerrarPin();
                 }
             }
+        } else if (k == KeyEvent.KEYCODE_BACK) {
+            control.volverAlTv();
         } else if (k == KeyEvent.KEYCODE_DPAD_LEFT) {
-            cual = Math.max(0, cual - 1);
+            cual = enEsquina() ? ninos + 2 : Math.max(0, cual - 1);
         } else if (k == KeyEvent.KEYCODE_DPAD_RIGHT) {
-            cual = Math.min(ninos + 1, cual + 1);
+            cual = enEstado() ? ninos + 1 : Math.min(ninos + 1, cual + 1);
         } else if (k == KeyEvent.KEYCODE_DPAD_DOWN) {
-            cual = ninos + 1;
+            // Abajo hay dos botones: se va al del lado en que se está.
+            if (cual <= ninos) cual = cual * 2 < ninos ? ninos + 2 : ninos + 1;
         } else if (k == KeyEvent.KEYCODE_DPAD_UP) {
-            if (enEsquina()) cual = 0;
+            if (cual > ninos) cual = enEstado() ? 0 : ninos;
+        } else if (enEstado() && PinVista.esOk(k)) {
+            control.abrirAjustes(true);
         } else if (k == KeyEvent.KEYCODE_MENU
                 || k == KeyEvent.KEYCODE_SETTINGS
                 || (enEsquina() && PinVista.esOk(k))) {
@@ -310,7 +320,13 @@ final class Quienes extends LinearLayout {
             s =
                     Idioma.t(
                             control.contexto,
-                            enEsquina() ? R.string.ni_ayuda_esquina : R.string.in_ayuda);
+                            enEsquina()
+                                    ? R.string.ni_ayuda_esquina
+                                    : enEstado()
+                                            ? R.string.in_ayuda_estado
+                                            : control.puedeVolver()
+                                                    ? R.string.in_ayuda_volver
+                                                    : R.string.in_ayuda);
         }
         ayuda.setText(s);
         for (int i = 0; i < circulos.getChildCount(); i++) {

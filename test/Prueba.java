@@ -466,6 +466,21 @@ public class Prueba {
             bi.bienvenida = true;
             bi.salir();
             ok(!bi.bienvenida && bi.quien.equals("Ana"), "bienvenida: termina y recuerda quien");
+            bi.nino("Ana");
+            bi.sesion = true;
+            bi.abre(1000);
+            ok(
+                    !bi.volvio(true, false, 5000)
+                            && !bi.volvio(false, true, 6000)
+                            && !bi.volvio(false, false, 7000)
+                            && bi.volvio(true, false, 8000),
+                    "sesion: al cerrar la app vuelve a la bienvenida, no mientras se abre");
+            bi.abre(10000);
+            ok(
+                    !bi.volvio(true, false, 29000) && bi.volvio(true, false, 31000),
+                    "sesion: si la app no llega a abrirse, tambien vuelve");
+            bi.padre(0, 60);
+            ok(!bi.volvio(true, false, 99000), "sesion: el padre usa el inicio del TV");
             java.util.List<Ingreso.Hijo> hs = new java.util.ArrayList<Ingreso.Hijo>();
             for (int i = 0; i < 5; i++) hs.add(new Ingreso.Hijo("N" + i, i % 2, i));
             java.util.List<Ingreso.Hijo> le =

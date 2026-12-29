@@ -1,1 +1,1 @@
-A la hora de dormir, cada perfil muestra solo a los personajes durmiendo. Desde las 6 y hasta que abra el TV, se levantan, desayunan, se lavan los dientes y salen al colegio. Al abrir, el niño sigue con sus apps.
+Al abrir la app sale quién va a ver. Cuando un niño cierra una app vuelve a su pantalla, no al inicio del TV. A la hora de dormir, los personajes duermen; desde las 6 se alistan para el colegio. Los mensajes llevan el nombre del niño.

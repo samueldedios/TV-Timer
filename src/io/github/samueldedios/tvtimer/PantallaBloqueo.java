@@ -101,6 +101,9 @@ final class PantallaBloqueo {
     /** Abajo a la derecha: volver a elegir quién ve, y los ajustes. */
     private LinearLayout esquina;
 
+    /** Abajo a la izquierda, en los círculos: si la protección está activa. */
+    private TextView estado;
+
     /** En la bienvenida, el botón elegido de la esquina: 0 cambiar, 1 ajustes. */
     private int botonEsquina = 1;
 
@@ -172,8 +175,13 @@ final class PantallaBloqueo {
         datos = Ui.texto(c, "", 13, Ui.SUAVE, false);
         datos.setTypeface(Ui.redonda(c));
         datos.setAlpha(.75f);
-        FrameLayout.LayoutParams pd =
-                new FrameLayout.LayoutParams(-2, -2, Gravity.BOTTOM | Gravity.CENTER_HORIZONTAL);
+        datos.setGravity(Gravity.CENTER);
+        datos.setSingleLine(true);
+        datos.setEllipsize(TextUtils.TruncateAt.END);
+        // Entre "Protección activa" y el engranaje, aunque el TV tenga un nombre largo.
+        FrameLayout.LayoutParams pd = new FrameLayout.LayoutParams(-1, -2, Gravity.BOTTOM);
+        pd.leftMargin = control.dp(225);
+        pd.rightMargin = control.dp(110);
         pd.bottomMargin = control.dp(16);
         f.addView(datos, pd);
         ponerEsquina(c, f);
@@ -225,6 +233,22 @@ final class PantallaBloqueo {
         p.rightMargin = control.dp(48);
         p.bottomMargin = control.dp(12);
         f.addView(esquina, p);
+        estado = Ui.texto(c, "", 15, Ui.TINTA, true);
+        estado.setTypeface(Ui.redonda(c));
+        estado.setPadding(control.dp(14), control.dp(6), control.dp(14), control.dp(6));
+        estado.setFocusable(false);
+        estado.setOnClickListener(
+                new View.OnClickListener() {
+                    @Override
+                    public void onClick(View x) {
+                        control.abrirAjustes(true);
+                    }
+                });
+        FrameLayout.LayoutParams pe =
+                new FrameLayout.LayoutParams(-2, -2, Gravity.BOTTOM | Gravity.LEFT);
+        pe.leftMargin = control.dp(54);
+        pe.bottomMargin = control.dp(20);
+        f.addView(estado, pe);
     }
 
     /** elige: se ven los círculos; ve: las apps de un niño. */
@@ -234,6 +258,12 @@ final class PantallaBloqueo {
                         ? View.VISIBLE
                         : View.GONE);
         esquina.getChildAt(0).setVisibility(ve ? View.VISIBLE : View.GONE);
+        estado.setVisibility(ve ? View.GONE : esquina.getVisibility());
+        boolean activa = Permisos.activa(control.contexto);
+        estado.setText(t(activa ? R.string.activa : R.string.in_inactiva));
+        GradientDrawable fondo = Ui.caja(control.contextoTele, activa ? Ui.BIEN : Ui.FALLA, 14);
+        if (quienes.enEstado()) fondo.setStroke(control.dp(3), Ui.LUZ);
+        estado.setBackground(fondo);
         boolean foco = ve ? bienvenida.enEsquina() : quienes.enEsquina();
         for (int i = 0; i < 2; i++) {
             ImageView v = (ImageView) esquina.getChildAt(i);
@@ -646,6 +676,7 @@ final class PantallaBloqueo {
                                     centro.setVisibility(View.INVISIBLE);
                                     datos.setVisibility(View.GONE);
                                     esquina.setVisibility(View.GONE);
+                                    estado.setVisibility(View.GONE);
                                 }
                             });
         }
@@ -1198,7 +1229,8 @@ final class PantallaBloqueo {
         if (control.ingreso.pregunta) {
             quienes.tecla(k, e);
             // Al entrar un padre el bloqueo se retira: no se dibuja la bienvenida por un instante.
-            if (!control.ingreso.padre) actualizar();
+            // Lo mismo si el bloqueo cambió o terminó: lo muestra el siguiente paso.
+            if (control.ingreso.pregunta || control.ingreso.bienvenida) actualizar();
             return true;
         }
         if (control.ingreso.bienvenida) {

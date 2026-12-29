@@ -1,1 +1,1 @@
-At bedtime, each profile shows only the sleeping characters. From 6 a.m. until the TV opens they get up, have breakfast, brush their teeth and leave for school. When the TV opens, the child goes on to their apps.
+Opening the app shows who is watching. When a child closes an app, they return to their own screen instead of the TV home. At bedtime the characters sleep; from 6 a.m. they get ready for school. Messages use the child’s name.

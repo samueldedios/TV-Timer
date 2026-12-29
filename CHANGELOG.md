@@ -4,6 +4,9 @@ Son del 27 y 28 de diciembre de 2026 y son versiones de prueba. La **directa** s
 
 ## 3.42
 
+- **Al abrir la app** salen los círculos de «¿Quién va a ver?», igual que al encender. Sirve para cambiar de niño o para que entre un padre. **Atrás** vuelve al TV si ya estaba libre. Los ajustes, con el PIN, están en el engranaje.
+- **Al cerrar una app, el niño vuelve a su bienvenida** y no al inicio del TV, ni con el botón Inicio. Para usar el inicio entra un padre con su código.
+- **«Protección activa»** se ve abajo a la izquierda en esa pantalla; OK lleva a los permisos.
 - **A la hora de dormir,** al entrar a un perfil solo se ven los personajes durmiendo y a qué hora abre el TV. El inicio no cambia: primero se elige quién va a ver.
 - **Por la mañana, desde las 06:00** y hasta que abra el TV, los personajes se levantan, toman desayuno, se lavan los dientes y salen con su mochila al colegio. El fin de semana salen a jugar. En vacaciones se apaga **Hora de dormir > Hay colegio**, en el TV o en la web.
 - **Con el modo hijos, los mensajes llevan el nombre del niño** que inició: al dormir, por la mañana, en las pausas, al acabarse el día y en el aviso de que falta poco.

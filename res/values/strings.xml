@@ -235,6 +235,9 @@
     <string name="k_pausa_n">%1$s, time for a break!</string>
     <string name="k_falta_n">%2$s, almost done! %1$s</string>
     <string name="k_llamar">%1$s!</string>
+    <string name="in_ayuda_estado">OK to see the permissions</string>
+    <string name="in_ayuda_volver">Choose with the arrows and OK. Back returns to the TV</string>
+    <string name="in_inactiva">Protection off</string>
     <string name="al_encender">Lock when the TV turns on</string>
     <string name="enc_reinicio">Only after a restart</string>
     <string name="enc_siempre">Always</string>
