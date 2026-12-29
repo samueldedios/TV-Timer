@@ -125,7 +125,7 @@ def bloqueo(i, esc, globo, falta, men, tiempo="", barra=False, abajo="boton", ti
     titulo = S["h_titulo"] + "  ·  " + tex("h_visto", "1 h 5 min") if titulo is None else titulo
     if abajo in ("pin", "extra"): titulo, cartas = tex("h_hoy", cartas[-1][1] + "  ·  3 h") if cartas and len(cartas) == 4 else "", []
     if abajo == "op": titulo, cartas = "", []
-    hg = 147 if falta and esc != "dormir" else 109
+    hg = 147 if falta and esc not in ("dormir", "levantar", "desayuno", "dientes", "colegio") else 109
     lado = hg + (45 if falta else 0) + (22 if barra else 0) + (37 if falta else 43) + (33 if tiempo else 0)
     alto = max(253, lado)
     y = (540 - 66 - alto - 10 - (27 if titulo else 0) - (72 if cartas else 0) - {"boton": 51, "pin": 119, "op": 165, "extra": 103}[abajo]) // 2
@@ -220,7 +220,7 @@ if __name__ == "__main__":
         yt = lambda i, e, k, c, *z: bloqueo(i, e, pausa(k), c, V, "", True, *(z or ("boton",)), titulo=R)
         AD = tex("h_desde_las", "18:10")
         E = {"n-pelota": lambda i: yt(i, "pelota", 0, "1:23:52"), "n-libro": lambda i: yt(i, "libro", 4, "1:23:33"),
-             "n-baile": lambda i: yt(i, "baile", 5, "1:23:14"), "n-dormir": lambda i: bloqueo(i, "dormir", S["k_dormir"], "12:31:00", tex("abre_manana", "07:00")),
+             "n-baile": lambda i: yt(i, "baile", 5, "1:23:14"), "n-dormir": lambda i: bloqueo(i, "dormir", S["k_dormir"], "10:15:00", tex("abre_manana", "07:00"), titulo="", cartas=[]),
              "n-pintar": lambda i: bloqueo(i, "pintar", A[1], "", S["pide_adulto"], AD), "n-bicicleta": lambda i: bloqueo(i, "bicicleta", A[8], "", S["pide_adulto"], AD), "n-patines": lambda i: bloqueo(i, "patines", A[3], "", S["pide_adulto"], AD),
              "n-adulto": lambda i: bloqueo(i, "candado", S["k_adulto"], "", S["pide_adulto"], AD, titulo="", cartas=semana(True)), "n-intro": None, "n-operacion": lambda i: bloqueo(i, "candado", S["k_hola"], "", S["k_encender_op"], S["h_encendido"], False, "op"), "n-falta": lambda i: aviso(i, False), "n-final": lambda i: aviso(i, True),
              "n-limite": lambda i: bloqueo(i, "bicicleta", S["k_hoy"] + "\n" + A[2], "12:31:00", tex("vuelve_manana", "07:00"), S["fin_tv"], titulo=S["h_titulo"] + "  ·  " + tex("h_visto", "3 h")),
@@ -230,6 +230,15 @@ if __name__ == "__main__":
             im, pill = cronometro(); pill(24, s, f, parte); im.convert("RGB").save(SAL / f"{nombre}.png")
         if CLARO:
             tema(True)
+            M = [q.text for q in r.find("string-array[@name='k_manana']")]
+            antes = HORA, S["_fecha"]; HORA = "06:20"; S["_fecha"] = {"es": "Lunes 28 de diciembre de 2026", "en": "Monday, December 28, 2026", "pt": "Segunda-feira, 28 de dezembro de 2026"}[S["k_codigo"]]
+            nombre_ = {"es": "Mateo", "en": "Leo", "pt": "Davi"}[S["k_codigo"]]
+            with tempfile.TemporaryDirectory() as t:
+                k = 0
+                for esc, g_ in zip(("levantar", "desayuno", "dientes", "colegio"), (tex("k_dias", nombre_) + "\n" + M[0], *M[1:4])):
+                    for i in range(0, 144, 2): bloqueo(i, esc, g_, "0:39:%02d" % (59 - k // 15), tex("abre_hoy", "07:00"), titulo="", cartas=[]).convert("RGB").save(f"{t}/{k:03}.png"); k += 1
+                subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-framerate", "15", "-i", f"{t}/%03d.png", "-vf", "scale=640:-1:flags=lanczos,split[a][b];[a]palettegen=max_colors=96[p];[b][p]paletteuse=dither=none", str(SAL / "n-manana.gif")], check=True)
+            HORA, S["_fecha"] = antes
             bloqueo(15, "pelota", pausa(0), "1:23:52", VC, "", True, titulo=R).convert("RGB").save(SAL / "n-claro.png")
             bloqueo(20, "patines", A[3], "", S["k_encender"], S["h_encendido"], False, "pin").convert("RGB").save(SAL / "n-claro-pin.png")
             tema(False)
@@ -249,5 +258,6 @@ if __name__ == "__main__":
                 continue
             if n in ("n-adulto", "n-falta", "n-extra", "n-operacion", "n-limite"): f(9).convert("RGB").save(SAL / f"{n}.png"); continue
             with tempfile.TemporaryDirectory() as t:
+                HORA = "20:45" if n == "n-dormir" else "18:29"
                 for k, i in enumerate(range(0, 144, 2)): f(i).convert("RGB").save(f"{t}/{k:03}.png")
                 subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-framerate", "15", "-i", f"{t}/%03d.png", "-vf", "scale=640:-1:flags=lanczos,split[a][b];[a]palettegen=max_colors=96[p];[b][p]paletteuse=dither=none", str(SAL / f"{n}.gif")], check=True)

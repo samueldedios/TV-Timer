@@ -226,6 +226,11 @@
     <string name="ap_vale">All</string>
     <string name="in_solo">Children enter without a code</string>
     <string name="in_solo_sub">If they have time, they choose an app. When off, a grown-up types their code</string>
+    <string name="ma_titulo">In the morning, from 06:00</string>
+    <string name="ma_colegio">There is school</string>
+    <string name="ma_colegio_sub">Monday to Friday they leave with their backpacks. Turn it off on holidays</string>
+    <string name="k_dias">Good morning, %1$s!</string>
+    <string name="k_dias_todos">Good morning!</string>
     <string name="al_encender">Lock when the TV turns on</string>
     <string name="enc_reinicio">Only after a restart</string>
     <string name="enc_siempre">Always</string>
@@ -490,6 +495,13 @@
         <item>Helmet on, let\'s pedal!</item>
         <item>Helmet and knee pads on, let\'s skate!</item>
     </string-array>
+    <string-array name="k_manana">
+        <item>The sun is up</item>
+        <item>Time for a yummy breakfast!</item>
+        <item>Time to brush your teeth!</item>
+        <item>Backpack ready! Off to school</item>
+        <item>No school today! Shall we play?</item>
+    </string-array>
     <string-array name="in_colores">
         <item>Blue</item>
         <item>Turquoise</item>
@@ -501,6 +513,7 @@
         <item>Purple</item>
     </string-array>
     <string-array name="ac_cambios">
+        <item>3.42|In the morning, the characters get up and get ready for the day.</item>
         <item>3.41|Each child sees their time and their apps. Settings can be exported and imported.</item>
         <item>3.40.1|Fixed: a stray word on the web while the TV was locked.</item>
         <item>3.40|At power-on, choose who is watching: children or parent.</item>

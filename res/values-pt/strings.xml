@@ -226,6 +226,11 @@
     <string name="ap_vale">Todos</string>
     <string name="in_solo">As crianças entram sem código</string>
     <string name="in_solo_sub">Se tiverem tempo, escolhem um app. Desligado, um adulto digita seu código</string>
+    <string name="ma_titulo">De manhã, a partir das 06:00</string>
+    <string name="ma_colegio">Tem aula</string>
+    <string name="ma_colegio_sub">De segunda a sexta saem com a mochila. Desligue nas férias</string>
+    <string name="k_dias">Bom dia, %1$s!</string>
+    <string name="k_dias_todos">Bom dia!</string>
     <string name="al_encender">Bloquear ao ligar a TV</string>
     <string name="enc_reinicio">Só ao reiniciar</string>
     <string name="enc_siempre">Sempre</string>
@@ -490,6 +495,13 @@
         <item>Capacete na cabeça e vamos pedalar!</item>
         <item>Capacete e joelheiras: vamos patinar!</item>
     </string-array>
+    <string-array name="k_manana">
+        <item>O sol já nasceu</item>
+        <item>Hora de um café da manhã gostoso!</item>
+        <item>Hora de escovar os dentes!</item>
+        <item>Mochila pronta! Vamos para a escola</item>
+        <item>Hoje não tem aula! Vamos brincar?</item>
+    </string-array>
     <string-array name="in_colores">
         <item>Azul</item>
         <item>Turquesa</item>
@@ -501,6 +513,7 @@
         <item>Roxo</item>
     </string-array>
     <string-array name="ac_cambios">
+        <item>3.42|De manhã, os personagens acordam e se arrumam para o dia.</item>
         <item>3.41|Cada criança vê seu tempo e seus apps. A configuração pode ser exportada e importada.</item>
         <item>3.40.1|Corrigido: uma palavra a mais na web com a TV bloqueada.</item>
         <item>3.40|Ao ligar, escolha quem assiste: crianças ou pais.</item>

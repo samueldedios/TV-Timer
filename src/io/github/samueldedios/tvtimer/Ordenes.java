@@ -179,6 +179,7 @@ final class Ordenes {
         {"modoHijos", 1},
         {"ninoSolo", 1},
         {"datosTv", 1},
+        {"colegio", 1},
         {"padreCada", 120}
     };
 

@@ -6,15 +6,16 @@
 
 | | |
 |:---:|:---:|
-| ![¿Quién va a ver?](../../../docs/img/es/n-ingreso.gif)<br>¿Quién va a ver? | ![La bienvenida de cada niño](../../../docs/img/es/bienvenida.png)<br>La bienvenida de cada niño | ![Marcar las apps permitidas](../../../docs/img/es/permitidas.png)<br>Marcar las apps permitidas |
-| ![El padre responde cada hora](../../../docs/img/es/ingreso-sigue.png)<br>El padre responde cada hora |
+| ![¿Quién va a ver?](../../../docs/img/es/n-ingreso.gif)<br>¿Quién va a ver? | ![La bienvenida de cada niño](../../../docs/img/es/bienvenida.png)<br>La bienvenida de cada niño |
+| ![Marcar las apps permitidas](../../../docs/img/es/permitidas.png)<br>Marcar las apps permitidas | ![El padre responde cada hora](../../../docs/img/es/ingreso-sigue.png)<br>El padre responde cada hora |
 | ![Hora de una pausa: jugar](../../../docs/img/es/n-pelota.gif)<br>Hora de una pausa: jugar | ![Pintar](../../../docs/img/es/n-pintar.gif)<br>Pintar |
 | ![Montar bicicleta, con casco](../../../docs/img/es/n-bicicleta.gif)<br>Montar bicicleta, con casco | ![Patinar](../../../docs/img/es/n-patines.gif)<br>Patinar |
 | ![Leer un cuento](../../../docs/img/es/n-libro.gif)<br>Leer un cuento | ![Bailar](../../../docs/img/es/n-baile.gif)<br>Bailar |
-| ![Hora de dormir](../../../docs/img/es/n-dormir.gif)<br>Hora de dormir | ![Pedir ayuda a un adulto](../../../docs/img/es/n-adulto.png)<br>Pedir ayuda a un adulto |
-| ![Cuenta final de 10 segundos](../../../docs/img/es/n-final.gif)<br>Cuenta final de 10 segundos | ![Entrada al encender el TV](../../../docs/img/es/n-intro.gif)<br>Entrada al encender el TV |
-| ![Cronómetro sobre YouTube](../../../docs/img/es/n-cronometro.png)<br>Cronómetro sobre YouTube | ![Cronómetro en los últimos 5 minutos](../../../docs/img/es/n-cronometro-5.png)<br>Cronómetro en los últimos 5 minutos |
-| ![De día, tema claro](../../../docs/img/es/n-claro.png)<br>De día, tema claro | ![De noche, tema oscuro](../../../docs/img/es/n-oscuro.png)<br>De noche, tema oscuro |
+| ![Hora de dormir](../../../docs/img/es/n-dormir.gif)<br>Hora de dormir | ![A la mañana, a alistarse](../../../docs/img/es/n-manana.gif)<br>A la mañana, a alistarse |
+| ![Pedir ayuda a un adulto](../../../docs/img/es/n-adulto.png)<br>Pedir ayuda a un adulto | ![Cuenta final de 10 segundos](../../../docs/img/es/n-final.gif)<br>Cuenta final de 10 segundos |
+| ![Entrada al encender el TV](../../../docs/img/es/n-intro.gif)<br>Entrada al encender el TV | ![Cronómetro sobre YouTube](../../../docs/img/es/n-cronometro.png)<br>Cronómetro sobre YouTube |
+| ![Cronómetro en los últimos 5 minutos](../../../docs/img/es/n-cronometro-5.png)<br>Cronómetro en los últimos 5 minutos | ![De día, tema claro](../../../docs/img/es/n-claro.png)<br>De día, tema claro |
+| ![De noche, tema oscuro](../../../docs/img/es/n-oscuro.png)<br>De noche, tema oscuro |   |
 
 ## Primera configuración
 

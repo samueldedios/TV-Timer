@@ -343,6 +343,11 @@ final class Control {
     }
 
     private void bloquearEncendido() {
+        bloquearEncendido(true);
+    }
+
+    /** entrada: con la animación del encendido, si está activada. */
+    private void bloquearEncendido(boolean entrada) {
         if (!datos.hayPin() || !Permisos.configurada(contexto, datos)) return;
         // El turno de un padre no pasa de un encendido a otro: el siguiente puede ser un niño.
         if (ingreso.padre) {
@@ -374,7 +379,7 @@ final class Control {
         reglas.bloquearAlEncender();
         encendido = true;
         bloqueo.quieto = SystemClock.elapsedRealtime();
-        faltaIntro = datos.prefs.getBoolean("intro", true);
+        faltaIntro = entrada && datos.prefs.getBoolean("intro", true);
         // Si ya había un bloqueo en pantalla, se rehace con la entrada.
         if (faltaIntro && bloqueo.capa != null && bloqueo.intro == null) {
             Anfitrion a = bloqueo.dueno;
@@ -442,6 +447,7 @@ final class Control {
                 pendiente = false;
             }
         }
+        if (tipo == Reglas.SUENO) amanecer(t);
         revisarPadre(a, t);
         revisarSuspension(a, t);
         // Se acabó el tiempo mientras elegía: se muestra ese bloqueo, con su cuenta.
@@ -637,9 +643,42 @@ final class Control {
         // El registro se comparte para pedir ayuda: no lleva nombres.
         Registro.nota("ingreso: un niño");
         ingreso.nino(nombre);
+        // De noche, o en un descanso, ve esa pantalla en lugar de la que pide el código.
+        if (encendido && reglas.manual && reglas.vigente(ahora()) != Reglas.LIBRE) {
+            quitarEncendido();
+        }
         ingreso.bienvenida =
                 ninoSolo() && encendido && reglas.manual && reglas.vigente(ahora()) == Reglas.LIBRE;
         guardarIngreso();
+    }
+
+    /**
+     * Terminó la hora de dormir con el TV encendido: sigue la bienvenida del niño que estaba
+     * esperando o, si nadie había elegido, los círculos. Si la terminó un adulto, no.
+     */
+    private void amanecer(long t) {
+        if (alEncender() == 0
+                || !conIngreso()
+                || ingreso.padre
+                || t < reglas.permisoSueno
+                || reglas.suspendida(t)
+                || reglas.vigente(t) != Reglas.LIBRE) return;
+        boolean falta = ingreso.pregunta;
+        String quien = ingreso.quien;
+        if (!falta && quien.isEmpty()) return;
+        Registro.nota("termina la hora de dormir");
+        bloquearEncendido(false);
+        if (!falta) entrarNino(quien);
+    }
+
+    /** Falso en vacaciones: por la mañana no se habla del colegio. */
+    boolean conColegio() {
+        return datos.prefs.getInt("colegio", 1) == 1;
+    }
+
+    /** La noche es siempre oscura, para no despertar a nadie; la mañana, clara si se puede. */
+    boolean capaClara() {
+        return tipo != Reglas.SUENO ? claro() : tema() != 2 && reglas.manana(ahora());
     }
 
     /** Si tiene tiempo, un niño entra sin el código de un adulto. */
@@ -862,7 +901,8 @@ final class Control {
         if (bloqueo.capa != null
                 && bloqueo.intro == null
                 && bloqueo.fase == 0
-                && bloqueo.capaClara != (claro() && tipo != Reglas.SUENO)
+                && (bloqueo.capaClara != capaClara()
+                        || bloqueo.manana != (tipo == Reglas.SUENO && reglas.manana(ahora())))
                 && bloqueo.pin.pin.pos == 0
                 && !bloqueo.ocupado()
                 && bloqueo.opciones.getVisibility() != View.VISIBLE) {

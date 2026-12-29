@@ -257,6 +257,67 @@ def dormir():
     return [capa("z", 1, *z), capa("manta", 2, g(*manta, p=(201, 222), a=(201, 222), s=anim((0, [100, 100]), (72, [100, 104]), (T, [100, 100])))), capa("personajes", 3, a, b), capa("fondo", 4, *noche())]
 
 
+# ---------- La mañana, antes de que se pueda usar el TV ----------
+
+def levantar():
+    """Asoman de la manta, se estiran y miran salir el sol."""
+    def uno(x, quien, d, des):
+        q = GATO if quien == "gato" else OSA
+        k = lambda a, b: anim((0, a), (8 + d, a), (30 + d, b), (104 + d, b), (132, a), (T, a))
+        # Brazos más largos que los de siempre: al estirarse, las manos quedan a los lados de la cabeza.
+        def brazo(s): return g(g(el(s * 29, 14, 15, 15), fl(q["c"])), g(sh((0, 0, 0, 0, s * 9, 7), (s * 27, 12, -s * 5, 0, 0, 0)), st(q["c2"], 9)), p=(s * 19, -50), r=anim((0, 0), (24 + d, 0), (44 + d, -s * 82), (58 + d, -s * 66), (74 + d, -s * 82), (100 + d, 0), (T, 0)), n="brazo")
+        return nino(x, 206, quien, salto=k([0, 34], [0, -10]), brazos=(brazo(-1), brazo(1)), piernas=[], giro=anim((0, 0), (44 + d, -4), (74 + d, 4), (102 + d, 0), (T, 0)), desfase=des)
+    manta = [g(*[g(el(x, y, 9, 9), fl("#FFE7A3")) for x, y in ((92, 200), (150, 211), (206, 198), (262, 212), (312, 200))], n="lunares"), g(rc(201, 179, 290, 13, 6.5), fl("#FFF3DF")), g(sh((56, 181, 0, 0, 70, -8), (346, 181, -70, 8, 0, 0), (346, 219, 0, 0, 0, 7), (334, 229, 7, 0, 0, 0), (68, 229, 0, 0, -7, 0), (56, 219, 0, 7, 0, 0), cerrado=True), fl("#6CCB8F"))]
+    rayo = lambda q: sh((25 * math.cos(q), 25 * math.sin(q)), (33 * math.cos(q), 33 * math.sin(q)))
+    sol = g(g(el(0, 0, 38, 38), fl(AMAR)), g(*[rayo(q * math.pi / 4) for q in range(8)], st(AMAR, 4), r=anim((0, 0), (T, 90), ease=0)), p=anim((0, [201, 62]), (60, [201, 40]), (110, [201, 40]), (T, [201, 62])), n="sol")
+    return [capa("manta", 1, *manta), capa("personajes", 2, uno(126, "gato", 0, 0), uno(276, "osa", 12, 20)), capa("sol", 3, sol), capa("fondo", 4, *dia())]
+
+
+def desayuno():
+    """Con la cuchara, del plato a la boca."""
+    def uno(x, quien, s, des):
+        q = GATO if quien == "gato" else OSA
+        # La mano pasa delante de la cara: va aparte, encima del personaje.
+        cuchara = g(g(el(-s * 17, -8, 11, 7), fl("#EAF1F6")), g(sh((-s * 12, -6), (0, 0)), st("#C9D6DC", 3)), g(el(0, 0, 14, 14), fl(q["c"])), p=rep(72, (0, [x + s * 32, 164]), (.32, [x + s * 21, 146]), (.55, [x + s * 21, 146]), (.85, [x + s * 32, 164]), (1, [x + s * 32, 164])), r=rep(72, (0, s * -28), (.32, 0), (.55, 0), (.85, s * -28), (1, s * -28)), n="cuchara")
+        vapor = [g(sh((0, 0, 0, 0, 5, -5), (0, -12, -5, 5, 5, -5), (0, -24, -5, 5, 0, 0)), st("#B9CCD8", 2.6), p=anim((0, [x + d, 172]), (t, [x + d, 172]), (t + 54, [x + d, 152]), (T, [x + d, 152])), o=anim((0, 0), (t, 0), (t + 16, 80), (t + 54, 0), (T, 0)), n="vapor") for d, t in ((-s * 36, 6), (-s * 28, 58))]
+        plato = g(g(el(0, -9, 44, 9), fl("#FFE7A3")), g(sh((-25, -9), (25, -9), (14, 9, 6, -4, 0, 0), (-14, 9, 0, 0, -6, -4), cerrado=True), fl(CORAL if s > 0 else "#4D8DF0")), p=(x, 180), n="plato")
+        return [plato, cuchara, *vapor], nino(x, 214, quien, brazo_i=16, brazo_d=-16, brazos=None, mira=rep(72, (0, [0, 3]), (.32, [0, 1]), (.55, [0, 1]), (.85, [0, 3]), (1, [0, 3])), aplasta=rep(72, (0, [100, 100]), (.4, [102, 98]), (1, [100, 100])), desfase=des)
+    a, na = uno(118, "gato", 1, 0); b, nb = uno(282, "osa", -1, 22)
+    vaso = g(g(rc(0, 3, 15, 17, 3), fl("#FFFDF6")), g(rc(0, 0, 18, 26, 4), fl("#9FC8E8")), p=(182, 174), n="leche")
+    pan = g(g(sh((-8, -3), (-4, 3)), sh((1, -5), (4, 3)), st("#C98B4E", 2.4)), g(rc(0, 0, 32, 15, 7.5), fl("#E9B872")), p=(222, 180), n="pan")
+    mesa = [g(rc(200, 192, 330, 11, 5.5), fl("#E9C79A")), g(rc(200, 206, 306, 26, 6), fl("#C98B4E"))]
+    return [capa("mesa", 1, *a, *b, vaso, pan, *mesa), capa("personajes", 2, na, nb), capa("fondo", 3, *dia())]
+
+
+def dientes():
+    """El cepillo va y viene; suben burbujas."""
+    def uno(x, quien, s, c, des):
+        q = GATO if quien == "gato" else OSA
+        va = rep(24, (0, [x + s * 1, 0]), (.5, [x + s * 9, 0]), (1, [x + s * 1, 0]))
+        cepillo = g(g(el(s * 30, 143, 14, 14), fl(q["c"])), g(rc(s * 6, 139, 13, 7, 2), fl(BLANCO)), g(sh((s * 0, 144), (s * 34, 143)), st(c, 5)), g(sh((s * 24, 160, 0, 0, s * 14, 2), (s * 31, 144, s * 6, 6, 0, 0)), st(q["c2"], 9)), p=va, n="cepillo")
+        espuma = g(g(el(-7, 0, 9, 9), el(1, 3, 11, 10), el(9, 0, 8, 8), fl(BLANCO)), p=(x - s * 4, 142), s=rep(24, (0, [92, 92]), (.5, [112, 112]), (1, [92, 92])), n="espuma")
+        # El brazo del cepillo se dibuja con él; el otro queda en la cintura.
+        otro = g(g(el(-s * 19, 16, 13, 13), fl(q["c"])), g(sh((0, 0, 0, 0, -s * 8, 6), (-s * 18, 14, s * 4, -2, 0, 0)), st(q["c2"], 9)), p=(-s * 20, -52), n="brazo")
+        return [cepillo, espuma], nino(x, 208, quien, brazos=(otro,), giro=rep(48, (0, -2), (.5, 2), (1, -2)), desfase=des)
+    a, na = uno(112, "gato", 1, "#4D8DF0", 0); b, nb = uno(288, "osa", -1, "#FF6F9F", 20)
+    bur = [g(g(el(-2, -2, 3, 3), fl(BLANCO)), g(el(0, 0, r, r), fl("#9FD8F5", 70)), p=anim((0, [x, 150]), (t, [x, 150]), (t + 66, [x + d, 40]), (T, [x + d, 40])), o=anim((0, 0), (t, 0), (t + 10, 100), (t + 50, 100), (t + 66, 0), (T, 0)), n="burbuja") for x, d, r, t in ((186, -16, 13, 4), (206, 14, 17, 34), (194, 6, 11, 72))]
+    lava = g(g(sh((0, -30), (0, -44, 0, 0, 0, -9), (13, -44, 0, -9, 0, 0), (13, -39)), st("#C9D6DC", 6)), g(rc(0, -24, 78, 11, 5.5), fl("#F4F8FA")), g(sh((-33, -20), (33, -20), (20, 0, 8, -5, 0, 0), (-20, 0, 0, 0, -8, -5), cerrado=True), fl("#DCE6EC")), g(rc(0, 17, 20, 38, 4), fl("#C9D6DC")), p=(200, 176), n="lavabo")
+    return [capa("cepillos", 1, *a, *b), capa("burbujas", 2, *bur), capa("personajes", 3, na, nb), capa("lavabo", 4, lava), capa("fondo", 5, *dia())]
+
+
+def colegio():
+    """Con la mochila puesta, caminando."""
+    def uno(x, quien, c, c2, f, des):
+        m = lambda a, b: rep(48, (0, a if f else b), (.5, b if f else a), (1, a if f else b))
+        tira = g(*[sh((s * 13, -57, 0, 0, s * 4, 8), (s * 15, -34, s * 3, -8, 0, 0)) for s in (-1, 1)], st(c, 5), n="tiras")
+        moch = g(g(rc(-24, -30, 13, 17, 4), fl(c2)), g(rc(-20, -40, 34, 44, 11), fl(c)), g(sh((-26, -61, 0, 0, 0, -8), (-14, -61, 0, -8, 0, 0)), st(c2, 4)), n="mochila")
+        # Las tiras van sobre el cuerpo y bajo la cabeza: el personaje se arma en dos partes.
+        n = nino(0, 0, quien, brazo_i=m(34, -22), brazo_d=m(22, -34), pierna_i=m(-24, 22), pierna_d=m(22, -24), mira=(3, 0), giro=m(-2, 3), desfase=des)
+        pose = n["it"][0]["it"]; k = next(i for i, z in enumerate(pose) if z.get("nm") == "cabeza"); pose.insert(k + 1, tira); pose.insert(len(pose) - 1, moch)
+        return g(n, p=rep(24, (0, [x, 208]), (.5, [x, 203]), (1, [x, 208])), n="caminante")
+    return [capa("personajes", 1, uno(262, "gato", CORAL, "#C95446", True, 0), uno(128, "osa", "#A48BFF", "#7A5CE0", False, 20)), capa("fondo", 2, *paseo(0))]
+
+
 def candado():
     sal = lambda f: anim((0, -f), (36, f), (72, -f), (108, f), (T, -f))
     a = nino(92, 206, "gato", brazo_i=sal(18), brazo_d=-15, mira=(2.5, 0)); b = nino(308, 206, "osa", brazo_d=sal(18), brazo_i=15, mira=(-2.5, 0), desfase=20)
@@ -438,7 +499,7 @@ if __name__ == "__main__":
     datos = json.dumps({"gato": trazos("gato"), "osita": trazos("osa")}, separators=(",", ":"))
     (AQUI.parent / "assets/web/caras.js").write_text("// SPDX-License-Identifier: GPL-3.0-or-later\n// Copyright (C) 2026 Samuel Dedios\n//\n// El gato y la osita como trazados. Lo crea animaciones/generar.py: no se edita a mano.\n'use strict';\n\nconst CARAS = " + datos + ";\n")
     RAW.mkdir(exist_ok=True)
-    for f, w, h in ((pelota, 400, 230), (libro, 400, 230), (baile, 400, 230), (pintar, 400, 230), (bicicleta, 400, 230), (patines, 400, 230), (dormir, 400, 230), (candado, 400, 230), (reloj, 200, 200), (saluda_gato, 200, 200), (saluda_osita, 200, 200), (mira_gato, 200, 200), (mira_osita, 200, 200), (feliz_gato, 200, 200), (feliz_osita, 200, 200), (intro, 480, 270)):
+    for f, w, h in ((pelota, 400, 230), (libro, 400, 230), (baile, 400, 230), (pintar, 400, 230), (bicicleta, 400, 230), (patines, 400, 230), (dormir, 400, 230), (levantar, 400, 230), (desayuno, 400, 230), (dientes, 400, 230), (colegio, 400, 230), (candado, 400, 230), (reloj, 200, 200), (saluda_gato, 200, 200), (saluda_osita, 200, 200), (mira_gato, 200, 200), (mira_osita, 200, 200), (feliz_gato, 200, 200), (feliz_osita, 200, 200), (intro, 480, 270)):
         n = f.__name__
         d = json.dumps({"v": "5.7.4", "fr": 30, "ip": 0, "op": T, "w": w, "h": h, "nm": n, "ddd": 0, "assets": [], "layers": f(), "markers": [], "meta": {"g": "TV Timer", "a": "Samuel Dedios"}}, separators=(",", ":"))
         (AQUI / f"{n}.json").write_text(d)

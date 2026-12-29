@@ -2,6 +2,15 @@
 
 Son del 27 y 28 de diciembre de 2026 y son versiones de prueba. La **directa** se instala desde el TV; la **completa**, con `adb`.
 
+## 3.42
+
+- **A la hora de dormir,** al entrar a un perfil solo se ven los personajes durmiendo y a qué hora abre el TV. El inicio no cambia: primero se elige quién va a ver.
+- **Por la mañana, desde las 06:00** y hasta que abra el TV, los personajes se levantan, toman desayuno, se lavan los dientes y salen con su mochila al colegio. El fin de semana salen a jugar. En vacaciones se apaga **Hora de dormir > Hay colegio**, en el TV o en la web.
+- Cuando termina la hora de dormir con el TV encendido, sigue la bienvenida del niño que esperaba, con sus apps. Antes el TV quedaba libre sin preguntar.
+- Si la hora de dormir o un descanso empezaba mientras se elegía quién va a ver, al niño le salía la pantalla del código. Ahora ve la que corresponde.
+
+APK: [completa](apk/TV-Timer-3.42.apk), [directa](apk/TV-Timer-3.42-directa.apk)
+
 ## 3.41
 
 - **Bienvenida de cada niño.** Si tiene tiempo, su personaje lo saluda por su nombre, le dice cuánto le queda y muestra las apps que puede abrir. Elige una y se abre. Ya no hace falta el código de un adulto; se puede volver a pedir en **Ingreso al TV > Los niños entran sin código**. Si no tiene tiempo, sale el bloqueo de siempre, con su cuenta.
@@ -9,7 +18,7 @@ Son del 27 y 28 de diciembre de 2026 y son versiones de prueba. La **directa** s
 - **Engranaje abajo a la derecha,** en «¿Quién va a ver?» y en la bienvenida, para ir directo a los ajustes.
 - **Exportar e importar la configuración** desde la web: hijos, tiempos, apps permitidas y demás ajustes, en un archivo JSON con nombres claros que se puede editar a mano. Si algo está mal escrito, dice dónde y no cambia nada. No incluye el PIN ni las contraseñas. [Ejemplo](docs/ejemplos/configuracion.json)
 
-APK: [completa](apk/TV-Timer-3.41.apk), [directa](apk/TV-Timer-3.41-directa.apk)
+APK: [completa](apk/anteriores/TV-Timer-3.41.apk), [directa](apk/anteriores/TV-Timer-3.41-directa.apk)
 
 ## 3.40.1
 

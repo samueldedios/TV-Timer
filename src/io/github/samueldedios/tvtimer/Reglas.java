@@ -385,6 +385,20 @@ final class Reglas {
         return 0;
     }
 
+    /** Desde aquí, si el TV aún no abre, los personajes ya no duermen: se alistan. */
+    static final int MANANA = 6 * 60, MEDIODIA = 12 * 60;
+
+    /** Sigue el horario de dormir, pero ya es de mañana. */
+    boolean manana(long pared) {
+        long local = pared + zona, m = (local - div(local, DIA) * DIA) / MIN;
+        return m >= MANANA && m < MEDIODIA && finSueno(pared) > 0;
+    }
+
+    /** Es sábado o domingo en el calendario, sin contar a qué hora se reinicia el día. */
+    boolean finde(long pared) {
+        return semana(div(pared + zona, DIA)) > 4;
+    }
+
     private long faltaSueno(long pared) {
         long local = pared + zona, d = div(local, DIA);
         if (finSueno(pared) > 0) {

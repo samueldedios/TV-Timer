@@ -167,7 +167,8 @@ async function temaDormir(c) {
     let si = aj.duerme[i] >= 0;
     return {caja: el('div', {}, llave(t(k), '', si, async n => { si = n; horas.hidden = !n; return true; }), horas), duerme: () => si ? aMinutos(de) : -1, despierta: () => aMinutos(hasta)};
   });
-  c.append(grupo('', el('p.chico', {}, t('dormir_d')), noches.map(x => x.caja), botonGuardar(() => ({duerme: noches.map(x => x.duerme()), despierta: noches.map(x => x.despierta())}))));
+  c.append(grupo('', el('p.chico', {}, t('dormir_d')), noches.map(x => x.caja), botonGuardar(() => ({duerme: noches.map(x => x.duerme()), despierta: noches.map(x => x.despierta())}))),
+    grupo(t('ma_titulo'), el('p.chico', {}, t('ma_d')), llave(t('ma_colegio'), t('ma_colegio_d'), aj.opciones.colegio, n => opcion('colegio', n ? 1 : 0))));
 }
 
 async function temaContenido(c) {

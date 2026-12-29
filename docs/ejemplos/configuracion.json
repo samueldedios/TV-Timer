@@ -1,7 +1,7 @@
 {
   "formato": "tvtimer-configuracion",
   "version": 1,
-  "app": "TV Timer 3.41",
+  "app": "TV Timer 3.42",
   "tv": "TV Sala",
   "ayuda": [
     "Este archivo se puede editar. Lo que borres de él no cambia en el TV.",
@@ -45,6 +45,7 @@
     "un_circulo_por_hijo": true,
     "ninos_entran_sin_codigo": true,
     "mostrar_datos_del_tv": true,
+    "por_la_manana_hay_colegio": true,
     "preguntar_al_padre_cada_minutos": 60,
     "turno_del_padre_minutos": 180
   },

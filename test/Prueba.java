@@ -444,6 +444,23 @@ public class Prueba {
                             && !Equipo.herramienta("com.google.android.youtube.tv")
                             && !Equipo.herramienta("com.netflix.ninja"),
                     "permitidas: ajustes y tiendas no se ofrecen a los ninos");
+            // 1970-01-01 fue jueves: el día 1 es viernes y el 2, sábado.
+            Reglas ma = new Reglas();
+            ma.duerme = new int[] {20 * 60 + 30, 21 * 60, 21 * 60, 20 * 60 + 30};
+            long vi = Reglas.DIA;
+            ok(
+                    !ma.manana(vi + 5 * Reglas.HORA + 59 * Reglas.MIN)
+                            && ma.manana(vi + 6 * Reglas.HORA)
+                            && ma.manana(vi + 6 * Reglas.HORA + 59 * Reglas.MIN)
+                            && !ma.manana(vi + 7 * Reglas.HORA)
+                            && !ma.manana(vi + 22 * Reglas.HORA),
+                    "manana: desde las 6 y hasta que abre");
+            ok(
+                    !ma.finde(vi + 6 * Reglas.HORA)
+                            && ma.finde(vi + Reglas.DIA + Reglas.HORA)
+                            && ma.finde(vi + 2 * Reglas.DIA + 7 * Reglas.HORA)
+                            && !ma.finde(vi + 3 * Reglas.DIA),
+                    "manana: el fin de semana no hay colegio");
             Ingreso bi = new Ingreso();
             bi.nino("Ana");
             bi.bienvenida = true;

@@ -139,14 +139,17 @@ final class PantallaBloqueo {
 
     boolean capaClara;
 
+    /** Se dibujó la mañana, en lugar de la noche. */
+    boolean manana;
+
     private boolean soloApp() {
         return tipoCapa == Reglas.APP || (tipoCapa == Reglas.MANIPULADO && !control.reglas.sinUso);
     }
 
     void mostrarCapa(Anfitrion a) {
         Context c = Ui.tele(a.contexto());
-        // La pantalla de dormir es siempre oscura, para no despertar a nadie.
-        capaClara = control.claro() && control.tipo != Reglas.SUENO;
+        capaClara = control.capaClara();
+        manana = control.tipo == Reglas.SUENO && control.reglas.manana(control.ahora());
         Ui.tema(capaClara);
         FrameLayout f = crearMarco(c);
         LinearLayout v = centro = new LinearLayout(c);
@@ -424,6 +427,15 @@ final class PantallaBloqueo {
 
     /** La animación que corresponde al motivo del bloqueo. */
     private Ui.Escena crearEscena(Context c) {
+        if (manana) {
+            // En el orden en que se hace, y al final, a dónde se va.
+            return new Ui.Escena(
+                    c,
+                    R.raw.levantar,
+                    R.raw.desayuno,
+                    R.raw.dientes,
+                    hayColegio() ? R.raw.colegio : R.raw.pelota);
+        }
         if (control.tipo == Reglas.SUENO || control.tipo == Reglas.MANIPULADO) {
             return new Ui.Escena(c, control.tipo == Reglas.SUENO ? R.raw.dormir : R.raw.candado);
         }
@@ -974,6 +986,7 @@ final class PantallaBloqueo {
 
     /** Lo que dice el personaje a los niños. */
     private String saludo(String motivo) {
+        if (manana) return buenosDias(escena.actual());
         if (control.tipo == Reglas.SUENO) return t(R.string.k_dormir);
         if (control.tipo == Reglas.MANUAL) {
             int i = escena.actual();
@@ -990,10 +1003,26 @@ final class PantallaBloqueo {
 
     /** Saluda por su nombre al niño que inició. */
     private String hola() {
+        return conNombre() ? t(R.string.in_hola, control.ingreso.quien) : t(R.string.k_hola);
+    }
+
+    private boolean conNombre() {
         String q = control.ingreso.quien;
-        return q.isEmpty() || q.equals(Ingreso.PADRE) || !control.conNombres()
-                ? t(R.string.k_hola)
-                : t(R.string.in_hola, q);
+        return !q.isEmpty() && !q.equals(Ingreso.PADRE) && control.conNombres();
+    }
+
+    private boolean hayColegio() {
+        return control.conColegio() && !control.reglas.finde(control.ahora());
+    }
+
+    /** Lo que toca hacer en cada escena de la mañana. */
+    private String buenosDias(int i) {
+        String[] f = Idioma.de(control.contexto).getStringArray(R.array.k_manana);
+        if (i == 0) {
+            String q = control.ingreso.quien;
+            return (conNombre() ? t(R.string.k_dias, q) : t(R.string.k_dias_todos)) + "\n" + f[0];
+        }
+        return f[i == 3 && !hayColegio() ? 4 : i];
     }
 
     /**
@@ -1007,8 +1036,10 @@ final class PantallaBloqueo {
             diaHorario = clave;
             ponerHorario(hoy);
         }
-        // Con el PIN abierto solo cabe el horario de hoy; con la operación, ninguno.
-        tarjetas.setVisibility(p || o ? View.GONE : View.VISIBLE);
+        // Con el PIN abierto solo cabe el horario de hoy; con la operación, ninguno. A la hora de
+        // dormir solo se ven los personajes.
+        boolean sueno = control.tipo == Reglas.SUENO;
+        tarjetas.setVisibility(p || o || sueno ? View.GONE : View.VISIBLE);
         String regla =
                 control.tipo == Reglas.CICLO
                         ? t(
@@ -1032,7 +1063,7 @@ final class PantallaBloqueo {
                                                                                 / Reglas.MIN))));
         tituloHorario.setText(cab);
         tituloHorario.setVisibility(
-                cab.length() == 0 || (p && pin.esReto()) ? View.GONE : View.VISIBLE);
+                cab.length() == 0 || sueno || (p && pin.esReto()) ? View.GONE : View.VISIBLE);
     }
 
     /** Botón de ayuda y engranaje, al pie. */

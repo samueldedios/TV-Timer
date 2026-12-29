@@ -6,15 +6,16 @@
 
 | | |
 |:---:|:---:|
-| ![Who is watching?](../../../docs/img/en/n-ingreso.gif)<br>Who is watching? | ![Each child's welcome](../../../docs/img/en/bienvenida.png)<br>Each child's welcome | ![Checking the allowed apps](../../../docs/img/en/permitidas.png)<br>Checking the allowed apps |
-| ![The parent answers every hour](../../../docs/img/en/ingreso-sigue.png)<br>The parent answers every hour |
+| ![Who is watching?](../../../docs/img/en/n-ingreso.gif)<br>Who is watching? | ![Each child's welcome](../../../docs/img/en/bienvenida.png)<br>Each child's welcome |
+| ![Checking the allowed apps](../../../docs/img/en/permitidas.png)<br>Checking the allowed apps | ![The parent answers every hour](../../../docs/img/en/ingreso-sigue.png)<br>The parent answers every hour |
 | ![Time for a break: play](../../../docs/img/en/n-pelota.gif)<br>Time for a break: play | ![Paint](../../../docs/img/en/n-pintar.gif)<br>Paint |
 | ![Ride a bike, helmet on](../../../docs/img/en/n-bicicleta.gif)<br>Ride a bike, helmet on | ![Skate](../../../docs/img/en/n-patines.gif)<br>Skate |
 | ![Read a story](../../../docs/img/en/n-libro.gif)<br>Read a story | ![Dance](../../../docs/img/en/n-baile.gif)<br>Dance |
-| ![Bedtime](../../../docs/img/en/n-dormir.gif)<br>Bedtime | ![Ask a grown-up for help](../../../docs/img/en/n-adulto.png)<br>Ask a grown-up for help |
-| ![Final 10-second countdown](../../../docs/img/en/n-final.gif)<br>Final 10-second countdown | ![Intro when the TV turns on](../../../docs/img/en/n-intro.gif)<br>Intro when the TV turns on |
-| ![Timer over YouTube](../../../docs/img/en/n-cronometro.png)<br>Timer over YouTube | ![Timer in the last 5 minutes](../../../docs/img/en/n-cronometro-5.png)<br>Timer in the last 5 minutes |
-| ![Daytime, light theme](../../../docs/img/en/n-claro.png)<br>Daytime, light theme | ![Nighttime, dark theme](../../../docs/img/en/n-oscuro.png)<br>Nighttime, dark theme |
+| ![Bedtime](../../../docs/img/en/n-dormir.gif)<br>Bedtime | ![In the morning, getting ready](../../../docs/img/en/n-manana.gif)<br>In the morning, getting ready |
+| ![Ask a grown-up for help](../../../docs/img/en/n-adulto.png)<br>Ask a grown-up for help | ![Final 10-second countdown](../../../docs/img/en/n-final.gif)<br>Final 10-second countdown |
+| ![Intro when the TV turns on](../../../docs/img/en/n-intro.gif)<br>Intro when the TV turns on | ![Timer over YouTube](../../../docs/img/en/n-cronometro.png)<br>Timer over YouTube |
+| ![Timer in the last 5 minutes](../../../docs/img/en/n-cronometro-5.png)<br>Timer in the last 5 minutes | ![Daytime, light theme](../../../docs/img/en/n-claro.png)<br>Daytime, light theme |
+| ![Nighttime, dark theme](../../../docs/img/en/n-oscuro.png)<br>Nighttime, dark theme |   |
 
 ## First-time setup
 

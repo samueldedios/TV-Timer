@@ -585,6 +585,19 @@ final class PantallaTiempos extends Pantalla {
                         }
                     });
         }
+        seccion(v, t(R.string.ma_titulo));
+        final boolean si = control.conColegio();
+        fila(
+                        v,
+                        t(R.string.ma_colegio),
+                        new AlPulsar() {
+                            void pulsar() {
+                                control.datos.prefs.edit().putInt("colegio", si ? 0 : 1).apply();
+                                dormir();
+                            }
+                        })
+                .sub(t(R.string.ma_colegio_sub))
+                .encendido(si, siNo(si));
     }
 
     void unaMas() {

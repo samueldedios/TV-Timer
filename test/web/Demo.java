@@ -283,7 +283,7 @@ final class Demo implements Web.Fuente, Ordenes.Aparato {
     }
 
     public String version() {
-        return "3.41";
+        return "3.42";
     }
 
     public String[] contenido() {
@@ -350,9 +350,10 @@ final class Demo implements Web.Fuente, Ordenes.Aparato {
             "modoHijos",
             "ninoSolo",
             "padreCada",
-            "datosTv"
+            "datosTv",
+            "colegio"
         };
-        int[] x = {1, 2, 1, 1, 360, 1080, 1, 1, 1, 60, 1};
+        int[] x = {1, 2, 1, 1, 360, 1080, 1, 1, 1, 60, 1, 1};
         for (int i = 0; i < n.length; i++) if (n[i].equals(k)) return x[i];
         return k.equals("reposo") ? 2 : 0;
     }
