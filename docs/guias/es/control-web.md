@@ -12,7 +12,7 @@ Se maneja desde el celular o la PC, sin tocar el TV y sin instalar nada: la pág
 
 1. En el TV, entra a **Control web** y actívalo. Viene apagado.
 2. Escanea el código QR con el celular, en la misma red, y elige tu usuario y crea una contraseña de 8 caracteres o más. El usuario queda fijo al entrar; se cambia en **Configuración > Este TV y tu cuenta** o en el TV.
-3. Ponle nombre al TV en **Control web > Nombre del TV**, por ejemplo «TV Sala». Desde entonces lo abres con `http://tv-sala.local:8787`, aunque cambie la IP. Guarda esa dirección en favoritos: la sesión dura 30 días y se renueva con el uso.
+3. Ponle nombre al TV en **Control web > Nombre del TV**, por ejemplo «TV Sala». Desde entonces lo abres con `http://tv-sala.local:9994`, aunque cambie la IP. Guarda esa dirección en favoritos: la sesión dura 30 días y se renueva con el uso.
 
 **Informe en PDF.** En **Informe**, elige el periodo. Ves lo principal ahí mismo y puedes abrir el PDF o descargarlo. Son hasta 9 láminas para ver o comentar en familia: lo principal, tiempo por día, apps, horas, días de la semana, bloqueos y tres preguntas para conversar. Se arma en tu navegador; ningún dato sale de tu red.
 

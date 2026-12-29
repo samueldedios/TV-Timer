@@ -126,8 +126,8 @@ ok([pide("/api/orden", {"que": "ajustes", "suspension": x}, s1)[0] for x in (45,
 orden = lambda g=s1, **x: pide("/api/orden", x, g)[0]
 aju = lambda: json.loads(pide("/api/ajustes", galleta=s1)[2])
 a = aju()
-ok(set(a["opciones"]) == {"cronometro", "alEncender", "acceso", "nivelReto", "intro", "tema", "claroDesde", "oscuroDesde", "reposo", "modoCanales", "ingreso", "hijos", "padreCada"} and len(a["perfiles"]) == 3, "ajustes: estan todos los de la app")
-topes = {"cronometro": 2, "alEncender": 2, "acceso": 2, "nivelReto": 1, "intro": 1, "tema": 2, "claroDesde": 1439, "oscuroDesde": 1439, "reposo": 10, "modoCanales": 2, "ingreso": 1, "hijos": 4, "padreCada": 120}
+ok(set(a["opciones"]) == {"cronometro", "alEncender", "acceso", "nivelReto", "intro", "tema", "claroDesde", "oscuroDesde", "reposo", "modoCanales", "ingreso", "modoHijos", "padreCada", "datosTv"} and len(a["perfiles"]) == 3, "ajustes: estan todos los de la app")
+topes = {"cronometro": 2, "alEncender": 2, "acceso": 2, "nivelReto": 1, "intro": 1, "tema": 2, "claroDesde": 1439, "oscuroDesde": 1439, "reposo": 10, "modoCanales": 2, "ingreso": 1, "modoHijos": 1, "padreCada": 120, "datosTv": 1}
 ok(all(orden(que="opcion", cual=k, valor=v) == 200 and aju()["opciones"][k] == v for k, t in topes.items() for v in (t, 0)), "opcion: cada una se guarda")
 ok(all(orden(que="opcion", cual=k, valor=v) == 400 for k, t in topes.items() for v in (t + 1, -1, "x", None)) and orden(que="opcion", cual="reposo", valor=3) == 400 and orden(que="opcion", cual="pin", valor=1) == 400, "opcion: fuera de rango o desconocida se rechaza")
 for i in range(3): orden(que="perfil", cual=i); ok(aju()["perfil"] == i and aju()["sesion"] == a["perfiles"][i][0], f"configuracion rapida {i + 1}")
@@ -135,9 +135,13 @@ ok(orden(que="perfil", cual=3) == 400 and orden(que="ajustes", sesion=25) == 200
 ok(orden(que="ajustes", reinicio=6, juntas=not a["juntas"], idioma="pt") == 200 and (aju()["reinicio"], aju()["juntas"], aju()["idioma"]) == (6, not a["juntas"], "pt"), "reinicio del dia, cuentas juntas e idioma")
 ok([orden(que="ajustes", **x) for x in ({"reinicio": 13}, {"idioma": "../x"}, {"juntas": 1})] == [400] * 3 and aju()["reinicio"] == 6, "y sus valores raros")
 orden(que="ajustes", reinicio=a["reinicio"], juntas=a["juntas"], idioma=a["idioma"])
-ok(orden(que="hijo", cual=0, nombre=" Ana <b> ") == 200 and aju()["hijos"][0] == "Ana b" and [orden(que="hijo", cual=x, nombre="Z") for x in (4, -1, "0")] == [400] * 3, "hijos: el nombre se limpia y queda guardado")
+hijo = lambda cual, nombre, quien=0, color=0: orden(que="hijo", cual=cual, nombre=nombre, quien=quien, color=color)
+ok(hijo(0, " Ana <b> ", 1, 7) == 200 and aju()["hijos"][0] == {"nombre": "Ana b", "quien": 1, "color": 7}, "hijos: nombre limpio, personaje y color guardados")
+ok([hijo(4, "Z"), hijo(3, "Z"), hijo(-1, "Z"), hijo("0", "Z"), hijo(0, "Z", 2), hijo(0, "Z", 0, 8), hijo(0, "Z", 0, None)] == [400] * 7 and aju()["hijos"][0]["nombre"] == "Ana b", "hijos: sin huecos ni valores raros")
+ok([hijo(2, "Leo", 0, 2), hijo(3, "Eva", 1, 3), hijo(4, "Uno mas")] == [200, 200, 400] and len(aju()["hijos"]) == 4, "hijos: se agregan hasta cuatro")
+ok([orden(que="quitarHijo", cual=x) for x in (4, -1, 3, 2, 2)] == [400, 400, 200, 200, 400] and len(aju()["hijos"]) == 2 and est()["despierto"] > 0, "hijos: se quitan")
 ok(orden(que="opcion", cual="padreCada", valor=45) == 400, "padre: cada cuanto se pregunta, solo de la lista")
-orden(que="hijo", cual=0, nombre="Mateo")
+hijo(0, "Mateo")
 canal = a["canales"][0]
 ok(orden(que="canal", canal=canal["canal"], marcado=not canal["marcado"]) == 200 and aju()["canales"][0]["marcado"] != canal["marcado"] and orden(que="canal", canal="Uno que no se vio", marcado=True) == 400, "canales: se marcan solo los vistos en el TV")
 ay = {i: json.loads(pide("/api/ayuda?idioma=" + i, galleta=s1)[2]) for i in ("es", "en", "pt")}
@@ -151,7 +155,7 @@ ok(all(pide("/" + x)[0] == 200 for x in ("configuracion.js", "ayuda.js", "app.js
 # Nombre del TV
 ses = json.loads(pide("/api/sesion")[2])
 ok(ses["nombre"] == "TV Sala" and ses["red"] == "tv-sala.local", "nombre: se ve al entrar")
-ok(all(pide("/api/estado", galleta=s1, host=x)[0] == 200 for x in ["tv-sala.local", "TV-Sala.local:8787", "tv-sala.lan"]), "nombre: abre por la direccion fija")
+ok(all(pide("/api/estado", galleta=s1, host=x)[0] == 200 for x in ["tv-sala.local", "TV-Sala.local:9994", "tv-sala.lan"]), "nombre: abre por la direccion fija")
 ok(all(pide("/api/estado", galleta=s1, host=x)[0] == 421 for x in ["tv-sala.com", "tv-sala.local.malo.example", "otra.local", "xtv-sala.local"]), "nombre: otro nombre se rechaza")
 ok(pide("/api/orden", {"que": "ajustes", "nombre": 'TV "Niños" <b>\\'}, s1)[0] == 200 and json.loads(pide("/api/sesion")[2])["red"] == "tv-ninos-b.local", "nombre: se limpia lo que no es letra ni numero")
 usu = lambda x: (pide("/api/orden", {"que": "ajustes", "usuario": x}, s1)[0], json.loads(pide("/api/sesion")[2])["usuario"])

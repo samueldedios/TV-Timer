@@ -2,8 +2,16 @@
 // Copyright (C) 2026 Samuel Dedios
 package io.github.samueldedios.tvtimer;
 
+import android.graphics.drawable.GradientDrawable;
+import android.text.InputFilter;
+import android.text.TextUtils;
+import android.view.Gravity;
+import android.view.View;
 import android.widget.EditText;
 import android.widget.LinearLayout;
+import android.widget.TextView;
+
+import java.util.List;
 
 /** Ajustes de "¿Quién va a ver?": si se pregunta, los hijos y el turno del padre. */
 final class PantallaIngreso extends Pantalla {
@@ -46,21 +54,10 @@ final class PantallaIngreso extends Pantalla {
                 .sub(t(R.string.in_preguntar_sub))
                 .encendido(si, siNo(si));
         if (!si) return;
+        final boolean ver = control.conDatos();
         if (control.alEncender() == 0) nota(v, t(R.string.in_nunca), Ui.ALERTA);
         seccion(v, t(R.string.in_hijos));
-        final boolean con = control.conNombres();
-        fila(
-                        v,
-                        t(R.string.in_modo),
-                        new AlPulsar() {
-                            void pulsar() {
-                                poner("hijos", con ? 0 : 2);
-                                ingreso();
-                            }
-                        })
-                .sub(t(R.string.in_modo_sub))
-                .encendido(con, siNo(con));
-        if (con) ponerHijos(v);
+        ponerHijos(v);
         seccion(v, t(R.string.in_padre));
         ajuste(
                 v,
@@ -92,48 +89,235 @@ final class PantallaIngreso extends Pantalla {
                         poner("padreCada", paso(Ordenes.CADA, control.padreCada(), p));
                     }
                 });
-    }
-
-    private void ponerHijos(LinearLayout v) {
-        final int cuantos = control.hijos();
         fila(
                         v,
-                        t(R.string.in_cuantos),
+                        t(R.string.in_datos),
                         new AlPulsar() {
                             void pulsar() {
-                                poner("hijos", cuantos % Ingreso.MAX_HIJOS + 1);
+                                poner("datosTv", ver ? 0 : 1);
                                 ingreso();
                             }
                         })
-                .valor(String.valueOf(cuantos));
-        for (int i = 0; i < cuantos; i++) {
-            final int cual = i;
-            fila(
-                            v,
-                            t(R.string.in_nino_n, i + 1),
-                            new AlPulsar() {
-                                void pulsar() {
-                                    nombre(cual);
-                                }
-                            })
-                    .valor(control.hijo(i));
-        }
+                .sub(t(R.string.in_datos_sub))
+                .encendido(ver, siNo(ver));
     }
 
-    private void nombre(final int i) {
+    /** Una tarjeta por hijo, con su personaje, y otra para agregar. */
+    private void ponerHijos(LinearLayout v) {
+        List<Ingreso.Hijo> l = control.hijos();
+        LinearLayout f = renglon(v);
+        for (int i = 0; i < l.size(); i++) {
+            final int cual = i;
+            final Ingreso.Hijo h = l.get(i);
+            f.addView(
+                    tarjeta(
+                            new Ui.Personaje(act, h, Ingreso.mira(i, l.size()), i % 2),
+                            h.nombre,
+                            false,
+                            new AlPulsar() {
+                                void pulsar() {
+                                    act.foco.remove("hijo");
+                                    editar(cual, h);
+                                }
+                            }));
+        }
+        if (l.size() < Ingreso.MAX_HIJOS) {
+            final int lugar = l.size();
+            TextView mas = Ui.texto(act, "+", 54, Ui.ACENTO, false);
+            mas.setGravity(Gravity.CENTER);
+            f.addView(
+                    tarjeta(
+                            mas,
+                            t(R.string.in_agregar),
+                            false,
+                            new AlPulsar() {
+                                void pulsar() {
+                                    act.foco.remove("hijo");
+                                    editar(lugar, Ingreso.Hijo.nuevo(lugar));
+                                }
+                            }));
+        }
+        if (l.isEmpty()) {
+            nota(v, t(R.string.in_sin_hijos), Ui.SUAVE);
+            return;
+        }
+        final boolean con = control.modoHijos();
+        fila(
+                        v,
+                        t(R.string.in_modo),
+                        new AlPulsar() {
+                            void pulsar() {
+                                poner("modoHijos", con ? 0 : 1);
+                                ingreso();
+                            }
+                        })
+                .sub(t(R.string.in_modo_sub))
+                .encendido(con, siNo(con));
+    }
+
+    private LinearLayout renglon(LinearLayout v) {
+        LinearLayout f = new LinearLayout(act);
+        f.setClipChildren(false);
+        LinearLayout.LayoutParams p = new LinearLayout.LayoutParams(-1, -2);
+        p.bottomMargin = dp(10);
+        v.addView(f, p);
+        return f;
+    }
+
+    /** Dibujo arriba y nombre abajo. Se elige con OK; la marcada lleva un borde. */
+    private View tarjeta(View dibujo, String s, final boolean marcada, View.OnClickListener c) {
+        final LinearLayout x = new LinearLayout(act);
+        x.setOrientation(LinearLayout.VERTICAL);
+        x.setGravity(Gravity.CENTER_HORIZONTAL);
+        x.setPadding(dp(8), dp(6), dp(8), dp(8));
+        x.setFocusable(true);
+        x.setOnClickListener(c);
+        x.setContentDescription(s);
+        x.addView(dibujo, new LinearLayout.LayoutParams(dp(92), dp(92)));
+        final TextView n = Ui.texto(act, s, 16, Ui.TEXTO, true);
+        n.setMaxLines(1);
+        n.setEllipsize(TextUtils.TruncateAt.END);
+        n.setPadding(0, dp(4), 0, 0);
+        x.addView(n);
+        LinearLayout.LayoutParams p = new LinearLayout.LayoutParams(dp(120), -2);
+        p.rightMargin = dp(8);
+        x.setLayoutParams(p);
+        enfocable(
+                x,
+                new Runnable() {
+                    @Override
+                    public void run() {
+                        boolean f = x.isFocused();
+                        GradientDrawable g = Ui.caja(act, f ? Ui.FOCO : Ui.TARJETA, 14);
+                        if (marcada) g.setStroke(dp(3), Ui.ACENTO);
+                        x.setBackground(g);
+                        n.setTextColor(f ? Ui.SOBRE : Ui.TEXTO);
+                    }
+                });
+        return x;
+    }
+
+    /** Recuerda el foco y repinta al cambiar; pintar lee si la vista lo tiene. */
+    private void enfocable(final View x, final Runnable pintar) {
+        recordar(x);
+        final View.OnFocusChangeListener antes = x.getOnFocusChangeListener();
+        x.setOnFocusChangeListener(
+                new View.OnFocusChangeListener() {
+                    @Override
+                    public void onFocusChange(View v, boolean si) {
+                        antes.onFocusChange(v, si);
+                        pintar.run();
+                    }
+                });
+        pintar.run();
+    }
+
+    /** h se va cambiando a la vista y no se guarda hasta pulsar Guardar. */
+    private void editar(final int lugar, final Ingreso.Hijo h) {
+        final boolean nuevo = lugar >= control.hijos().size();
         LinearLayout v =
-                base("hijo", t(R.string.in_nino_n, i + 1), t(R.string.in_nombre_d), alIngreso);
-        final EditText e = campo(v, t(R.string.in_nombre), control.hijo(i), false);
+                base(
+                        "hijo",
+                        nuevo ? t(R.string.in_agregar) : h.nombre,
+                        t(R.string.in_editar_d),
+                        alIngreso);
+        LinearLayout.LayoutParams p = new LinearLayout.LayoutParams(dp(190), dp(190));
+        p.topMargin = dp(20);
+        act.lado.addView(new Ui.Personaje(act, h, 0, 0), p);
+        seccion(v, t(R.string.in_nombre));
+        final EditText e = campo(v, t(R.string.in_nombre), h.nombre, false);
+        e.setFilters(new InputFilter[] {new InputFilter.LengthFilter(Ingreso.MAX_NOMBRE)});
+        seccion(v, t(R.string.in_quien_es));
+        LinearLayout f = renglon(v);
+        for (int i = 0; i < 2; i++) {
+            final int q = i;
+            f.addView(
+                    tarjeta(
+                            new Ui.Personaje(act, new Ingreso.Hijo("", q, h.color), 0, q),
+                            t(q == Ingreso.GATO ? R.string.in_es_nino : R.string.in_es_nina),
+                            q == h.quien,
+                            new AlPulsar() {
+                                void pulsar() {
+                                    h.nombre = e.getText().toString();
+                                    h.quien = q;
+                                    editar(lugar, h);
+                                }
+                            }));
+        }
+        seccion(v, t(h.quien == Ingreso.GATO ? R.string.in_panuelo : R.string.in_mono));
+        LinearLayout c = renglon(v);
+        String[] colores = Idioma.de(act).getStringArray(R.array.in_colores);
+        for (int i = 0; i < Ingreso.COLORES.length; i++) {
+            final int k = i;
+            c.addView(
+                    muestra(
+                            i,
+                            colores[i],
+                            i == h.color,
+                            new AlPulsar() {
+                                void pulsar() {
+                                    h.nombre = e.getText().toString();
+                                    h.color = k;
+                                    editar(lugar, h);
+                                }
+                            }));
+        }
         fila(
                 v,
                 t(R.string.guardar),
                 new AlPulsar() {
                     void pulsar() {
-                        control.ponerHijo(i, e.getText().toString());
+                        h.nombre = e.getText().toString();
+                        control.ponerHijo(lugar, h);
                         avisar(t(R.string.guardado));
                         ingreso();
                     }
                 });
+        if (nuevo) return;
+        final Ui.Fila[] q = new Ui.Fila[1];
+        q[0] =
+                fila(
+                        v,
+                        t(R.string.in_quitar),
+                        new AlPulsar() {
+                            private boolean seguro;
+
+                            void pulsar() {
+                                if (!seguro) {
+                                    seguro = true;
+                                    q[0].sub(t(R.string.in_quitar_seguro));
+                                    return;
+                                }
+                                control.quitarHijo(lugar);
+                                ingreso();
+                            }
+                        });
+    }
+
+    /** Un color para elegir. */
+    private View muestra(
+            final int i, String nombre, final boolean marcada, View.OnClickListener c) {
+        final TextView x = Ui.texto(act, marcada ? "\u2713" : "", 20, 0xFFFFFFFF, true);
+        x.setGravity(Gravity.CENTER);
+        x.setFocusable(true);
+        x.setOnClickListener(c);
+        x.setContentDescription(nombre);
+        LinearLayout.LayoutParams p = new LinearLayout.LayoutParams(dp(44), dp(44));
+        p.rightMargin = dp(10);
+        x.setLayoutParams(p);
+        enfocable(
+                x,
+                new Runnable() {
+                    @Override
+                    public void run() {
+                        GradientDrawable g = new GradientDrawable();
+                        g.setShape(GradientDrawable.OVAL);
+                        g.setColor(Ingreso.COLORES[i]);
+                        if (x.isFocused()) g.setStroke(dp(4), Ui.TEXTO);
+                        x.setBackground(g);
+                    }
+                });
+        return x;
     }
 
     /** El valor vecino en una lista de menor a mayor. */

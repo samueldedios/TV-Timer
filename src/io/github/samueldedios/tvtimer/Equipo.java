@@ -139,10 +139,31 @@ final class Equipo {
     static float oculto(long t, long turno) {
         if (t < SALE) {
             float a = 1 - t / (float) SALE;
-            return a * a * (2.4f * a - 1.4f);
+            return a * a * (2.5f * a - 1.5f);
         }
         float b = (t - (turno - SE_VA)) / (float) SE_VA;
         return b <= 0 ? 0 : Math.min(1, b * b);
+    }
+
+    /** Cuánto dura un saludo, que es la animación entera, y un vaivén de descanso. */
+    static final long SALUDO = 4800, VAIVEN = 3734;
+
+    /** Cada cuánto saluda: los hermanos se contestan; el que está solo descansa más. */
+    static final long CICLO_HIJOS = SALUDO + 2 * VAIVEN, CICLO_TURNO = SALUDO + 3 * VAIVEN;
+
+    /** Cuánto sale del círculo al saludar, de 0 a 1. t cuenta desde que empieza el saludo. */
+    static float asoma(long t) {
+        if (t < 200 || t > 2900) return 0;
+        float a = Math.min(1, (t - 200) / 450f), b = Math.min(1, (2900 - t) / 450f);
+        float x = Math.min(a, b);
+        return x * x * (3 - 2 * x);
+    }
+
+    /** Cuadro de la animación, en milisegundos: el saludo y después un vaivén con la mano abajo. */
+    static long cuadroSaludo(long t) {
+        if (t < SALUDO) return t;
+        long u = (t - SALUDO) % VAIVEN;
+        return SALUDO - Math.min(u, VAIVEN - u);
     }
 
     static final int OTRA = 0, WIFI = 1, CABLE = 2;

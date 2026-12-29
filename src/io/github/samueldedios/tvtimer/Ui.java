@@ -257,61 +257,117 @@ final class Ui {
     }
 
     /**
-     * Círculo donde el gato y la osita se turnan: uno sale a saludar, se queda un rato y se oculta
-     * para que salga el otro.
+     * El gato o la osita en su círculo. Al saludar se asoma fuera de él y vuelve a entrar. Con dos
+     * personajes, se turnan: uno se oculta para que salga el otro. La vista es más grande que el
+     * círculo, para dejarle sitio.
      */
-    static final class Saludo extends Animada {
-        private static final long TURNO = 50000;
-        private static final int[] QUIEN = {R.raw.saluda_gato, R.raw.saluda_osita},
-                FONDO_DE = {0xFF2F6FB8, 0xFF7A4E9E};
-        private final Lottie[] l = new Lottie[QUIEN.length];
-        private final Path borde = new Path();
-        private final Paint aro = new Paint(Paint.ANTI_ALIAS_FLAG);
+    static final class Personaje extends Animada {
+        /** Tamaño de la vista respecto del círculo. */
+        static final float AIRE = 1.25f;
 
-        Saludo(Context c) {
+        private static final long TURNO = 50000;
+        private static final int[] DE_FRENTE = {R.raw.saluda_gato, R.raw.saluda_osita},
+                DE_LADO = {R.raw.mira_gato, R.raw.mira_osita};
+        private final Path recorte = new Path();
+        private final Paint pincel = new Paint(Paint.ANTI_ALIAS_FLAG);
+        private Lottie[] l;
+        private int[] adornos;
+        private boolean espejo;
+        private long desfase;
+        private boolean elegido;
+
+        /** El círculo general: los dos personajes, con sus colores de siempre. */
+        Personaje(Context c) {
             super(c);
-            for (int i = 0; i < l.length; i++) l[i] = lottie(c, QUIEN[i]);
+            l = new Lottie[] {lottie(c, DE_FRENTE[0]), lottie(c, DE_FRENTE[1])};
+            adornos = new int[] {Ingreso.COLORES[0], Ingreso.COLORES[6]};
         }
 
-        @Override
-        protected void onSizeChanged(int w, int h, int aw, int ah) {
-            borde.reset();
-            borde.addCircle(w / 2f, h / 2f, w / 2f - dp, Path.Direction.CW);
+        /**
+         * El círculo de un hijo.
+         *
+         * @param mira hacia dónde: -1 a la izquierda, 1 a la derecha, 0 al frente
+         * @param turno 1 si le contesta a su hermano, que saluda primero
+         */
+        Personaje(Context c, Ingreso.Hijo h, int mira, int turno) {
+            super(c);
+            poner(h, mira);
+            desfase = turno * Equipo.CICLO_HIJOS / 2;
+        }
+
+        void poner(Ingreso.Hijo h, int mira) {
+            l = new Lottie[] {lottie(getContext(), (mira == 0 ? DE_FRENTE : DE_LADO)[h.quien])};
+            adornos = new int[] {Ingreso.COLORES[h.color]};
+            espejo = mira < 0;
+            invalidate();
+        }
+
+        void elegir(boolean x) {
+            if (x == elegido) return;
+            elegido = x;
+            invalidate();
         }
 
         @Override
         void cuadro(Canvas k, long t) {
-            // Sin animaciones se queda el primero, ya a la vista.
-            int i = animar ? (int) (t / TURNO % l.length) : 0;
-            long d = t % TURNO;
-            float w = getWidth(), o = animar ? Equipo.oculto(d, TURNO) : 0;
-            // El fondo cambia mientras el personaje está oculto.
-            int antes = FONDO_DE[(i + l.length - 1) % l.length];
-            aro.setStyle(Paint.Style.FILL);
-            aro.setColor(t < TURNO ? FONDO_DE[i] : mezcla(antes, FONDO_DE[i], d / 400f));
-            k.drawCircle(w / 2, w / 2, w / 2 - dp, aro);
+            boolean turnos = l.length > 1;
+            int i = turnos && animar ? (int) (t / TURNO % l.length) : 0;
+            long d = turnos ? t % TURNO : t + desfase;
+            float w = getWidth(), h = getHeight(), lado = w / AIRE, r = lado / 2;
+            float x = w / 2, y = h - r - dp * 2;
+            int fondo = fondo(adornos[i]);
+            if (turnos && t >= TURNO) {
+                // El color cambia mientras el personaje está oculto.
+                fondo = Dibujo.mezcla(fondo(adornos[1 - i]), fondo, d / 400f);
+            }
+            pincel.setStyle(Paint.Style.FILL);
+            pincel.setColor(fondo);
+            k.drawCircle(x, y, r, pincel);
+            pincel.setStyle(Paint.Style.STROKE);
+            pincel.setStrokeWidth(dp * (elegido ? 6 : 3));
+            pincel.setColor(elegido ? LUZ : Dibujo.mezcla(fondo, 0xFFFFFFFF, .22f));
+            k.drawCircle(x, y, r - dp, pincel);
             if (l[i] == null) return;
+            float fuera = 0, oculto = 0;
+            long cuadro = 870;
+            if (animar) {
+                long ciclo = turnos ? Equipo.CICLO_TURNO : Equipo.CICLO_HIJOS;
+                // Antes de ocultarse ya no empieza otro saludo.
+                long u = turnos && d > TURNO - Equipo.SALUDO ? Equipo.SALUDO + d : d % ciclo;
+                fuera = Equipo.asoma(u);
+                cuadro = Equipo.cuadroSaludo(u);
+                if (turnos) oculto = Equipo.oculto(d, TURNO);
+            }
+            recorte.reset();
+            recorte.addCircle(x, y, r - dp, Path.Direction.CW);
+            // Por arriba puede salirse; por abajo, el círculo lo tapa.
+            recorte.addRect(0, 0, w, y, Path.Direction.CW);
             k.save();
-            k.clipPath(borde);
-            k.translate(0, o * w);
-            l[i].dibujar(k, w / l[i].ancho, animar ? d : 870);
+            if (oculto > 0) {
+                // Al salir y al ocultarse no debe verse fuera del círculo.
+                recorte.reset();
+                recorte.addCircle(x, y, r - dp, Path.Direction.CW);
+            }
+            k.clipPath(recorte);
+            float e = lado / l[i].ancho * (.86f + .28f * fuera);
+            k.translate(x, y + r + lado * (.09f - .07f * fuera + oculto));
+            k.scale(espejo ? -e : e, e);
+            k.translate(-l[i].ancho / 2, -218);
+            Lottie.adorno = adornos[i];
+            l[i].dibujar(k, 1, cuadro);
+            Lottie.adorno = 0;
             k.restore();
-            // El recorte no suaviza la orilla: un trazo del mismo color la tapa.
-            aro.setStyle(Paint.Style.STROKE);
-            aro.setStrokeWidth(2 * dp);
-            k.drawCircle(w / 2, w / 2, w / 2 - dp, aro);
+            // La mitad de abajo del borde queda delante del personaje.
+            k.save();
+            k.clipRect(0, y, w, h);
+            k.drawCircle(x, y, r - dp, pincel);
+            k.restore();
         }
-    }
 
-    /** De un color a otro; f va de 0 a 1. */
-    static int mezcla(int a, int b, float f) {
-        f = Math.max(0, Math.min(1, f));
-        int r = 0xFF;
-        for (int c = 16; c >= 0; c -= 8) {
-            int x = a >> c & 255, y = b >> c & 255;
-            r = r << 8 | Math.round(x + (y - x) * f);
+        /** Un tono más oscuro del mismo color, para que el adorno resalte y el círculo combine. */
+        static int fondo(int adorno) {
+            return Dibujo.mezcla(adorno, 0xFF10212E, .48f);
         }
-        return r;
     }
 
     /**

@@ -403,6 +403,35 @@ public class Prueba {
                             && Equipo.oculto(50000, 50000) == 1,
                     "saludo: sale, se queda y se oculta");
             ok(
+                    Equipo.asoma(0) == 0
+                            && Equipo.asoma(1500) == 1
+                            && Equipo.asoma(3000) == 0
+                            && Equipo.cuadroSaludo(1000) == 1000
+                            && Equipo.cuadroSaludo(Equipo.SALUDO) == Equipo.SALUDO
+                            && Equipo.cuadroSaludo(Equipo.SALUDO + Equipo.VAIVEN / 2)
+                                    == Equipo.SALUDO - Equipo.VAIVEN / 2
+                            && Equipo.cuadroSaludo(Equipo.CICLO_HIJOS - 1) >= Equipo.SALUDO - 1,
+                    "saludo: se asoma del circulo, vuelve y descansa sin saltos");
+            ok(
+                    Ingreso.mira(0, 1) == 0
+                            && Ingreso.mira(0, 2) == 1
+                            && Ingreso.mira(1, 2) == -1
+                            && Ingreso.mira(2, 3) == -1
+                            && Ingreso.mira(2, 4) == 1,
+                    "hijos: se miran de dos en dos");
+            java.util.List<Ingreso.Hijo> hs = new java.util.ArrayList<Ingreso.Hijo>();
+            for (int i = 0; i < 5; i++) hs.add(new Ingreso.Hijo("N" + i, i % 2, i));
+            java.util.List<Ingreso.Hijo> le =
+                    Ingreso.leer(Ingreso.escribir(hs) + "roto\nx\ty\tz\n");
+            ok(
+                    le.size() == Ingreso.MAX_HIJOS
+                            && le.get(3).nombre.equals("N3")
+                            && le.get(3).quien == Ingreso.OSITA
+                            && le.get(3).color == 3
+                            && new Ingreso.Hijo("", 9, 99).color == 0
+                            && Ingreso.leer("").isEmpty(),
+                    "hijos: se guardan y se leen, sin pasar de cuatro");
+            ok(
                     Equipo.via("wlan0") == Equipo.WIFI
                             && Equipo.via("eth0") == Equipo.CABLE
                             && Equipo.via("tun0") == Equipo.OTRA,

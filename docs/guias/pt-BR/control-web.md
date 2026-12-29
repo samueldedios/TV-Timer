@@ -12,7 +12,7 @@ Controle pelo celular ou PC, sem tocar na TV e sem instalar nada: a página é s
 
 1. Na TV, abra **Controle web** e ative. Vem desligado.
 2. Escaneie o código QR com o celular, na mesma rede, e escolha seu usuário e crie uma senha de 8 caracteres ou mais. O usuário fica fixo ao entrar; mude em **Configurações > Esta TV e sua conta** ou na TV.
-3. Dê um nome à TV em **Controle web > Nome da TV**, por exemplo “TV Sala”. A partir daí você abre com `http://tv-sala.local:8787`, mesmo que o IP mude. Guarde esse endereço nos favoritos: a sessão dura 30 dias e se renova com o uso.
+3. Dê um nome à TV em **Controle web > Nome da TV**, por exemplo “TV Sala”. A partir daí você abre com `http://tv-sala.local:9994`, mesmo que o IP mude. Guarde esse endereço nos favoritos: a sessão dura 30 dias e se renova com o uso.
 
 **Relatório em PDF.** Em **Relatório**, escolha o período. O principal aparece ali mesmo, e você pode abrir ou baixar o PDF. São até 9 lâminas para ver ou comentar em família: o principal, tempo por dia, apps, horas, dias da semana, bloqueios e três perguntas para conversar. É montado no seu navegador; nenhum dado sai da sua rede.
 

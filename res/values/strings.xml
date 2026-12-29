@@ -173,9 +173,7 @@
     <string name="in_hijos">Children</string>
     <string name="in_modo">Children mode</string>
     <string name="in_modo_sub">One circle per child, with their name. It records who started.</string>
-    <string name="in_cuantos">How many children</string>
     <string name="in_nombre">Name</string>
-    <string name="in_nombre_d">Shown on their circle, in the greeting and in the history. Up to 14 letters.</string>
     <string name="in_dura">The turn lasts</string>
     <string name="in_cada">Ask if still there every</string>
     <string name="in_ayuda">Move with the arrows and press OK</string>
@@ -184,6 +182,22 @@
     <string name="in_hola">Hi, %1$s! Call an adult to start</string>
     <string name="in_sigue">Are you still there?</string>
     <string name="in_sigue_d">Press any button, or it locks in %1$d s</string>
+    <string name="in_agregar">Add</string>
+    <string name="in_sin_hijos">With no children added, there is one circle for all of them.</string>
+    <string name="in_editar_d">Choose their character and color. The circle matches by itself.</string>
+    <string name="in_quien_es">They are a</string>
+    <string name="in_es_nino">Boy</string>
+    <string name="in_es_nina">Girl</string>
+    <string name="in_panuelo">Scarf color</string>
+    <string name="in_mono">Bow color</string>
+    <string name="in_quitar">Remove</string>
+    <string name="in_quitar_seguro">Sure? Press OK again. The history is kept.</string>
+    <string name="in_datos">Show TV details</string>
+    <string name="in_datos_sub">Below the circles: name, address, activity and time today</string>
+    <string name="in_activo">Active %1$s</string>
+    <string name="in_hoy">Today %1$s</string>
+    <string name="in_hoy_de">Today %1$s of %2$s</string>
+    <string name="in_duerme">Bedtime %1$s</string>
     <string name="al_encender">Lock when the TV turns on</string>
     <string name="enc_reinicio">Only after a restart</string>
     <string name="enc_siempre">Always</string>
@@ -448,6 +462,16 @@
         <item>Helmet on, let\'s pedal!</item>
         <item>Helmet and knee pads on, let\'s skate!</item>
     </string-array>
+    <string-array name="in_colores">
+        <item>Blue</item>
+        <item>Turquoise</item>
+        <item>Green</item>
+        <item>Yellow</item>
+        <item>Orange</item>
+        <item>Red</item>
+        <item>Pink</item>
+        <item>Purple</item>
+    </string-array>
     <string-array name="ac_cambios">
         <item>3.40|At power-on, choose who is watching: children or parent.</item>
         <item>3.39.1|About shows the device details.</item>
@@ -498,7 +522,7 @@
     <string name="w_directa">Video titles and blocking Shorts need the full edition.</string>
     <string name="w_servidor_sub">Advanced: sends metrics to Prometheus or Home Assistant.</string>
     <string name="w_sinred">Connect the TV to your network to use web control.</string>
-    <string name="w_ocupado">Another app is using port 8787. It will retry by itself.</string>
+    <string name="w_ocupado">Another app is using port 9994. It will retry by itself.</string>
     <string name="w_el_codigo">Code: %1$s</string>
     <string name="w_aviso">This TV saves titles and captures for the parents</string>
     <string name="v_titulo">View the screen live</string>

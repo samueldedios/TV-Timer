@@ -296,6 +296,7 @@ function pintarTv(v) {
     if (s.titulo) sala.append(el('p', {}, [s.canal, s.nombre].filter(Boolean).join(', ')));
     if (s.suspendida) sala.append(el('p.suspendida', {}, t(s.quien === '*' ? 'in_padre' : 'suspendida', hora(s.suspendida))));
     if (s.quien && s.quien !== '*') sala.append(el('p', {}, t('in_inicio', s.quien)));
+    if (s.despierto >= MIN) sala.append(el('small', {}, t('in_activo', dur(s.despierto))));
     if (!s.suspendida) sala.append(s.unaMas > 0 ? bajando('p', 'quedan_programa', s.unaMas) : s.queda === null ? el('p', {}, t('sin_limite_ahora')) : bajando('p', 'quedan', s.queda));
   } else {
     const d = Math.floor((s.abre + s.zona) / DIA);

@@ -173,9 +173,7 @@
     <string name="in_hijos">Filhos</string>
     <string name="in_modo">Modo filhos</string>
     <string name="in_modo_sub">Um círculo por filho, com o nome. Fica anotado quem começou.</string>
-    <string name="in_cuantos">Quantos filhos</string>
     <string name="in_nombre">Nome</string>
-    <string name="in_nombre_d">Aparece no círculo, na saudação e no histórico. Até 14 letras.</string>
     <string name="in_dura">O turno dura</string>
     <string name="in_cada">Perguntar se continua aí a cada</string>
     <string name="in_ayuda">Mova com as setas e pressione OK</string>
@@ -184,6 +182,22 @@
     <string name="in_hola">Oi, %1$s! Chame um adulto para começar</string>
     <string name="in_sigue">Você continua aí?</string>
     <string name="in_sigue_d">Pressione qualquer botão. Senão, bloqueia em %1$d s</string>
+    <string name="in_agregar">Adicionar</string>
+    <string name="in_sin_hijos">Sem filhos adicionados, há um só círculo para todas as crianças.</string>
+    <string name="in_editar_d">Escolha o personagem e a cor. O círculo combina sozinho.</string>
+    <string name="in_quien_es">É</string>
+    <string name="in_es_nino">Menino</string>
+    <string name="in_es_nina">Menina</string>
+    <string name="in_panuelo">Cor do lenço</string>
+    <string name="in_mono">Cor do laço</string>
+    <string name="in_quitar">Remover</string>
+    <string name="in_quitar_seguro">Tem certeza? Pressione OK de novo. O histórico não é apagado.</string>
+    <string name="in_datos">Mostrar dados da TV</string>
+    <string name="in_datos_sub">Abaixo dos círculos: nome, endereço, atividade e tempo de hoje</string>
+    <string name="in_activo">Ativa %1$s</string>
+    <string name="in_hoy">Hoje %1$s</string>
+    <string name="in_hoy_de">Hoje %1$s de %2$s</string>
+    <string name="in_duerme">Dorme %1$s</string>
     <string name="al_encender">Bloquear ao ligar a TV</string>
     <string name="enc_reinicio">Só ao reiniciar</string>
     <string name="enc_siempre">Sempre</string>
@@ -448,6 +462,16 @@
         <item>Capacete na cabeça e vamos pedalar!</item>
         <item>Capacete e joelheiras: vamos patinar!</item>
     </string-array>
+    <string-array name="in_colores">
+        <item>Azul</item>
+        <item>Turquesa</item>
+        <item>Verde</item>
+        <item>Amarelo</item>
+        <item>Laranja</item>
+        <item>Vermelho</item>
+        <item>Rosa</item>
+        <item>Roxo</item>
+    </string-array>
     <string-array name="ac_cambios">
         <item>3.40|Ao ligar, escolha quem assiste: crianças ou pais.</item>
         <item>3.39.1|Sobre mostra os dados do dispositivo.</item>
@@ -498,7 +522,7 @@
     <string name="w_directa">Os títulos dos vídeos e bloquear Shorts precisam da edição completa.</string>
     <string name="w_servidor_sub">Avançado: envia medições ao Prometheus ou Home Assistant.</string>
     <string name="w_sinred">Conecte a TV à sua rede para usar o controle web.</string>
-    <string name="w_ocupado">Outro app usa a porta 8787. Vai tentar de novo sozinho.</string>
+    <string name="w_ocupado">Outro app usa a porta 9994. Vai tentar de novo sozinho.</string>
     <string name="w_el_codigo">Código: %1$s</string>
     <string name="w_aviso">Esta TV guarda títulos e capturas para os pais</string>
     <string name="v_titulo">Ver a tela ao vivo</string>

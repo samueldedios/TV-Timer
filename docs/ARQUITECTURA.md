@@ -64,7 +64,7 @@ Las marcadas con ● no usan Android y se prueban en la PC.
 | **Permisos por adb** | `Adb`, `Ayudante` ● | Cliente mínimo contra `127.0.0.1` y las órdenes que da |
 | **Diagnóstico** | `Registro`, `Compartir` ● | Registro en un archivo y página para verlo en el celular |
 | | `Diagnostico`, `Sonido` | Cierres de la app, avisos de arranque y parlantes |
-| **Control web** | `Web` ● | Servidor HTTP mínimo en el puerto 8787 |
+| **Control web** | `Web` ● | Servidor HTTP mínimo en el puerto 9994 |
 | | `Acceso` ● | Contraseña, código del TV, sesiones e intentos |
 | | `NombreRed` ● | Nombre fijo del TV en la red (mDNS, RFC 6762): responde por él con la IP de ahora |
 | | `Mandos`, `Ordenes` ● | Rutas con sesión, y cada orden comprobada antes de tocar las reglas |

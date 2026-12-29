@@ -3,7 +3,7 @@
 Los textos salen de res/values*/strings.xml; medidas y colores, de Ui.java, Control.java y MainActivity.java.
 No son capturas de un TV: para tomarlas, usa docs/capturas.sh.
 """
-import base64, sys
+import base64, json, sys
 import pathlib
 import xml.etree.ElementTree as ET
 from playwright.sync_api import sync_playwright
@@ -47,7 +47,7 @@ def paneles(titulo, desc, derecha, extra="", volver=True):
 
 
 NUNITO = base64.b64encode((SALIDA.parents[1] / "assets/nunito.ttf").read_bytes()).decode()
-SALUDA = base64.b64encode((SALIDA / "saluda.png").read_bytes()).decode()  # un cuadro de saluda_gato.lottie
+CARAS = json.loads((SALIDA.parents[1] / "assets/web/caras.js").read_text().split("CARAS = ")[1].rstrip().rstrip(";"))
 CANDADO = base64.b64encode((SALIDA / "candado.png").read_bytes()).decode()  # un cuadro de candado.lottie
 
 LOGO = base64.b64encode((SALIDA.parents[1] / "res/mipmap-xxxhdpi/icono.png").read_bytes()).decode()
@@ -60,7 +60,7 @@ def _qr(url="http://192.168.1.50:8090/4839", lado=185):
 
 
 QR = _qr()
-QR_WEB = _qr("http://192.168.1.50:8787/#K7M2PXQ4", 170)
+QR_WEB = _qr("http://192.168.1.50:9994/#K7M2PXQ4", 170)
 NEGATIVO = base64.b64encode((SALIDA.parents[1] / "res/drawable-nodpi/icono_negativo.png").read_bytes()).decode()
 
 
@@ -82,7 +82,7 @@ def pantallas(carpeta):
     lado = f'<div class="pill">{S["activa"]}</div><div class="m">{S["usado_hoy"]}</div><div class="n">{dur(65)}</div>{barra(.54)}<div class="m">{S["sesion_yt"]}</div><div class="n">{x("r_quedan", dur(10))}</div>{barra(.67)}'
     on, off = S["activado"], S["desactivado"]
     IDEA = {"values-es": "TV Sala", "values": "TV Bedroom", "values-pt": "TV Sala"}[carpeta]
-    fija = IDEA.lower().replace(" ", "-") + ".local:8787"
+    fija = IDEA.lower().replace(" ", "-") + ".local:9994"
     fecha = {"values-es": "Domingo 27 de diciembre de 2026", "values": "Sunday, December 27, 2026", "values-pt": "Domingo, 27 de dezembro de 2026"}[carpeta]
     lado = lado.replace(S["usado_hoy"], S["usado_hoy"] + " · " + x("r_quedan", dur(55)), 1) + f'<div class="m">{S["hora_dormir"]}</div><div class="n">20:30</div>'
     celda = lambda s, a=False: f'<div style="width:60px;height:72px;margin:0 6px;border-radius:10px;box-sizing:border-box;border:2px solid {"#fff" if a else "#3A5568"};background:{"#FFC857" if a else "#1B3242"};color:{"#0F2230" if a else "#fff"};font-size:34px;display:flex;align-items:center;justify-content:center">{s}</div>'
@@ -167,28 +167,35 @@ def pantallas(carpeta):
         "guia-4": guia(4, "g-patines.png", '<div style="display:flex">' + res("perfil", "gu_r1", S["perfil_2"], 1, V) + res("permisos", "gu_r2", S["gu_bien"], 1, V) + res("unamas", "gu_r3", "YouTube 30 min · " + pl("con_limite", 2), 1, V) + res("inicio", "au_titulo", S["gu_solo_no"], 2, A) + "</div>" + barra_dia, bot(S["gu_probar"], "f") + bot(S["gu_terminar"]), "flex-direction:column"),
     }
     # Mismas medidas que Quienes.java
-    cara = lambda n: base64.b64encode((SALIDA.parents[1] / f"res/drawable-nodpi/cara_{n}.webp").read_bytes()).decode()
-    def circulo(i, nombre, elegido, lado=168):
-        padre = i is None
-        d = (f'<div style="padding:{lado // 4}px;box-sizing:border-box;width:{lado}px;height:{lado}px">' + ic("perfil", lado // 2, "#0F2230") + "</div>") if padre else f'<img style="width:{lado - 12}px;height:{lado - 12}px;margin:6px" src="{"data:image/png;base64," + SALUDA if nombre == S["in_nino"] else "data:image/webp;base64," + cara("osita" if i % 2 else "gato")}">'
-        return (f'<div style="width:{lado + 24}px;margin:0 12px;text-align:center;{"transform:scale(1.08);color:#FFC857" if elegido else ""}"><div style="width:{lado}px;height:{lado}px;margin:auto;border-radius:50%;background:{"#FFC857" if padre and elegido else "#9BB6C6" if padre else "#1A3141"};'
-                f'{"box-shadow:inset 0 0 0 6px #FFC857" if elegido else ""}">{d}</div><div style="font-size:24px;line-height:33px;padding-top:8px">{nombre}</div></div>')
+    def mezcla(a, b, f): return "#" + "".join(f"{round(int(a[k:k + 2], 16) * (1 - f) + int(b[k:k + 2], 16) * f):02X}" for k in (1, 3, 5))
+    def personaje(osita, color, lado, izquierda=False, elegido=False):
+        q = CARAS["osita" if osita else "gato"]; hx, hy = q["hombro"]; tono = lambda c: color if c == "A" else mezcla(color, "#000000", .25) if c == "B" else c or "none"
+        p = "".join(f'<path d="{d}" fill="{tono(r)}" stroke="{tono(t)}" stroke-width="{g}" opacity="{o}"{f' transform="rotate(-60 {hx} {hy})"' if b else ""}/>' for d, r, t, g, o, b in q["partes"])
+        n = f"{osita}{color[1:]}{izquierda}"; fondo = mezcla(color, "#10212E", .48); m = lado * 1.25
+        return (f'<svg width="{m}" height="{m}" viewBox="0 0 250 250" stroke-linecap="round" stroke-linejoin="round" style="display:block"><clipPath id="{n}"><path d="M0 0H250V148A98 98 0 0 1 27 148H0Z"/></clipPath><circle cx="125" cy="148" r="98" fill="{fondo}" stroke="{"#FFC857" if elegido else mezcla(fondo, "#FFFFFF", .22)}" stroke-width="{7 if elegido else 3}"/>'
+                f'<g clip-path="url(#{n})"><g transform="translate(125 252) scale({"-" if izquierda else ""}1.14 1.14) translate(-100 -218)">{p}</g></g></svg>')
+    def circulo(i, nombre, elegido, lado=168, color=None):
+        d = personaje(i % 2, color or ("#FF6F9F" if i % 2 else "#3E8EDB"), lado, i % 2 == 1, elegido) if i is not None else (
+            f'<div style="width:{lado * 1.25}px;height:{lado * 1.25}px;display:flex;align-items:flex-end;justify-content:center"><div style="width:{lado}px;height:{lado}px;border-radius:50%;background:{"#FFC857" if elegido else "#9BB6C6"};display:flex;align-items:center;justify-content:center">{ic("perfil", lado // 2, "#0F2230")}</div></div>')
+        return f'<div style="margin:0 8px;text-align:center;{"transform:scale(1.08);color:#FFC857" if elegido else ""}">{d}<div style="font-size:24px;line-height:33px;padding-top:8px">{nombre}</div></div>'
     cabeza = (f'<style>@font-face{{font-family:N;src:url(data:font/ttf;base64,{NUNITO})}}</style><div style="display:flex;align-items:center;width:852px;height:60px"><img style="width:48px" src="data:image/png;base64,{LOGO}"><span style="font-size:23px;margin:0 12px">TV Timer</span><i style="width:2px;height:34px;background:#2C4A5D"></i>'
               f'<span style="font-size:14px;line-height:19px;width:200px;padding-left:12px;color:#B9CCD8">{S["lema"]}</span><span style="flex:1"></span><span style="font-size:44px">18:29<span style="font-size:24px">:45</span></span></div>')
-    def ingreso(circulos): return f'<div style="font-family:N;height:100%;background:#14222C;color:#F2F6F7;display:flex;flex-direction:column;align-items:center;justify-content:center">{cabeza}<div style="font-size:34px;line-height:46px;color:#FFC857;padding:14px 0 20px">{S["in_quien"]}</div><div style="display:flex">{circulos}</div><div style="font-size:17px;color:#B9CCD8;padding-top:20px">{S["in_ayuda"]}</div></div>'
+    def ingreso(circulos): return f'<div style="font-family:N;height:100%;position:relative;background:#14222C;color:#F2F6F7;display:flex;flex-direction:column;align-items:center;justify-content:center">{cabeza}<div style="font-size:34px;line-height:46px;color:#FFC857;padding:8px 0 0">{S["in_quien"]}</div><div style="display:flex">{circulos}</div><div style="font-size:17px;color:#B9CCD8;padding-top:20px">{S["in_ayuda"]}</div><div style="position:absolute;bottom:16px;font-size:13px;color:#B9CCD8;opacity:.75">{"&nbsp;&nbsp; · &nbsp;&nbsp;".join(("TV Sala", "192.168.1.40", x("in_activo", "3 h 12 min"), x("in_hoy_de", "45 min", "2 h"), x("in_duerme", "20:30")))}</div></div>'
     NINOS = {"es": ("Mateo", "Lucía"), "en": ("Leo", "Emma"), "pt": ("Davi", "Lara")}[S["k_codigo"]]
     sigue = (f'<style>@font-face{{font-family:N;src:url(data:font/ttf;base64,{NUNITO})}}</style><div style="font-family:N;height:100%;background:linear-gradient(#8FD3F4,#A8C8F8 55%,#5FC27E 55%,#3E8E5E)"><div style="position:absolute;top:32px;left:0;right:0;display:flex;justify-content:center"><div style="display:flex;align-items:center;background:#FFC857;color:#0F2230;border-bottom:4px solid #D99A2B;border-radius:16px;padding:16px 30px 16px 22px">'
              f'<svg width="54" height="54"><circle cx="27" cy="27" r="22" fill="none" stroke="#E0A93C" stroke-width="7"/><circle cx="27" cy="27" r="22" fill="none" stroke="#0F2230" stroke-width="7" stroke-linecap="round" stroke-dasharray="104 200" transform="rotate(-90 27 27)"/></svg><div style="padding-left:18px"><div style="font-size:26px">{S["in_sigue"]}</div><div style="font-size:18px">{x("in_sigue_d", 45)}</div></div></div></div></div>')
+    tarjeta = lambda d, n, f=False: f'<div style="font-family:inherit;width:120px;margin-right:8px;border-radius:14px;padding:6px 0 8px;display:flex;flex-direction:column;align-items:center;font-size:16px;background:{"#F2F6F7;color:#0F2230" if f else "#1A3141"}">{d}<div style="padding-top:4px">{n}</div></div>'
+    hijos_tv = '<div style="display:flex;margin:0 0 10px">' + tarjeta(personaje(0, "#3E8EDB", 73.6), NINOS[0]) + tarjeta(personaje(1, "#FF6F9F", 73.6, True), NINOS[1], True) + tarjeta('<div style="height:92px;font-size:54px;line-height:92px;color:#FFC857">+</div>', S["in_agregar"]) + "</div>"
     return {**G,
         "ingreso": ingreso(circulo(0, S["in_nino"], True) + circulo(None, S["in_padre"], False)),
         "ingreso-hijos": ingreso(circulo(0, NINOS[0], False) + circulo(1, NINOS[1], True) + circulo(None, S["in_padre"], False)),
         "ingreso-sigue": sigue,
-        "ingreso-ajustes": paneles(S["in_titulo"], S["in_nota"], fila(S["in_preguntar"], on, S["in_preguntar_sub"], on=True) + fila(S["in_modo"], on, S["in_modo_sub"], True, on=True) + fila(S["in_cuantos"], "2") + fila(x("in_nino_n", 1), NINOS[0]) + fila(x("in_nino_n", 2), NINOS[1]) + fila(S["in_dura"], "3 h") + fila(S["in_cada"], "1 h")),
+        "ingreso-ajustes": paneles(S["in_titulo"], S["in_nota"], fila(S["in_preguntar"], on, S["in_preguntar_sub"], on=True) + hijos_tv + fila(S["in_modo"], on, S["in_modo_sub"], on=True) + fila(S["in_dura"], "3 h") + fila(S["in_cada"], "1 h")),
         "permisos-tcl": paneles(S["permisos_pin"], S["d_permisos"], fila(S["au_titulo"], off, S["au_listo_tcl"], on=False) + fila(S["as_titulo"], "", S["as_menu_sub"], True) + fila(S["p_sobre_ob"], on, on=True) + fila(S["p_uso_ob"], on, on=True) + fila(S["reinicio_dia"], "04:00") + fila(S["cambiar_pin"])),
         "acerca": paneles(S["ac_titulo"], S["lema"] + "\n\n" + x("ac_version", "3.40"), f'<style>@font-face{{font-family:N;src:url(data:font/ttf;base64,{NUNITO})}}</style><div style="display:flex;align-items:center;background:#1A3141;border-radius:14px;padding:14px 20px;margin-bottom:14px"><div style="font-size:40px;color:#E5484D;padding:0 18px 4px 0">♥</div><div style="font:21px/1.4 N">{S["ac_nota"]}</div></div>'
                           + fila(S["ac_novedades"], "3.40", f=True) + fila(S["dv_titulo"], "TCL Smart TV Pro") + fila(S["ac_dev"], S["ac_autor"]) + fila(S["ac_tec"]) + fila(S["ac_lic"], "GPL-3.0"), f'<img style="width:112px;margin-top:24px" src="data:image/png;base64,{LOGO}">'),
         "web": paneles(S["w_titulo"], S["w_nota"], '<div style="align-self:stretch;height:484px;overflow:hidden">' + fila(S["w_activar"], on, S["w_activar_sub"], True, on=True) + fila(S["w_codigo"], "", S["w_codigo_sub"]) + fila(S["w_cerrar"], "2", S["w_cerrar_sub"]) + fila(S["nt_titulo"], IDEA, x("nt_sub", fija)) + fila(S["us_titulo"], "admin", S["us_sub"]) + fila(S["ol_titulo"], "", S["ol_sub"]) + fila(S["v_titulo"], on, S["v_sub"], on=True) + "</div>",
-                      f'<div style="margin-top:10px">{QR_WEB}</div><div style="font-size:15px;font-weight:500;margin-top:8px">{fija}</div><div class="g" style="font-size:15px">192.168.1.50:8787</div><div style="font-size:17px;color:#FFC857">{x("w_el_codigo", "K7M2PXQ4")}</div>'),
+                      f'<div style="margin-top:10px">{QR_WEB}</div><div style="font-size:15px;font-weight:500;margin-top:8px">{fija}</div><div class="g" style="font-size:15px">192.168.1.50:9994</div><div style="font-size:17px;color:#FFC857">{x("w_el_codigo", "K7M2PXQ4")}</div>'),
         "registro": paneles(S["rg_titulo"], S["rg_d"], '<div style="align-self:stretch;height:484px;overflow:hidden">' + fila(S["rg_tv"], "", S["rg_tv_sub"], True) + fila(S["rg_borrar"])
                             + "".join(f'<div style="font:13px/17px \'DejaVu Sans Mono\',monospace;padding:3px 4px;{"color:#FF9B85" if " ! " in l else ""}">{l}</div>' for l in REGISTRO) + "</div>",
                             f'<div style="font-size:15px;padding:12px 0 8px">{S["rg_celular"]}</div>{QR}<div class="g" style="font-size:15px;margin-top:6px">192.168.1.50:8090/4839</div>'),

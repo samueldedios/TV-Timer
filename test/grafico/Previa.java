@@ -24,6 +24,8 @@ public class Previa {
         "reloj",
         "saluda_gato",
         "saluda_osita",
+        "mira_gato",
+        "mira_osita",
         "intro"
     };
 

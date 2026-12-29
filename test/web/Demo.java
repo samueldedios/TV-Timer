@@ -14,9 +14,12 @@ import java.io.File;
 import java.io.FileInputStream;
 import java.io.IOException;
 import java.io.InputStream;
+import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.Collection;
 import java.util.HashMap;
 import java.util.LinkedHashMap;
+import java.util.List;
 import java.util.Map;
 import java.util.Random;
 
@@ -84,7 +87,7 @@ final class Demo implements Web.Fuente, Ordenes.Aparato {
                     if (fin > inicio) break;
                     boolean con = a.equals(YT) || a.equals("demo.pelis");
                     for (long x = t; x <= fin; x += 30000) {
-                        historial.quien = hijos[(int) (t / Reglas.HORA % 2)];
+                        historial.quien = hijos.get((int) (t / Reglas.HORA % 2)).nombre;
                         historial.anotar(
                                 d,
                                 x,
@@ -344,10 +347,11 @@ final class Demo implements Web.Fuente, Ordenes.Aparato {
             "claroDesde",
             "oscuroDesde",
             "ingreso",
-            "hijos",
-            "padreCada"
+            "modoHijos",
+            "padreCada",
+            "datosTv"
         };
-        int[] x = {1, 2, 1, 1, 360, 1080, 1, 2, 60};
+        int[] x = {1, 2, 1, 1, 360, 1080, 1, 1, 60, 1};
         for (int i = 0; i < n.length; i++) if (n[i].equals(k)) return x[i];
         return k.equals("reposo") ? 2 : 0;
     }
@@ -356,7 +360,11 @@ final class Demo implements Web.Fuente, Ordenes.Aparato {
         opciones.put(k, v);
     }
 
-    final String[] hijos = {"Mateo", "Lucía", "Niño 3", "Niño 4"};
+    final List<Ingreso.Hijo> hijos =
+            new ArrayList<Ingreso.Hijo>(
+                    Arrays.asList(
+                            new Ingreso.Hijo("Mateo", Ingreso.GATO, 0),
+                            new Ingreso.Hijo("Lucía", Ingreso.OSITA, 6)));
     String quien = "Mateo";
 
     public String quien() {
@@ -367,12 +375,22 @@ final class Demo implements Web.Fuente, Ordenes.Aparato {
         return false;
     }
 
-    public String[] hijos() {
+    public List<Ingreso.Hijo> hijos() {
         return hijos;
     }
 
-    public void ponerHijo(int i, String n) {
-        hijos[i] = Ingreso.limpiar(n, "Niño " + (i + 1));
+    public void ponerHijo(int i, Ingreso.Hijo h) {
+        h.nombre = Ingreso.limpiar(h.nombre, "Niño " + (i + 1));
+        if (i < hijos.size()) hijos.set(i, h);
+        else hijos.add(h);
+    }
+
+    public void quitarHijo(int i) {
+        hijos.remove(i);
+    }
+
+    public long despierto() {
+        return 3 * Reglas.HORA + 12 * Reglas.MIN;
     }
 
     public String idiomaApp() {

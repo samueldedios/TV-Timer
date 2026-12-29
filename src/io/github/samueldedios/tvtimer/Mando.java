@@ -21,6 +21,7 @@ import java.io.InputStream;
 import java.net.InetAddress;
 import java.util.Collection;
 import java.util.HashSet;
+import java.util.List;
 import java.util.Set;
 import java.util.concurrent.Callable;
 import java.util.concurrent.FutureTask;
@@ -566,7 +567,8 @@ final class Mando implements Web.Fuente, Ordenes.Aparato, Mandos.Imagenes {
         if (k.equals("reposo")) return control.bloqueo.minutosReposo();
         if (k.equals("modoCanales")) return control.modoCanales;
         if (k.equals("ingreso")) return control.conIngreso() ? 1 : 0;
-        if (k.equals("hijos")) return control.hijos();
+        if (k.equals("modoHijos")) return control.modoHijos() ? 1 : 0;
+        if (k.equals("datosTv")) return control.conDatos() ? 1 : 0;
         if (k.equals("padreCada")) return control.padreCada();
         throw new IllegalArgumentException(k);
     }
@@ -627,15 +629,23 @@ final class Mando implements Web.Fuente, Ordenes.Aparato, Mandos.Imagenes {
     }
 
     @Override
-    public String[] hijos() {
-        String[] r = new String[Ingreso.MAX_HIJOS];
-        for (int i = 0; i < r.length; i++) r[i] = control.hijo(i);
-        return r;
+    public List<Ingreso.Hijo> hijos() {
+        return control.hijos();
     }
 
     @Override
-    public void ponerHijo(int i, String nombre) {
-        control.ponerHijo(i, nombre);
+    public void ponerHijo(int i, Ingreso.Hijo h) {
+        control.ponerHijo(i, h);
+    }
+
+    @Override
+    public void quitarHijo(int i) {
+        control.quitarHijo(i);
+    }
+
+    @Override
+    public long despierto() {
+        return SystemClock.uptimeMillis();
     }
 
     @Override

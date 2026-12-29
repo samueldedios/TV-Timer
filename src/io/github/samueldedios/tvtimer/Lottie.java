@@ -31,7 +31,14 @@ final class Lottie {
      */
     static boolean claro;
 
+    /** Color del pañuelo del gato o del moño de la osita; 0 deja el del dibujo. */
+    static int adorno;
+
     private static int tono(int c, boolean trazo) {
+        if (adorno != 0) {
+            if (c == 0x3E8EDB || c == 0xFF6F9F) return adorno & 0xFFFFFF;
+            if (c == 0xE8487E) return Dibujo.mezcla(adorno, 0, .25f) & 0xFFFFFF;
+        }
         if (!claro) return c;
         switch (c) {
             case 0x22394A:

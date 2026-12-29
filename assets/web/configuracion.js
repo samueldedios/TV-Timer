@@ -199,18 +199,9 @@ async function grupoIngreso(o) {
   const otra = async (cual, v) => { const si = await opcion(cual, v); if (si) redibujar(); return si; };
   const g = grupo(t('in_t'), el('p.chico', {}, t('in_d')), llave(t('in_ask'), '', o.ingreso, n => otra('ingreso', n ? 1 : 0)));
   if (!o.ingreso) return g;
-  g.append(llave(t('in_hijos'), t('in_hijos_d'), o.hijos, n => otra('hijos', n ? 2 : 0)));
-  if (o.hijos) {
-    g.append(elegir(t('in_cuantos'), '', o.hijos, [1, 2, 3, 4].map(n => [n, n]), v => otra('hijos', v)));
-    for (let i = 0; i < o.hijos; i++) {
-      const n = el('input', {type: 'text', maxlength: 14, autocomplete: 'off', valor: aj.hijos[i], onchange: async () => {
-        await guardarOrden({que: 'hijo', cual: i, nombre: n.value}, t('guardado'));
-        n.value = aj.hijos[i];
-      }});
-      g.append(el('label.campo', {}, el('span', {}, t('in_nino', i + 1)), n));
-    }
-  }
-  g.append(elegir(t('in_cada'), '', o.padreCada, [0, 30, 60, 120].map(m => [m, m ? dur(m * MIN) : t('nunca')]), v => opcion('padreCada', v)));
+  g.append(...[el('h3', {}, t('in_hijos')), !aj.hijos.length && el('p.chico', {}, t('in_sin_hijos')), listaHijos(redibujar)].filter(Boolean));
+  if (aj.hijos.length) g.append(llave(t('in_modo'), t('in_modo_d'), o.modoHijos, n => opcion('modoHijos', n ? 1 : 0)));
+  g.append(elegir(t('in_cada'), '', o.padreCada, [0, 30, 60, 120].map(m => [m, m ? dur(m * MIN) : t('nunca')]), v => opcion('padreCada', v)), llave(t('in_datos'), t('in_datos_d'), o.datosTv, n => opcion('datosTv', n ? 1 : 0)));
   return g;
 }
 

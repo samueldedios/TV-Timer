@@ -16,6 +16,9 @@ import android.widget.ImageView;
 import android.widget.LinearLayout;
 import android.widget.TextView;
 
+import java.util.ArrayList;
+import java.util.List;
+
 /**
  * "¿Quién va a ver?": un círculo por niño y uno para el padre, a quien se le pide su código. Va
  * dentro de {@link PantallaBloqueo}, que le pasa las teclas. Solo se usa desde el hilo principal.
@@ -27,7 +30,11 @@ final class Quienes extends LinearLayout {
     private final Control control;
     private final TextView titulo, ayuda;
     private final LinearLayout circulos;
-    private final String[] ninos;
+    private final List<Ingreso.Hijo> hijos;
+
+    /** Círculos de niños: uno por hijo, o el general. */
+    private final int ninos;
+
     final PinVista pin;
     private int cual;
 
@@ -40,18 +47,19 @@ final class Quienes extends LinearLayout {
     Quienes(Context c, final Control control) {
         super(c);
         this.control = control;
-        ninos = control.ninos();
+        hijos = control.conNombres() ? control.hijos() : new ArrayList<Ingreso.Hijo>();
+        ninos = Math.max(1, hijos.size());
         setOrientation(VERTICAL);
         setGravity(Gravity.CENTER);
         // El círculo elegido crece un poco y no debe cortarse.
         setClipChildren(false);
         titulo = letra(c, 34, Ui.ACENTO);
-        titulo.setPadding(0, control.dp(14), 0, control.dp(20));
+        titulo.setPadding(0, control.dp(8), 0, 0);
         addView(titulo);
         circulos = new LinearLayout(c);
         circulos.setGravity(Gravity.CENTER);
         circulos.setClipChildren(false);
-        for (int i = 0; i <= ninos.length; i++) circulos.addView(circulo(c, i));
+        for (int i = 0; i <= ninos; i++) circulos.addView(circulo(c, i));
         addView(circulos, new LayoutParams(-2, -2));
         pin =
                 new PinVista(
@@ -79,7 +87,12 @@ final class Quienes extends LinearLayout {
     }
 
     private boolean esPadre(int i) {
-        return i == ninos.length;
+        return i == ninos;
+    }
+
+    /** El nombre del hijo, o el general de ese círculo. */
+    private String nombre(int i, int general) {
+        return i < hijos.size() ? hijos.get(i).nombre : Idioma.t(control.contexto, general);
     }
 
     private View circulo(Context c, final int i) {
@@ -87,34 +100,34 @@ final class Quienes extends LinearLayout {
         v.setOrientation(VERTICAL);
         v.setGravity(Gravity.CENTER_HORIZONTAL);
         // Con cuatro niños y el padre, cinco círculos caben en el ancho de la pantalla.
-        int lado = control.dp(ninos.length > 3 ? 124 : ninos.length > 2 ? 144 : 168);
-        // El borde del elegido se dibuja en el marco, alrededor del personaje.
-        FrameLayout f = new FrameLayout(c);
-        int aire = control.dp(6);
-        f.setPadding(aire, aire, aire, aire);
-        if (esPadre(i) || control.conNombres()) {
+        int lado = control.dp(ninos > 3 ? 124 : ninos > 2 ? 144 : 168);
+        int marco = Math.round(lado * Ui.Personaje.AIRE);
+        if (esPadre(i)) {
             ImageView x = new ImageView(c);
-            if (esPadre(i)) {
-                x.setImageResource(R.drawable.i_perfil);
-                x.setColorFilter(Ui.TINTA);
-                int p = lado / 4 - aire;
-                x.setPadding(p, p, p, p);
-            } else {
-                x.setImageResource(i % 2 == 0 ? R.drawable.cara_gato : R.drawable.cara_osita);
-            }
-            f.addView(x, new FrameLayout.LayoutParams(-1, -1));
+            x.setImageResource(R.drawable.i_perfil);
+            x.setColorFilter(Ui.TINTA);
+            x.setPadding(lado / 4, lado / 4, lado / 4, lado / 4);
+            FrameLayout f = new FrameLayout(c);
+            FrameLayout.LayoutParams p =
+                    new FrameLayout.LayoutParams(lado, lado, Gravity.BOTTOM | Gravity.CENTER);
+            p.bottomMargin = control.dp(2);
+            f.addView(x, p);
+            v.addView(f, new LayoutParams(marco, marco));
         } else {
-            f.addView(new Ui.Saludo(c), new FrameLayout.LayoutParams(-1, -1));
+            v.addView(
+                    hijos.isEmpty()
+                            ? new Ui.Personaje(c)
+                            : new Ui.Personaje(c, hijos.get(i), Ingreso.mira(i, ninos), i % 2),
+                    new LayoutParams(marco, marco));
         }
-        v.addView(f, new LayoutParams(lado, lado));
-        TextView n = letra(c, ninos.length > 2 ? 20 : 24, Ui.TEXTO);
-        n.setText(esPadre(i) ? Idioma.t(control.contexto, R.string.in_padre) : ninos[i]);
+        TextView n = letra(c, ninos > 2 ? 20 : 24, Ui.TEXTO);
+        n.setText(nombre(i, esPadre(i) ? R.string.in_padre : R.string.in_nino));
         n.setMaxLines(1);
         n.setEllipsize(TextUtils.TruncateAt.END);
         n.setPadding(0, control.dp(8), 0, 0);
-        v.addView(n, new LayoutParams(lado + control.dp(24), -2));
+        v.addView(n, new LayoutParams(marco, -2));
         LayoutParams p = new LayoutParams(-2, -2);
-        p.leftMargin = p.rightMargin = control.dp(ninos.length > 2 ? 4 : 12);
+        p.leftMargin = p.rightMargin = control.dp(ninos > 2 ? 2 : 8);
         v.setLayoutParams(p);
         v.setFocusable(false);
         v.setOnClickListener(
@@ -195,14 +208,14 @@ final class Quienes extends LinearLayout {
         } else if (k == KeyEvent.KEYCODE_DPAD_LEFT) {
             cual = Math.max(0, cual - 1);
         } else if (k == KeyEvent.KEYCODE_DPAD_RIGHT) {
-            cual = Math.min(ninos.length, cual + 1);
+            cual = Math.min(ninos, cual + 1);
         } else if (PinVista.esOk(k)) {
             if (esPadre(cual)) {
                 mal = false;
                 pin.limpiar();
                 pin.setVisibility(VISIBLE);
             } else {
-                control.entrarNino(ninos[cual]);
+                control.entrarNino(nombre(cual, R.string.in_nino));
             }
         }
     }
@@ -262,11 +275,14 @@ final class Quienes extends LinearLayout {
         for (int i = 0; i < circulos.getChildCount(); i++) {
             LinearLayout v = (LinearLayout) circulos.getChildAt(i);
             boolean es = i == cual;
-            GradientDrawable g = new GradientDrawable();
-            g.setShape(GradientDrawable.OVAL);
-            g.setColor(esPadre(i) ? es ? Ui.LUZ : 0xFF9BB6C6 : Ui.TARJETA);
-            if (es) g.setStroke(control.dp(6), Ui.LUZ);
-            v.getChildAt(0).setBackground(g);
+            if (esPadre(i)) {
+                GradientDrawable g = new GradientDrawable();
+                g.setShape(GradientDrawable.OVAL);
+                g.setColor(es ? Ui.LUZ : 0xFF9BB6C6);
+                ((FrameLayout) v.getChildAt(0)).getChildAt(0).setBackground(g);
+            } else {
+                ((Ui.Personaje) v.getChildAt(0)).elegir(es);
+            }
             ((TextView) v.getChildAt(1)).setTextColor(es ? Ui.ACENTO : Ui.TEXTO);
             if (cual != crecido && (es || i == crecido)) crecer(v, es ? 1.08f : 1);
         }

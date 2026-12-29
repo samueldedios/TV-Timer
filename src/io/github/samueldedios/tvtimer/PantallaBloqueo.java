@@ -97,6 +97,9 @@ final class PantallaBloqueo {
 
     private LinearLayout cuerpo;
 
+    /** Nombre, dirección y tiempos, al pie de los círculos. */
+    private TextView datos;
+
     private TextView suspender;
 
     /** Qué botón del pie está elegido. */
@@ -154,6 +157,13 @@ final class PantallaBloqueo {
         quienes = new Quienes(c, control);
         v.addView(quienes, new LinearLayout.LayoutParams(-2, -2));
         f.addView(v, new FrameLayout.LayoutParams(-1, -1));
+        datos = Ui.texto(c, "", 13, Ui.SUAVE, false);
+        datos.setTypeface(Ui.redonda(c));
+        datos.setAlpha(.75f);
+        FrameLayout.LayoutParams pd =
+                new FrameLayout.LayoutParams(-2, -2, Gravity.BOTTOM | Gravity.CENTER_HORIZONTAL);
+        pd.bottomMargin = control.dp(16);
+        f.addView(datos, pd);
         ponerEntrada(c, f);
         ponerVentana(a, f);
         capa = f;
@@ -522,7 +532,9 @@ final class PantallaBloqueo {
                             new Runnable() {
                                 @Override
                                 public void run() {
-                                    if (reposo == r) centro.setVisibility(View.INVISIBLE);
+                                    if (reposo != r) return;
+                                    centro.setVisibility(View.INVISIBLE);
+                                    datos.setVisibility(View.GONE);
                                 }
                             });
         }
@@ -752,7 +764,10 @@ final class PantallaBloqueo {
         } else {
             quienes.ocultar();
         }
+        datos.setVisibility(elige && control.conDatos() ? View.VISIBLE : View.GONE);
         if (elige) {
+            if (control.conDatos()) datos.setText(control.datosTv());
+            datos.setTranslationX(centro.getTranslationX());
             barraHora.setVisibility(View.VISIBLE);
             mensaje.setText(t(R.string.in_quien));
             quienes.actualizar(e);

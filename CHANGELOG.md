@@ -4,11 +4,13 @@ Son del 27 y 28 de diciembre de 2026 y son versiones de prueba. La **directa** s
 
 ## 3.40
 
-- **¿Quién va a ver?** Al encender el TV, después de la animación, salen dos círculos: **Niños** y **Padre**. Entran con suavidad y, en el de niños, el gato y la osita se turnan para saludar cada 50 segundos.
+- **¿Quién va a ver?** Al encender el TV, después de la animación, salen dos círculos: **Niños** y **Padre**. Entran con suavidad y, en el de niños, el gato y la osita se turnan cada 50 segundos: se asoman fuera del círculo, saludan y vuelven a entrar.
 - **Niños** abre la bienvenida de siempre, con las mismas reglas. Desde ahí, **Atrás** o el botón de personas vuelve a los círculos.
-- **Modo hijos:** de uno a cuatro, cada uno con su círculo y su nombre. El tiempo del día sigue siendo uno solo para todos; el nombre dice quién inició y queda en el historial.
+- **Modo hijos:** de uno a cuatro, cada uno con su círculo y su nombre. El niño es un gato y la niña, una osita; se elige el color del pañuelo o del moño y el círculo combina solo. Los hermanos se miran y se saludan por turnos. Se agregan y se cambian con tarjetas, en el TV y en la web. El tiempo del día sigue siendo uno solo para todos; el nombre dice quién inició y queda en el historial.
 - **Padre:** entra con su código y usa el TV sin bloqueos por 3 horas. Cada hora se le pregunta si sigue ahí: cualquier botón continúa, y si nadie responde en un minuto, se bloquea. Lo que ve no gasta el tiempo de los niños. El turno termina al apagar el TV.
+- **Datos para los padres,** en letra tenue al pie: nombre del TV, dirección de red, tiempo de actividad, tiempo visto hoy y hora de dormir. Se pueden ocultar.
 - Todo se cambia en **Permisos y PIN > Ingreso al TV** o en la web, en **Configuración > Protección**. También se puede apagar.
+- **La web cambia de puerto: ahora es el 9994** (antes, el 8787). Hay que actualizar los enlaces guardados.
 - La copia del historial incluye quién inició. Las copias y los historiales anteriores se siguen leyendo.
 
 APK: [completa](apk/TV-Timer-3.40.apk), [directa](apk/TV-Timer-3.40-directa.apk)

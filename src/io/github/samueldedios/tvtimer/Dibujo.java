@@ -115,4 +115,15 @@ final class Dibujo {
     void letra(Typeface l) {
         pincel.setTypeface(l);
     }
+
+    /** De un color a otro; f va de 0 a 1. */
+    static int mezcla(int a, int b, float f) {
+        f = Math.max(0, Math.min(1, f));
+        int r = 0xFF;
+        for (int c = 16; c >= 0; c -= 8) {
+            int x = a >> c & 255, y = b >> c & 255;
+            r = r << 8 | Math.round(x + (y - x) * f);
+        }
+        return r;
+    }
 }

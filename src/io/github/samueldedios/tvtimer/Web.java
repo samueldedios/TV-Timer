@@ -26,7 +26,7 @@ import java.util.regex.Pattern;
  * {@link Fuente}. Sin dependencias de Android, para poder probarlo con un navegador en la PC.
  */
 final class Web {
-    static final int PUERTO = 8787, MAX_CABECERA = 8192, MAX_CUERPO = 16384;
+    static final int PUERTO = 9994, MAX_CABECERA = 8192, MAX_CUERPO = 16384;
 
     /** Un historial importado; solo con sesión. Tres años caben en menos de 2 MB. */
     static final int MAX_ARCHIVO = 6 << 20;
@@ -92,6 +92,8 @@ final class Web {
         PAGINA.put("app.css", "text/css; charset=utf-8");
         PAGINA.put("cifrado.js", "text/javascript; charset=utf-8");
         PAGINA.put("textos.js", "text/javascript; charset=utf-8");
+        PAGINA.put("caras.js", "text/javascript; charset=utf-8");
+        PAGINA.put("personajes.js", "text/javascript; charset=utf-8");
         PAGINA.put("informe.js", "text/javascript; charset=utf-8");
         PAGINA.put("configuracion.js", "text/javascript; charset=utf-8");
         PAGINA.put("ayuda.js", "text/javascript; charset=utf-8");

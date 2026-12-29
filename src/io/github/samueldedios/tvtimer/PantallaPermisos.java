@@ -19,6 +19,8 @@ import android.widget.LinearLayout;
 import android.widget.TextView;
 
 import java.io.IOException;
+import java.util.ArrayList;
+import java.util.List;
 import java.util.Random;
 
 /** Permisos, inicio automático y asistente que los da por la depuración del propio TV. */
@@ -190,9 +192,7 @@ final class PantallaPermisos extends Pantalla {
                 .valor(
                         !control.conIngreso()
                                 ? siNo(false)
-                                : control.conNombres()
-                                        ? TextUtils.join(", ", control.ninos())
-                                        : siNo(true));
+                                : control.conNombres() ? nombres() : siNo(true));
         fila(
                         v,
                         t(R.string.acceso),
@@ -425,6 +425,12 @@ final class PantallaPermisos extends Pantalla {
      * comprobarlo.
      */
     static final int[] SUSPENSIONES = {15, 30, 60, 90, 120, 180, 240, 300, 360, 480, 720};
+
+    private String nombres() {
+        List<String> l = new ArrayList<String>();
+        for (Ingreso.Hijo h : control.hijos()) l.add(h.nombre);
+        return TextUtils.join(", ", l);
+    }
 
     /** Suspender o reanudar ahora, y cuánto dura; el mismo tiempo que usa el botón del bloqueo. */
     private void ponerSuspension(LinearLayout v) {

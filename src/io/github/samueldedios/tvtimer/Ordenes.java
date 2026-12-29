@@ -123,10 +123,15 @@ final class Ordenes {
         /** El TV espera que se elija quién va a ver. */
         boolean elige();
 
-        /** Los nombres de los {@link Ingreso#MAX_HIJOS}, se usen o no. */
-        String[] hijos();
+        List<Ingreso.Hijo> hijos();
 
-        void ponerHijo(int i, String nombre);
+        /** Cambia uno, o lo agrega si el lugar es el que sigue al último. */
+        void ponerHijo(int i, Ingreso.Hijo h);
+
+        void quitarHijo(int i);
+
+        /** Milisegundos de actividad desde el último reinicio, sin contar el reposo. */
+        long despierto();
 
         /** Bloquea YouTube un minuto, para ver cómo queda. */
         void probar();
@@ -155,7 +160,8 @@ final class Ordenes {
         {"reposo", 10},
         {"modoCanales", 2},
         {"ingreso", 1},
-        {"hijos", Ingreso.MAX_HIJOS},
+        {"modoHijos", 1},
+        {"datosTv", 1},
         {"padreCada", 120}
     };
 
@@ -224,6 +230,7 @@ final class Ordenes {
                 .put("suspension", tv.suspension())
                 .put("quien", tv.quien())
                 .put("elige", tv.elige())
+                .put("despierto", tv.despierto())
                 .put("apps", apps);
     }
 
@@ -259,7 +266,8 @@ final class Ordenes {
                 .put("idioma", tv.idiomaApp())
                 .put("opciones", opciones())
                 .put("canales", canales())
-                .put("hijos", new JSONArray(Arrays.asList(tv.hijos())))
+                .put("hijos", hijos())
+                .put("colores", lista(Ingreso.COLORES))
                 .put("apps", apps);
     }
 
@@ -272,6 +280,18 @@ final class Ordenes {
     private JSONObject opciones() throws JSONException {
         JSONObject r = new JSONObject();
         for (Object[] x : OPCIONES) r.put((String) x[0], tv.opcion((String) x[0]));
+        return r;
+    }
+
+    private JSONArray hijos() throws JSONException {
+        JSONArray r = new JSONArray();
+        for (Ingreso.Hijo h : tv.hijos()) {
+            r.put(
+                    new JSONObject()
+                            .put("nombre", h.nombre)
+                            .put("quien", h.quien)
+                            .put("color", h.color));
+        }
         return r;
     }
 
@@ -333,7 +353,17 @@ final class Ordenes {
             } else if (que.equals("opcion")) {
                 opcion(o);
             } else if (que.equals("hijo")) {
-                tv.ponerHijo(entero(o, "cual", 0, Ingreso.MAX_HIJOS - 1), o.getString("nombre"));
+                int cual = entero(o, "cual", 0, Ingreso.MAX_HIJOS - 1);
+                // Se cambia uno que existe o se agrega el siguiente, sin dejar huecos.
+                if (cual > tv.hijos().size()) throw new Mal("valor");
+                tv.ponerHijo(
+                        cual,
+                        new Ingreso.Hijo(
+                                o.getString("nombre"),
+                                entero(o, "quien", Ingreso.GATO, Ingreso.OSITA),
+                                entero(o, "color", 0, Ingreso.COLORES.length - 1)));
+            } else if (que.equals("quitarHijo")) {
+                tv.quitarHijo(entero(o, "cual", 0, tv.hijos().size() - 1));
             } else if (que.equals("borrarRegistro")) {
                 Registro.borrar();
             } else if (que.equals("borrarHistorial")) {

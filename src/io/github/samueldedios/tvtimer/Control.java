@@ -7,6 +7,7 @@ import android.content.ComponentName;
 import android.content.Context;
 import android.content.Intent;
 import android.content.IntentFilter;
+import android.content.SharedPreferences;
 import android.content.pm.PackageManager;
 import android.content.pm.ResolveInfo;
 import android.graphics.Bitmap;
@@ -21,6 +22,7 @@ import android.os.Looper;
 import android.os.PowerManager;
 import android.os.SystemClock;
 import android.provider.Settings;
+import android.text.TextUtils;
 import android.view.KeyEvent;
 import android.view.View;
 import android.view.WindowManager;
@@ -533,30 +535,64 @@ final class Control {
         return datos.prefs.getInt("ingreso", 1) == 1;
     }
 
-    int hijos() {
-        return Math.max(0, Math.min(Ingreso.MAX_HIJOS, datos.prefs.getInt("hijos", 0)));
+    /** Al pie del ingreso, en letra tenue, lo que un padre quiere saber de un vistazo. */
+    boolean conDatos() {
+        return datos.prefs.getInt("datosTv", 1) == 1;
+    }
+
+    String datosTv() {
+        long ahora = ahora();
+        List<String> l = new ArrayList<String>();
+        l.add(mando.nombreTv());
+        String ip = Compartir.ip();
+        l.add(ip == null ? t(R.string.dv_sin_red) : ip);
+        l.add(t(R.string.in_activo, Equipo.lleva(SystemClock.uptimeMillis() / Reglas.MIN)));
+        String visto = Equipo.breve((int) (reglas.usadoTv / Reglas.MIN));
+        int limite = reglas.tv[reglas.hoy(ahora)], duerme = reglas.duermeHoy(ahora);
+        l.add(
+                limite > 0
+                        ? t(R.string.in_hoy_de, visto, Equipo.breve(limite))
+                        : t(R.string.in_hoy, visto));
+        if (duerme >= 0) {
+            l.add(
+                    t(
+                            R.string.in_duerme,
+                            String.format(Locale.ROOT, "%02d:%02d", duerme / 60, duerme % 60)));
+        }
+        return TextUtils.join("   \u00b7   ", l);
+    }
+
+    List<Ingreso.Hijo> hijos() {
+        return Ingreso.leer(datos.prefs.getString("hijosLista", ""));
     }
 
     /** El modo hijos está activo: cada niño tiene su círculo y su nombre. */
     boolean conNombres() {
-        return hijos() > 0;
+        return modoHijos() && !hijos().isEmpty();
     }
 
-    String hijo(int i) {
-        return datos.prefs.getString("hijo" + i, t(R.string.in_nino_n, i + 1));
+    boolean modoHijos() {
+        return datos.prefs.getInt("modoHijos", 1) == 1;
     }
 
-    void ponerHijo(int i, String nombre) {
-        String s = Ingreso.limpiar(nombre, t(R.string.in_nino_n, i + 1));
-        datos.prefs.edit().putString("hijo" + i, s).apply();
+    /** Cambia uno, o lo agrega si el lugar es el que sigue al último. */
+    void ponerHijo(int i, Ingreso.Hijo h) {
+        List<Ingreso.Hijo> l = hijos();
+        h.nombre = Ingreso.limpiar(h.nombre, t(R.string.in_nino_n, i + 1));
+        SharedPreferences.Editor e = datos.prefs.edit();
+        if (i < l.size()) {
+            l.set(i, h);
+        } else if (l.size() < Ingreso.MAX_HIJOS) {
+            l.add(h);
+            e.putInt("modoHijos", 1);
+        }
+        e.putString("hijosLista", Ingreso.escribir(l)).apply();
     }
 
-    /** Los círculos de los niños: uno general, o uno por hijo. */
-    String[] ninos() {
-        if (!conNombres()) return new String[] {t(R.string.in_nino)};
-        String[] r = new String[hijos()];
-        for (int i = 0; i < r.length; i++) r[i] = hijo(i);
-        return r;
+    void quitarHijo(int i) {
+        List<Ingreso.Hijo> l = hijos();
+        if (i < l.size()) l.remove(i);
+        datos.prefs.edit().putString("hijosLista", Ingreso.escribir(l)).apply();
     }
 
     /** Cada cuántos minutos se le pregunta al padre si sigue ahí; 0 nunca. */

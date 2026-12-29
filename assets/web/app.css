@@ -334,3 +334,33 @@ a.boton:not(.fuerte){color:inherit}
 .total-dia{margin-bottom:8px}
 .linea{margin-bottom:20px}
 @media (prefers-color-scheme: dark){.protege.bien,.estado .bien b{color:#6FD3A3}}
+
+/* Hijos: tarjetas con su personaje y ventana para cambiarlos */
+.hijos { display: grid; grid-template-columns: repeat(auto-fill, minmax(112px, 1fr)); gap: 10px; margin: 12px 0; }
+.hijo { display: grid; justify-items: center; align-content: end; gap: 6px; padding: 10px 8px 12px; border: 1px solid var(--linea); border-radius: 18px; background: var(--fondo); color: inherit; font: inherit; cursor: pointer; }
+.hijo b { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.hijo.nuevo { border-style: dashed; color: var(--marca); align-content: center; }
+.mas { font-size: 44px; line-height: 1; }
+.cara { width: 92px; height: 92px; display: block; stroke-linecap: round; stroke-linejoin: round; }
+.muestra .cara { width: 150px; height: 150px; margin: 4px auto 10px; }
+.editar { width: min(94vw, 430px); }
+.editar h3 { font-size: 16px; margin-top: 10px; }
+.quienes { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.quienes label, .colores label { position: relative; display: grid; cursor: pointer; }
+.quienes input, .colores input { position: absolute; inset: 0; margin: 0; opacity: 0; cursor: pointer; }
+.quienes span { min-height: 48px; display: grid; place-items: center; border: 2px solid var(--linea); border-radius: 14px; font-weight: 700; }
+.quienes input:checked + span { border-color: var(--marca); background: var(--hueco); }
+.colores { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; margin: 8px 0; }
+.colores label { place-items: center; min-height: 44px; }
+.colores svg { width: 36px; height: 36px; border-radius: 50%; padding: 4px; border: 3px solid transparent; box-sizing: content-box; }
+.colores input:checked + svg { border-color: var(--marca); }
+@media (min-width: 480px) { .colores { grid-template-columns: repeat(8, 1fr); } }
+.editar .fila { flex-wrap: nowrap; gap: 8px; }
+.editar .fila .boton { padding-inline: 13px; }
+.editar .crece { flex: 1; min-width: 0; margin: 0 -8px 0 0; }
+.quienes input:focus-visible + span, .colores input:focus-visible + svg { outline: 3px solid var(--marca); outline-offset: 2px; }
+@media (prefers-reduced-motion: no-preference) {
+  .saluda { animation: saluda 12.3s 1s ease-in-out infinite; }
+  .contesta { animation-delay: 7.1s; }
+}
+@keyframes saluda { 0%, 24%, 100% { transform: none; } 5% { transform: rotate(-62deg); } 9% { transform: rotate(-34deg); } 13% { transform: rotate(-62deg); } 17% { transform: rotate(-34deg); } 20% { transform: rotate(-58deg); } }

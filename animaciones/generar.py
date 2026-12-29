@@ -264,7 +264,7 @@ def candado():
     return [capa("candado", 1, can), capa("personajes", 2, a, b), capa("fondo", 3, *dia())]
 
 
-def saluda(quien):
+def saluda(quien, al_lado=False):
     """De medio cuerpo, en 200 x 200 y sin fondo: agita la mano y descansa. La app lo recorta en un círculo y lo hace asomar."""
     q = GATO if quien == "gato" else OSA
     # El brazo que saluda es más largo que el de siempre, para que la mano se vea al lado de la cabeza.
@@ -272,7 +272,7 @@ def saluda(quien):
     brazo = g(g(el(27, 14, 17, 17), fl(q["c"])), g(sh((0, 0, 0, 0, 9, 7), (25, 12, -5, 0, 0, 0)), st(q["c2"], 10)), p=(19, -50), r=mano, n="brazo")
     otro = g(g(el(-19, 16, 13, 13), fl(q["c"])), g(sh((0, 0, 0, 0, -8, 6), (-18, 14, 4, -2, 0, 0)), st(q["c2"], 9)), p=(-20, -52), r=anim((0, -8), (72, 2), (T, -8)), n="brazo")
     n = nino(0, 0, quien, brazos=(brazo, otro), giro=anim((0, 0), (8, 0), (20, -5), (66, -5), (82, 0), (T, 0)),
-             aplasta=anim((0, [100, 100]), (6, [103, 97]), (18, [99, 102]), (72, [100, 100]), (108, [101.5, 98.5]), (T, [100, 100])), mira=anim((0, [0, 0]), (18, [1.5, -.5]), (66, [1.5, -.5]), (82, [0, 0]), (T, [0, 0])))
+             aplasta=anim((0, [100, 100]), (6, [103, 97]), (18, [99, 102]), (72, [100, 100]), (108, [101.5, 98.5]), (T, [100, 100])), mira=(3, 0) if al_lado else anim((0, [0, 0]), (18, [1.5, -.5]), (66, [1.5, -.5]), (82, [0, 0]), (T, [0, 0])))
     return [capa("saludo", 1, g(n, p=(94, 218), s=(158, 158), n="personaje"))]
 
 
@@ -353,11 +353,77 @@ def intro():
 
 def saluda_gato(): return saluda("gato")
 def saluda_osita(): return saluda("osa")
+def mira_gato(): return saluda("gato", True)
+def mira_osita(): return saluda("osa", True)
+
+
+
+# ---------- Los mismos personajes para la página web ----------
+
+def quieto(x, t):
+    """Valor de una propiedad en un cuadro, sin la curva: aquí solo se usan cuadros de reposo."""
+    if not x["a"]: return x["k"] if isinstance(x["k"], list) else [x["k"]]
+    k = x["k"]
+    for a, b in zip(k, k[1:]):
+        if a["t"] <= t <= b["t"]:
+            f = (t - a["t"]) / max(1, b["t"] - a["t"]); return [p + (q - p) * f for p, q in zip(a["s"], b["s"])]
+    return k[-1]["s"]
+
+
+def por(m, n): return (m[0] * n[0] + m[2] * n[1], m[1] * n[0] + m[3] * n[1], m[0] * n[2] + m[2] * n[3], m[1] * n[2] + m[3] * n[3], m[0] * n[4] + m[2] * n[5] + m[4], m[1] * n[4] + m[3] * n[5] + m[5])
+
+
+def camino(f):
+    """Una forma como trazado de puntos absolutos: [M, C, C...], y si se cierra."""
+    if f["ty"] == "sh":
+        k = f["ks"]["k"]; v_, i, o, n = k["v"], k["i"], k["o"], len(k["v"]); r = [tuple(v_[0])]
+        for a in range(n if k["c"] else n - 1):
+            b = (a + 1) % n; r += [(v_[a][0] + o[a][0], v_[a][1] + o[a][1]), (v_[b][0] + i[b][0], v_[b][1] + i[b][1]), tuple(v_[b])]
+        return r, k["c"]
+    (x, y), (w, h) = f["p"]["k"], f["s"]["k"]; w, h = w / 2, h / 2; q = min(f["r"]["k"], w, h) if f["ty"] == "rc" else None
+    a, b = (w, h) if q is None else (q, q); c = .5523
+    r = [(x + w - a, y - h)]
+    for sx, sy, giro in ((1, -1, 0), (1, 1, 1), (-1, 1, 0), (-1, -1, 1)):
+        cx, cy = x + sx * (w - a), y + sy * (h - b); p0, p1 = (cx, cy + sy * b), (cx + sx * a, cy)
+        if giro: p0, p1 = p1, p0
+        r += [r[-1], p0, p0]
+        c0, c1 = ((p0[0] + sx * a * c, p0[1]), (p1[0], p1[1] + sy * b * c)) if not giro else ((p0[0], p0[1] + sy * b * c), (p1[0] + sx * a * c, p1[1]))
+        r += [c0, c1, p1]
+    return r, True
+
+
+def trazos(quien, t=110):
+    """[camino, relleno, trazo, grosor, opacidad, brazo que saluda] en orden de dibujo. A y B son el color del adorno y su sombra."""
+    r, hombro = [], []
+    tono_ = lambda c: {"#3E8EDB": "A", "#FF6F9F": "A", "#E8487E": "B"}.get(c, c)
+    def baja(it, m, brazo):
+        q = it[-1]; k = {c: quieto(q[c], t) for c in "pasro"}; g_ = math.radians(k["r"][0])
+        if brazo is None and len(k["p"]) > 1 and [round(z) for z in k["p"][:2]] == [19, -50]:
+            m2 = por(m, (1, 0, 0, 1, *k["p"][:2])); hombro.extend(m2[4:6]); brazo, g_ = 1, 0
+        for n in ((1, 0, 0, 1, *k["p"][:2]), (math.cos(g_), math.sin(g_), -math.sin(g_), math.cos(g_), 0, 0), (k["s"][0] / 100, 0, 0, k["s"][1] / 100, 0, 0), (1, 0, 0, 1, -k["a"][0], -k["a"][1])): m = por(m, n)
+        formas, partes = [], []
+        for x in it[:-1]:
+            if x["ty"] == "gr": partes.insert(0, lambda x=x: baja(x["it"], m, brazo))
+            elif x["ty"] in ("fl", "st"):
+                d = ""
+                for f in formas:
+                    p, c = camino(f); p = [(m[0] * a + m[2] * b + m[4], m[1] * a + m[3] * b + m[5]) for a, b in p]
+                    n = lambda z: f"{z[0]:.1f} {z[1]:.1f}"
+                    d += "M" + n(p[0]) + "".join("C" + " ".join(map(n, p[j:j + 3])) for j in range(1, len(p), 3)) + ("Z" if c else "")
+                col = tono_("#" + "".join(f"{round(z * 255):02X}" for z in x["c"]["k"][:3])); esc = math.sqrt(abs(m[0] * m[3] - m[1] * m[2]))
+                op = quieto(x["o"], t)[0]
+                partes.insert(0, lambda d=d, x=x, col=col, esc=esc, op=op: r.append([d, col if x["ty"] == "fl" else "", col if x["ty"] == "st" else "", round(x["w"]["k"] * esc, 1) if x["ty"] == "st" else 0, op / 100, 1 if brazo else 0]))
+            else: formas.append(x)
+        for f in partes: f()
+    for c in saluda(quien, True): baja(c["shapes"][0]["it"], (1, 0, 0, 1, 0, 0), None)
+    return {"hombro": [round(z, 1) for z in hombro], "partes": r}
 
 
 if __name__ == "__main__":
+    datos = json.dumps({"gato": trazos("gato"), "osita": trazos("osa")}, separators=(",", ":"))
+    (AQUI.parent / "assets/web/caras.js").write_text("// SPDX-License-Identifier: GPL-3.0-or-later\n// Copyright (C) 2026 Samuel Dedios\n//\n// El gato y la osita como trazados. Lo crea animaciones/generar.py: no se edita a mano.\n'use strict';\n\nconst CARAS = " + datos + ";\n")
     RAW.mkdir(exist_ok=True)
-    for f, w, h in ((pelota, 400, 230), (libro, 400, 230), (baile, 400, 230), (pintar, 400, 230), (bicicleta, 400, 230), (patines, 400, 230), (dormir, 400, 230), (candado, 400, 230), (reloj, 200, 200), (saluda_gato, 200, 200), (saluda_osita, 200, 200), (intro, 480, 270)):
+    for f, w, h in ((pelota, 400, 230), (libro, 400, 230), (baile, 400, 230), (pintar, 400, 230), (bicicleta, 400, 230), (patines, 400, 230), (dormir, 400, 230), (candado, 400, 230), (reloj, 200, 200), (saluda_gato, 200, 200), (saluda_osita, 200, 200), (mira_gato, 200, 200), (mira_osita, 200, 200), (intro, 480, 270)):
         n = f.__name__
         d = json.dumps({"v": "5.7.4", "fr": 30, "ip": 0, "op": T, "w": w, "h": h, "nm": n, "ddd": 0, "assets": [], "layers": f(), "markers": [], "meta": {"g": "TV Timer", "a": "Samuel Dedios"}}, separators=(",", ":"))
         (AQUI / f"{n}.json").write_text(d)

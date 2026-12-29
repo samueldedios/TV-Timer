@@ -12,7 +12,7 @@ Manage it from a phone or PC without touching the TV or installing anything: the
 
 1. On the TV, open **Web control** and turn it on. It is off by default.
 2. Scan the QR code with your phone, on the same network, and choose your username and create a password of 8 characters or more. The username stays filled in when you sign in; change it in **Settings > This TV and your account** or on the TV.
-3. Name the TV in **Web control > TV name**, for example “TV Bedroom”. From then on you open it at `http://tv-bedroom.local:8787`, even if its IP changes. Bookmark that address: the session lasts 30 days and renews as you use it.
+3. Name the TV in **Web control > TV name**, for example “TV Bedroom”. From then on you open it at `http://tv-bedroom.local:9994`, even if its IP changes. Bookmark that address: the session lasts 30 days and renews as you use it.
 
 **PDF report.** In **Report**, choose the period. The main points appear right there, and you can open or download the PDF. It has up to 9 slides to look at or discuss as a family: the main points, time per day, apps, hours, days of the week, locks and three questions to talk about. It is built in your browser; no data leaves your network.
 

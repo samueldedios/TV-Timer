@@ -61,7 +61,7 @@ Un arreglo en las reglas lleva una prueba que falle sin él. La pantalla de bloq
 Para trabajar en la página del control web sin TV, tras `./compilar.sh`:
 
 ```
-java -cp build/web:/usr/share/java/json-android.jar io.github.samueldedios.tvtimer.Demo /tmp/demo 8787
+java -cp build/web:/usr/share/java/json-android.jar io.github.samueldedios.tvtimer.Demo /tmp/demo 9994
 ```
 
 Imprime el puerto y el código para crear la contraseña. Lee `assets/web/` en cada visita: basta con recargar.
