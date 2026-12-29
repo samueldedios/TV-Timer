@@ -18,7 +18,7 @@ function pulsar(tecla) {
 }
 
 /** repite: al mantenerlo pulsado se manda otra vez, como en un control de verdad. */
-function boton(tecla, trazo, repite) {
+function boton(tecla, trazo, repite, nombre) {
   let espera, repetido = false;
   const suelta = () => clearTimeout(espera);
   const sigue = async () => { repetido = true; await pulsar(tecla); espera = setTimeout(sigue, REPETIR.cada); };
@@ -29,7 +29,7 @@ function boton(tecla, trazo, repite) {
     onpointerdown: repite && (ev => { repetido = false; suelta(); if (!ev.button) espera = setTimeout(sigue, REPETIR.tras); }),
     onpointerup: suelta, onpointerleave: suelta, onpointercancel: suelta,
     oncontextmenu: ev => ev.preventDefault(),
-  }, trazo ? icono(trazo) : t('ct_ok'));
+  }, trazo ? icono(trazo) : t('ct_ok'), nombre && el('small', {}, t('cn_' + tecla)));
 }
 
 /** Botón de encendido: rojo si el TV está prendido; si no, lo prende. */
@@ -41,7 +41,7 @@ function botonEncendido(clase, seguro) {
     b.disabled = true;
     try { await (si ? apagar() : encender()); } catch (e) { if (e.clave !== 'sesion') avisar(mensaje(e)); }
     b.disabled = false;
-  }}, icono('apagar'), seguro && dice);
+  }}, icono('apagar'), seguro && conNota(si ? 'apagar' : 'encender', si ? 'qb_apagar' : 'qb_encender'));
 }
 
 async function encender() {
@@ -58,8 +58,8 @@ function pintarRemoto(v) {
     r = el('section.tarjeta.remoto', {'aria-label': t('ct_titulo')},
       el('div.entre', {}, el('button.enlace', {onclick: () => ir('tv')}, '‹ ' + t('tv')), el('p.dice', {'aria-live': 'polite'}), el('span.prende')),
       el('div.cruz', {role: 'group', 'aria-label': t('ct_flechas')}, boton('arriba', 'arriba', true), boton('izquierda', 'izquierda', true), boton('ok'), boton('derecha', 'derecha', true), boton('abajo', 'abajo', true)),
-      el('div.tres', {}, boton('atras', 'atras'), boton('inicio', 'casa'), boton('menu', 'lineas')),
-      el('div.volumen', {role: 'group', 'aria-label': t('ct_volumen')}, boton('bajar', 'menos', true), boton('silencio', 'mudo'), boton('subir', 'mas', true), boton('reproducir', 'reproducir')),
+      el('div.tres', {}, boton('atras', 'atras', false, true), boton('inicio', 'casa', false, true), boton('menu', 'lineas', false, true)),
+      el('div.volumen', {role: 'group', 'aria-label': t('ct_volumen')}, boton('bajar', 'menos', true, true), boton('silencio', 'mudo', false, true), boton('subir', 'mas', true, true), boton('reproducir', 'reproducir', false, true)),
       el('p.chico.alcance'));
     v.replaceChildren(el('section.lado'), r);
   }

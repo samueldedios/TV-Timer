@@ -181,7 +181,7 @@ function marco() {
       el('small', {id: 'version'}, 'TV Timer ' + estado.version)),
     el('div.app', {},
       el('header.cabeza', {}, el('img', {src: 'icono.png', alt: ''}), el('div.crece', {}, el('small.tv-nombre', {}, aparato.nombre), el('h1', {id: 'titulo'})), el('button.pildora', {id: 'pildora', onclick: () => ir('tv')})),
-      el('main', {id: 'vista'})));
+      el('p.que-es', {id: 'que-es'}), el('main', {id: 'vista'})));
 }
 
 /** Estado del TV, a la vista en todas las secciones. */
@@ -209,6 +209,7 @@ function ir(ruta, atras) {
   }
   if (!atras && location.hash !== '#' + ruta) history.pushState(null, '', '#' + ruta);
   document.getElementById('titulo').textContent = t(k === 'ayuda' ? 'ayuda_larga' : ruta === 'tv/control' ? 'ct_titulo' : k);
+  document.getElementById('que-es').textContent = k === 'informe' || dentro && k === 'configuracion' ? '' : t('q_' + (ruta === 'tv/control' ? 'control' : k));
   window.scrollTo(0, 0);
   const v = document.getElementById('vista');
   v.className = k;
@@ -289,7 +290,7 @@ function pintarTv(v) {
     vidrio.append(cual, el('time', {}, hora(s.foto * 1000)));
   } else vidrio.append(...(s.app && s.vivo !== 'permiso' && s.vivo !== 'adb' ? [deApp(s.app, 'icono'), el('p', {}, s.nombre)] : []));
   if (libre && s.enUso && !(vivo && enVivo.img)) {
-    if (s.vivo === 'no') vidrio.append(el('button.boton', {onclick: async ev => { if (await ordenar({que: 'vivo', activo: true}, t('v_cargando'), ev.currentTarget)) enVivo.falla = ''; }}, t('v_ver')));
+    if (s.vivo === 'no') vidrio.append(el('button.boton', {onclick: async ev => { if (await ordenar({que: 'vivo', activo: true}, t('v_cargando'), ev.currentTarget)) enVivo.falla = ''; }}, t('v_ver')), el('p.dice', {}, t('qb_vivo')));
     else {
       const m = s.vivo === 'permiso' || s.vivo === 'adb' ? 'v_permiso' : enVivo.falla === 'vivo_negro' ? 'v_negro' : 'v_cargando';
       vidrio.append(el('p.dice', {}, t(m)));
@@ -319,33 +320,34 @@ function pintarTv(v) {
       el('p', {}, s.abre < 0 ? t('solo_adulto') : falta < 20 * HORA ? t('abre', hora(s.abre)) : t('abre_dia', fecha(d, {weekday: 'long'}), hora(s.abre))));
   }
 
-  sala.append(el('div.fila.poderes', {}, botonEncendido('boton' + (s.enUso ? '' : '.fuerte'), true), s.enUso && el('button.boton', {onclick: () => ir('tv/control')}, icono('control'), t('ct_titulo'))));
+  sala.append(el('div.fila.poderes', {}, botonEncendido('boton' + (s.enUso ? '' : '.fuerte'), true), s.enUso && el('button.boton', {onclick: () => ir('tv/control')}, icono('control'), conNota('ct_titulo', 'qb_control'))));
 
   const mando = el('div.mando');
   const orden = (o, k) => ev => ordenar(o, t(k), ev.currentTarget);
-  const accion = (i, texto, f) => el('button.accion', {onclick: f}, icono(i), el('span', {}, texto));
+  const accion = (i, texto, nota, f) => el('button.accion', {onclick: f}, icono(i), el('span', {}, el('b', {}, texto), el('small', {}, t(nota))));
+  const dice = k => el('p.chico.bajo', {}, t(k));
   if (s.suspendida) {
-    mando.append(el('button.boton.fuerte', {onclick: orden({que: 'suspender', activo: false}, 'h_reanudada')}, icono('escudo'), t('reanudar')),
-      el('button.boton', {onclick: orden({que: 'bloquear'}, 'h_bloqueado')}, icono('candado'), t('bloquear')));
+    mando.append(el('button.boton.fuerte', {onclick: orden({que: 'suspender', activo: false}, 'h_reanudada')}, icono('escudo'), t('reanudar')), dice('qb_reanudar'),
+      el('button.boton', {onclick: orden({que: 'bloquear'}, 'h_bloqueado')}, icono('candado'), t('bloquear')), dice('qb_bloquear'));
   } else if (libre) {
-    mando.append(el('button.boton.fuerte', {onclick: orden({que: 'bloquear'}, 'h_bloqueado')}, icono('candado'), t('bloquear')));
-    if (s.unaMas > 0) mando.append(el('button.boton', {onclick: orden({que: 'unaMas', min: 0}, 'h_cancelado')}, t('cancelar')));
+    mando.append(el('button.boton.fuerte', {onclick: orden({que: 'bloquear'}, 'h_bloqueado')}, icono('candado'), t('bloquear')), dice('qb_bloquear'));
+    if (s.unaMas > 0) mando.append(el('button.boton', {onclick: orden({que: 'unaMas', min: 0}, 'h_cancelado')}, t('cancelar_programa')), dice('qb_cancelar'));
     else {
       const m = el('select', {'aria-label': t('un_programa')}, [10, 15, 30, 45, 60, 90, 120].map(x => el('option', {value: x, selected: x === 30}, dur(x * MIN))));
       mando.append(el('div.programa', {}, el('span', {}, el('b', {}, t('un_programa')), el('br'), el('small', {}, t('un_programa_d'))), m,
         el('button.boton', {onclick: ev => ordenar({que: 'unaMas', min: +m.value}, t('h_programa'), ev.currentTarget)}, t('empezar'))));
     }
   } else {
-    mando.append(el('button.boton.fuerte', {onclick: orden({que: 'conceder', min: -1}, 'h_quitado')}, t('quitar')),
-      el('h2', {}, t('mas_tiempo')), el('div.tres', {}, [15, 30, 60].map(x => el('button.boton', {onclick: orden({que: 'conceder', min: x}, 'h_dado')}, t('dar', dur(x * MIN))))));
+    mando.append(el('button.boton.fuerte', {onclick: orden({que: 'conceder', min: -1}, 'h_quitado')}, t('quitar')), dice('qb_quitar'),
+      el('h2', {}, t('mas_tiempo')), dice('qb_dar'), el('div.tres', {}, [15, 30, 60].map(x => el('button.boton', {onclick: orden({que: 'conceder', min: x}, 'h_dado')}, t('dar', dur(x * MIN))))));
   }
   const dura = dur(s.suspension * MIN);
   mando.append(el('h2', {}, t('ac_tiempo')), el('div.acciones', {},
-    !s.suspendida && accion('pausa', t('suspender_corto', dura), () => confirmar(t('suspender', dura), t('suspender_d'), () => ordenar({que: 'suspender', activo: true}, t('h_suspendida')))),
-    accion('cero', t('cero'), () => confirmar(t('cero'), t('cero_d'), () => ordenar({que: 'ponerEnCero'}, t('cero_listo'))))),
-  el('h2', {}, t('ac_equipo')), el('div.acciones.equipo', {},
-    s.enUso && s.capturas && libre && accion('foto', t('capturar'), orden({que: 'capturar'}, 'h_captura')),
-    accion('reiniciar', t('reiniciar'), () => confirmar(t('reiniciar'), t('reiniciar_d'), reiniciar))));
+    !s.suspendida && accion('pausa', t('suspender_corto', dura), 'qb_suspender', () => confirmar(t('suspender', dura), t('suspender_d'), () => ordenar({que: 'suspender', activo: true}, t('h_suspendida')))),
+    accion('cero', t('cero'), 'qb_cero', () => confirmar(t('cero'), t('cero_d'), () => ordenar({que: 'ponerEnCero'}, t('cero_listo'))))),
+  el('h2', {}, t('ac_equipo')), el('div.acciones', {},
+    s.enUso && s.capturas && libre && accion('foto', t('capturar'), 'qb_capturar', orden({que: 'capturar'}, 'h_captura')),
+    accion('reiniciar', t('reiniciar'), 'qb_reiniciar', () => confirmar(t('reiniciar'), t('reiniciar_d'), reiniciar))));
 
   const apps = s.apps.sort((a, b) => b.ms - a.ms), mayor = Math.max(1, ...apps.map(x => x.ms)), tope = s.limiteTv >= 0 ? s.limiteTv * MIN + s.extraTv : 0;
   const parte = tope > 0 ? s.usadoTv / tope : 0, barra = el('i' + (parte >= 1 ? '.fin' : ''));
@@ -430,11 +432,11 @@ async function verEstadisticas(v) {
   pintar(8);
   v.replaceChildren(cabeza,
     el('dl.cifras', {}, [['promedio', dur(total / con.length)], ['total', dur(total)], ['mas_dia', fecha(mas.dia, rango > 31 ? {day: 'numeric', month: 'short'} : {weekday: 'short', day: 'numeric'})]].map(([k, x]) => el('div', {}, el('dt', {}, t(k)), el('dd', {}, x)))),
-    el('section.tarjeta.ancha', {}, el('h2', {}, t(rango > 90 ? 'por_mes' : rango > 31 ? 'por_semana' : 'por_dia')),
+    el('section.tarjeta.ancha', {}, el('h2', {}, t(rango > 90 ? 'por_mes' : rango > 31 ? 'por_semana' : 'por_dia')), el('p.chico', {}, t(rango > 31 ? 'q_barras_largo' : 'q_barras')),
       barras(agrupar(rango > 31 ? con : dias, rango).map(b => ({...b, abrir: b.dia === undefined ? null : () => { diaVisto = b.dia; ir('historial'); }})), estado.limiteTv > 0 ? estado.limiteTv * MIN : 0, 1100),
       tabla([t('dia'), t('tiempo'), t('bloqueos')], [...con].reverse().map(d => [estado.dia - d.dia > 30 ? fecha(d.dia, {day: 'numeric', month: 'short', year: 'numeric'}) : el('button.enlace', {onclick: () => { diaVisto = d.dia; ir('historial'); }}, fecha(d.dia, {weekday: 'short', day: 'numeric', month: 'short'})), dur(d.ms), d.bloqueos]))),
-    el('section.tarjeta', {}, el('h2', {}, t('por_app')), lista, apps.length > 8 && el('button.enlace', {onclick: ev => { pintar(apps.length); ev.currentTarget.remove(); }}, t('ver_mas'))),
-    el('section.tarjeta', {}, el('h2', {}, t('por_hora')),
+    el('section.tarjeta', {}, el('h2', {}, t('por_app')), el('p.chico', {}, t('q_por_app')), lista, apps.length > 8 && el('button.enlace', {onclick: ev => { pintar(apps.length); ev.currentTarget.remove(); }}, t('ver_mas'))),
+    el('section.tarjeta', {}, el('h2', {}, t('por_hora')), el('p.chico', {}, t('q_por_hora')),
       barras(e.horas.map((ms, h) => ({ms, eje: h % 6 === 0 ? hm(h * 60) : '', pista: hm(h * 60) + '–' + hm((h + 1) % 24 * 60) + ': ' + dur(ms)})), 0),
       tabla([t('hora'), t('tiempo')], e.horas.map((ms, h) => [hm(h * 60), dur(ms)]).filter((_, h) => e.horas[h] >= MIN / 2))));
 }
@@ -474,10 +476,10 @@ function descargar(datos, nombre) {
 let informeListo = null;
 
 async function verInforme(v) {
-  const elegido = rango, caja = el('div', {'aria-live': 'polite'}), botones = el('div.fila', {});
+  const elegido = rango, caja = el('div', {'aria-live': 'polite'}), acciones = el('div');
   const cambiar = n => el('button', {'aria-pressed': String(rango === n), onclick: () => { rango = n; verInforme(v).catch(fallo); }}, t(PERIODOS[n]));
   v.replaceChildren(
-    el('section.tarjeta', {}, el('p', {}, t('inf_d')), el('div.elige', {role: 'group', 'aria-label': t('informe')}, [7, 31, 90, 365].map(cambiar)), caja, botones),
+    el('section.tarjeta', {}, el('p', {}, t('inf_d')), el('div.elige', {role: 'group', 'aria-label': t('informe')}, [7, 31, 90, 365].map(cambiar)), caja, acciones),
     el('section.tarjeta', {}, el('h2', {}, t('inf_incluye')), el('ul.puntos', {}, [1, 2, 3, 4, 5, 6].map(i => el('li', {}, t('inf_l' + i))))));
   caja.append(el('p.espera', {}, t('inf_armando')));
   const x = await crearInforme(rango);
@@ -491,7 +493,7 @@ async function verInforme(v) {
     el('p.chico', {}, t('inf_hojas', x.hojas, x.periodo)),
     el('dl.hechos', {}, hechos(x.d).map(([n, s]) => el('div', {}, el('dt', {}, n), el('dd', {}, s)))),
     el('h2', {}, t('i_hablar')), el('ul.puntos', {}, preguntas(x.d).map(p => el('li', {}, p))));
-  botones.append(el('a.boton.fuerte', {href: informeListo, download: x.nombre, onclick: () => avisar(t('informe_listo'))}, t('inf_bajar')), el('a.boton', {href: informeListo, target: '_blank', rel: 'noopener'}, t('inf_ver')));
+  acciones.append(botones([el('a.boton.fuerte', {href: informeListo, download: x.nombre, onclick: () => avisar(t('informe_listo'))}, t('inf_bajar')), 'qb_bajar'], [el('a.boton', {href: informeListo, target: '_blank', rel: 'noopener'}, t('inf_ver')), 'qb_ver']));
 }
 
 // ---- Copia del historial ----
@@ -503,8 +505,8 @@ function copia() {
     if (f) importar(f);
   }});
   return el('section.tarjeta.copia', {}, el('h2', {}, t('copia')), el('p.chico', {}, t('copia_d')),
-    el('div.fila', {}, el('a.boton', {href: '/api/exportar', download: ''}, t('exportar')), el('button.boton', {onclick: () => archivo.click()}, t('importar')), archivo),
-    el('button.enlace.rojo', {onclick: () => confirmar(t('borrar'), t('borrar_d'), async () => { const si = await ordenar({que: 'borrarHistorial'}, t('borrado')); if (si) ir('historial'); return si; })}, t('borrar')));
+    botones([el('a.boton', {href: '/api/exportar', download: ''}, t('exportar')), 'qb_exportar_h'], [el('button.boton', {onclick: () => archivo.click()}, t('importar')), 'qb_importar_h'],
+      [el('button.boton.borra', {onclick: () => confirmar(t('borrar'), t('borrar_d'), async () => { const si = await ordenar({que: 'borrarHistorial'}, t('borrado')); if (si) ir('historial'); return si; })}, t('borrar')), 'qb_borrar']), archivo);
 }
 
 async function importar(f) {
@@ -575,7 +577,7 @@ async function verHistorial(v) {
     tira.append(i);
   }
   const horas = el('div.horas', {'aria-hidden': 'true'}, [0, 6, 12, 18, 24].map(h => el('span', {}, hm(mod(estado.inicioDia + h * 60, 1440)))));
-  v.replaceChildren(el('div.linea', {}, cab, el('p.total-dia', {}, t('total_dia', dur(total))), tira, horas, nota || '', el('ol.ratos', {}, juntar(r.tramos).reverse().map(x => rato(x, r.nombres)))), copia());
+  v.replaceChildren(el('div.linea', {}, cab, el('p.total-dia', {}, t('total_dia', dur(total))), tira, horas, el('p.chico', {}, t('q_tira')), nota || '', el('ol.ratos', {}, juntar(r.tramos).reverse().map(x => rato(x, r.nombres)))), copia());
 }
 
 /** Junta los trozos seguidos de una misma app sin título, para que la lista no se llene de cortes. */
@@ -602,6 +604,12 @@ function ampliar(f, titulo) {
   document.body.append(d);
   d.showModal();
 }
+
+/** Un botón con dos renglones: qué es y para qué sirve. */
+const conNota = (texto, nota) => el('span.dos', {}, el('b', {}, t(texto)), el('small', {}, t(nota)));
+
+/** Botones con su explicación al lado. pares: [botón, clave del texto] */
+const botones = (...pares) => el('ul.botones', {}, pares.filter(Boolean).map(([b, k]) => el('li', {}, b, el('small', {}, t(k)))));
 
 /** accion devuelve si salió bien; si no, la ventana queda abierta. */
 function confirmar(titulo, texto, accion) {

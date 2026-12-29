@@ -409,3 +409,32 @@ a.boton:not(.fuerte){color:inherit}
 }
 /* En el celular, la imagen se achica para que el control entre completo */
 @media (max-width: 899px) { .control .tele { width: 58%; margin: 0 auto; } }
+
+/* Para qué sirve cada apartado y cada botón */
+.que-es { color: var(--suave); font-size: 15px; line-height: 1.35; margin: -6px 0 14px; max-width: 68ch; }
+.que-es:empty { display: none; }
+.para-que { margin: 2px 0 14px; max-width: 60ch; }
+.bajo { margin: -4px 0 6px; }
+.acciones { grid-template-columns: 1fr; }
+.accion b, .accion small, .dos b, .dos small { display: block; }
+.accion small, .dos small { font-weight: 500; color: var(--suave); font-size: 13.5px; line-height: 1.3; }
+.accion span { text-align: left; }
+.dos { text-align: left; min-width: 0; }
+.boton.fuerte .dos small { color: inherit; }
+.botones { list-style: none; padding: 0; margin: 12px 0 0; display: grid; gap: 14px; }
+.botones li { display: grid; gap: 6px 14px; justify-items: start; }
+.botones small { color: var(--suave); font-size: 14px; line-height: 1.35; }
+.boton.borra { color: var(--rojo); }
+.temas .para { display: block; }
+.temas .valor { display: block; color: var(--marca); font-weight: 700; }
+.tecla { flex-direction: column; gap: 2px; }
+.tecla small { font-size: 12px; font-weight: 700; line-height: 1.1; pointer-events: none; }
+@media (min-width: 600px) {
+  .botones li { grid-template-columns: 230px 1fr; align-items: center; }
+  .botones .boton { width: 100%; text-align: center; justify-content: center; }
+}
+@media (min-width: 900px) {
+  /* En la PC la explicación ya está arriba del tema abierto */
+  .temas .para { display: none; }
+}
+.campo small { display: inline-block; line-height: 1.35; }

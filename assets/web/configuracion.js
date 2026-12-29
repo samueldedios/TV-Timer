@@ -55,12 +55,12 @@ async function verConfiguracion(v, tema) {
   v.classList.toggle('dentro', !!TEMAS[tema]);
   v.replaceChildren(el('div.temas', {}, listaDeTemas(cual)), caja);
   if (!cual) return;
-  caja.append(el('button.enlace.volver', {onclick: () => ir('configuracion')}, '‹ ' + t('c_atras')), el('h2.nombre-tema', {}, t(TEMAS[cual].titulo)));
+  caja.append(el('button.enlace.volver', {onclick: () => ir('configuracion')}, '‹ ' + t('c_atras')), el('h2.nombre-tema', {}, t(TEMAS[cual].titulo)), el('p.suave.para-que', {}, t('qc_' + cual)));
   await TEMAS[cual].ver(caja);
 }
 
 const listaDeTemas = cual => GRUPOS.map(([g, l]) => el('div.categoria', {role: 'group', 'aria-label': t(g)}, el('h2', {}, t(g)), l.map(k => el('button', {onclick: () => ir('configuracion/' + k), 'data-k': k, 'aria-current': k === cual ? 'true' : null},
-  icono(TEMAS[k].icono), el('span', {}, el('b', {}, t(TEMAS[k].titulo)), el('small', {}, TEMAS[k].valor(aj)))))));
+  icono(TEMAS[k].icono), el('span', {}, el('b', {}, t(TEMAS[k].titulo)), el('small.para', {}, t('qc_' + k)), TEMAS[k].valor(aj) && el('small.valor', {}, TEMAS[k].valor(aj)))))));
 
 /** Guarda y pone al día los valores de la lista, sin tocar lo que se está escribiendo. */
 async function guardarOrden(orden, hecho, boton) {
@@ -112,7 +112,7 @@ const grupo = (titulo, ...h) => el('section.tarjeta', {}, titulo && el('h3', {},
 // ---- Temas ----
 
 async function temaRapida(c) {
-  c.append(el('p.suave', {}, t('d_rapida')), el('div.perfiles', {}, aj.perfiles.map((p, i) => {
+  c.append(el('div.perfiles', {}, aj.perfiles.map((p, i) => {
     const nombre = t('perfil_' + (i + 1)), usa = aj.perfil === i;
     return el('section.tarjeta' + (usa ? '.usa' : ''), {}, el('h3', {}, nombre), el('p', {}, t('perfil_de', dur(p[0] * MIN), dur(p[1] * MIN), hm(p[2]), hm(p[3]))),
       usa ? el('b.en-uso', {}, '✓ ' + t('perfil_en_uso')) : el('button.boton', {onclick: () => confirmar(t('perfil_aplicar', nombre), t('perfil_avisa'), async () => { const si = await guardarOrden({que: 'perfil', cual: i}, t('guardado')); if (si) redibujar(); return si; })}, t('perfil_usar')));
@@ -122,16 +122,16 @@ async function temaRapida(c) {
 async function temaTiempo(c) {
   const s = semana(aj.tv, t('r_tv'));
   c.append(grupo(t('r_tv'), el('p.chico', {}, t('r_tv_d')), s.caja, botonGuardar(() => ({tv: s.valor()}))),
-    grupo(t('sb_cambio'), elegir(t('reinicio_dia'), '', aj.reinicio, Array.from({length: 13}, (_, h) => [h, hm(h * 60)]), v => guardar({reinicio: +v}))));
+    grupo(t('sb_cambio'), elegir(t('reinicio_dia'), t('qa_reinicio'), aj.reinicio, Array.from({length: 13}, (_, h) => [h, hm(h * 60)]), v => guardar({reinicio: +v}))));
 }
 
 async function temaYoutube(c) {
   c.append(
     grupo(t('r_youtube'), llave(t('activo'), t('r_youtube_d'), aj.ciclo, n => guardar({ciclo: n})),
-      elegir(t('sesion'), '', aj.sesion, minutos([5, 10, 15, 20, 30, 45, 60, 90, 120, 180], aj.sesion), v => guardar({sesion: +v})),
-      elegir(t('descanso'), '', aj.descanso, minutos([15, 30, 60, 90, 120, 180, 240, 360, 480], aj.descanso), v => guardar({descanso: +v})),
+      elegir(t('sesion'), t('qa_sesion'), aj.sesion, minutos([5, 10, 15, 20, 30, 45, 60, 90, 120, 180], aj.sesion), v => guardar({sesion: +v})),
+      elegir(t('descanso'), t('qa_descanso'), aj.descanso, minutos([15, 30, 60, 90, 120, 180, 240, 360, 480], aj.descanso), v => guardar({descanso: +v})),
       llave(t('juntas_yt'), t('juntas_yt_sub'), aj.juntas, n => guardar({juntas: n}))),
-    grupo(t('youtube_probar'), el('div.fila', {}, el('button.boton', {onclick: ev => ordenar({que: 'probar'}, t('h_probar'), ev.currentTarget)}, t('probar')), el('button.boton', {onclick: ev => ordenar({que: 'sesionCero'}, t('h_sesion'), ev.currentTarget)}, t('sesion_cero')))));
+    grupo(t('youtube_probar'), botones([el('button.boton', {onclick: ev => ordenar({que: 'probar'}, t('h_probar'), ev.currentTarget)}, t('probar')), 'qb_probar'], [el('button.boton', {onclick: ev => ordenar({que: 'sesionCero'}, t('h_sesion'), ev.currentTarget)}, t('sesion_cero')), 'qb_sesion'])));
 }
 
 async function temaApps(c) {
@@ -183,8 +183,8 @@ async function temaContenido(c) {
   const o = aj.opciones;
   c.append(grupo(t('sb_vista'), llave(t('v_ver'), t('v_d'), aj.vivo, n => guardarOrden({que: 'vivo', activo: n}, t('guardado'))), llave(t('capturas'), t('capturas_d'), aj.capturas, n => guardar({capturas: n}))));
   if (!aj.completa) { c.append(grupo('YouTube', el('p.chico', {}, t('directa')))); return; }
-  c.append(grupo('YouTube', el('p.chico', {}, t('canales_d')), llave(t('shorts'), '', aj.sinShorts, n => guardar({sinShorts: n})),
-    elegir(t('canales_t'), '', o.modoCanales, [0, 1, 2].map(i => [i, t('canales_' + i)]), async v => { const si = await opcion('modoCanales', v); if (si) redibujar(); return si; }),
+  c.append(grupo('YouTube', el('p.chico', {}, t('canales_d')), llave(t('shorts'), t('qa_shorts'), aj.sinShorts, n => guardar({sinShorts: n})),
+    elegir(t('canales_t'), t('qa_canales'), o.modoCanales, [0, 1, 2].map(i => [i, t('canales_' + i)]), async v => { const si = await opcion('modoCanales', v); if (si) redibujar(); return si; }),
     o.modoCanales > 0 && el('div', {}, el('h4', {}, t('canales_vistos')), aj.canales.length ? el('ul.canales', {}, aj.canales.map(x => el('li', {}, el('label', {}, el('input', {type: 'checkbox', checked: x.marcado, 'aria-label': t('canal_marcar', x.canal), onchange: async ev => {
       const e = ev.currentTarget;
       if (!await guardarOrden({que: 'canal', canal: x.canal, marcado: e.checked}, t('guardado'))) e.checked = !e.checked;
@@ -193,13 +193,13 @@ async function temaContenido(c) {
 
 async function temaPantalla(c) {
   const o = aj.opciones, tres = (k, l) => l.map((x, i) => [i, t(x)]);
-  const hora = (texto, k) => { const e = el('input', {type: 'time', valor: hm(o[k]), onchange: () => opcion(k, aMinutos(e))}); return el('label.campo', {}, el('span', {}, texto), e); };
+  const hora = (texto, nota, k) => { const e = el('input', {type: 'time', valor: hm(o[k]), onchange: () => opcion(k, aMinutos(e))}); return el('label.campo', {}, el('span', {}, texto, el('br'), el('small', {}, t(nota))), e); };
   c.append(
-    grupo(t('tema'), elegir(t('sb_colores'), '', o.tema, tres('', ['tema_hora', 'tema_claro', 'tema_oscuro']), async v => { const si = await opcion('tema', v); if (si) redibujar(); return si; }),
-      o.tema === 0 && [hora(t('claro_desde'), 'claroDesde'), hora(t('oscuro_desde'), 'oscuroDesde')],
+    grupo(t('tema'), elegir(t('sb_colores'), t('qa_colores'), o.tema, tres('', ['tema_hora', 'tema_claro', 'tema_oscuro']), async v => { const si = await opcion('tema', v); if (si) redibujar(); return si; }),
+      o.tema === 0 && [hora(t('claro_desde'), 'qa_claro', 'claroDesde'), hora(t('oscuro_desde'), 'qa_oscuro', 'oscuroDesde')],
       elegir(t('idioma'), t('d_idioma'), aj.idioma, [['', t('idioma_auto')], ['es', 'Español'], ['en', 'English'], ['pt', 'Português']], v => guardar({idioma: v}))),
-    grupo(t('sb_pantalla'), elegir(t('crono'), '', o.cronometro, tres('', ['crono_0', 'crono_1', 'crono_2']), v => opcion('cronometro', v)),
-      llave(t('intro'), '', o.intro, n => opcion('intro', n ? 1 : 0)),
+    grupo(t('sb_pantalla'), elegir(t('crono'), t('qa_crono'), o.cronometro, tres('', ['crono_0', 'crono_1', 'crono_2']), v => opcion('cronometro', v)),
+      llave(t('intro'), t('qa_intro'), o.intro, n => opcion('intro', n ? 1 : 0)),
       elegir(t('reposo'), t('reposo_nota'), o.reposo, [0, 1, 2, 5, 10].map(m => [m, m ? dur(m * MIN) : t('nunca')]), v => opcion('reposo', v))),
     grupoClima());
 }
@@ -226,7 +226,7 @@ async function temaSeguridad(c) {
   c.append(
     grupo(t('acceso'), el('p.chico', {}, t('d_acceso')), el('div.radios', {role: 'radiogroup', 'aria-label': t('acceso')}, ['acc_pin', 'acc_mixto', 'acc_op'].map((k, i) => el('label', {}, el('input', {type: 'radio', name: 'acceso', checked: o.acceso === i, onchange: async () => { await opcion('acceso', i); redibujar(); }}), el('span', {}, el('b', {}, t(k)), el('small', {}, t(k + '_d')))))),
       o.acceso > 0 && [elegir(t('dificultad'), t('nota_op'), o.nivelReto, [[1, t('dif_1')], [0, t('dif_0')]], v => opcion('nivelReto', v))]),
-    grupo(t('sb_encender'), elegir(t('al_encender'), '', o.alEncender, [[0, t('nunca')], [1, t('enc_reinicio')], [2, t('enc_siempre')]], v => opcion('alEncender', v))),
+    grupo(t('sb_encender'), elegir(t('al_encender'), t('qa_encender'), o.alEncender, [[0, t('nunca')], [1, t('enc_reinicio')], [2, t('enc_siempre')]], v => opcion('alEncender', v))),
     grupo(t('r_suspender'), elegir(t('su_dura'), t('suspender_d'), aj.suspension, minutos([15, 30, 60, 90, 120, 180, 240, 300, 360, 480, 720], aj.suspension), v => guardar({suspension: +v}))),
     soloTv(['st_pin', 'st_permisos']));
 }
@@ -235,13 +235,13 @@ async function temaSeguridad(c) {
 async function temaNinos(c) {
   const o = aj.opciones;
   const otra = async (cual, v) => { const si = await opcion(cual, v); if (si) redibujar(); return si; };
-  c.append(grupo(t('sb_encender'), el('p.chico', {}, t('in_d')), llave(t('in_ask'), '', o.ingreso, n => otra('ingreso', n ? 1 : 0))));
+  c.append(grupo(t('sb_encender'), el('p.chico', {}, t('in_d')), llave(t('in_ask'), t('qa_preguntar'), o.ingreso, n => otra('ingreso', n ? 1 : 0))));
   if (!o.ingreso) return;
   c.append(
     grupo(t('in_hijos'), !aj.hijos.length && el('p.chico', {}, t('in_sin_hijos')), listaHijos(redibujar),
       aj.hijos.length > 0 && llave(t('in_modo'), t('in_modo_d'), o.modoHijos, n => opcion('modoHijos', n ? 1 : 0)),
       llave(t('in_solo'), t('in_solo_d'), o.ninoSolo, n => opcion('ninoSolo', n ? 1 : 0)), el('button.enlace', {onclick: () => ir('configuracion/apps')}, t('ap_ir'))),
-    grupo(t('sb_padre'), elegir(t('in_cada'), '', o.padreCada, [0, 30, 60, 120].map(m => [m, m ? dur(m * MIN) : t('nunca')]), v => opcion('padreCada', v))),
+    grupo(t('sb_padre'), elegir(t('in_cada'), t('qa_cada'), o.padreCada, [0, 30, 60, 120].map(m => [m, m ? dur(m * MIN) : t('nunca')]), v => opcion('padreCada', v))),
     grupo(t('sb_inicio'), llave(t('in_datos'), t('in_datos_d'), o.datosTv, n => opcion('datosTv', n ? 1 : 0))));
 }
 
@@ -263,11 +263,11 @@ async function temaTv(c) {
   };
   c.append(
     grupo(t('r_nombre'), el('p.chico', {}, t('r_nombre_d')), el('label.campo', {}, el('span', {}, t('nombre')), nombre), el('p', {}, t('fija'), ' ', el('b.direccion', {}, direccion())),
-      el('div.fila', {}, el('button.boton', {onclick: ev => guardarNombre(ev.currentTarget)}, t('guardar')), !porNombre() && el('button.boton', {onclick: pasar}, t('abrir_fija')))),
-    grupo(t('usuario'), el('label.campo', {}, el('span', {}, t('usuario')), usuario),
+      el('button.boton', {onclick: ev => guardarNombre(ev.currentTarget)}, t('guardar')), !porNombre() && botones([el('button.boton', {onclick: pasar}, t('abrir_fija')), 'qb_fija'])),
+    grupo(t('usuario'), el('p.chico', {}, t('qa_usuario')), el('label.campo', {}, el('span', {}, t('usuario')), usuario),
       el('div.fila', {}, el('button.boton', {onclick: ev => guardarUsuario(ev.currentTarget)}, t('guardar_usuario')))),
     grupo(t('sb_sesion'), el('p.chico', {}, t('cambiar_clave')),
-      el('div.fila', {}, ['salir', 'salir_todas'].map(k => el('button.boton', {onclick: async () => { try { await pedir(k.replace('_', '-'), {}); } catch (e) { avisar(mensaje(e)); return; } entrada(); }}, t(k))))),
+      botones(...['salir', 'salir_todas'].map(k => [el('button.boton', {onclick: async () => { try { await pedir(k.replace('_', '-'), {}); } catch (e) { avisar(mensaje(e)); return; } entrada(); }}, t(k)), 'qb_' + k]))),
     soloTv(['st_pin']));
 }
 
@@ -282,7 +282,7 @@ async function temaCopia(c) {
   const dice = el('p.mal', {role: 'alert'});
   c.append(
     grupo(t('cf_titulo'), el('p.chico', {}, t('cf_d')),
-      el('div.fila', {}, el('a.boton.fuerte', {href: '/api/exportar-configuracion', download: ''}, t('exportar')), el('button.boton', {onclick: () => { dice.textContent = ''; archivo.click(); }}, t('importar')), archivo), dice,
+      botones([el('a.boton.fuerte', {href: '/api/exportar-configuracion', download: ''}, t('exportar')), 'qb_exportar_c'], [el('button.boton', {onclick: () => { dice.textContent = ''; archivo.click(); }}, t('importar')), 'qb_importar_c']), archivo, dice,
       el('p.chico.aparte', {}, t('cf_editar'))),
     grupo(t('copia'), el('p.chico', {}, t('copia_d')), el('button.enlace', {onclick: () => ir('historial')}, t('historial'))));
 }

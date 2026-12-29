@@ -1,6 +1,6 @@
 """La página del control web en un navegador real, con un TV simulado: cada ajuste llega al TV y nada se sale de la pantalla.
 Antes: ./compilar.sh. Necesita: pip install playwright; playwright install chromium"""
-import json, pathlib, shutil, subprocess, sys, tempfile
+import json, pathlib, re, shutil, subprocess, sys, tempfile
 from playwright.sync_api import sync_playwright
 
 RAIZ, CP = pathlib.Path(__file__).resolve().parents[2], "build/web:/usr/share/java/json-android.jar"
@@ -147,6 +147,16 @@ with sync_playwright() as p:
     g.locator("nav button[data-k=ayuda]").click(); g.wait_for_timeout(400); ok(g.locator(".pildora.mal").is_visible(), "el estado se ve en las demas secciones")
     g.locator(".pildora").click(); g.wait_for_selector(".tres"); g.locator(".tres .boton").first.click(); g.wait_for_timeout(500); ok(g.locator(".pildora.mal").count() == 0, "dar 15 minutos")
     g.locator(".accion").first.click(); g.locator("dialog button").last.click(); g.wait_for_timeout(500); ok(g.locator(".pildora.luz").count() == 1, "suspender")
+    # Cada apartado, ajuste y botón dice para qué sirve
+    for idioma in ("es-PE", "en-US", "pt-BR"):
+        h = pagina(w, st, idioma, 390, 740); ver(h, url, "configuracion"); temas = [x.get_attribute("data-k") for x in h.locator(".temas button").all()]
+        ok(len(temas) == 12 and all(x.inner_text().strip() for x in h.locator(".temas .para").all()), f"{idioma}: la lista explica los 12 temas")
+        for k in ["tv", "tv/control", "estadisticas", "historial", "informe", "configuracion", "ayuda"] + ["configuracion/" + x for x in temas]:
+            ver(h, url, k); dice = h.locator(".para-que" if "configuracion/" in k else ".informe .tarjeta p" if k == "informe" else "#que-es").first.inner_text().strip()
+            ok(dice and not re.search(r"\bq[abc]?_[a-z]", h.locator("body").inner_text()), f"{idioma} {k}: dice para que sirve")
+            faltan = h.evaluate("[...document.querySelectorAll('.accion, .poderes .boton, .botones li')].filter(e => !e.querySelector('small')?.textContent.trim()).map(e => e.textContent)")
+            ok(not faltan, f"{idioma} {k}: botones sin explicar {faltan}")
+        h.context.close()
     # Control remoto y encendido
     for idioma in ("es-PE", "en-US", "pt-BR"):
         for ancho, alto in ((320, 640), (390, 740), (768, 1024), (1280, 720)):
