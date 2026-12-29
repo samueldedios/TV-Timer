@@ -106,8 +106,8 @@ final class PantallaActualizar extends Pantalla {
                 .sub(t(R.string.up_avisar_d))
                 .valor(siNo(a.avisa()));
         seccion(v, t(R.string.up_canal));
-        int[] n = {R.string.up_oficial, R.string.up_beta, R.string.up_alfa},
-                d = {R.string.up_oficial_d, R.string.up_beta_d, R.string.up_alfa_d};
+        int[] n = {R.string.up_oficial, R.string.up_desarrollo},
+                d = {R.string.up_oficial_d, R.string.up_desarrollo_d};
         for (int i = 0; i < n.length; i++) {
             final int c = i;
             fila(

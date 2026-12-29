@@ -117,7 +117,7 @@ def ingreso(t):
     l = [("hoy", tex("in_hoy_de", "45 min", "2 h")), ("dormir", tex("in_duerme", "20:30"))]; an = [int(let(15).getlength(s)) + 50 for _, s in l]; x = 480 - (sum(an) + 8) / 2
     for (i, s), w in zip(l, an):
         d.rounded_rectangle([x, 479, x + w, 507], 14, fill=TAR); trazo(im, i, x + 12, 484.5, 17); d.text((x + 36, 493), s, font=let(15), fill=TXT, anchor="lm"); x += w + 8
-    l = ("TV Sala", "192.168.1.40", tex("in_activo", "3 h 12 min"), "TV Timer 3.43.2"); an = [let(13).getlength(s) for s in l]; x = 480 - (sum(an) + 63) / 2
+    l = ("TV Sala", "192.168.1.40", tex("in_activo", "3 h 12 min"), "TV Timer 3.43.3"); an = [let(13).getlength(s) for s in l]; x = 480 - (sum(an) + 63) / 2
     for n, (s, w) in enumerate(zip(l, an)):
         if n: d.line([x - 11, 516, x - 11, 526], fill=CAR)
         d.text((x, 521), s, font=let(13), fill=SUA, anchor="lm"); x += w + 21

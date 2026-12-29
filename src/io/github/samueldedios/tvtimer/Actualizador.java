@@ -28,10 +28,10 @@ import java.security.NoSuchAlgorithmException;
 import java.util.Arrays;
 
 /**
- * Busca versiones nuevas de TV Timer en su repositorio, en el canal elegido y en los más probados,
- * y, cuando un adulto lo pide, baja el APK y se lo da al instalador de Android. Se comprueba la
- * huella del archivo; Android exige además que tenga la misma firma que la app instalada. Todo se
- * llama desde el hilo principal.
+ * Busca versiones nuevas de TV Timer en su repositorio, en el canal elegido y en el oficial, y,
+ * cuando un adulto lo pide, baja el APK y se lo da al instalador de Android. Se comprueba la huella
+ * del archivo; Android exige además que tenga la misma firma que la app instalada. Todo se llama
+ * desde el hilo principal.
  */
 final class Actualizador {
     static final int NADA = 0,
@@ -106,7 +106,7 @@ final class Actualizador {
         if (!puede) return;
         // Lo que se encontró antes de reiniciar sigue valiendo, si no se instaló ya.
         String[] a = prefs.getString("anuncio", "").split("\n", 2);
-        if (a.length == 2 && a[0].matches("[0-2]")) {
+        if (a.length == 2 && a[0].matches("[01]")) {
             try {
                 nueva = leer(Integer.parseInt(a[0]), a[1]);
             } catch (JSONException e) {
@@ -133,7 +133,8 @@ final class Actualizador {
     }
 
     int canal() {
-        return Math.max(0, Math.min(Version.ALFA, prefs.getInt("canalVersion", Version.OFICIAL)));
+        return Math.max(
+                0, Math.min(Version.DESARROLLO, prefs.getInt("canalVersion", Version.OFICIAL)));
     }
 
     /** Al cambiar de canal se olvida lo encontrado y se busca de nuevo. */
@@ -221,7 +222,7 @@ final class Actualizador {
         String anuncio = "", falla = "";
     }
 
-    /** Mira el canal elegido y los más probados. Fuera del hilo principal. */
+    /** Mira el canal elegido y, siempre, el oficial. Fuera del hilo principal. */
     private Hallazgo consultar(int canal) {
         Hallazgo h = new Hallazgo();
         int leidos = 0;

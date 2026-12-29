@@ -2,10 +2,10 @@
 
 Son del 27 al 29 de diciembre de 2026 y son versiones de prueba. La **directa** se instala desde el TV; la **completa**, con `adb`.
 
-## 3.43.2
+## 3.43.3
 
 - **La app se actualiza desde GitHub.** Busca una versión nueva dos veces al día y avisa en el menú del TV y en la web; se instala desde **Acerca de > Actualizaciones** solo si un adulto lo pide. Comprueba el archivo antes de instalarlo y conserva el PIN y los ajustes. La búsqueda se puede apagar.
-- **Canales oficial, beta y alfa.** Se elige en **Acerca de > Actualizaciones**, en el TV o en la web. Por defecto, el oficial.
+- **Dos canales, oficial y desarrollo.** Se elige en **Acerca de > Actualizaciones**, en el TV o en la web. Por defecto, el oficial.
 - **Tras actualizar, avisa si la protección volvió,** en el TV y en la web.
 - **Logo nuevo:** un televisor con sus antenas. Va en el icono, el banner del TV, la cabecera de las pantallas, las notificaciones y la web. El gato y la osita siguen siendo los personajes.
 - **Control remoto en la web:** flechas, OK, Atrás, Inicio, Menú, volumen, silencio y pausa, desde **TV > Control remoto**. En TV Timer funciona siempre; en las demás apps, con la edición completa desde Android 13 o con la Depuración USB activada.
@@ -22,7 +22,7 @@ Son del 27 al 29 de diciembre de 2026 y son versiones de prueba. La **directa** 
 - **Los personajes también duermen y se alistan sin el modo hijos** y con **Preguntar quién va a ver** apagado. Antes, si llegaba la hora de dormir con el TV esperando el PIN, no salían.
 - **Corregido:** con esa pregunta apagada, el TV quedaba libre por la mañana al terminar la hora de dormir. Ahora pide el PIN, salvo que un adulto haya levantado el horario de esa noche.
 
-APK: [completa](apk/TV-Timer-3.43.2.apk), [directa](apk/TV-Timer-3.43.2-directa.apk)
+APK: [completa](apk/TV-Timer-3.43.3.apk), [directa](apk/TV-Timer-3.43.3-directa.apk)
 
 ## 3.42
 

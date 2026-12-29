@@ -73,4 +73,4 @@ Since 3.43, TV Timer looks for new versions in this repository twice a day. When
 - From Android 12 it usually installs with no more questions. On earlier versions you must accept on the TV.
 - The PIN, the children, the limits and the history are kept.
 - To stop checking, turn off **Tell me when there is a new version**.
-- **Channel:** **official** is the recommended one. **Beta** and **alpha** get versions earlier, and may have errors. When you go back to official, the TV keeps the version it has until a newer official one comes out: Android does not allow going back.
+- **Channel:** **official** is the recommended one. **Development** gets versions earlier, and they may have errors. When you go back to official, the TV keeps the version it has until a newer official one comes out: Android does not allow going back.

@@ -319,10 +319,8 @@
     <string name="up_canal">Canal</string>
     <string name="up_oficial">Oficial</string>
     <string name="up_oficial_d">La más probada. Para la casa</string>
-    <string name="up_beta">Beta</string>
-    <string name="up_beta_d">Antes que la oficial. Puede tener algún error</string>
-    <string name="up_alfa">Alfa</string>
-    <string name="up_alfa_d">Recién hecha. Solo para un TV de pruebas</string>
+    <string name="up_desarrollo">Desarrollo</string>
+    <string name="up_desarrollo_d">Lo último, antes que el oficial. Puede tener errores</string>
     <string name="up_f_canal">Ese canal todavía no tiene versiones.</string>
     <string name="up_f_espacio">Falta espacio en el TV. Borra alguna app y prueba otra vez.</string>
     <string name="up_f_red">No se pudo conectar con GitHub. Revisa el internet del TV y prueba otra vez.</string>
@@ -579,7 +577,7 @@
         <item>Morado</item>
     </string-array>
     <string-array name="ac_cambios">
-        <item>3.43.2|Control remoto en la web, historial con calendario y actualizaciones desde la app.</item>
+        <item>3.43.3|Control remoto en la web, historial con calendario y actualizaciones desde la app.</item>
         <item>3.42|Por la mañana, los personajes se levantan y se alistan para el día.</item>
         <item>3.41|Cada niño ve su tiempo y sus apps. La configuración se exporta e importa.</item>
         <item>3.40.1|Corregido: una palabra de más en la web con el TV bloqueado.</item>

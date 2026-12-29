@@ -10,10 +10,10 @@ import org.json.JSONObject;
  * herramientas/anunciar.py. Aquí se revisa entero antes de usarlo. Sin dependencias de Android.
  */
 final class Version {
-    static final int OFICIAL = 0, BETA = 1, ALFA = 2;
+    static final int OFICIAL = 0, DESARROLLO = 1;
 
-    /** Los canales, del más probado al más nuevo, y la rama de donde sale cada uno. */
-    static final String[] CANALES = {"oficial", "beta", "alfa"}, RAMAS = {"main", "beta", "alfa"};
+    /** Los canales, primero el más probado, y la rama de donde sale cada uno. */
+    static final String[] CANALES = {"oficial", "desarrollo"}, RAMAS = {"main", "develop"};
 
     /** De aquí salen los anuncios y los APK; ninguna otra dirección vale. */
     private static final String BASE = "https://raw.githubusercontent.com/samueldedios/TV-Timer/";

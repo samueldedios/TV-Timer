@@ -33,7 +33,7 @@ Lee [docs/ARQUITECTURA.md](docs/ARQUITECTURA.md). Lo esencial:
 ## Documentación
 
 - La portada va en `README.md`, `README.en.md` y `README.pt-BR.md`, corta. El detalle va en `docs/guias/<idioma>/`. Un cambio se escribe en los tres idiomas.
-- Las versiones pasan por tres canales, alfa, beta y oficial: [docs/CANALES.md](docs/CANALES.md). Los cambios se proponen contra la rama `alfa`.
+- Se trabaja en la rama `develop`; `main` es lo publicado: [docs/CANALES.md](docs/CANALES.md). Los cambios se proponen contra `develop`.
 - Al publicar una versión, `herramientas/anunciar.py` escribe `apk/actualizacion.json`, el anuncio que lee la app. Va en el mismo commit que los APK; `compilar.sh` avisa si no coinciden.
 - Al publicar una versión se cambian la etiqueta y los botones de descarga; `test/idiomas.py` avisa si se olvida.
 - El logo está en `marca/`; de ahí `animaciones/icono.py` saca el icono, el banner del TV y el logo de la app.

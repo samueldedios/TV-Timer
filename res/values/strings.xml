@@ -319,10 +319,8 @@
     <string name="up_canal">Channel</string>
     <string name="up_oficial">Official</string>
     <string name="up_oficial_d">The most tested. For home use</string>
-    <string name="up_beta">Beta</string>
-    <string name="up_beta_d">Before the official one. It may have some errors</string>
-    <string name="up_alfa">Alpha</string>
-    <string name="up_alfa_d">Just built. Only for a test TV</string>
+    <string name="up_desarrollo">Development</string>
+    <string name="up_desarrollo_d">The latest, before the official one. It may have errors</string>
     <string name="up_f_canal">That channel has no versions yet.</string>
     <string name="up_f_espacio">The TV is low on space. Remove an app and try again.</string>
     <string name="up_f_red">Could not connect to GitHub. Check the TV\'s internet and try again.</string>
@@ -579,7 +577,7 @@
         <item>Purple</item>
     </string-array>
     <string-array name="ac_cambios">
-        <item>3.43.2|Remote control on the web, history with a calendar and updates from the app.</item>
+        <item>3.43.3|Remote control on the web, history with a calendar and updates from the app.</item>
         <item>3.42|In the morning, the characters get up and get ready for the day.</item>
         <item>3.41|Each child sees their time and their apps. Settings can be exported and imported.</item>
         <item>3.40.1|Fixed: a stray word on the web while the TV was locked.</item>

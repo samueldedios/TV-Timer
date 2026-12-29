@@ -3,7 +3,7 @@
 
 Uso: python3 herramientas/version.py 3.43.1
 
-Mientras una versión se prueba en alfa o beta, cada APK nuevo sube el último número y conserva sus
+Mientras una versión se prueba en develop, cada APK nuevo sube el último número y conserva sus
 notas. Si la anterior ya es oficial, abre notas nuevas, marcadas PENDIENTE: test/idiomas.py no deja
 publicar hasta que se escriban.
 """

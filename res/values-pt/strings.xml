@@ -319,10 +319,8 @@
     <string name="up_canal">Canal</string>
     <string name="up_oficial">Oficial</string>
     <string name="up_oficial_d">A mais testada. Para a casa</string>
-    <string name="up_beta">Beta</string>
-    <string name="up_beta_d">Antes da oficial. Pode ter algum erro</string>
-    <string name="up_alfa">Alfa</string>
-    <string name="up_alfa_d">Recém-feita. Só para uma TV de testes</string>
+    <string name="up_desarrollo">Desenvolvimento</string>
+    <string name="up_desarrollo_d">O mais novo, antes do oficial. Pode ter erros</string>
     <string name="up_f_canal">Esse canal ainda não tem versões.</string>
     <string name="up_f_espacio">Falta espaço na TV. Apague algum app e tente de novo.</string>
     <string name="up_f_red">Não foi possível conectar ao GitHub. Verifique a internet da TV e tente de novo.</string>
@@ -579,7 +577,7 @@
         <item>Roxo</item>
     </string-array>
     <string-array name="ac_cambios">
-        <item>3.43.2|Controle remoto na web, histórico com calendário e atualizações pelo app.</item>
+        <item>3.43.3|Controle remoto na web, histórico com calendário e atualizações pelo app.</item>
         <item>3.42|De manhã, os personagens acordam e se arrumam para o dia.</item>
         <item>3.41|Cada criança vê seu tempo e seus apps. A configuração pode ser exportada e importada.</item>
         <item>3.40.1|Corrigido: uma palavra a mais na web com a TV bloqueada.</item>

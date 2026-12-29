@@ -53,18 +53,18 @@ final class PruebaWeb {
         String j =
                 new String(
                         Files.readAllBytes(new File("apk/actualizacion.json").toPath()), "UTF-8");
-        Version b = Version.leer(Version.BETA, j, 1, 34, true),
+        Version b = Version.leer(Version.OFICIAL, j, 1, 34, true),
                 f =
                         Version.leer(
-                                Version.ALFA,
+                                Version.DESARROLLO,
                                 j.replace("\"codigo\": ", "\"codigo\": 9"),
                                 1,
                                 34,
                                 true);
         ok(
-                b.url().contains("/TV-Timer/beta/apk/")
-                        && f.url().contains("/TV-Timer/alfa/apk/")
-                        && Version.anuncio(Version.OFICIAL).contains("/main/apk/"),
+                b.url().contains("/TV-Timer/main/apk/")
+                        && f.url().contains("/TV-Timer/develop/apk/")
+                        && Version.anuncio(Version.DESARROLLO).contains("/develop/apk/"),
                 "canales: cada uno sale de su rama");
         ok(
                 Version.mejor(c, b) == c
