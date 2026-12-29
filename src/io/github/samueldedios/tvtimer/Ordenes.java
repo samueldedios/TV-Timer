@@ -561,7 +561,40 @@ final class Ordenes {
                 nombres.put(x.app, nombre(x.app));
             }
         }
-        return new JSONObject().put("dia", d).put("tramos", r).put("nombres", nombres);
+        JSONObject o = new JSONObject().put("dia", d).put("tramos", r).put("nombres", nombres);
+        // Sin detalle, porque es de hace más de un mes, queda su resumen.
+        Historico.Dia x = r.length() > 0 ? null : historico.dia(d);
+        if (x != null && conDatos(x)) {
+            JSONArray horas = new JSONArray();
+            for (long y : x.horas) horas.put(y);
+            for (String p : x.apps.keySet()) nombres.put(p, nombre(p));
+            o.put(
+                    "resumen",
+                    new JSONObject()
+                            .put("apps", new JSONObject(x.apps))
+                            .put("horas", horas)
+                            .put("bloqueos", x.bloqueos));
+        }
+        return o;
+    }
+
+    private static boolean conDatos(Historico.Dia x) {
+        return !x.apps.isEmpty() || x.bloqueos > 0;
+    }
+
+    /** Los días con información y cuánto se vio en cada uno, para el calendario. */
+    JSONObject calendario(Historial h, long hoy, long zona) throws JSONException {
+        JSONObject dias = new JSONObject();
+        long desde = hoy - Historial.DIAS + 1;
+        for (long d : historico.cuales()) {
+            Historico.Dia x = historico.dia(d);
+            if (d < desde && x != null && conDatos(x)) dias.put(String.valueOf(d), x.total());
+        }
+        for (long d = desde; d <= hoy; d++) {
+            Historico.Dia x = resumen(h, d, zona);
+            if (conDatos(x)) dias.put(String.valueOf(d), x.total());
+        }
+        return new JSONObject().put("dias", dias);
     }
 
     /** El resumen de un día: del detalle si lo hay; si no, del histórico. */
@@ -676,7 +709,7 @@ final class Ordenes {
         JSONObject nombres = new JSONObject();
         for (long d : cuales) {
             Historico.Dia x = resumen(h, d, zona);
-            if (x.apps.isEmpty() && x.bloqueos == 0) continue;
+            if (!conDatos(x)) continue;
             JSONArray horas = new JSONArray(), tr = new JSONArray();
             for (long y : x.horas) horas.put(y);
             for (String p : x.apps.keySet()) nombres.put(p, nombre(p));

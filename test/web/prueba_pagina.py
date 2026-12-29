@@ -119,6 +119,24 @@ with sync_playwright() as p:
     ok(g.evaluate("[lineaDelError('{\\n\"a\": 1\\n\"b\": 2}'), lineaDelError('{\"a\": [1, 2\\n}'), lineaDelError('{\\n\\n\"a: 1}')]") == [3, 2, 3], "configuracion: falta una coma, un corchete o una comilla")
     g.evaluate("pedir('orden', {que: 'quitarHijo', cual: 2})"); g.evaluate("pedir('orden', {que: 'permitirTodas'})")
     ver(g, url, "historial"); ok({"Mateo", "Lucía"} & {x.inner_text() for x in g.locator(".quien").all()}, "historial: dice quien inicio")
+    # Calendario: los días marcados son los que tienen datos
+    con = lambda: {int(b.get_attribute("data-d")) for b in g.locator(".malla .con").all()}
+    dias = {int(k) for k in g.evaluate("pedir('calendario')")["dias"]}; hoy = g.evaluate("estado.dia"); vistos = con()
+    ok(g.locator(".historial select").count() == 0 and hoy in vistos and g.locator(".malla .hoy[aria-pressed=true]").count() == 1, "calendario: abre en hoy")
+    while g.locator(".mes button").nth(1).is_enabled(): g.locator(".mes button").nth(1).click(); vistos |= con()
+    ok(vistos == dias, "calendario: marca todos los dias con informacion y ninguno mas")
+    otro = sorted(dias)[0]
+    while not g.locator(f".malla [data-d='{otro}']").count(): g.locator(".mes button").nth(2).click()
+    g.locator(f".malla [data-d='{otro}']").click(); g.wait_for_timeout(500)
+    ok(g.evaluate("+document.activeElement.dataset.d") == otro and g.locator(f".malla [data-d='{otro}'][aria-pressed=true]").count() == 1 and g.locator(".ratos li").count() > 0, "calendario: al tocar un dia sale su historial")
+    g.keyboard.press("ArrowRight"); a = g.evaluate("+document.activeElement.dataset.d"); ok(a in dias and a > otro, "calendario: con las flechas del teclado")
+    g.evaluate("""d => pedir('importar', {formato: 'tvtimer-historial', version: 1, tv: 'x', nombres: {'app.vieja': 'App vieja'}, dias: [{dia: d, apps: {'app.vieja': 5400000}, horas: [...Array(20).fill(0), 5400000, 0, 0, 0], bloqueos: 2}]})""", hoy - 100)
+    ver(g, url, "historial")
+    while not g.locator(f".malla [data-d='{hoy - 100}']").count(): g.locator(".mes button").nth(1).click()
+    g.locator(f".malla [data-d='{hoy - 100}']").click(); g.wait_for_selector(".resumen"); ok("App vieja" in g.locator(".resumen").inner_text() and "1 h 30 min" in g.locator(".total-dia").inner_text(), "calendario: un dia de hace meses muestra su resumen")
+    g.locator(".mes button").last.click(); ok(g.locator(".malla .hoy").count() == 1 and g.locator(".mes button").last.is_disabled(), "calendario: el salto de un ano se queda en el mes de hoy")
+    for ancho in (320, 390, 1280):
+        h = pagina(w, st, "es-PE", ancho, 740); ver(h, url, "historial"); ok(not h.evaluate(MIDE) and h.evaluate("[...document.querySelectorAll('.malla button')].every(b => b.offsetWidth >= 32 && b.offsetHeight >= 44)"), f"calendario: entra en {ancho}"); h.context.close()
     ver(g, url, "configuracion/contenido"); g.evaluate("pedir('orden', {que: 'opcion', cual: 'modoCanales', valor: 1})"); ver(g, url, "configuracion/contenido")
     g.locator(".canales input").first.click(); g.wait_for_timeout(300); ok(leer()["canales"][0]["marcado"] == g.locator(".canales input").first.is_checked(), "canales: marcar")
     ver(g, url, "configuracion/tv"); g.locator("input[type=text]").first.fill("TV Cocina"); g.locator(".detalle .boton").first.click(); g.wait_for_timeout(700)

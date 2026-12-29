@@ -66,7 +66,7 @@ def prueba(clave):
 
 
 # Sin sesión
-privadas = ["estado", "ajustes", "historial?dia=1", "estadisticas?dias=7", "captura?id=1", "icono?app=a", "vivo"]
+privadas = ["estado", "ajustes", "calendario", "historial?dia=1", "estadisticas?dias=7", "captura?id=1", "icono?app=a", "vivo"]
 ok(all(pide("/api/" + x)[0] == 401 for x in privadas), "sin sesion no se lee nada")
 ok(pide("/api/orden", {"que": "bloquear"})[0] == 401, "sin sesion no se ordena nada")
 c, cab, b = pide("/")
@@ -206,6 +206,10 @@ hoy = copia["dias"][-1]["dia"]
 viejo = {**copia, "nombres": {"app.vieja": 'Mi "app" <b>'}, "dias": [{"dia": hoy - k, "apps": {"app.vieja": 3600000}, "horas": [0] * 20 + [3600000] + [0] * 3, "bloqueos": 1} for k in range(40, 400)]}
 r, st = imp(viejo), json.loads(pide("/api/estadisticas?dias=365", galleta=s1)[2])
 ok(r[1]["nuevos"] == 360 and st["nombres"]["app.vieja"] == "Mi app b" and sum("app.vieja" in d["apps"] for d in st["dias"]) == 325, "importar dias de hace un anio, con el nombre de una app que ya no esta")
+cal = json.loads(pide("/api/calendario", galleta=s1)[2])["dias"]
+ok(len(cal) == 388 and cal[str(hoy - 40)] == 3600000 and {str(d["dia"]) for d in copia["dias"]} <= set(cal) and str(hoy - 35) not in cal, "calendario: todos los dias con informacion y ninguno mas")
+x = json.loads(pide(f"/api/historial?dia={hoy - 40}", galleta=s1)[2]); ok(not x["tramos"] and x["resumen"]["apps"] == {"app.vieja": 3600000} and x["resumen"]["bloqueos"] == 1 and x["nombres"]["app.vieja"] == "Mi app b", "historial: de un dia viejo queda el resumen")
+ok("resumen" not in json.loads(pide(f"/api/historial?dia={hoy}", galleta=s1)[2]) and "resumen" not in json.loads(pide(f"/api/historial?dia={hoy - 35}", galleta=s1)[2]), "historial: sin resumen si hay detalle o no hay nada")
 menos = {**viejo, "dias": [{**viejo["dias"][0], "apps": {"app.vieja": 60000}}, {**viejo["dias"][1], "apps": {"app.vieja": 7200000}}]}
 ok(imp(menos)[1] == {"nuevos": 0, "completados": 1, "iguales": 1}, "importar: de un dia repetido queda el que tiene mas tiempo")
 foto_ = pide("/api/exportar", galleta=s1)[2]

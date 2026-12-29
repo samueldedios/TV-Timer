@@ -38,7 +38,7 @@ Controle pelo celular ou PC, sem tocar na TV e sem instalar nada: a página é s
 
 - **TV:** a tela da TV **ao vivo**, o que está passando e quanto resta. Bloquear, desbloquear, dar 15, 30 ou 60 minutos, ou «mais um programa». **Zerar o contador** devolve o tempo completo do dia sem apagar estatísticas; também está na TV, em **Hoje**. Também **reiniciar a TV**: usa a depuração da própria TV, então a Depuração USB precisa ficar ativada, com a permissão aceita em **Dar permissões com um botão**.
 - **Estatísticas:** tempo por dia, por app e por hora, de 7, 31 e 90 dias ou 1 ano.
-- **Histórico:** cada dia em uma linha do tempo, com o que se viu, a que horas e os bloqueios. Fica na TV por 31 dias, desde que você instala a 3.25.
+- **Histórico:** um calendário como o de um gravador de câmeras. Os dias com informação têm um canto colorido; ao tocar em um, aparece sua linha do tempo, com o que se viu, a que horas e os bloqueios. O detalhe fica na TV por 31 dias; dos dias mais antigos resta o resumo, por até 3 anos.
 - **Relatório:** o principal do período e o PDF para ver ou baixar.
 - **Configurações:** configuração rápida, tempo de TV, YouTube, limites por app, hora de dormir, conteúdo e canais, tela e idioma, proteção, nome e conta. Cada tema mostra o valor atual.
 - **Ajuda / Sobre o TV Timer:** permissões que faltam, perguntas frequentes, registro do app, novidades e licença.

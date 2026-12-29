@@ -7,6 +7,7 @@ Son del 27 al 29 de diciembre de 2026 y son versiones de prueba. La **directa** 
 - **Control remoto en la web:** flechas, OK, Atrás, Inicio, Menú, volumen, silencio y pausa, desde **TV > Control remoto**. En TV Timer funciona siempre; en las demás apps, con la edición completa desde Android 13 o con la Depuración USB activada.
 - **Encender y apagar el TV** con un botón, en la web. Encender funciona si el TV sigue en la red mientras está en espera.
 - **La web explica cada cosa:** cada sección, tema, ajuste y botón dice en una frase para qué sirve. En la lista de Configuración, el valor actual va en azul.
+- **Historial con calendario,** como el de un grabador de cámaras (DVR), en vez de una lista: los días con información llevan una esquina de color. Ahora también se puede entrar a los días de hace más de un mes, que muestran su resumen.
 - **La versión de la app** se ve al pie de la pantalla principal, en letra pequeña.
 - **Más seguro:** mientras se escribe un PIN en los ajustes, no hay vista en vivo ni capturas.
 - **Los personajes también duermen y se alistan sin el modo hijos** y con **Preguntar quién va a ver** apagado. Antes, si llegaba la hora de dormir con el TV esperando el PIN, no salían.

@@ -151,9 +151,6 @@ th, td { text-align: left; padding: 7px 10px 7px 0; border-bottom: 1px solid var
 td + td, th + th { text-align: right; }
 
 /* Historial: el día entero en una tira, como la de la guía del TV */
-.dias { display: flex; align-items: center; gap: 6px; margin-bottom: 14px; }
-.dias button { width: 48px; height: 48px; border-radius: 14px; background: var(--panel); box-shadow: inset 0 0 0 1.5px var(--linea); font-size: 24px; font-weight: 800; line-height: 1; }
-.dias select { flex: 1; text-align: center; }
 .tira { position: relative; height: 44px; background: var(--hueco); border-radius: 10px; overflow: hidden; }
 .tira i { position: absolute; top: 0; bottom: 0; background: var(--dato); min-width: 2px; }
 .tira i.b { background: repeating-linear-gradient(135deg, var(--suave) 0 2px, transparent 2px 6px); top: 30px; }
@@ -302,8 +299,9 @@ p.mal:empty { display: none; }
   .cifras { justify-content: start; gap: 56px; }
   .cifras dd { font-size: 30px; }
   .informe { grid-template-columns: minmax(0, 1.7fr) minmax(280px, 1fr); }
-  .historial { grid-template-columns: minmax(0, 1.9fr) minmax(290px, 1fr); }
-  .historial .copia { position: sticky; top: 26px; }
+  .historial { grid-template-columns: minmax(0, 1.9fr) minmax(320px, 1fr); grid-template-rows: auto 1fr; }
+  .historial > .linea { grid-area: 1 / 1 / span 2; margin: 0; }
+  .historial > .cal, .historial > .copia { grid-column: 2; margin: 0; }
   .ayuda { display: block; columns: 2; column-gap: 22px; }
   .ayuda > section { break-inside: avoid; margin: 0 0 22px; }
   .configuracion, .configuracion.dentro { display: grid; grid-template-columns: 330px minmax(0, 860px); gap: 26px; align-items: start; }
@@ -438,3 +436,36 @@ a.boton:not(.fuerte){color:inherit}
   .temas .para { display: none; }
 }
 .campo small { display: inline-block; line-height: 1.35; }
+
+/* Calendario del historial, como el de un grabador de cámaras: cuadrícula cerrada y una esquina de
+   color en los días con información */
+.cal { margin-bottom: 20px; padding: 0; overflow: hidden; }
+.mes { display: flex; align-items: center; background: var(--hueco); border-bottom: 1px solid var(--linea); }
+.mes h2 { flex: 1; text-align: center; font-size: 17px; line-height: 1.2; }
+.mes h2::first-letter { text-transform: uppercase; }
+.mes button { width: 44px; height: 48px; font-size: 24px; font-weight: 800; line-height: 1; color: var(--marca); }
+.mes button:disabled { opacity: .3; }
+.malla { display: grid; grid-template-columns: repeat(7, 1fr); gap: 1px; background: var(--linea); border-bottom: 1px solid var(--linea); }
+.malla > * { background: var(--panel); }
+.malla abbr { text-align: center; text-decoration: none; font-size: 13px; font-weight: 700; color: var(--suave); padding: 4px 0; }
+.malla button { position: relative; height: 44px; font-weight: 600; color: var(--suave); }
+.malla button:disabled { opacity: 1; color: color-mix(in srgb, var(--suave) 60%, var(--panel)); }
+.malla .con { color: var(--tinta); font-weight: 800; }
+.malla .con::after, .marca-cal i { content: ''; width: 13px; height: 13px; background: var(--dato); clip-path: polygon(100% 0, 100% 100%, 0 100%); }
+.malla .con::after { position: absolute; right: 0; bottom: 0; }
+.malla .con:hover { background: var(--hueco); }
+.malla .hoy { box-shadow: inset 0 0 0 2px var(--marca); }
+.malla [aria-pressed=true], .malla [aria-pressed=true]:hover { background: var(--marca); color: var(--panel); }
+.malla [aria-pressed=true]::after { background: var(--panel); }
+.malla button:focus-visible { outline-offset: -5px; outline-color: currentColor; border-radius: 0; }
+.marca-cal { display: flex; align-items: center; gap: 8px; padding: 10px 14px; }
+.marca-cal i { flex: none; }
+/* La franja del día lleva una marca por hora y otra más alta cada seis */
+.tira::after { content: ''; position: absolute; inset: 0; pointer-events: none; background:
+  repeating-linear-gradient(90deg, var(--suave) 0 1px, transparent 1px 25%) 0 0 / 100% 14px no-repeat,
+  repeating-linear-gradient(90deg, var(--suave) 0 1px, transparent 1px calc(100% / 24)) 0 0 / 100% 6px no-repeat; }
+.copia .botones li { grid-template-columns: 1fr; }
+.copia .botones .boton { width: auto; }
+.dia-visto { margin-bottom: 2px; }
+.dia-visto::first-letter { text-transform: uppercase; }
+.resumen .tarjeta { margin-top: 16px; }

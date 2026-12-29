@@ -71,7 +71,7 @@ const hora = ms => hm(Math.floor(mod(ms + estado.zona, DIA) / MIN));
 const fecha = (d, f) => new Intl.DateTimeFormat(IDIOMA === 'pt' ? 'pt-BR' : IDIOMA, {timeZone: 'UTC', ...f}).format(new Date(d * DIA));
 const nombreDia = d => {
   const f = fecha(d, {day: 'numeric', month: 'long'}), h = estado.dia;
-  return d === h ? t('hoy_dia', f) : d === h - 1 ? t('ayer', f) : fecha(d, {weekday: 'long', day: 'numeric', month: 'long'});
+  return d === h ? t('hoy_dia', f) : d === h - 1 ? t('ayer', f) : fecha(d, {weekday: 'long', day: 'numeric', month: 'long', ...(fecha(d, {year: 'numeric'}) !== fecha(h, {year: 'numeric'}) && {year: 'numeric'})});
 };
 
 let quitarAviso;
@@ -552,12 +552,13 @@ function barras(datos, limite, ancho) {
 // ---- Historial ----
 
 async function verHistorial(v) {
-  const hoy = estado.dia, d = diaVisto === null ? hoy : Math.max(hoy - 30, Math.min(hoy, diaVisto));
+  const hoy = estado.dia, cal = (await pedir('calendario')).dias, con = Object.keys(cal).map(Number);
+  // Más de 31 días atrás solo hay algo que ver si el día tiene resumen.
+  const primero = Math.min(hoy - 30, ...con), d = diaVisto === null ? hoy : Math.max(primero, Math.min(hoy, diaVisto));
   const r = await pedir('historial?dia=' + d);
   if (pestana !== 'historial') return;
-  const abrir = n => { diaVisto = n; verHistorial(v).catch(fallo); };
-  const elige = el('select', {'aria-label': t('dia'), onchange: ev => abrir(+ev.target.value)}, Array.from({length: 31}, (_, i) => el('option', {value: hoy - i, selected: hoy - i === d}, nombreDia(hoy - i))));
-  const cab = el('div.dias', {}, el('button', {'aria-label': t('anterior'), disabled: d <= hoy - 30, onclick: () => abrir(d - 1)}, '‹'), elige, el('button', {'aria-label': t('siguiente'), disabled: d >= hoy, onclick: () => abrir(d + 1)}, '›'));
+  const abrir = (n, conFoco) => { diaVisto = n; verHistorial(v).then(() => conFoco && v.querySelector('.cal [aria-pressed=true]')?.focus({preventScroll: true})).catch(fallo); };
+  const calen = calendario(cal, d, hoy, primero, n => abrir(n, true)), cab = el('h2.dia-visto', {'aria-live': 'polite'}, nombreDia(d));
   const usos = r.tramos.filter(x => x.tipo === 'u'), total = usos.reduce((a, x) => a + x.hasta - x.desde, 0);
   const nota = !estado.capturas && el('div.nota', {}, el('p', {}, t('sin_capturas')), el('button.boton', {onclick: async ev => {
     // Las capturas salen de la misma imagen que la vista en vivo.
@@ -565,7 +566,8 @@ async function verHistorial(v) {
     if (estado.vivo === 'no' && !await ordenar({que: 'vivo', activo: true}, t('v_cargando'), b)) return;
     if (await ordenar({que: 'ajustes', capturas: true}, t('capturas_si'), b)) { await refrescar(); abrir(d); }
   }}, t('activar_capturas')));
-  if (!r.tramos.length) { v.replaceChildren(el('div.linea', {}, cab, el('p', {}, t('vacio')), nota || ''), copia()); return; }
+  if (r.resumen) { v.replaceChildren(calen, resumenDeDia(cab, r), copia()); return; }
+  if (!r.tramos.length) { v.replaceChildren(calen, el('div.linea', {}, cab, el('p', {}, t('vacio')), nota || ''), copia()); return; }
 
   // El día empieza a las 4:00 (o la hora elegida en el TV), no a medianoche.
   const ini = d * DIA + estado.inicioDia * MIN - estado.zona;
@@ -577,7 +579,60 @@ async function verHistorial(v) {
     tira.append(i);
   }
   const horas = el('div.horas', {'aria-hidden': 'true'}, [0, 6, 12, 18, 24].map(h => el('span', {}, hm(mod(estado.inicioDia + h * 60, 1440)))));
-  v.replaceChildren(el('div.linea', {}, cab, el('p.total-dia', {}, t('total_dia', dur(total))), tira, horas, el('p.chico', {}, t('q_tira')), nota || '', el('ol.ratos', {}, juntar(r.tramos).reverse().map(x => rato(x, r.nombres)))), copia());
+  v.replaceChildren(calen, el('div.linea', {}, cab, el('p.total-dia', {}, t('total_dia', dur(total))), tira, horas, el('p.chico', {}, t('q_tira')), nota || '', el('ol.ratos', {}, juntar(r.tramos).reverse().map(x => rato(x, r.nombres)))), copia());
+}
+
+/** Un día de hace más de un mes: ya no hay detalle, pero sí cuánto, en qué apps y a qué horas. */
+function resumenDeDia(cab, {resumen: x, nombres}) {
+  const apps = Object.entries(x.apps).sort((a, b) => b[1] - a[1]), total = apps.reduce((a, [, ms]) => a + ms, 0);
+  return el('div.linea.resumen', {}, cab, el('p.total-dia', {}, t('total_dia', dur(total))), el('p.chico', {}, t('cal_resumen')),
+    apps.length > 0 && el('section.tarjeta', {}, el('h2', {}, t('por_app')), el('ul.apps', {}, apps.map(([k, ms]) => filaApp({app: k, nombre: nombres[k] || k, ms, limite: -1}, ms / Math.max(1, apps[0][1]))))),
+    total > 0 && el('section.tarjeta', {}, el('h2', {}, t('por_hora')), barras(x.horas.map((ms, h) => ({ms, eje: h % 6 === 0 ? hm(h * 60) : '', pista: hm(h * 60) + '–' + hm((h + 1) % 24 * 60) + ': ' + dur(ms)})), 0)),
+    x.bloqueos > 0 && el('p.chico', {}, t('bloqueos') + ': ' + x.bloqueos));
+}
+
+/**
+ * Un mes a la vista, de lunes a domingo, con los días que tienen información marcados. Las flechas
+ * del teclado pasan de un día a otro. cal: día -> milisegundos vistos.
+ */
+function calendario(cal, visto, hoy, primero, abrir) {
+  const caja = el('section.tarjeta.cal', {'aria-label': t('cal_titulo')});
+  const mesDe = d => { const f = new Date(d * DIA); return f.getUTCFullYear() * 12 + f.getUTCMonth(); }, inicioDe = m => Date.UTC(Math.floor(m / 12), mod(m, 12), 1) / DIA;
+  const cortos = t('dias').split(' '), largos = t('dias_largos').split(' ');
+  const vacias = n => Array.from({length: n}, () => el('span', {'aria-hidden': 'true'}));
+  function pintar(mes) {
+    const ini = inicioDe(mes), fin = inicioDe(mes + 1), hueco = mod(ini + 3, 7);
+    // Como en un grabador: « y » saltan un año; ‹ y ›, un mes. El salto de año se queda en el último mes que haya.
+    const min = mesDe(primero), max = mesDe(hoy);
+    const pasa = (k, cuanto, trazo, i) => {
+      const a = Math.max(min, Math.min(max, mes + cuanto));
+      return el('button', {'aria-label': t(k), title: t(k), disabled: a === mes, onclick: () => {
+        pintar(a);
+        const l = caja.querySelectorAll('.mes button');
+        (l[i].disabled ? caja.querySelector('.mes button:enabled') : l[i])?.focus();
+      }}, trazo);
+    };
+    const dias = Array.from({length: fin - ini}, (_, i) => {
+      const d = ini + i, tiene = d in cal;
+      return el('button.num' + (tiene ? '.con' : '') + (d === hoy ? '.hoy' : ''), {'data-d': d, disabled: !tiene && d !== hoy, tabindex: -1, 'aria-pressed': String(d === visto), 'aria-current': d === hoy ? 'date' : null,
+        'aria-label': nombreDia(d) + ': ' + (tiene ? dur(cal[d]) : t('cal_sin')), onclick: () => abrir(d)}, i + 1);
+    });
+    // Con el tabulador se llega a un solo día; entre ellos se pasa con las flechas.
+    const entra = dias.find(b => +b.dataset.d === visto && !b.disabled) || dias.filter(b => !b.disabled).pop();
+    if (entra) entra.tabIndex = 0;
+    const malla = el('div.malla', {role: 'group', 'aria-label': fecha(ini, {month: 'long', year: 'numeric'}), onkeydown: ev => {
+      const paso = {ArrowLeft: -1, ArrowRight: 1, ArrowUp: -7, ArrowDown: 7}[ev.key];
+      if (!paso) return;
+      ev.preventDefault();
+      let i = dias.indexOf(ev.target) + paso;
+      while (dias[i] && dias[i].disabled) i += paso;
+      if (dias[i]) { for (const b of dias) b.tabIndex = b === dias[i] ? 0 : -1; dias[i].focus(); }
+    }}, cortos.map((x, i) => el('abbr', {title: largos[i], 'aria-hidden': 'true'}, x)), vacias(hueco), dias, vacias(mod(-hueco - dias.length, 7)));
+    caja.replaceChildren(el('div.mes', {}, pasa('cal_anio_antes', -12, '«', 0), pasa('anterior', -1, '‹', 1), el('h2', {'aria-live': 'polite'}, fecha(ini, {month: 'long'}) + ' ' + fecha(ini, {year: 'numeric'})), pasa('siguiente', 1, '›', 2), pasa('cal_anio_despues', 12, '»', 3)), malla,
+      el('p.chico.marca-cal', {}, el('i', {'aria-hidden': 'true'}), t(dias.some(b => b.classList.contains('con')) ? 'cal_con' : 'cal_nada')));
+  }
+  pintar(mesDe(visto));
+  return caja;
 }
 
 /** Junta los trozos seguidos de una misma app sin título, para que la lista no se llene de cortes. */

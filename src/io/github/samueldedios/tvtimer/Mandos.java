@@ -79,6 +79,9 @@ final class Mandos {
             if (!d.matches("-?\\d{1,7}")) return Web.Respuesta.error(400, "valor");
             return Web.Respuesta.json(200, o.dia(h, Long.parseLong(d)).toString());
         }
+        if (ruta.equals("calendario")) {
+            return Web.Respuesta.json(200, o.calendario(h, r.dia, r.zona).toString());
+        }
         if (ruta.equals("estadisticas")) {
             String d = Web.Peticion.parametro(consulta, "dias");
             // Cuántos días antes de hoy termina, para comparar con el periodo anterior.

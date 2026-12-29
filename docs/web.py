@@ -41,7 +41,7 @@ for idioma, sufijo in (("es-PE", "es"), ("en-US", "en"), ("pt-BR", "pt-BR")):
         manda("ciclo"); g.reload(); g.wait_for_selector(".tele"); g.wait_for_timeout(400); g.screenshot(path=dir_ / "2.png"); manda("libre")
         for i, k in ((3, "historial"), (4, "configuracion")):
             g.locator(f"nav button[data-k={k}]").click(); g.wait_for_timeout(700)
-            if k == "historial": g.locator(".dias button").first.click(); g.wait_for_timeout(700)
+            if k == "historial": g.locator(".malla .con:not([aria-pressed=true])").last.click(); g.wait_for_timeout(700)
             g.screenshot(path=dir_ / f"{i}.png")
         juntar([dir_ / f"{i}.png" for i in (1, 2, 3, 4)], SALIDA / sufijo / "web-celular.png")
         r = c.new_page(); r.goto(url + "#tv"); r.wait_for_selector(".poderes"); r.wait_for_timeout(2500); r.evaluate("scrollTo(0, 0)"); r.screenshot(path=dir_ / "r1.png")

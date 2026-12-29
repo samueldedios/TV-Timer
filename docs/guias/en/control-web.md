@@ -38,7 +38,7 @@ Manage it from a phone or PC without touching the TV or installing anything: the
 
 - **TV:** the TV screen **live**, what is being watched and how much time is left. Lock, unlock, give 15, 30 or 60 minutes, or set "one more show". **Reset the counter to zero** gives the full day's time back without deleting statistics; it is also on the TV, in **Today**. Also **restart the TV**: it uses the TV's own debugging, so USB debugging must stay on, with the permission accepted in **Grant permissions with one button**.
 - **Statistics:** time per day, per app and per hour, over 7, 31 or 90 days, or 1 year.
-- **History:** each day on a timeline, with what was watched, when, and the locks. Kept on the TV for 31 days, starting when you install 3.25.
+- **History:** a calendar like the one on a camera recorder. Days with information have a colored corner; tap one to see its timeline, with what was watched, when, and the locks. Details are kept on the TV for 31 days; older days keep a summary, for up to 3 years.
 - **Report:** the main points of the period and the PDF to view or download.
 - **Settings:** quick setup, TV time, YouTube, app limits, bedtime, content and channels, screen and language, protection, name and account. Each topic shows its current value.
 - **Help / About TV Timer:** missing permissions, frequent questions, app log, what's new and license.
