@@ -105,7 +105,7 @@ def ingreso(t):
     letrero(S["in_ayuda"], 17, SUA, y + 399, llega(700))
     punto = "     ·     "
     letrero(punto.join((tex("in_hoy_de", "45 min", "2 h"), tex("in_duerme", "20:30"))), 16, TXT, 497, 1)
-    letrero(punto.join(("TV Sala", "192.168.1.40", tex("in_activo", "3 h 12 min"))), 13, SUA, 518, 1)
+    letrero(punto.join(("TV Sala", "192.168.1.40", tex("in_activo", "3 h 12 min"), "TV Timer 3.43")), 13, SUA, 518, 1)
     boton(d, 860, 478, 52, 50, "", 17); rueda(im, 871, 486)
     w = let(15).getlength(S["activa"]) + 28; d.rounded_rectangle([54, 488, 54 + w, 520], 14, fill="#9BE3B0"); d.text((54 + w / 2, 503), S["activa"], font=let(15), fill=TIN, anchor="mm")
     return im

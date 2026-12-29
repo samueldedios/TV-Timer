@@ -98,6 +98,7 @@ final class Web {
         PAGINA.put("configuracion.js", "text/javascript; charset=utf-8");
         PAGINA.put("ayuda.js", "text/javascript; charset=utf-8");
         PAGINA.put("app.js", "text/javascript; charset=utf-8");
+        PAGINA.put("remoto.js", "text/javascript; charset=utf-8");
         PAGINA.put("portada.png", "image/png");
         PAGINA.put("nunito.ttf", "font/ttf");
         PAGINA.put("icono.png", "image/png");

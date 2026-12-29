@@ -3,6 +3,7 @@
 package io.github.samueldedios.tvtimer;
 
 import java.util.Arrays;
+import java.util.Random;
 
 /**
  * Ingreso de un número de 4 cifras, o de 2 en las operaciones, con las flechas o con los números
@@ -24,6 +25,11 @@ final class Pin {
     void limpiar() {
         Arrays.fill(digitos, 0);
         pos = 0;
+    }
+
+    /** Desde la casilla actual, cada una empieza en una cifra al azar y no en cero. */
+    void mezclar(Random r) {
+        for (int i = pos; i < digitos.length; i++) digitos[i] = r.nextInt(10);
     }
 
     /** Devuelve true cuando el PIN está completo. */

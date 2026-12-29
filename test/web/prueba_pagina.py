@@ -147,6 +147,26 @@ with sync_playwright() as p:
     g.locator("nav button[data-k=ayuda]").click(); g.wait_for_timeout(400); ok(g.locator(".pildora.mal").is_visible(), "el estado se ve en las demas secciones")
     g.locator(".pildora").click(); g.wait_for_selector(".tres"); g.locator(".tres .boton").first.click(); g.wait_for_timeout(500); ok(g.locator(".pildora.mal").count() == 0, "dar 15 minutos")
     g.locator(".accion").first.click(); g.locator("dialog button").last.click(); g.wait_for_timeout(500); ok(g.locator(".pildora.luz").count() == 1, "suspender")
+    # Control remoto y encendido
+    for idioma in ("es-PE", "en-US", "pt-BR"):
+        for ancho, alto in ((320, 640), (390, 740), (768, 1024), (1280, 720)):
+            h = pagina(w, st, idioma, ancho, alto); ver(h, url, "tv/control"); ok(not h.evaluate(MIDE) and not h.evaluate(SUELTOS), f"{idioma} {ancho}: el control remoto entra")
+            ok(h.evaluate("[...document.querySelectorAll('.tecla')].every(b => b.getAttribute('aria-label') && b.offsetWidth >= 48 && b.offsetHeight >= 48)"), f"{idioma} {ancho}: botones con nombre y de 48 o mas"); h.context.close()
+    g = pagina(w, st, "es-PE", 390, 740); idas = []
+    g.on("request", lambda r: r.url.endswith("/api/tecla") and idas.append(r.post_data_json["tecla"]))
+    ver(g, url, "tv"); g.get_by_role("button", name="Control remoto").click(); g.wait_for_selector(".remoto")
+    for b in ("Arriba", "OK", "Atrás", "Inicio", "Subir volumen"): g.get_by_role("button", name=b, exact=True).click(); g.wait_for_timeout(120)
+    ok(idas == ["arriba", "ok", "atras", "inicio", "subir"], f"control remoto: cada toque manda un boton {idas}")
+    idas.clear(); g.keyboard.press("ArrowLeft"); g.keyboard.press("Escape"); g.wait_for_timeout(300); ok(idas == ["izquierda", "atras"], f"control remoto: con el teclado {idas}")
+    idas.clear(); g.locator(".tecla.abajo").hover(); g.mouse.down(); g.wait_for_timeout(1300); g.mouse.up(); g.wait_for_timeout(400); k = len(idas); g.wait_for_timeout(600)
+    ok(3 <= k <= 7 and len(idas) == k and set(idas) == {"abajo"}, f"control remoto: mantener repite y al soltar para {idas}")
+    antes = g.locator(".tecla.ok").element_handle(); g.evaluate("refrescar()"); g.wait_for_timeout(500); ok(antes.evaluate("e => e.isConnected"), "control remoto: al refrescar los botones no cambian")
+    g.locator(".tecla.poder").click(); g.wait_for_timeout(700); ok(g.locator(".tecla.ok").is_disabled() and g.locator(".pildora").inner_text() == "Apagado", "control remoto: apagar")
+    g.locator(".tecla.poder").click(); g.wait_for_timeout(700); ok(g.locator(".tecla.ok").is_enabled(), "control remoto: encender")
+    g.go_back(); g.wait_for_selector(".mando"); ok(g.locator(".remoto").count() == 0, "control remoto: atras vuelve a TV")
+    idas.clear(); g.keyboard.press("ArrowDown"); g.wait_for_timeout(200); ok(not idas, "fuera del control, las flechas no van al TV")
+    g.locator(".poderes .boton").first.click(); g.locator("dialog button").last.click(); g.wait_for_timeout(700); ok(g.locator(".poderes .fuerte").count() == 1, "TV: apagar pide confirmar, y despues ofrece encender")
+    g.locator(".poderes .fuerte").click(); g.wait_for_timeout(700); ok(g.locator(".poderes .boton").count() == 2, "TV: encender")
     demo.kill(); g.wait_for_timeout(300)
     w.close()
 shutil.rmtree(dir_, ignore_errors=True)

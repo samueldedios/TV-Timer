@@ -205,6 +205,17 @@ final class Demo implements Web.Fuente, Ordenes.Aparato {
                         return Web.Respuesta.json(200, "{}");
                     }
 
+                    public Web.Respuesta encender() {
+                        enUso = true;
+                        return Web.Respuesta.json(200, "{}");
+                    }
+
+                    public Web.Respuesta tecla(int k) {
+                        if (!enUso) return Web.Respuesta.error(409, "tv_apagado");
+                        System.err.println("tecla " + k);
+                        return Web.Respuesta.json(200, "{}");
+                    }
+
                     public Web.Respuesta pantalla() {
                         if (!vivo.equals("si")) return Web.Respuesta.error(409, "vivo_" + vivo);
                         if (negro) return Web.Respuesta.error(409, "vivo_negro");
@@ -244,6 +255,10 @@ final class Demo implements Web.Fuente, Ordenes.Aparato {
 
     public boolean esApp(String p) {
         return Equipo.cuenta(p, java.util.Collections.singleton("demo.inicio"), "demo.timer");
+    }
+
+    public boolean mandaTodo() {
+        return completa || adb;
     }
 
     public boolean enUso() {

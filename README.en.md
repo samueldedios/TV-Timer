@@ -44,7 +44,7 @@ What better way to share my work than open source, something I am passionate abo
     <td width="33%" valign="top"><img width="40" alt="" src="docs/img/iconos/dormir.svg"><br><b>Bedtime</b><br>Separate times for Monday to Thursday, Friday, Saturday and Sunday.</td>
   </tr>
   <tr>
-    <td width="33%" valign="top"><img width="40" alt="" src="docs/img/iconos/web.svg"><br><b>Web control</b><br>See the TV live, lock it, give more time and change rules from your phone.</td>
+    <td width="33%" valign="top"><img width="40" alt="" src="docs/img/iconos/web.svg"><br><b>Web control</b><br>See the TV live, remote control, lock it, give more time and change rules from your phone.</td>
     <td width="33%" valign="top"><img width="40" alt="" src="docs/img/iconos/hoy.svg"><br><b>Report for parents</b><br>Use by day, app and hour. Download it as PDF slides to talk about as a family.</td>
     <td width="33%" valign="top"><img width="40" alt="" src="docs/img/iconos/permisos.svg"><br><b>Private</b><br>No account, no ads and no cloud. Data does not leave your home.</td>
   </tr>

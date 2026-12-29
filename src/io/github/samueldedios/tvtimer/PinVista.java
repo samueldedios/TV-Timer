@@ -34,6 +34,9 @@ final class PinVista extends LinearLayout {
     private static final Random AZAR = new SecureRandom();
     private final LinearLayout numeros;
 
+    /** Ya se mezclaron las cifras para escribir desde la web. */
+    private boolean mezclado;
+
     /** nivel: -1 pide el PIN; si no, una operación de Reto. */
     PinVista(Context x, int nivel, final Teclado t) {
         super(x);
@@ -93,6 +96,7 @@ final class PinVista extends LinearLayout {
     /** Vacía las casillas y, si hay operación, propone otra: así no se puede acertar probando. */
     void limpiar() {
         pin.limpiar();
+        mezclado = false;
         if (nivel >= 0) {
             reto = Reto.nuevo(AZAR, nivel);
             enunciado.setText(reto.texto);
@@ -111,6 +115,12 @@ final class PinVista extends LinearLayout {
     /** Devuelve true cuando el PIN está completo. */
     boolean tecla(int k) {
         boolean listo = false;
+        // Las flechas de la web viajan sin cifrar. Si cada casilla empieza en una cifra al azar,
+        // que solo se ve en el TV, quien las lea no puede deducir el PIN.
+        if (Remoto.pulsando && !mezclado && nivel < 0) {
+            mezclado = true;
+            pin.mezclar(AZAR);
+        }
         if (k >= KeyEvent.KEYCODE_0 && k <= KeyEvent.KEYCODE_9) {
             listo = pin.numero(k - KeyEvent.KEYCODE_0);
         } else if (k >= KeyEvent.KEYCODE_NUMPAD_0 && k <= KeyEvent.KEYCODE_NUMPAD_9) {

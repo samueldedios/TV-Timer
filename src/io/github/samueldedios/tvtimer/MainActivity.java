@@ -113,6 +113,20 @@ public class MainActivity extends Activity {
     static long toque;
     private static MainActivity actual;
 
+    /** Los ajustes, si están a la vista y reciben las teclas. */
+    static MainActivity conFoco() {
+        return visible && actual != null && actual.hasWindowFocus() ? actual : null;
+    }
+
+    /** Se está escribiendo o creando un PIN: lo que se ve no debe salir por la red. */
+    static boolean escribePin() {
+        return visible && actual != null && actual.conPin();
+    }
+
+    boolean conPin() {
+        return modo != DENTRO;
+    }
+
     static boolean enAndroid() {
         return actual != null && actual.fuera > 0;
     }

@@ -31,7 +31,7 @@ javac -nowarn -encoding UTF-8 -source 8 -target 8 -bootclasspath "$J" -d build/c
 
 if [ -z "$SIN_FIRMA" ]; then
 # 2. Pruebas: reglas, idiomas, cliente adb y animaciones. Corren en la PC, sin Android
-javac -nowarn -encoding UTF-8 -d build/t src/io/github/samueldedios/tvtimer/{Motor,Pin,Intentos,Reglas,Ingreso,Reloj,Contenido,Equipo,Reto,Ayudante,Registro,Compartir,Qr,Adb,Cuadro,NombreRed,Web,Acceso}.java test/Prueba.java
+javac -nowarn -encoding UTF-8 -d build/t src/io/github/samueldedios/tvtimer/{Motor,Pin,Teclas,Intentos,Reglas,Ingreso,Reloj,Contenido,Equipo,Reto,Ayudante,Registro,Compartir,Qr,Adb,Cuadro,NombreRed,Web,Acceso}.java test/Prueba.java
 java -cp build/t io.github.samueldedios.tvtimer.Prueba
 python3 test/idiomas.py
 python3 test/ficha.py
@@ -43,7 +43,7 @@ mkdir -p build/adb
 javac -nowarn -encoding UTF-8 -d build/adb src/io/github/samueldedios/tvtimer/{Adb,Ayudante}.java test/adb/PruebaAdb.java
 python3 test/adb/prueba_adb.py
 mkdir -p build/web
-javac -nowarn -encoding UTF-8 -cp "$JSON" -d build/web src/io/github/samueldedios/tvtimer/{Motor,Reglas,Ingreso,Equipo,Pronostico,Intentos,Registro,Acceso,Web,Historial,ArchivoConfig,Ordenes,Historico,Mandos,NombreRed}.java test/web/*.java
+javac -nowarn -encoding UTF-8 -cp "$JSON" -d build/web src/io/github/samueldedios/tvtimer/{Motor,Reglas,Ingreso,Equipo,Pronostico,Intentos,Registro,Acceso,Web,Historial,ArchivoConfig,Ordenes,Historico,Mandos,Teclas,NombreRed}.java test/web/*.java
 java -cp "build/web:$JSON" io.github.samueldedios.tvtimer.PruebaWeb
 python3 test/web/prueba_web.py "build/web:$JSON"
 mkdir -p build/panel

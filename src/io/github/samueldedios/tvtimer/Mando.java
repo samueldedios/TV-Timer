@@ -42,7 +42,10 @@ final class Mando implements Web.Fuente, Ordenes.Aparato, Mandos.Imagenes {
     private WifiManager.MulticastLock antena;
     private final AtomicBoolean reiniciando = new AtomicBoolean();
 
+    private final Remoto remoto;
+
     Mando(final Control control) {
+        remoto = new Remoto(control);
         this.control = control;
         ordenes =
                 new Ordenes(
@@ -240,7 +243,11 @@ final class Mando implements Web.Fuente, Ordenes.Aparato, Mandos.Imagenes {
                         && !ruta.equals("exportar-configuracion")
                         && !ruta.equals("ayuda");
         boolean espera =
-                ruta.equals("reiniciar") || ruta.equals("apagar") || ruta.equals("importar");
+                ruta.equals("reiniciar")
+                        || ruta.equals("apagar")
+                        || ruta.equals("encender")
+                        || ruta.equals("tecla")
+                        || ruta.equals("importar");
         if (aparte || espera) return c.call();
         FutureTask<Web.Respuesta> f = new FutureTask<Web.Respuesta>(c);
         control.principal.post(f);
@@ -268,7 +275,9 @@ final class Mando implements Web.Fuente, Ordenes.Aparato, Mandos.Imagenes {
     public Web.Respuesta pantalla() throws InterruptedException {
         String v = vivo();
         if (v.equals("no")) return Web.Respuesta.error(409, "vivo_no");
-        if (!enUso() || control.tipo != Reglas.LIBRE) return Web.Respuesta.error(409, "vivo_nada");
+        if (!enUso() || control.tipo != Reglas.LIBRE || MainActivity.escribePin()) {
+            return Web.Respuesta.error(409, "vivo_nada");
+        }
         if (!v.equals("si")) {
             // Si ya se dio por adb, Android no pregunta y se abre solo.
             if (Espejo.siempre(control.contexto) && PedirPantalla.toca()) pedirPantalla();
@@ -318,7 +327,7 @@ final class Mando implements Web.Fuente, Ordenes.Aparato, Mandos.Imagenes {
         }
     }
 
-    private static Web.Respuesta sinConexion(Exception e) {
+    static Web.Respuesta sinConexion(Exception e) {
         Registro.error("control web: no se pudo conectar con la depuración", e);
         return Web.Respuesta.error(409, e instanceof Adb.SinPermiso ? "adb_negado" : "adb");
     }
@@ -350,6 +359,21 @@ final class Mando implements Web.Fuente, Ordenes.Aparato, Mandos.Imagenes {
         } finally {
             if (a != null) a.cerrar();
         }
+    }
+
+    @Override
+    public Web.Respuesta encender() {
+        return remoto.encender();
+    }
+
+    @Override
+    public Web.Respuesta tecla(int k) throws Exception {
+        return remoto.pulsar(k);
+    }
+
+    @Override
+    public boolean mandaTodo() {
+        return remoto.mandaTodo();
     }
 
     /** Espera hasta tres segundos a que la pantalla se apague. */
@@ -541,7 +565,10 @@ final class Mando implements Web.Fuente, Ordenes.Aparato, Mandos.Imagenes {
 
     @Override
     public boolean capturar() {
-        return enUso() && control.suena && control.capturas.tomar(control.caratula);
+        return enUso()
+                && !MainActivity.escribePin()
+                && control.suena
+                && control.capturas.tomar(control.caratula);
     }
 
     @Override

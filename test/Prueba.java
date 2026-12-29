@@ -884,6 +884,42 @@ public class Prueba {
                             && rt.respuesta < 100;
         }
         ok(bien, "multiplicaciones de dos cifras");
+        // Control remoto: solo los botones de un control, y ninguno escribe un número.
+        ok(
+                Teclas.codigo("arriba") == 19
+                        && Teclas.codigo("ok") == 23
+                        && Teclas.codigo("reproducir") == 85,
+                "teclas: codigos de Android");
+        ok(
+                Teclas.codigo("7") == 0
+                        && Teclas.codigo("") == 0
+                        && Teclas.codigo("26") == 0
+                        && Teclas.codigo("OK") == 0,
+                "teclas: ni numeros, ni encendido, ni nada mas");
+        ok(
+                Teclas.accion(19, 33) == 16
+                        && Teclas.accion(23, 33) == 20
+                        && Teclas.accion(19, 32) == 0
+                        && Teclas.accion(Teclas.ATRAS, 21) == 1
+                        && Teclas.accion(82, 36) == 0,
+                "teclas: por Accesibilidad, las flechas desde Android 13");
+        // Desde la web, cada casilla empieza al azar: las mismas flechas no dicen el mismo PIN.
+        java.util.Random azar = new java.util.Random(1);
+        java.util.Set<String> salen = new java.util.HashSet<String>();
+        for (int i = 0; i < 50; i++) {
+            Pin web = new Pin();
+            web.mezclar(azar);
+            for (int j = 0; j < 4; j++) {
+                web.tecla(Pin.ARRIBA);
+                web.tecla(Pin.OK);
+            }
+            salen.add(web.valor());
+        }
+        ok(salen.size() > 45, "pin desde la web: las flechas no lo delatan");
+        Pin medio = new Pin();
+        medio.numero(9);
+        medio.mezclar(azar);
+        ok(medio.valor().startsWith("9"), "pin desde la web: no toca lo ya escrito");
         Pin p2 = new Pin(2);
         ok(!p2.numero(4) && p2.numero(7) && p2.valor().equals("47"), "resultado de dos cifras");
         ok(

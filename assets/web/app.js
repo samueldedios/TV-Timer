@@ -38,6 +38,9 @@ const TRAZOS = {
   informe: 'M6 3h8l4 4v14H6zM14 3v4h4M9 12h6M9 16h6', configuracion: 'M4 7h9M19 7h1M4 17h1M11 17h9M16 4v6M8 14v6',
   ayuda: 'M12 3a9 9 0 1 0 0 18a9 9 0 1 0 0-18M9.5 9.5a2.5 2.5 0 1 1 3.6 2.2c-.8.4-1.1.9-1.1 1.8M12 16.6v.1',
   candado: 'M6 11h12v9H6zM8.5 11V8a3.5 3.5 0 0 1 7 0v3', pausa: 'M9 6v12M15 6v12', foto: 'M4 7h4l1.5-2h5L16 7h4v12H4zM12 10a3 3 0 1 0 0 6a3 3 0 1 0 0-6',
+  control: 'M8 2.5h8v19H8zM12 6v.1M12 10v.1M10 14h4M10 17h4', casa: 'M4 11l8-7 8 7M6.5 9.5V20h11V9.5', lineas: 'M5 7h14M5 12h14M5 17h14', atras: 'M9 6l-5 5 5 5M4 11h10a5 5 0 0 1 0 10h-3',
+  arriba: 'M6 14.5l6-6 6 6', abajo: 'M6 9.5l6 6 6-6', izquierda: 'M14.5 6l-6 6 6 6', derecha: 'M9.5 6l6 6-6 6', mas: 'M12 5v14M5 12h14', menos: 'M5 12h14',
+  mudo: 'M4 9.5v5h3.5L12 18.5v-13L7.5 9.5zM16 9.5l5 5M21 9.5l-5 5', reproducir: 'M4 6v12l8-6zM15.5 6v12M20 6v12',
   apagar: 'M12 3v9M7 6.5a8 8 0 1 0 10 0', reiniciar: 'M20 12a8 8 0 1 1-2.6-5.9M20 3v4.5h-4.5', cero: 'M12 5a7.5 7.5 0 1 0 0 15a7.5 7.5 0 1 0 0-15M12 9v4M10 2h4',
   rayo: 'M13 3L5 14h6l-1 7l8-11h-6z', reloj: 'M12 3a9 9 0 1 0 0 18a9 9 0 1 0 0-18M12 7v5l3.5 2', video: 'M3 6h18v12H3zM10 9.2v5.6l4.8-2.8z',
   apps: 'M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h6v6h-6z', luna: 'M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5z', filtro: 'M4 5h16l-6 8v6l-4-2v-4z',
@@ -205,7 +208,7 @@ function ir(ruta, atras) {
     if (b.dataset.k === k) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current');
   }
   if (!atras && location.hash !== '#' + ruta) history.pushState(null, '', '#' + ruta);
-  document.getElementById('titulo').textContent = t(k === 'ayuda' ? 'ayuda_larga' : k);
+  document.getElementById('titulo').textContent = t(k === 'ayuda' ? 'ayuda_larga' : ruta === 'tv/control' ? 'ct_titulo' : k);
   window.scrollTo(0, 0);
   const v = document.getElementById('vista');
   v.className = k;
@@ -256,11 +259,15 @@ function bajando(tag, clave, ms, siempre) {
 
 // ---- TV ----
 
-async function verTv(v) { pintarTv(v); }
+async function verTv(v, dentro) {
+  v.classList.toggle('control', dentro === 'control');
+  pintarTv(v);
+}
 
 function pintarTv(v) {
   // Con la vista a pantalla completa no se redibuja nada debajo.
   if (document.fullscreenElement) return;
+  if (v.classList.contains('control')) { pintarRemoto(v); return; }
   // Si alguien está eligiendo un tiempo, no se le cambia la pantalla.
   if (v.contains(document.activeElement) && document.activeElement.tagName === 'SELECT') return;
   const s = estado, libre = s.bloqueo === 'ninguno', soloApp = s.bloqueo === 'app', falta = s.abre - s.ahora;
@@ -312,6 +319,8 @@ function pintarTv(v) {
       el('p', {}, s.abre < 0 ? t('solo_adulto') : falta < 20 * HORA ? t('abre', hora(s.abre)) : t('abre_dia', fecha(d, {weekday: 'long'}), hora(s.abre))));
   }
 
+  sala.append(el('div.fila.poderes', {}, botonEncendido('boton' + (s.enUso ? '' : '.fuerte'), true), s.enUso && el('button.boton', {onclick: () => ir('tv/control')}, icono('control'), t('ct_titulo'))));
+
   const mando = el('div.mando');
   const orden = (o, k) => ev => ordenar(o, t(k), ev.currentTarget);
   const accion = (i, texto, f) => el('button.accion', {onclick: f}, icono(i), el('span', {}, texto));
@@ -336,8 +345,7 @@ function pintarTv(v) {
     accion('cero', t('cero'), () => confirmar(t('cero'), t('cero_d'), () => ordenar({que: 'ponerEnCero'}, t('cero_listo'))))),
   el('h2', {}, t('ac_equipo')), el('div.acciones.equipo', {},
     s.enUso && s.capturas && libre && accion('foto', t('capturar'), orden({que: 'capturar'}, 'h_captura')),
-    accion('reiniciar', t('reiniciar'), () => confirmar(t('reiniciar'), t('reiniciar_d'), reiniciar)),
-    s.enUso && accion('apagar', t('apagar'), () => confirmar(t('apagar'), t('apagar_d'), apagar))));
+    accion('reiniciar', t('reiniciar'), () => confirmar(t('reiniciar'), t('reiniciar_d'), reiniciar))));
 
   const apps = s.apps.sort((a, b) => b.ms - a.ms), mayor = Math.max(1, ...apps.map(x => x.ms)), tope = s.limiteTv >= 0 ? s.limiteTv * MIN + s.extraTv : 0;
   const parte = tope > 0 ? s.usadoTv / tope : 0, barra = el('i' + (parte >= 1 ? '.fin' : ''));

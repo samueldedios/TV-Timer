@@ -26,7 +26,11 @@ Manage it from a phone or PC without touching the TV or installing anything: the
 
 **History backup.** Details are kept for 31 days, and a summary of each day for 3 years. In **History > History backup**, **Export** downloads a file and **Import** adds it to the TV: useful if you reinstall the app or change TVs. Repeated days are not duplicated. Captures are not included.
 
-**Turn off the TV.** It goes to standby, as with the power button on the remote. The direct edition needs USB debugging on, as for restarting. Use the remote to turn it on.
+**Remote control.** In **TV > Remote control**: arrows, OK, Back, Home, Menu, volume, mute and pause. Holding an arrow or the volume repeats it; on a computer the arrow keys, Enter and Escape work too. It always works in TV Timer and on its lock screen. In other apps it needs the full edition with Android 13 or later, or USB debugging on. While the TV is locked, no button reaches the app behind. There are no numbers: the PIN is picked with the arrows, and each box starts at a random digit that is only seen on the TV, so what travels over the network does not reveal it.
+
+![Turning on, turning off and the remote control, from a phone](../../../docs/img/en/web-control.png)
+
+**Turn on and off.** Turning off leaves the TV in standby, as with the power button on the remote. The direct edition needs USB debugging on, as for restarting. **Turn on** works if the TV stays on the network in standby: turning on **Quick start** helps. If it is unplugged, or drops the network when off, use its remote.
 
 **If you forget the password**, on the TV go to **Web control > I forgot the password** and press OK twice. The username, password and sessions are deleted, and a code appears to create new ones. Rules and history do not change.
 

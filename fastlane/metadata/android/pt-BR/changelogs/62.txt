@@ -1,1 +1,1 @@
-Os personagens dormem à noite e se arrumam de manhã também sem o modo filhos. Corrigido: com a pergunta «Quem vai assistir?» desligada, a TV ficava livre ao terminar a hora de dormir; agora pede o PIN.
+Controle remoto e botão de ligar na página web. Os personagens dormem à noite e se arrumam de manhã também sem o modo filhos. Corrigido: com a pergunta «Quem vai assistir?» desligada, a TV ficava livre ao terminar a hora de dormir; agora pede o PIN.

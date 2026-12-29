@@ -915,9 +915,12 @@ final class PantallaBloqueo {
         } else {
             quienes.ocultar();
         }
-        datos.setVisibility(elige && control.conDatos() ? View.VISIBLE : View.GONE);
+        datos.setVisibility(elige ? View.VISIBLE : View.GONE);
         if (elige) {
-            if (control.conDatos()) datos.setText(control.datosTv());
+            boolean todo = control.conDatos();
+            datos.setText(todo ? control.datosTv() : control.firma());
+            datos.setTextSize(todo ? 16 : 13);
+            datos.setTextColor(todo ? Ui.TEXTO : Ui.SUAVE);
             datos.setTranslationX(centro.getTranslationX());
             barraHora.setVisibility(View.VISIBLE);
             mensaje.setText(t(R.string.in_quien));

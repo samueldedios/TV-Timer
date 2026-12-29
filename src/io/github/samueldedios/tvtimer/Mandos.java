@@ -3,6 +3,7 @@
 package io.github.samueldedios.tvtimer;
 
 import org.json.JSONException;
+import org.json.JSONObject;
 
 import java.io.IOException;
 
@@ -22,6 +23,12 @@ final class Mandos {
 
         /** Deja el TV en espera, como el botón de apagado del control. También espera. */
         Web.Respuesta apagar();
+
+        /** Prende la pantalla de un TV en espera. También espera. */
+        Web.Respuesta encender();
+
+        /** Un botón del control remoto; ver {@link Teclas}. También espera. */
+        Web.Respuesta tecla(int k) throws Exception;
     }
 
     private Mandos() {}
@@ -35,10 +42,12 @@ final class Mandos {
             Historial h,
             Reglas r,
             Imagenes i)
-            throws JSONException, IOException, InterruptedException {
+            throws Exception {
         if (escribe) {
             if (ruta.equals("reiniciar")) return i.reiniciar();
             if (ruta.equals("apagar")) return i.apagar();
+            if (ruta.equals("encender")) return i.encender();
+            if (ruta.equals("tecla")) return tecla(cuerpo, i);
             if (!ruta.equals("orden")
                     && !ruta.equals("importar")
                     && !ruta.equals("importar-configuracion")) return null;
@@ -102,6 +111,17 @@ final class Mandos {
             return p.matches("[A-Za-z0-9_.]{1,150}") ? guardable(imagen(i.icono(p))) : null;
         }
         return null;
+    }
+
+    private static Web.Respuesta tecla(String cuerpo, Imagenes i) throws Exception {
+        int k = 0;
+        try {
+            Object x = new JSONObject(cuerpo).opt("tecla");
+            if (x instanceof String) k = Teclas.codigo((String) x);
+        } catch (JSONException e) {
+            /* cae en el mismo error que un botón que no existe */
+        }
+        return k == 0 ? Web.Respuesta.error(400, "valor") : i.tecla(k);
     }
 
     /** El tipo se lee de los primeros bytes, no del nombre del archivo. */

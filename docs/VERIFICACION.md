@@ -41,6 +41,8 @@ Esto no se puede comprobar en la PC. Conviene hacerlo en un TV con la marca que 
 - [ ] **PIN equivocado** tres veces: hay que esperar 5 minutos, también después de reiniciar.
 - [ ] **Menú:** entra completo en la pantalla y las flechas llegan a cada botón. Cada submenú baja hasta el final.
 - [ ] **Web:** se entra desde el celular, se bloquea y se desbloquea.
+- [ ] **Control remoto de la web:** en los círculos, en los ajustes, en el inicio del TV y en YouTube. Con el TV bloqueado, nada se mueve detrás.
+- [ ] **Encender y apagar** desde la web, también tras 10 minutos en espera.
 - [ ] **Sonido:** nada sigue sonando detrás del bloqueo.
 - [ ] **Actualizar** encima de la versión anterior conserva el PIN, los hijos y los límites.
 

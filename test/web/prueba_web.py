@@ -170,7 +170,7 @@ ok(not any(k in json.dumps([ay, aju()]).lower() for k in ('"pin"', '"clave"', '"
 ok(json.loads(pide("/api/registro", galleta=s1)[2])["lineas"] and orden(que="borrarRegistro") == 200 and len(json.loads(pide("/api/registro", galleta=s1)[2])["lineas"]) <= 1, "registro: se lee y se borra")
 ok(orden(que="probar") == 200 and orden(que="sesionCero") == 200 and orden(que="ajustes", ciclo=False) == 200 and orden(que="probar") == 400 and orden(que="ajustes", ciclo=True) == 200, "probar el bloqueo y sesion en cero")
 ok(all(pide("/api/" + x)[0] == 401 for x in ("registro", "ayuda?idioma=es", "ajustes")) and orden(g=None, que="perfil", cual=0) == 401, "y todo exige sesion")
-ok(all(pide("/" + x)[0] == 200 for x in ("configuracion.js", "ayuda.js", "app.js")), "la pagina llega completa")
+ok(all(pide("/" + x)[0] == 200 for x in ("configuracion.js", "ayuda.js", "app.js", "remoto.js")), "la pagina llega completa")
 # Nombre del TV
 ses = json.loads(pide("/api/sesion")[2])
 ok(ses["nombre"] == "TV Sala" and ses["red"] == "tv-sala.local", "nombre: se ve al entrar")
@@ -217,7 +217,12 @@ ok(all(mal(f) == 400 for f in malos) and all(imp(x)[0] == 400 for x in ["{", "[]
 ok(pide("/api/estadisticas?dias=31&antes=31", galleta=s1)[0] == 200 and pide("/api/estadisticas?dias=31&antes=-1", galleta=s1)[0] == 400, "estadisticas del periodo anterior")
 # Apagar
 ok(pide("/api/apagar", {})[0] == 401 and pide("/api/apagar", {}, s1)[0] == 200 and est()["enUso"] is False, "apagar: deja el TV en espera")
-manda("encendido")
+def tecla(x, **k): return pide("/api/tecla", {"tecla": x}, **({"galleta": s1} | k))
+ok(json.loads(tecla("ok")[2])["error"] == "tv_apagado", "control remoto: con el TV apagado no manda nada")
+ok(pide("/api/encender", {})[0] == 401 and pide("/api/encender", {}, s1, marca=False)[0] == 403 and pide("/api/encender", {}, s1)[0] == 200 and est()["enUso"] is True, "encender: exige sesion y cabecera")
+ok(tecla("ok", galleta=None)[0] == 401 and tecla("ok", marca=False)[0] == 403 and pide("/api/tecla", galleta=s1)[0] == 404, "control remoto: exige sesion, cabecera y POST")
+ok(all(tecla(x)[0] == 200 for x in "arriba abajo izquierda derecha ok atras inicio menu subir bajar silencio reproducir".split()), "control remoto: todos los botones")
+ok(all(tecla(x)[0] == 400 for x in ("7", "", "26", "OK", 19, None, ["ok"], "ok; reboot")) and pide("/api/tecla", "{", s1)[0] == 400, "control remoto: ni numeros, ni codigos, ni ordenes")
 # Reinicio
 ok(pide("/api/reiniciar", {})[0] == 401 and pide("/api/reiniciar", {}, s1, marca=False)[0] == 403 and pide("/api/reiniciar", galleta=s1)[0] == 404, "reiniciar: exige sesion, cabecera y POST")
 ok(json.loads(pide("/api/reiniciar", {}, s1)[2])["error"] == "sin_adb", "reiniciar: avisa si la depuracion esta apagada")

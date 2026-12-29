@@ -29,6 +29,8 @@ TV Timer está hecha para que un niño con el control remoto no se salte la regl
 | **Suspender la protección** pide el PIN, con los mismos tres intentos, y dura 12 horas como máximo | Nadie la deja apagada por olvido |
 | Las capturas y la vista en vivo vienen apagadas y el TV avisa a quien lo ve | Nadie debería ser visto o grabado sin saberlo |
 | **Reiniciar el TV** desde la web exige la depuración activada; la vista en vivo puede usarla | Android no permite que una app lo haga sola. Dejarla activada tiene un costo: otro equipo de tu red puede pedir conexión, aunque el TV pregunta antes de aceptar. Si no usas ese botón, apágala |
+| El control remoto de la web solo tiene los botones de un control, sin números ni texto. Con el bloqueo puesto, las teclas van al bloqueo y nunca a la app de atrás | Quien entra a la web ya puede desbloquear; lo que se evita es que una tecla se cuele |
+| Al elegir el PIN desde la web, cada casilla empieza en una cifra al azar. Mientras se escribe un PIN no hay vista en vivo ni capturas | La página viaja sin cifrar: ni las flechas ni la imagen deben revelarlo |
 | La vista en vivo no se guarda y necesita un permiso que se da en el TV | Por la depuración local, aceptada una vez, o con el aviso de Android. **Dar permisos con un botón** guarda también el permiso de Android (`PROJECT_MEDIA`), así que sigue funcionando si luego apagas la depuración. Se retira con `adb shell appops set io.github.samueldedios.tvtimer PROJECT_MEDIA default` |
 | La página del registro usa un código al azar, solo atiende la red local y se cierra sola | Evita que quede abierta |
 | Los envíos al servidor van firmados con HMAC-SHA256 | La clave nunca viaja. Sin HTTPS, el contenido sí se puede leer en la red |

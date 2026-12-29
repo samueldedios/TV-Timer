@@ -1,1 +1,1 @@
-Los personajes duermen de noche y se alistan por la mañana también sin el modo hijos. Corregido: con la pregunta «¿Quién va a ver?» apagada, el TV quedaba libre al terminar la hora de dormir; ahora pide el PIN.
+Control remoto y botón de encendido en la web. Los personajes duermen de noche y se alistan por la mañana también sin el modo hijos. Corregido: con la pregunta «¿Quién va a ver?» apagada, el TV quedaba libre al terminar la hora de dormir; ahora pide el PIN.

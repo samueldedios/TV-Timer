@@ -574,6 +574,11 @@ final class Control {
         return datos.prefs.getInt("datosTv", 1) == 1;
     }
 
+    /** El nombre de la app y su versión, para la última línea de la pantalla principal. */
+    String firma() {
+        return "TV Timer " + version();
+    }
+
     CharSequence datosTv() {
         long ahora = ahora();
         List<String> hoy = new ArrayList<String>(), l = new ArrayList<String>();
@@ -581,6 +586,7 @@ final class Control {
         String ip = Compartir.ip();
         l.add(ip == null ? t(R.string.dv_sin_red) : ip);
         l.add(t(R.string.in_activo, Equipo.lleva(SystemClock.uptimeMillis() / Reglas.MIN)));
+        l.add(firma());
         String visto = Equipo.breve((int) (reglas.usadoTv / Reglas.MIN));
         int limite = reglas.tv[reglas.hoy(ahora)], duerme = reglas.duermeHoy(ahora);
         hoy.add(

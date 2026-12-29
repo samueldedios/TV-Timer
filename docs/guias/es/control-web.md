@@ -26,7 +26,11 @@ Se maneja desde el celular o la PC, sin tocar el TV y sin instalar nada: la pág
 
 **Copia del historial.** El detalle se guarda 31 días y el resumen de cada día, 3 años. En **Historial > Copia del historial**, **Exportar** descarga un archivo e **Importar** lo suma al TV: sirve si reinstalas la app o cambias de TV. Los días repetidos no se duplican. No incluye las capturas.
 
-**Apagar el TV.** Lo deja en espera, como el botón del control. En la edición directa necesita la Depuración USB activada, igual que reiniciar. Para prenderlo se usa el control.
+**Control remoto.** En **TV > Control remoto**: flechas, OK, Atrás, Inicio, Menú, volumen, silencio y pausa. Mantener pulsada una flecha o el volumen lo repite; en la PC sirven las flechas del teclado, Enter y Escape. En TV Timer y en su bloqueo funciona siempre. En las demás apps necesita la edición completa con Android 13 o más, o la Depuración USB activada. Con el TV bloqueado, ningún botón llega a la app de atrás. No trae números: el PIN se elige con las flechas, y cada casilla empieza en una cifra al azar que solo se ve en el TV, así que lo que viaja por la red no lo delata.
+
+![Encender, apagar y control remoto, desde el celular](../../../docs/img/es/web-control.png)
+
+**Encender y apagar.** Apagar deja el TV en espera, como el botón del control. En la edición directa necesita la Depuración USB activada, igual que reiniciar. **Encender** funciona si el TV sigue conectado a la red mientras está en espera: ayuda activar el inicio rápido (**Quick start**). Desenchufado, o si corta la red al apagarse, hay que usar su control.
 
 **Si olvidas la contraseña**, en el TV entra a **Control web > Olvidé la contraseña** y pulsa OK dos veces. Se borran el usuario, la contraseña y las sesiones, y aparece un código para crear otros. Las reglas y el historial no cambian.
 

@@ -44,7 +44,7 @@ Qué mejor manera de compartir mi trabajo que con el código abierto, algo que m
     <td width="33%" valign="top"><img width="40" alt="" src="docs/img/iconos/dormir.svg"><br><b>Hora de dormir</b><br>Horarios separados para lunes a jueves, viernes, sábado y domingo.</td>
   </tr>
   <tr>
-    <td width="33%" valign="top"><img width="40" alt="" src="docs/img/iconos/web.svg"><br><b>Control web</b><br>El TV en vivo, bloquear, dar tiempo y cambiar reglas desde el celular.</td>
+    <td width="33%" valign="top"><img width="40" alt="" src="docs/img/iconos/web.svg"><br><b>Control web</b><br>El TV en vivo, control remoto, bloquear, dar tiempo y cambiar reglas desde el celular.</td>
     <td width="33%" valign="top"><img width="40" alt="" src="docs/img/iconos/hoy.svg"><br><b>Informe para padres</b><br>Uso por día, app y hora. Se descarga en PDF, en láminas para comentar en familia.</td>
     <td width="33%" valign="top"><img width="40" alt="" src="docs/img/iconos/permisos.svg"><br><b>Privado</b><br>Sin cuenta, sin anuncios y sin nube. Los datos no salen de tu casa.</td>
   </tr>

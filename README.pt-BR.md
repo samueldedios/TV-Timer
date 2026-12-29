@@ -44,7 +44,7 @@ Que melhor maneira de compartilhar meu trabalho do que com código aberto, algo 
     <td width="33%" valign="top"><img width="40" alt="" src="docs/img/iconos/dormir.svg"><br><b>Hora de dormir</b><br>Horários separados para segunda a quinta, sexta, sábado e domingo.</td>
   </tr>
   <tr>
-    <td width="33%" valign="top"><img width="40" alt="" src="docs/img/iconos/web.svg"><br><b>Controle web</b><br>A TV ao vivo, bloquear, dar tempo e mudar regras pelo celular.</td>
+    <td width="33%" valign="top"><img width="40" alt="" src="docs/img/iconos/web.svg"><br><b>Controle web</b><br>A TV ao vivo, controle remoto, bloquear, dar tempo e mudar regras pelo celular.</td>
     <td width="33%" valign="top"><img width="40" alt="" src="docs/img/iconos/hoy.svg"><br><b>Relatório para os pais</b><br>Uso por dia, app e hora. Baixe em PDF, em lâminas para comentar em família.</td>
     <td width="33%" valign="top"><img width="40" alt="" src="docs/img/iconos/permisos.svg"><br><b>Privado</b><br>Sem conta, sem anúncios e sem nuvem. Os dados não saem da sua casa.</td>
   </tr>

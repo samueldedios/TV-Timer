@@ -26,7 +26,11 @@ Controle pelo celular ou PC, sem tocar na TV e sem instalar nada: a página é s
 
 **Cópia do histórico.** O detalhe fica 31 dias e o resumo de cada dia, 3 anos. Em **Histórico > Cópia do histórico**, **Exportar** baixa um arquivo e **Importar** o soma à TV: serve se você reinstalar o app ou trocar de TV. Os dias repetidos não se duplicam. Não inclui as capturas.
 
-**Desligar a TV.** Ela fica em espera, como com o botão do controle. Na edição direta precisa da Depuração USB ativada, como para reiniciar. Para ligar, use o controle.
+**Controle remoto.** Em **TV > Controle remoto**: setas, OK, Voltar, Início, Menu, volume, mudo e pausa. Segurar uma seta ou o volume repete; no computador servem as setas do teclado, Enter e Escape. No TV Timer e no bloqueio funciona sempre. Nos outros apps precisa da edição completa com Android 13 ou mais, ou da Depuração USB ativada. Com a TV bloqueada, nenhum botão chega ao app de trás. Não há números: o PIN é escolhido com as setas, e cada casa começa em um dígito ao acaso que só se vê na TV, então o que passa pela rede não o revela.
+
+![Ligar, desligar e controle remoto, pelo celular](../../../docs/img/pt-BR/web-control.png)
+
+**Ligar e desligar.** Desligar deixa a TV em espera, como o botão do controle. Na edição direta precisa da Depuração USB ativada, como para reiniciar. **Ligar** funciona se a TV continuar na rede em espera: ajuda ativar o início rápido (**Quick start**). Fora da tomada, ou se ela cortar a rede ao desligar, use o controle dela.
 
 **Se você esquecer a senha**, na TV entre em **Controle web > Esqueci a senha** e pressione OK duas vezes. O usuário, a senha e as sessões são apagados, e aparece um código para criar outros. As regras e o histórico não mudam.
 

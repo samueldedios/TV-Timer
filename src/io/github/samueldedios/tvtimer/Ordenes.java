@@ -62,6 +62,9 @@ final class Ordenes {
 
         boolean puedeCapturas();
 
+        /** El control remoto de la web llega a todas las apps, y no solo a TV Timer. */
+        boolean mandaTodo();
+
         String version();
 
         /** Título y canal de lo que suena, y la última captura; vacíos si no se sabe. */
@@ -233,6 +236,7 @@ final class Ordenes {
                 .put("capturas", tv.capturas())
                 .put("vivo", tv.vivo())
                 .put("enUso", tv.enUso())
+                .put("mandaTodo", tv.mandaTodo())
                 .put("app", tv.esApp(app) ? app : "")
                 .put("nombre", tv.esApp(app) ? tv.nombre(app) : "")
                 .put("titulo", c[0])
