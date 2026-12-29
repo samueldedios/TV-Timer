@@ -8,7 +8,6 @@ import android.net.Uri;
 import android.provider.Settings;
 import android.view.Gravity;
 import android.view.View;
-import android.widget.ImageView;
 import android.widget.LinearLayout;
 import android.widget.TextView;
 
@@ -96,13 +95,8 @@ final class PantallaGuia extends Pantalla {
         raiz.setClipChildren(false);
         LinearLayout arriba = new LinearLayout(act);
         arriba.setGravity(Gravity.CENTER_VERTICAL);
-        ImageView logo = new ImageView(act);
-        logo.setImageResource(R.mipmap.icono);
-        arriba.addView(logo, new LinearLayout.LayoutParams(dp(44), dp(44)));
-        TextView marca = Ui.texto(act, t(R.string.app), 21, Ui.TEXTO, false);
-        marca.setTypeface(Ui.redonda(act));
-        marca.setPadding(dp(12), 0, 0, 0);
-        arriba.addView(marca, new LinearLayout.LayoutParams(0, -2, 1));
+        arriba.addView(Ui.logo(act), new LinearLayout.LayoutParams(dp(170), dp(34)));
+        arriba.addView(new View(act), new LinearLayout.LayoutParams(0, 1, 1));
         if (n > 0) {
             arriba.addView(
                     new Guia.Avance(

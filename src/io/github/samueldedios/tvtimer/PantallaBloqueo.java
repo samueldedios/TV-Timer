@@ -369,12 +369,10 @@ final class PantallaBloqueo {
         LinearLayout cuando = new LinearLayout(c);
         barraHora = cuando;
         cuando.setGravity(Gravity.CENTER_VERTICAL);
-        ImageView logo = new ImageView(c);
-        logo.setImageResource(R.mipmap.icono);
-        cuando.addView(logo, new LinearLayout.LayoutParams(control.dp(48), control.dp(48)));
-        TextView marca = texto(c, cuando, 23, Ui.TEXTO);
-        marca.setText(t(R.string.app));
-        marca.setPadding(control.dp(12), 0, control.dp(12), 0);
+        LinearLayout.LayoutParams pl =
+                new LinearLayout.LayoutParams(control.dp(180), control.dp(36));
+        pl.rightMargin = control.dp(16);
+        cuando.addView(Ui.logo(c), pl);
         View raya = new View(c);
         raya.setBackgroundColor(Ui.CARRIL);
         cuando.addView(raya, new LinearLayout.LayoutParams(control.dp(2), control.dp(34)));
@@ -408,7 +406,7 @@ final class PantallaBloqueo {
         ((LinearLayout.LayoutParams) fecha.getLayoutParams()).topMargin = control.dp(-9);
         // Cifras del mismo ancho, para que nada se mueva cada segundo.
         hora.setFontFeatureSettings("tnum");
-        for (TextView x : new TextView[] {marca, lema, hora, fecha, grados}) {
+        for (TextView x : new TextView[] {lema, hora, fecha, grados}) {
             x.setTypeface(Ui.redonda(c));
         }
         fecha.setPadding(0, 0, 0, 0);

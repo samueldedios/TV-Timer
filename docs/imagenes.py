@@ -53,6 +53,12 @@ CARAS = json.loads((SALIDA.parents[1] / "assets/web/caras.js").read_text().split
 CANDADO = base64.b64encode((SALIDA / "candado.png").read_bytes()).decode()  # un cuadro de candado.lottie
 
 LOGO = base64.b64encode((SALIDA.parents[1] / "res/mipmap-xxxhdpi/icono.png").read_bytes()).decode()
+
+
+def logo(alto):
+    """El logo con el nombre, para fondo oscuro."""
+    b = base64.b64encode((SALIDA.parents[1] / "marca/tv-timer-logo-fondo-oscuro.svg").read_bytes()).decode()
+    return f'<img style="height:{alto}px" src="data:image/svg+xml;base64,{b}">'
 REGISTRO = ("27/12 23:31:40 #46 +118s   aparece el bloqueo: manual, en Vigia, por encendido", "27/12 23:31:39 #46 +117s   servicio creado", "27/12 23:31:39 #46 +117s ! la app estuvo cerrada unos 58 s con el TV encendido", "27/12 23:31:39 #46 +117s ! cierre a las 27/12 23:30:41: faltó memoria (null, importancia 125)",
             "27/12 23:30:40 #46 +58s ! el bloqueo perdió la pantalla: foco=0 puesta=1 visible=1 en=Vigia app=com.ejemplo fase=0", "27/12 23:30:38 #46 +56s   se conecta una salida de audio: Bluetooth", "27/12 23:30:05 #46 +23s   aparece el bloqueo: manual, en Vigia, por encendido", "27/12 23:30:04 #46 +22s   arranque: aviso temprano")
 def _qr(url="http://192.168.1.50:8090/4839", lado=185):
@@ -131,7 +137,7 @@ def pantallas(carpeta):
             av += f'<div style="position:relative;width:125px;text-align:center">{lin}<div style="width:36px;height:36px;border-radius:50%;background:{c};margin:1px auto 0;display:flex;align-items:center;justify-content:center">{ic("listo" if i < n else z, 22, "#0F2230" if i <= n else "#B9CCD8")}</div><div style="font-size:14px;line-height:19px;color:{"#F2F6F7" if i == n else "#B9CCD8"}">{S[f"gu_r{i}"]}</div></div>'
         glo = '<svg style="position:absolute;inset:0" width="602" height="118"><path d="M34,1.5H580.5q20,0 20,20V96.5q0,20 -20,20H34q-20,0 -20,-20V70L1.5,59L14,48V21.5q0,-20 20,-20z" fill="#1D3140" stroke="#3A5568" stroke-width="3"/></svg>'
         return (f'<style>@font-face{{font-family:N;src:url(data:font/ttf;base64,{NUNITO})}}</style><div style="font-family:N;height:100%;padding:22px 48px;display:flex;flex-direction:column">'
-                f'<div style="height:58px;display:flex;align-items:center"><img style="width:44px" src="data:image/png;base64,{LOGO}"><div style="flex:1;font-size:21px;padding-left:12px">TV Timer</div>{f'<div style="display:flex;width:500px;height:58px">{av}</div>' if n else ""}</div>'
+                f'<div style="height:58px;display:flex;align-items:center">{logo(34)}<div style="flex:1"></div>{f'<div style="display:flex;width:500px;height:58px">{av}</div>' if n else ""}</div>'
                 f'<div style="height:146px;display:flex;align-items:center"><img style="width:254px;height:146px" src="data:image/png;base64,{dib}"><div style="position:relative;margin-left:8px;width:602px;height:118px;display:flex;flex-direction:column;justify-content:center;padding:12px 24px 12px 38px">{glo}<div style="position:relative;font-size:30px;line-height:38px;color:#FFC857">{S[f"gu_t{n}"]}</div><div style="position:relative;font-size:19px;line-height:25px">{S[f"gu_d{n}"].replace("%1$d", "2")}</div></div></div>'
                 f'<div style="flex:1;display:flex;align-items:center;justify-content:center;{col}">{tar}</div>'
                 f'<div style="height:56px;display:flex;align-items:center"><span style="font-size:26px;color:#E5484D">♥</span><div style="flex:1;font-size:17px;line-height:22px;color:#FFC857;padding:0 16px 0 10px">{S[f"gu_f{n}"]}</div>{bots}</div></div>')
@@ -181,7 +187,7 @@ def pantallas(carpeta):
             f'<div style="width:{lado * 1.25}px;height:{lado * 1.25}px;display:flex;align-items:flex-end;justify-content:center"><div style="width:{lado}px;height:{lado}px;border-radius:50%;background:{"#FFC857" if elegido else "#9BB6C6"};display:flex;align-items:center;justify-content:center">{ic("perfil", lado // 2, "#0F2230")}</div></div>')
         return f'<div style="margin:0 8px;text-align:center;{"transform:scale(1.08);color:#FFC857" if elegido else ""}">{d}<div style="font-size:24px;line-height:33px;padding-top:8px">{nombre}</div></div>'
     FECHA = {"es": "Lun, 28 dic 2026", "en": "Mon, Dec 28, 2026", "pt": "Seg, 28 dez 2026"}[S["k_codigo"]]
-    cabeza = (f'<style>@font-face{{font-family:N;src:url(data:font/ttf;base64,{NUNITO})}}</style><div style="display:flex;align-items:center;width:852px;height:66px"><img style="width:48px" src="data:image/png;base64,{LOGO}"><span style="font-size:23px;margin:0 12px">TV Timer</span><i style="width:2px;height:34px;background:#2C4A5D"></i>'
+    cabeza = (f'<style>@font-face{{font-family:N;src:url(data:font/ttf;base64,{NUNITO})}}</style><div style="display:flex;align-items:center;width:852px;height:66px">{logo(36)}<span style="width:16px"></span><i style="width:2px;height:34px;background:#2C4A5D"></i>'
               f'<span style="font-size:14px;line-height:19px;width:200px;padding-left:12px;color:#B9CCD8">{S["lema"]}</span><span style="flex:1"></span><div style="text-align:right;position:relative;top:-5px"><div style="font-size:32px;line-height:44px">18:29<span style="font-size:18px">:45</span></div><div style="font-size:14px;line-height:19px;margin-top:-9px;color:#B9CCD8">{FECHA}</div><div style="font-size:13px;line-height:18px;display:flex;align-items:center;justify-content:flex-end;gap:3px">{ic("grados", 16, "#FFC857")}19 °C</div></div></div>')
     esquina = lambda l: '<div style="position:absolute;right:48px;bottom:12px;display:flex">' + "".join(f'<div style="width:52px;height:50px;box-sizing:border-box;margin-left:10px;padding:10px 12px 14px;border-radius:16px;background:#22394A;border-bottom:4px solid #0D171E">{ic(i, 26, "#F2F6F7")}</div>' for i in l) + "</div>"
     def bienvenida():
@@ -213,8 +219,8 @@ def pantallas(carpeta):
                                 + '<div style="display:flex;margin-bottom:12px">' + "".join(f'<div style="width:44px;height:44px;box-sizing:border-box;border-radius:50%;margin-right:10px;background:{c};{"border:4px solid #F2F6F7;" if n == 6 else ""}display:flex;align-items:center;justify-content:center;font-size:20px">{"✓" if n == 6 else ""}</div>' for n, c in enumerate(("#3E8EDB", "#35B6C8", "#3FB573", "#F2C230", "#F08A3C", "#E5484D", "#FF6F9F", "#9B6BE0"))) + "</div>" + fila(S["guardar"]),
                                 f'<div style="margin-top:20px">{personaje(1, "#FF6F9F", 152)}</div>'),
         "permisos-tcl": paneles(S["permisos_pin"], S["d_permisos"], fila(S["au_titulo"], off, S["au_listo_tcl"], on=False) + fila(S["as_titulo"], "", S["as_menu_sub"], True) + fila(S["p_sobre_ob"], on, on=True) + fila(S["p_uso_ob"], on, on=True) + fila(S["cambiar_pin"])),
-        "acerca": paneles(S["ac_titulo"], S["lema"] + "\n\n" + x("ac_version", "3.43.1"), f'<style>@font-face{{font-family:N;src:url(data:font/ttf;base64,{NUNITO})}}</style><div style="display:flex;align-items:center;background:#1A3141;border-radius:14px;padding:14px 20px;margin-bottom:14px"><div style="font-size:40px;color:#E5484D;padding:0 18px 4px 0">♥</div><div style="font:21px/1.4 N">{S["ac_nota"]}</div></div>'
-                          + tit(S["sb_app"], 0) + fila(S["ac_novedades"], "3.43.1", f=True) + fila(S["dv_titulo"], "TCL Smart TV Pro") + fila(S["rg_titulo"]) + tit(S["sb_creditos"]) + fila(S["ac_dev"], S["ac_autor"]) + fila(S["ac_tec"]) + fila(S["ac_lic"], "GPL-3.0"), f'<img style="width:112px;margin-top:24px" src="data:image/png;base64,{LOGO}">'),
+        "acerca": paneles(S["ac_titulo"], S["lema"] + "\n\n" + x("ac_version", "3.43.2"), f'<style>@font-face{{font-family:N;src:url(data:font/ttf;base64,{NUNITO})}}</style><div style="display:flex;align-items:center;background:#1A3141;border-radius:14px;padding:14px 20px;margin-bottom:14px"><div style="font-size:40px;color:#E5484D;padding:0 18px 4px 0">♥</div><div style="font:21px/1.4 N">{S["ac_nota"]}</div></div>'
+                          + tit(S["sb_app"], 0) + fila(S["ac_novedades"], "3.43.2", f=True) + fila(S["dv_titulo"], "TCL Smart TV Pro") + fila(S["rg_titulo"]) + tit(S["sb_creditos"]) + fila(S["ac_dev"], S["ac_autor"]) + fila(S["ac_tec"]) + fila(S["ac_lic"], "GPL-3.0"), f'<img style="width:112px;margin-top:24px" src="data:image/png;base64,{LOGO}">'),
         "web": paneles(S["w_titulo"], S["w_nota"], '<div style="align-self:stretch;height:484px;overflow:hidden">' + tit(S["sb_acceso"], 0) + fila(S["w_activar"], on, S["w_activar_sub"], True, on=True) + fila(S["w_codigo"], "", S["w_codigo_sub"]) + fila(S["us_titulo"], "admin", S["us_sub"]) + fila(S["ol_titulo"], "", S["ol_sub"]) + fila(S["w_cerrar"], "2", S["w_cerrar_sub"]) + tit(S["sb_tv"]) + fila(S["nt_titulo"], IDEA, x("nt_sub", fija)) + tit(S["sb_vista"]) + fila(S["v_titulo"], on, S["v_sub"], on=True) + "</div>",
                       f'<div style="margin-top:10px">{QR_WEB}</div><div style="font-size:15px;font-weight:500;margin-top:8px">{fija}</div><div class="g" style="font-size:15px">192.168.1.50:9994</div><div style="font-size:17px;color:#FFC857">{x("w_el_codigo", "K7M2PXQ4")}</div>'),
         "registro": paneles(S["rg_titulo"], S["rg_d"], '<div style="align-self:stretch;height:484px;overflow:hidden">' + fila(S["rg_tv"], "", S["rg_tv_sub"], True) + fila(S["rg_borrar"])
@@ -244,17 +250,19 @@ def pantallas(carpeta):
         "permisos": paneles(S["permisos_pin"], S["d_permisos"], f'<div class="s" style="margin-top:0">{S["pe_permisos"]}</div>' + fila(S["au_titulo"], on, S["au_libre"], True, on=True) + fila(S["as_titulo"], "", S["as_menu_sub"]) + fila(S["p_sobre_ob"], on, on=True) + fila(S["p_uso_ob"], on, on=True) + f'<div class="s">{S["pe_codigo"]}</div>' + fila(S["acceso"], S["acc_pin"]) + fila(S["cambiar_pin"]))}
 
 
-LEMAS = {i: ET.parse(SALIDA.parents[1] / f"res/{c}/strings.xml").getroot().find("string[@name='lema']").text for i, c in (("es", "values-es"), ("en", "values"), ("pt-BR", "values-pt"))}
+LEMAS = {"es": ("Menos pantalla, más tiempo juntos", "Control parental para Android TV y Google TV"), "en": ("Less screen, more time together", "Parental control for Android TV and Google TV"),
+         "pt-BR": ("Menos tela, mais tempo juntos", "Controle parental para Android TV e Google TV")}
 
 
 PAREJA = base64.b64encode((SALIDA / "pareja.png").read_bytes()).decode()  # la crea animaciones/icono.py
 
 
-def banner(lema):
+def banner(textos):
+    lema, que = textos
     return f"""<div style="height:100%;display:flex;align-items:center;padding:0 72px;font-family:Rubik,Roboto,sans-serif">
-<div style="flex:1"><div style="font-size:104px;font-weight:700;line-height:1.05">TV Timer</div>
-<div class="a" style="font-size:40px;font-weight:600;line-height:1.2;margin-top:18px;padding-right:40px">{lema}</div>
-<div style="font-size:21px;margin-top:26px">Android TV&nbsp;&nbsp;|&nbsp;&nbsp;Google TV</div></div>
+<div style="flex:1">{logo(118)}
+<div class="a" style="font-size:37px;font-weight:600;line-height:1.2;margin-top:24px;padding-right:20px">{lema}</div>
+<div style="font-size:21px;margin-top:22px">{que}</div></div>
 <div style="width:470px;height:420px;margin-right:-72px;background:radial-gradient(circle at 50% 56%,#3A7EC9 190px,#2C6CB5 191px);display:flex;align-items:flex-end;justify-content:center"><img style="height:400px" src="data:image/png;base64,{PAREJA}"></div></div>"""
 
 

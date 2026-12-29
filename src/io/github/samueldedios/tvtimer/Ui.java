@@ -118,6 +118,14 @@ final class Ui {
         return c.createConfigurationContext(medida(c));
     }
 
+    /** El logo con el nombre, en los colores del tema. */
+    static ImageView logo(Context c) {
+        ImageView v = new ImageView(c);
+        v.setImageResource(claro ? R.drawable.logo_claro : R.drawable.logo_oscuro);
+        v.setContentDescription(Idioma.t(c, R.string.app));
+        return v;
+    }
+
     static GradientDrawable caja(Context c, int color, float radio) {
         GradientDrawable g = new GradientDrawable();
         g.setColor(color);

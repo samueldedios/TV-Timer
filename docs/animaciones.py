@@ -1,5 +1,5 @@
 """Arma los GIF de las pantallas para niños con los cuadros de test/grafico/Previa.java. Uso: animaciones.py carpeta_cuadros"""
-import pathlib, re, subprocess, sys, tempfile
+import io, pathlib, re, subprocess, sys, tempfile
 import xml.etree.ElementTree as ET
 from PIL import Image, ImageDraw, ImageFont
 RAIZ = pathlib.Path(__file__).parents[1]
@@ -53,8 +53,8 @@ def semana(uso=False):
 
 def encabezado(im, d, y):
     """Mismas medidas que PantallaBloqueo.ponerEncabezado: 852 x 66 dp."""
-    lg = Image.open(RAIZ / "res/mipmap-xxxhdpi/icono.png").convert("RGBA").resize((48, 48), Image.LANCZOS); im.alpha_composite(lg, (54, y + 9))
-    d.text((114, y + 33), "TV Timer", font=let(23), fill=TXT, anchor="lm"); x = 126 + int(let(23).getlength("TV Timer"))
+    svg = RAIZ / f"marca/tv-timer-logo-fondo-{'oscuro' if TXT == '#F2F6F7' else 'claro'}.svg"
+    im.alpha_composite(Image.open(io.BytesIO(subprocess.run(["rsvg-convert", "-h", "36", svg], check=True, capture_output=True).stdout)).convert("RGBA"), (54, y + 15)); x = 250
     d.rectangle([x, y + 16, x + 1, y + 50], fill=CAR)
     le = partir(S["lema"], 14, 188); assert len(le) <= 2, le
     for n, l in enumerate(le): d.text((x + 14, y + 33 + (n - (len(le) - 1) / 2) * 19), l, font=let(14), fill=SUA, anchor="lm")
@@ -117,7 +117,7 @@ def ingreso(t):
     l = [("hoy", tex("in_hoy_de", "45 min", "2 h")), ("dormir", tex("in_duerme", "20:30"))]; an = [int(let(15).getlength(s)) + 50 for _, s in l]; x = 480 - (sum(an) + 8) / 2
     for (i, s), w in zip(l, an):
         d.rounded_rectangle([x, 479, x + w, 507], 14, fill=TAR); trazo(im, i, x + 12, 484.5, 17); d.text((x + 36, 493), s, font=let(15), fill=TXT, anchor="lm"); x += w + 8
-    l = ("TV Sala", "192.168.1.40", tex("in_activo", "3 h 12 min"), "TV Timer 3.43.1"); an = [let(13).getlength(s) for s in l]; x = 480 - (sum(an) + 63) / 2
+    l = ("TV Sala", "192.168.1.40", tex("in_activo", "3 h 12 min"), "TV Timer 3.43.2"); an = [let(13).getlength(s) for s in l]; x = 480 - (sum(an) + 63) / 2
     for n, (s, w) in enumerate(zip(l, an)):
         if n: d.line([x - 11, 516, x - 11, 526], fill=CAR)
         d.text((x, 521), s, font=let(13), fill=SUA, anchor="lm"); x += w + 21
