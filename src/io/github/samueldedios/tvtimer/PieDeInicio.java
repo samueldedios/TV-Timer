@@ -12,13 +12,13 @@ import android.widget.LinearLayout;
 import android.widget.TextView;
 
 /**
- * Al pie de los círculos: el tiempo de hoy y la hora de dormir en dos fichas, que salen siempre, y
- * debajo y en pequeño, los datos del TV, que se pueden ocultar.
+ * Al pie de los círculos: el tiempo de hoy, la hora de dormir y, si la versión es de prueba, el
+ * canal. Debajo y en pequeño, los datos del TV, que se pueden ocultar.
  */
 final class PieDeInicio extends LinearLayout {
     private final Control control;
     private final LinearLayout fichas;
-    private final TextView hoy, duerme;
+    private final TextView hoy, duerme, canal;
 
     /** Nombre, dirección, actividad y versión, con una raya antes de cada uno menos el primero. */
     private final TextView[] tv = new TextView[4];
@@ -33,6 +33,7 @@ final class PieDeInicio extends LinearLayout {
         fichas = new LinearLayout(c);
         hoy = ficha(c, R.drawable.i_hoy);
         duerme = ficha(c, R.drawable.i_dormir);
+        canal = ficha(c, R.drawable.i_cucaracha);
         LayoutParams p = new LayoutParams(-2, -2);
         p.bottomMargin = control.dp(5);
         addView(fichas, p);
@@ -84,6 +85,9 @@ final class PieDeInicio extends LinearLayout {
         hoy.setText(control.hoyTexto());
         duerme.setText(noche);
         duerme.setVisibility(noche.length() > 0 ? VISIBLE : GONE);
+        // Una versión de prueba se reconoce de lejos.
+        canal.setText(Idioma.t(getContext(), R.string.up_desarrollo));
+        canal.setVisibility(Actualizador.de(getContext()).esDesarrollo() ? VISIBLE : GONE);
         String[] d = control.datosTv();
         for (int i = 0; i < tv.length; i++) {
             // Sin los datos, queda solo la versión, que va al final.

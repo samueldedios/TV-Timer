@@ -261,6 +261,19 @@
     <string name="k_pausa_n">%1$s, time for a break!</string>
     <string name="k_falta_n">%2$s, almost done! %1$s</string>
     <string name="k_llamar">%1$s!</string>
+    <string name="pr_titulo">How the TV looks after you today</string>
+    <string name="pr_d">When something is over, I show up and the TV takes a rest.</string>
+    <string name="pr_tiempo">left to watch TV today</string>
+    <string name="pr_tiempo_libre">There is no TV limit today</string>
+    <string name="pr_tiempo_fin">More tomorrow</string>
+    <string name="pr_youtube">of YouTube, then it rests for %1$s</string>
+    <string name="pr_dormir">The TV goes to sleep, and so do you</string>
+    <string name="pr_sin_hora">No set time</string>
+    <string name="pr_sin_hora_d">The TV stays on tonight</string>
+    <string name="pr_apps">apps you can open</string>
+    <string name="pr_apps_todas">You can open every app</string>
+    <string name="pr_ayuda">OK to see today\'s rules</string>
+    <string name="pr_volver">OK to go back</string>
     <string name="in_ayuda_estado">OK to see the permissions</string>
     <string name="in_ayuda_volver">Choose with the arrows and OK. Back returns to the TV</string>
     <string name="in_inactiva">Protection off</string>
@@ -323,6 +336,9 @@
     <string name="up_oficial_d">The most tested. For home use</string>
     <string name="up_desarrollo">Development</string>
     <string name="up_desarrollo_d">The latest, before the official one. It may have errors</string>
+    <string name="up_volver_t">Go back to the official version</string>
+    <string name="up_volver">Go back to %1$s</string>
+    <string name="up_volver_d">PIN, children and limits are kept. The channel changes to Official</string>
     <string name="up_f_canal">That channel has no versions yet.</string>
     <string name="up_f_espacio">The TV is low on space. Remove an app and try again.</string>
     <string name="up_c_titulo">Turn on all features</string>
@@ -609,7 +625,7 @@
         <item>Purple</item>
     </string-array>
     <string-array name="ac_cambios">
-        <item>3.47.3|The PIN screen shows a QR code, the name and the IP to open web control from your phone. Children added from the web show up right away. Simpler permissions in the first setup. Buttons to select or clear all apps.</item>
+        <item>3.47.3|The PIN screen shows a QR code, the name and the IP to open web control from your phone. Children added from the web show up right away. Simpler permissions in the first setup. Buttons to select or clear all apps. Protection is on: press it and children see today\'s rules. You can go back to the official version.</item>
         <item>3.46.1|The opening animation has the new logo, in each TV\'s colors: light by day and dark at night.</item>
         <item>3.45|A color for each TV: Blue, Night, Red or Navy, in Appearance or on the web page. New logo.</item>
         <item>3.44|A single download: Turn on all features adds Shorts and channel blocking from the TV, with no PC. Privacy policy in About.</item>

@@ -1,7 +1,9 @@
 #!/usr/bin/env python3
-"""Cambia el número de versión en todos los archivos que lo llevan y suma uno al versionCode.
+"""Cambia el número de versión en todos los archivos que lo llevan y suma dos al versionCode.
 
 Uso: python3 herramientas/version.py 3.43.1
+
+El número intermedio es para el APK de regreso a la oficial: herramientas/regreso.py.
 
 Mientras una versión se prueba en develop, cada APK nuevo sube el último número y conserva sus
 notas. Si la anterior ya es oficial, abre notas nuevas, marcadas PENDIENTE: test/idiomas.py no deja
@@ -11,6 +13,7 @@ import pathlib, re, subprocess, sys
 
 R = pathlib.Path(__file__).resolve().parents[1]
 MANIFIESTO = R / "AndroidManifest.xml"
+PASO = 2
 IDIOMAS = ("es-ES", "en-US", "pt-BR")
 
 if len(sys.argv) != 2 or not re.fullmatch(r"\d{1,3}(\.\d{1,3}){1,2}", sys.argv[1]): sys.exit(__doc__)
@@ -28,7 +31,7 @@ def cambiar(f, hacer):
     p.write_text(n)
 
 
-MANIFIESTO.write_text(m.replace(f'versionCode="{codigo}"', f'versionCode="{codigo + 1}"').replace(f'versionName="{vieja}"', f'versionName="{nueva}"'))
+MANIFIESTO.write_text(m.replace(f'versionCode="{codigo}"', f'versionCode="{codigo + PASO}"').replace(f'versionName="{vieja}"', f'versionName="{nueva}"'))
 for f in ("README.md", "README.en.md", "README.pt-BR.md", "configurar-tv.bat", "configurar-tv.sh", "docs/imagenes.py", "docs/animaciones.py",
           "docs/ejemplos/configuracion.json", "test/web/Demo.java", "test/panel/android/content/Context.java"):
     cambiar(f, lambda s: suelta.sub(nueva, s))
@@ -41,6 +44,6 @@ for d in ("values", "values-es", "values-pt"):
     cambiar(f"res/{d}/strings.xml", lambda s: s.replace(f"<item>{vieja}|", f"<item>{nueva}|PENDIENTE</item>\n        <item>{vieja}|" if oficial else f"<item>{nueva}|", 1))
 for i in IDIOMAS:
     a = R / f"fastlane/metadata/android/{i}/changelogs"
-    if oficial: (a / f"{codigo + 1}.txt").write_text("PENDIENTE\n")
-    else: (a / f"{codigo}.txt").rename(a / f"{codigo + 1}.txt")
-print(f"{vieja} ({codigo}) -> {nueva} ({codigo + 1})" + (". Escribe las notas donde dice PENDIENTE" if oficial else ""))
+    if oficial: (a / f"{codigo + PASO}.txt").write_text("PENDIENTE\n")
+    else: (a / f"{codigo}.txt").rename(a / f"{codigo + PASO}.txt")
+print(f"{vieja} ({codigo}) -> {nueva} ({codigo + PASO})" + (". Escribe las notas donde dice PENDIENTE" if oficial else ""))

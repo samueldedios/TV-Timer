@@ -23,7 +23,8 @@ final class Actualizador {
     private static final Actualizador UNICO = new Actualizador();
 
     int estado, avance;
-    Version nueva;
+    Version nueva, regreso;
+    boolean vuelve;
     String falla = "";
     Intent confirmar;
     Runnable alCambiar;
@@ -45,6 +46,14 @@ final class Actualizador {
     }
 
     boolean actualizar() {
+        return false;
+    }
+
+    boolean volver() {
+        return false;
+    }
+
+    boolean esDesarrollo() {
         return false;
     }
 

@@ -96,6 +96,7 @@ final class PantallaActualizar extends Pantalla {
                                                 a.nueva.bytes / 1048576.0)));
             }
         }
+        if (a.regreso != null) volver(v);
         if (a.falla.length() > 0) nota(v, falla(), Ui.ALERTA);
         seccion(v, t(R.string.up_canal));
         int[] n = {R.string.up_oficial, R.string.up_desarrollo},
@@ -133,6 +134,25 @@ final class PantallaActualizar extends Pantalla {
                         })
                 .sub(t(R.string.up_avisar_d))
                 .valor(siNo(a.avisa()));
+    }
+
+    /** De una versión de desarrollo a la oficial, aunque sea anterior. */
+    private void volver(LinearLayout v) {
+        seccion(v, t(R.string.up_volver_t));
+        if (a.vuelve && (a.estado == Actualizador.BAJANDO || a.estado == Actualizador.INSTALANDO)) {
+            nota(v, estado(), Ui.ACENTO).setTextSize(17);
+            return;
+        }
+        fila(
+                        v,
+                        t(R.string.up_volver, a.regreso.nombre),
+                        new AlPulsar() {
+                            void pulsar() {
+                                pidio = true;
+                                if (!a.volver()) avisar(t(R.string.up_espera));
+                            }
+                        })
+                .sub(t(R.string.up_volver_d));
     }
 
     boolean puedeCompletar() {

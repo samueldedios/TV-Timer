@@ -14,7 +14,9 @@ trabajo ──> develop ──(probada en un TV)──> main
 - **Se trabaja en `develop`.** `main` solo recibe lo que ya se probó, y nunca se edita directo.
 - **El APK no se vuelve a compilar al pasar a `main`.** El oficial es, byte por byte, el que se probó.
 - **Un TV en desarrollo también mira el canal oficial** y se queda con la versión más nueva.
-- **No se puede bajar de versión.** Al volver al canal oficial, el TV espera a que salga una oficial más nueva.
+- **Se puede volver a la oficial**, aunque sea anterior, sin perder datos: **Actualizaciones > Volver a la oficial**. Android no deja instalar un número interno menor. Por eso, con cada versión de desarrollo se publica también la oficial, con el mismo código y un número mayor: `herramientas/regreso.py`.
+- **La que pasa a oficial lleva su propio número**, mayor que el de cualquier regreso. Se publica con `canal.sh develop candidata`.
+- **Una versión de desarrollo se reconoce** en la pantalla de ingreso por la ficha con la cucaracha.
 
 ## Paso a paso
 
@@ -25,7 +27,8 @@ trabajo ──> develop ──(probada en un TV)──> main
 | 3. Escribir el cambio y sus notas, y guardarlos | `git commit` |
 | 4. Publicar en desarrollo | `./herramientas/canal.sh develop` |
 | 5. Probarla en un TV real, unos días | La lista de [VERIFICACION.md](VERIFICACION.md#2-en-un-tv) |
-| 6. Pasarla a oficial | `./herramientas/canal.sh main` |
+| 6. Darle su número final y publicarla sin regreso | `python3 herramientas/version.py 3.44.1`, `git commit` y `./herramientas/canal.sh develop candidata` |
+| 7. Pasarla a oficial | `./herramientas/canal.sh main` |
 
 Si falla en el TV, se corrige y se publica otra con el último número más alto: 3.44, 3.44.1, 3.44.2. A `main` llega la que pasó las pruebas, aunque se salten números.
 
@@ -34,7 +37,7 @@ Si falla en el TV, se corrige y se publica otra con el último número más alto
 ## Si una versión sale mal
 
 1. **Retirarla.** Se devuelve el `apk/actualizacion.json` anterior de esa rama, con sus APK: `git revert` del commit y `git push`. Los TV que aún no la instalaron dejan de verla.
-2. **Corregirla.** Los que ya la instalaron solo salen de ella con una versión más nueva. Se corrige en `develop` y se pasa a `main`.
+2. **Corregirla.** Los que ya la instalaron desde desarrollo pueden volver a la oficial. Si ya era la oficial, solo salen de ella con una versión más nueva. Se corrige en `develop` y se pasa a `main`.
 
 Una corrección urgente sigue el mismo camino, solo que más rápido.
 

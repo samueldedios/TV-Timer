@@ -9,6 +9,9 @@ Son del 27 al 29 de diciembre de 2026 y son versiones de prueba. La **directa** 
 - **Los permisos, más simples la primera vez.** En la primera configuración ya no sale la pantalla técnica: **Dar los permisos** trabaja en el mismo paso, el gato y la osita cuentan cómo va, las tarjetas se marcan solas y al final queda **Seguir**. Con la Depuración USB activada, un toque los da todos en cualquier TV. La pantalla con detalles sigue en **Permisos y PIN**.
 - **Apps permitidas: Seleccionar todas y Quitar la selección.** Dos botones arriba de la lista, en el TV y en la web. Con la selección vacía, marca solo las que sí.
 - **«Hoy» y «Duerme» salen siempre en la pantalla de ingreso**, con hijos o sin ellos. **Mostrar datos del TV** ahora solo oculta el nombre, la dirección y la actividad.
+- **Las reglas de hoy, contadas para los niños.** **Protección activa** lleva un candado y, al pulsarla, el gato explica cuánto tiempo queda, el descanso de YouTube, la hora de dormir y las apps permitidas. No pide código, porque solo se mira. Si algo falta, el candado sale abierto y lleva a un adulto a los permisos.
+- **Volver a la oficial.** En **Actualizaciones**, una versión de desarrollo ofrece regresar a la oficial aunque sea anterior, sin perder el PIN, los hijos ni los límites.
+- **El canal, a la vista.** Una versión de desarrollo muestra una cucaracha y la palabra «Desarrollo» en la pantalla de ingreso.
 
 APK: [completa](apk/TV-Timer-3.47.3.apk), [directa](apk/TV-Timer-3.47.3-directa.apk)
 

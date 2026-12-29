@@ -37,7 +37,7 @@ final class Version {
         sha256 = apk.getString("sha256");
         bytes = apk.getLong("bytes");
         if (!nombre.matches("\\d{1,3}(\\.\\d{1,3}){1,2}")
-                || !archivo.matches("TV-Timer-[0-9.]{3,11}(-directa)?\\.apk")
+                || !archivo.matches("TV-Timer-[0-9.]{3,11}(-directa)?(-regreso)?\\.apk")
                 || !sha256.matches("[0-9a-f]{64}")
                 || bytes < 1
                 || bytes > MAX_APK) {
@@ -58,6 +58,21 @@ final class Version {
                 o.getString("version"),
                 o.getJSONObject(completa ? "completa" : "directa"),
                 o.getJSONObject("notas"));
+    }
+
+    /**
+     * La oficial para volver desde desarrollo, con un número interno mayor para que Android la deje
+     * instalar encima. Viene en el anuncio de desarrollo; null si no hay o ya no sirve.
+     */
+    static Version regreso(String json, int instalada, boolean completa) throws JSONException {
+        JSONObject r = new JSONObject(json).optJSONObject("regreso");
+        if (r == null || r.getInt("codigo") <= instalada) return null;
+        return new Version(
+                DESARROLLO,
+                r.getInt("codigo"),
+                r.getString("version"),
+                r.getJSONObject(completa ? "completa" : "directa"),
+                new JSONObject());
     }
 
     /** Lo nuevo, en el idioma pedido o en inglés. */

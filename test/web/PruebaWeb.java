@@ -41,6 +41,13 @@ final class PruebaWeb {
         return Version.leer(Version.OFICIAL, s.replace(de, a), instalada, sdk, completa);
     }
 
+    private static org.json.JSONObject apk(String archivo) throws Exception {
+        return new org.json.JSONObject()
+                .put("archivo", archivo)
+                .put("sha256", new String(new char[64]).replace('\0', 'a'))
+                .put("bytes", 1000);
+    }
+
     private static void versiones() throws Exception {
         Version c = anuncio("{", "{", 1, 34, true), d = anuncio("{", "{", 1, 34, false);
         ok(
@@ -84,6 +91,28 @@ final class PruebaWeb {
                         && c.notas("xx").equals(c.notas("en"))
                         && c.notas().length() == 3,
                 "version nueva: novedades en su idioma");
+        org.json.JSONObject r =
+                new org.json.JSONObject(j)
+                        .put(
+                                "regreso",
+                                new org.json.JSONObject()
+                                        .put("codigo", 75)
+                                        .put("version", "3.46.1")
+                                        .put("completa", apk("TV-Timer-3.46.1-regreso.apk"))
+                                        .put(
+                                                "directa",
+                                                apk("TV-Timer-3.46.1-directa-regreso.apk")));
+        Version v = Version.regreso(r.toString(), 74, false);
+        ok(
+                v.nombre.equals("3.46.1")
+                        && v.codigo == 75
+                        && v.url().endsWith("/develop/apk/TV-Timer-3.46.1-directa-regreso.apk")
+                        && Version.regreso(r.toString(), 74, true)
+                                .archivo
+                                .equals("TV-Timer-3.46.1-regreso.apk")
+                        && Version.regreso(r.toString(), 75, false) == null
+                        && Version.regreso("{}", 1, false) == null,
+                "volver a la oficial: con numero mayor, de su edicion, y solo si hace falta");
         String[][] malos = {
             {"\"TV-Timer-" + c.nombre + ".apk", "\"../TV-Timer-" + c.nombre + ".apk"},
             {"\"TV-Timer-" + c.nombre + ".apk", "\"https://otro.sitio/x.apk"},

@@ -6,6 +6,7 @@ import android.animation.ObjectAnimator;
 import android.animation.PropertyValuesHolder;
 import android.content.Context;
 import android.graphics.drawable.GradientDrawable;
+import android.os.SystemClock;
 import android.text.TextUtils;
 import android.view.Gravity;
 import android.view.KeyEvent;
@@ -36,6 +37,10 @@ final class Quienes extends LinearLayout {
     private final int ninos;
 
     final PinVista pin;
+
+    /** Las reglas de hoy, en lugar de los círculos. */
+    private final Proteccion reglas;
+
     private int cual;
 
     /** El círculo que ya se agrandó. */
@@ -73,6 +78,9 @@ final class Quienes extends LinearLayout {
                         });
         pin.setVisibility(GONE);
         addView(pin);
+        reglas = new Proteccion(c, control);
+        reglas.setVisibility(GONE);
+        addView(reglas);
         ayuda = letra(c, 17, Ui.SUAVE);
         ayuda.setPadding(0, control.dp(12), 0, control.dp(14));
         addView(ayuda);
@@ -194,6 +202,23 @@ final class Quienes extends LinearLayout {
         return cual == ninos + 2;
     }
 
+    boolean conReglas() {
+        return reglas.getVisibility() == VISIBLE;
+    }
+
+    /**
+     * "Protección activa" cuenta las reglas a los niños. Si algo falta, lleva a un adulto a los
+     * permisos.
+     */
+    void verEstado() {
+        if (!Permisos.activa(control.contexto)) {
+            control.abrirAjustes(true);
+            return;
+        }
+        tocado = SystemClock.elapsedRealtime();
+        reglas.setVisibility(VISIBLE);
+    }
+
     boolean conPin() {
         return pin.getVisibility() == VISIBLE;
     }
@@ -207,7 +232,9 @@ final class Quienes extends LinearLayout {
     void tecla(int k, long ahora) {
         tocado = ahora;
         if (celebra) return;
-        if (conPin()) {
+        if (conReglas()) {
+            if (k == KeyEvent.KEYCODE_BACK || PinVista.esOk(k)) reglas.setVisibility(GONE);
+        } else if (conPin()) {
             if (k == KeyEvent.KEYCODE_BACK) {
                 cerrarPin();
             } else if (pin.tecla(k)) {
@@ -231,7 +258,7 @@ final class Quienes extends LinearLayout {
         } else if (k == KeyEvent.KEYCODE_DPAD_UP) {
             if (cual > ninos) cual = enEstado() ? 0 : ninos;
         } else if (enEstado() && PinVista.esOk(k)) {
-            control.abrirAjustes(true);
+            verEstado();
         } else if (k == KeyEvent.KEYCODE_MENU
                 || k == KeyEvent.KEYCODE_SETTINGS
                 || (enEsquina() && PinVista.esOk(k))) {
@@ -287,7 +314,10 @@ final class Quienes extends LinearLayout {
     void actualizar(long ahora) {
         if (conPin() && ahora - tocado > (pin.esReto() ? QUIETO_OP : QUIETO)) cerrarPin();
         int espera = control.intentos.espera(ahora);
-        boolean p = conPin();
+        if (conReglas() && ahora - tocado > QUIETO_OP) reglas.setVisibility(GONE);
+        boolean p = conPin(), r = conReglas();
+        if (r) reglas.actualizar();
+        titulo.setVisibility(r ? GONE : VISIBLE);
         titulo.setText(
                 Idioma.t(
                         control.contexto,
@@ -295,7 +325,7 @@ final class Quienes extends LinearLayout {
                                 ? R.string.in_quien
                                 : pin.esReto() ? R.string.in_padre_op : R.string.in_padre_pin,
                         Equipo.breve(control.suspension())));
-        circulos.setVisibility(p ? GONE : VISIBLE);
+        circulos.setVisibility(p || r ? GONE : VISIBLE);
         String s;
         if (espera > 0) {
             s =
@@ -320,13 +350,17 @@ final class Quienes extends LinearLayout {
             s =
                     Idioma.t(
                             control.contexto,
-                            enEsquina()
-                                    ? R.string.ni_ayuda_esquina
-                                    : enEstado()
-                                            ? R.string.in_ayuda_estado
-                                            : control.puedeVolver()
-                                                    ? R.string.in_ayuda_volver
-                                                    : R.string.in_ayuda);
+                            r
+                                    ? R.string.pr_volver
+                                    : enEsquina()
+                                            ? R.string.ni_ayuda_esquina
+                                            : enEstado()
+                                                    ? (Permisos.activa(control.contexto)
+                                                            ? R.string.pr_ayuda
+                                                            : R.string.in_ayuda_estado)
+                                                    : control.puedeVolver()
+                                                            ? R.string.in_ayuda_volver
+                                                            : R.string.in_ayuda);
         }
         ayuda.setText(s);
         for (int i = 0; i < circulos.getChildCount(); i++) {

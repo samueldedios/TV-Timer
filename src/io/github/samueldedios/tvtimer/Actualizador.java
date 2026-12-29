@@ -70,12 +70,22 @@ final class Actualizador {
     private final Handler principal = new Handler(Looper.getMainLooper());
     private final boolean puede;
     private int instalada;
+    private String nombre = "";
 
     /** elapsedRealtime de la próxima consulta automática. */
     private long proxima = SystemClock.elapsedRealtime() + AL_INICIO;
 
     int estado;
     Version nueva;
+
+    /** La oficial a la que se puede volver, si la instalada es de desarrollo. */
+    Version regreso;
+
+    /** La que se está bajando o instalando. */
+    private Version enCurso;
+
+    /** Lo que se está trayendo es el regreso a la oficial. */
+    boolean vuelve;
 
     /** De 0 a 100, mientras baja. */
     int avance;
@@ -98,6 +108,7 @@ final class Actualizador {
                     c.getPackageManager()
                             .getPackageInfo(c.getPackageName(), PackageManager.GET_PERMISSIONS);
             instalada = p.versionCode;
+            nombre = p.versionName;
             permiso =
                     p.requestedPermissions != null
                             && Arrays.asList(p.requestedPermissions)
@@ -116,6 +127,11 @@ final class Actualizador {
                 Registro.problema("versión nueva: el anuncio guardado no se entiende");
             }
         }
+        try {
+            regreso = regresar(prefs.getString("regreso", ""));
+        } catch (JSONException e) {
+            Registro.problema("volver a la oficial: el anuncio guardado no se entiende");
+        }
         estado = nueva == null ? NADA : HAY;
         int pedida = prefs.getInt("actualizaA", 0);
         if (pedida > instalada) {
@@ -133,6 +149,28 @@ final class Actualizador {
     private Version leer(int canal, String s) throws JSONException {
         return Version.leer(
                 canal, s, instalada, Build.VERSION.SDK_INT, Permisos.completa(contexto));
+    }
+
+    private Version regresar(String s) throws JSONException {
+        return s.length() == 0 || !adelantada()
+                ? null
+                : Version.regreso(s, instalada, Permisos.completa(contexto));
+    }
+
+    /**
+     * La instalada va por delante de la oficial. Una oficial a la que se volvió tiene un número
+     * mayor, pero el mismo nombre.
+     */
+    private boolean adelantada() {
+        int oficial = prefs.getInt("oficialCodigo", 0);
+        return oficial > 0
+                && instalada > oficial
+                && !nombre.equals(prefs.getString("oficialNombre", ""));
+    }
+
+    /** Se eligió el canal de desarrollo o la versión instalada salió de ahí. */
+    boolean esDesarrollo() {
+        return puede && (canal() == Version.DESARROLLO || adelantada());
     }
 
     /** Se puede pasar de las funciones básicas a todas. */
@@ -245,7 +283,7 @@ final class Actualizador {
     /** La respuesta a una búsqueda: la versión, su anuncio y qué falló. */
     private static final class Hallazgo {
         Version version;
-        String anuncio = "", falla = "";
+        String anuncio = "", falla = "", regreso = "";
     }
 
     /** Mira el canal elegido y, siempre, el oficial. Fuera del hilo principal. */
@@ -258,6 +296,13 @@ final class Actualizador {
                 String s = Pronostico.pedir(Version.anuncio(c));
                 Version v = leer(c, s);
                 leidos++;
+                if (c == Version.OFICIAL) {
+                    JSONObject o = new JSONObject(s);
+                    prefs.edit()
+                            .putInt("oficialCodigo", o.getInt("codigo"))
+                            .putString("oficialNombre", o.getString("version"))
+                            .apply();
+                }
                 if (Version.mejor(h.version, v) == h.version) continue;
                 h.version = v;
                 h.anuncio = c + "\n" + s;
@@ -266,6 +311,13 @@ final class Actualizador {
                 boolean vacio = "HTTP 404".equals(e.getMessage());
                 red |= !vacio;
                 if (!vacio) Registro.problema("versión nueva, " + Version.CANALES[c] + ": " + e);
+            }
+        }
+        if (adelantada()) {
+            try {
+                h.regreso = Pronostico.pedir(Version.anuncio(Version.DESARROLLO));
+            } catch (IOException | RuntimeException e) {
+                Registro.problema("volver a la oficial: " + e);
             }
         }
         if (h.version == null && red) {
@@ -309,24 +361,45 @@ final class Actualizador {
     /** Sin versión, también olvida una que se retiró. */
     private void guardar(Hallazgo h) {
         nueva = h.version;
+        try {
+            regreso = regresar(h.regreso);
+        } catch (JSONException e) {
+            regreso = null;
+            Registro.problema("volver a la oficial: el anuncio no se entiende");
+        }
         proxima = SystemClock.elapsedRealtime() + CADA;
         prefs.edit()
                 .putString("anuncio", h.anuncio)
+                .putString("regreso", regreso == null ? "" : h.regreso)
                 .putLong("anuncioVisto", System.currentTimeMillis())
                 .apply();
     }
 
     /** Baja e instala. Falso si no hay nada nuevo o ya está en eso. */
     boolean actualizar() {
-        if (nueva == null || ocupado()) return false;
+        return nueva != null && traer(false);
+    }
+
+    /** Vuelve a la oficial y a su canal. Los datos se conservan: para Android es otra versión. */
+    boolean volver() {
+        if (regreso == null || !traer(true)) return false;
+        prefs.edit().putInt("canalVersion", Version.OFICIAL).remove("anuncio").apply();
+        nueva = null;
+        return true;
+    }
+
+    private boolean traer(final boolean atras) {
+        if (ocupado()) return false;
         // Ya está bajada: falta que un adulto la acepte en el TV.
-        if (estado == CONFIRMAR && confirmar != null) {
+        if (estado == CONFIRMAR && confirmar != null && vuelve == atras) {
             cambio();
             return true;
         }
+        confirmar = null;
+        vuelve = atras;
         avance = avisado = 0;
         poner(BAJANDO, "");
-        final int canal = canal();
+        final int canal = atras ? Version.OFICIAL : canal();
         new Thread("actualizar") {
             @Override
             public void run() {
@@ -339,11 +412,17 @@ final class Actualizador {
                                 @Override
                                 public void run() {
                                     guardar(h);
-                                    if (h.version == null) poner(AL_DIA, "");
+                                    if ((atras ? regreso : nueva) == null) poner(AL_DIA, "");
                                 }
                             });
-                    if (h.version == null) return;
-                    mal = intentar(h.version);
+                    Version v = h.version;
+                    try {
+                        if (atras) v = regresar(h.regreso);
+                    } catch (JSONException e) {
+                        v = null;
+                    }
+                    if (v == null) return;
+                    mal = intentar(v);
                 }
                 if (mal.length() == 0) return;
                 final String m = mal;
@@ -361,6 +440,7 @@ final class Actualizador {
 
     /** Vacío si ya se le entregó al instalador; si no, qué falló. */
     private String intentar(Version v) {
+        enCurso = v;
         Registro.nota("actualizar a la " + v.nombre + ", canal " + Version.CANALES[v.canal]);
         if (faltaEspacio(v)) return "espacio";
         try {
@@ -431,6 +511,9 @@ final class Actualizador {
                 v =
                         Version.mejor(
                                 v, Version.leer(c, s, instalada - 1, Build.VERSION.SDK_INT, true));
+                // Si se volvió a la oficial, la completa que le toca es la del regreso.
+                Version r = Version.regreso(s, instalada - 1, true);
+                if (r != null && r.nombre.equals(nombre)) v = r;
             } catch (IOException | JSONException | RuntimeException e) {
                 Registro.problema("todas las funciones, " + Version.CANALES[c] + ": " + e);
             }
@@ -627,9 +710,9 @@ final class Actualizador {
         // Si el instalador la rechaza, queda la depuración, solo si ya estaba aceptada.
         if (!abortada
                 && !lleno
-                && nueva != null
+                && enCurso != null
                 && Settings.Global.getInt(contexto.getContentResolver(), "adb_enabled", 0) == 1) {
-            final Version v = nueva;
+            final Version v = enCurso;
             avance = avisado = 0;
             poner(BAJANDO, "");
             new Thread("actualizar por adb") {
@@ -645,7 +728,8 @@ final class Actualizador {
     }
 
     private void poner(int e, String mal) {
-        estado = e;
+        // Al volver a la oficial puede no haber una más nueva que ofrecer.
+        estado = e == HAY && nueva == null ? NADA : e;
         falla = mal;
         cambio();
     }

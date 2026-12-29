@@ -106,6 +106,9 @@ final class PantallaBloqueo {
     /** Abajo a la izquierda, en los círculos: si la protección está activa. */
     private TextView estado;
 
+    /** El candado que tiene dibujado. */
+    private boolean candadoCerrado;
+
     /** En la bienvenida, el botón elegido de la esquina: 0 cambiar, 1 ajustes. */
     private int botonEsquina = 1;
 
@@ -235,12 +238,15 @@ final class PantallaBloqueo {
         estado = Ui.texto(c, "", 15, Ui.TINTA, true);
         estado.setTypeface(Ui.redonda(c));
         estado.setPadding(control.dp(14), control.dp(6), control.dp(14), control.dp(6));
+        estado.setCompoundDrawablePadding(control.dp(7));
+        estado.setGravity(Gravity.CENTER_VERTICAL);
         estado.setFocusable(false);
         estado.setOnClickListener(
                 new View.OnClickListener() {
                     @Override
                     public void onClick(View x) {
-                        control.abrirAjustes(true);
+                        quienes.verEstado();
+                        actualizar();
                     }
                 });
         FrameLayout.LayoutParams pe =
@@ -253,7 +259,12 @@ final class PantallaBloqueo {
     /** elige: se ven los círculos; ve: las apps de un niño. */
     private void actualizarEsquina(boolean elige, boolean ve) {
         esquina.setVisibility(
-                fase == 0 && (ve || (elige && intro == null && !quienes.conPin()))
+                fase == 0
+                                && (ve
+                                        || (elige
+                                                && intro == null
+                                                && !quienes.conPin()
+                                                && !quienes.conReglas()))
                         ? View.VISIBLE
                         : View.GONE);
         esquina.getChildAt(0).setVisibility(ve ? View.VISIBLE : View.GONE);
@@ -263,6 +274,17 @@ final class PantallaBloqueo {
         GradientDrawable fondo = Ui.caja(control.contextoTele, activa ? Ui.BIEN : Ui.FALLA, 14);
         if (quienes.enEstado()) fondo.setStroke(control.dp(3), Ui.LUZ);
         estado.setBackground(fondo);
+        if (activa != candadoCerrado || estado.getCompoundDrawables()[0] == null) {
+            candadoCerrado = activa;
+            Drawable d =
+                    control.contextoTele
+                            .getDrawable(
+                                    activa ? R.drawable.i_candado : R.drawable.i_candado_abierto)
+                            .mutate();
+            d.setColorFilter(estado.getCurrentTextColor(), PorterDuff.Mode.SRC_IN);
+            d.setBounds(0, 0, control.dp(18), control.dp(18));
+            estado.setCompoundDrawables(d, null, null, null);
+        }
         boolean foco = ve ? bienvenida.enEsquina() : quienes.enEsquina();
         for (int i = 0; i < 2; i++) {
             ImageView v = (ImageView) esquina.getChildAt(i);
@@ -915,7 +937,7 @@ final class PantallaBloqueo {
         } else {
             quienes.ocultar();
         }
-        datos.setVisibility(elige ? View.VISIBLE : View.GONE);
+        datos.setVisibility(elige && !quienes.conReglas() ? View.VISIBLE : View.GONE);
         if (elige) {
             datos.actualizar();
             datos.setTranslationX(centro.getTranslationX());

@@ -261,6 +261,19 @@
     <string name="k_pausa_n">%1$s, hora de uma pausa!</string>
     <string name="k_falta_n">%2$s, falta pouco! %1$s</string>
     <string name="k_llamar">%1$s!</string>
+    <string name="pr_titulo">Assim a TV cuida de você hoje</string>
+    <string name="pr_d">Quando algo termina, eu apareço e a TV descansa.</string>
+    <string name="pr_tiempo">para ver TV ainda hoje</string>
+    <string name="pr_tiempo_libre">Hoje a TV não tem limite</string>
+    <string name="pr_tiempo_fin">Amanhã tem mais</string>
+    <string name="pr_youtube">de YouTube e depois descansa %1$s</string>
+    <string name="pr_dormir">A TV vai dormir, e você também</string>
+    <string name="pr_sin_hora">Sem hora</string>
+    <string name="pr_sin_hora_d">Hoje à noite a TV não desliga sozinha</string>
+    <string name="pr_apps">apps você pode abrir</string>
+    <string name="pr_apps_todas">Você pode abrir todos os apps</string>
+    <string name="pr_ayuda">OK para ver as regras de hoje</string>
+    <string name="pr_volver">OK para voltar</string>
     <string name="in_ayuda_estado">OK para ver as permissões</string>
     <string name="in_ayuda_volver">Escolha com as setas e OK. Voltar retorna à TV</string>
     <string name="in_inactiva">Proteção inativa</string>
@@ -323,6 +336,9 @@
     <string name="up_oficial_d">A mais testada. Para a casa</string>
     <string name="up_desarrollo">Desenvolvimento</string>
     <string name="up_desarrollo_d">O mais novo, antes do oficial. Pode ter erros</string>
+    <string name="up_volver_t">Voltar à oficial</string>
+    <string name="up_volver">Voltar à %1$s</string>
+    <string name="up_volver_d">O PIN, os filhos e os limites são mantidos. O canal passa a Oficial</string>
     <string name="up_f_canal">Esse canal ainda não tem versões.</string>
     <string name="up_f_espacio">Falta espaço na TV. Apague algum app e tente de novo.</string>
     <string name="up_c_titulo">Ativar todas as funções</string>
@@ -609,7 +625,7 @@
         <item>Roxo</item>
     </string-array>
     <string-array name="ac_cambios">
-        <item>3.47.3|A tela do PIN mostra um código QR, o nome e o IP para abrir o controle web pelo celular. Os filhos criados pela web aparecem na hora. Permissões mais simples na primeira configuração. Botões para selecionar ou limpar todos os apps.</item>
+        <item>3.47.3|A tela do PIN mostra um código QR, o nome e o IP para abrir o controle web pelo celular. Os filhos criados pela web aparecem na hora. Permissões mais simples na primeira configuração. Botões para selecionar ou limpar todos os apps. Proteção ativa conta as regras do dia às crianças. Dá para voltar à versão oficial.</item>
         <item>3.46.1|A animação de abertura traz o logo novo, nas cores de cada TV: clara de dia e escura à noite.</item>
         <item>3.45|Uma cor para cada TV: Azul, Noite, Vermelho ou Marinho, em Aparência ou na web. Logo novo.</item>
         <item>3.44|Um só download: Ativar todas as funções acrescenta o bloqueio de Shorts e canais pela TV, sem PC. Política de privacidade em Sobre.</item>

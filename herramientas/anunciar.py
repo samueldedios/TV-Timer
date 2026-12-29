@@ -20,19 +20,30 @@ def datos(f):
     return {"archivo": f.name, "sha256": hashlib.sha256(b).hexdigest(), "bytes": len(b)}
 
 
+def numero(f):
+    m = re.search(r"versionCode='(\d+)' versionName='([^']+)'", subprocess.run(["aapt", "dump", "badging", f], capture_output=True, text=True).stdout)
+    return int(m[1]), m[2]
+
+
 def crear():
-    completas = [f for f in APK.glob("TV-Timer-*.apk") if not f.stem.endswith("-directa")]
+    completas = [f for f in APK.glob("TV-Timer-*.apk") if not f.stem.endswith(("-directa", "-regreso"))]
     if len(completas) != 1: sys.exit(f"apk/ debe tener una sola versión: {[f.name for f in completas]}")
     completa = completas[0]
-    m = re.search(r"versionCode='(\d+)' versionName='([^']+)'", subprocess.run(["aapt", "dump", "badging", completa], capture_output=True, text=True).stdout)
-    codigo, version = int(m[1]), m[2]
+    codigo, version = numero(completa)
     notas = {}
     for k, d in IDIOMAS.items():
         cambios = {x.text.split("|")[0]: x.text.split("|", 1)[1] for x in ET.parse(R / f"res/{d}/strings.xml").getroot().find("string-array[@name='ac_cambios']")}
         notas[k] = cambios.get(version, "").replace("\\'", "'").replace('\\"', '"')
     minimo = int(re.search(r'minSdkVersion="(\d+)"', (R / "AndroidManifest.xml").read_text())[1])
-    return {"formato": "tvtimer-version", "codigo": codigo, "version": version, "minimo": minimo, "notas": notas,
-            "completa": datos(completa), "directa": datos(completa.with_name(completa.stem + "-directa.apk"))}
+    r = {"formato": "tvtimer-version", "codigo": codigo, "version": version, "minimo": minimo, "notas": notas,
+         "completa": datos(completa), "directa": datos(completa.with_name(completa.stem + "-directa.apk"))}
+    # La oficial, para volver desde desarrollo: la arma herramientas/regreso.py
+    for d in APK.glob("TV-Timer-*-directa-regreso.apk"):
+        c = d.with_name(d.name.replace("-directa", ""))
+        n, v = numero(d)
+        if (n, v) != numero(c) or n <= codigo: sys.exit(f"{d.name}: el número interno debe ser mayor que {codigo} e igual en las dos ediciones")
+        r["regreso"] = {"codigo": n, "version": v, "completa": datos(c), "directa": datos(d)}
+    return r
 
 
 if "--revisar" in sys.argv:
