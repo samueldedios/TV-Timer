@@ -112,7 +112,7 @@ final class PantallaBloqueo {
     private LinearLayout cuerpo;
 
     /** Nombre, dirección y tiempos, al pie de los círculos. */
-    private TextView datos;
+    private PieDeInicio datos;
 
     private TextView suspender;
 
@@ -174,17 +174,12 @@ final class PantallaBloqueo {
         quienes = new Quienes(c, control);
         v.addView(quienes, new LinearLayout.LayoutParams(-2, -2));
         f.addView(v, new FrameLayout.LayoutParams(-1, -1));
-        datos = Ui.texto(c, "", 16, Ui.TEXTO, false);
-        datos.setTypeface(Ui.redonda(c));
-        datos.setGravity(Gravity.CENTER);
-        datos.setLineSpacing(control.dp(2), 1);
-        datos.setMaxLines(2);
-        datos.setEllipsize(TextUtils.TruncateAt.END);
+        datos = new PieDeInicio(c, control);
         // Entre "Protección activa" y el engranaje, aunque el TV tenga un nombre largo.
         FrameLayout.LayoutParams pd = new FrameLayout.LayoutParams(-1, -2, Gravity.BOTTOM);
         pd.leftMargin = control.dp(225);
         pd.rightMargin = control.dp(225);
-        pd.bottomMargin = control.dp(12);
+        pd.bottomMargin = control.dp(10);
         f.addView(datos, pd);
         ponerEsquina(c, f);
         ponerEntrada(c, f);
@@ -931,10 +926,7 @@ final class PantallaBloqueo {
         }
         datos.setVisibility(elige ? View.VISIBLE : View.GONE);
         if (elige) {
-            boolean todo = control.conDatos();
-            datos.setText(todo ? control.datosTv() : control.firma());
-            datos.setTextSize(todo ? 16 : 13);
-            datos.setTextColor(todo ? Ui.TEXTO : Ui.SUAVE);
+            datos.actualizar();
             datos.setTranslationX(centro.getTranslationX());
             barraHora.setVisibility(View.VISIBLE);
             mensaje.setText(t(R.string.in_quien));

@@ -22,10 +22,6 @@ import android.os.Looper;
 import android.os.PowerManager;
 import android.os.SystemClock;
 import android.provider.Settings;
-import android.text.SpannableString;
-import android.text.TextUtils;
-import android.text.style.ForegroundColorSpan;
-import android.text.style.RelativeSizeSpan;
 import android.view.KeyEvent;
 import android.view.View;
 import android.view.WindowManager;
@@ -579,31 +575,32 @@ final class Control {
         return "TV Timer " + version();
     }
 
-    CharSequence datosTv() {
-        long ahora = ahora();
-        List<String> hoy = new ArrayList<String>(), l = new ArrayList<String>();
-        l.add(mando.nombreTv());
+    /** Nombre, dirección, actividad y versión. */
+    String[] datosTv() {
         String ip = Compartir.ip();
-        l.add(ip == null ? t(R.string.dv_sin_red) : ip);
-        l.add(t(R.string.in_activo, Equipo.lleva(SystemClock.uptimeMillis() / Reglas.MIN)));
-        l.add(firma());
+        return new String[] {
+            mando.nombreTv(),
+            ip == null ? t(R.string.dv_sin_red) : ip,
+            t(R.string.in_activo, Equipo.lleva(SystemClock.uptimeMillis() / Reglas.MIN)),
+            firma()
+        };
+    }
+
+    /** "Hoy 45 min de 2 h". */
+    String hoyTexto() {
         String visto = Equipo.breve((int) (reglas.usadoTv / Reglas.MIN));
-        int limite = reglas.tv[reglas.hoy(ahora)], duerme = reglas.duermeHoy(ahora);
-        hoy.add(
-                limite > 0
-                        ? t(R.string.in_hoy_de, visto, Equipo.breve(limite))
-                        : t(R.string.in_hoy, visto));
-        if (duerme >= 0) {
-            hoy.add(
-                    t(
-                            R.string.in_duerme,
-                            String.format(Locale.ROOT, "%02d:%02d", duerme / 60, duerme % 60)));
-        }
-        String s = "   \u00b7   ", dia = TextUtils.join(s, hoy);
-        SpannableString r = new SpannableString(dia + "\n" + TextUtils.join(s, l));
-        r.setSpan(new RelativeSizeSpan(.8f), dia.length(), r.length(), 0);
-        r.setSpan(new ForegroundColorSpan(Ui.SUAVE), dia.length(), r.length(), 0);
-        return r;
+        int limite = reglas.tv[reglas.hoy(ahora())];
+        return limite > 0
+                ? t(R.string.in_hoy_de, visto, Equipo.breve(limite))
+                : t(R.string.in_hoy, visto);
+    }
+
+    /** "Duerme 20:30", o vacío si esta noche no hay hora de dormir. */
+    String duermeTexto() {
+        int m = reglas.duermeHoy(ahora());
+        return m < 0
+                ? ""
+                : t(R.string.in_duerme, String.format(Locale.ROOT, "%02d:%02d", m / 60, m % 60));
     }
 
     List<Ingreso.Hijo> hijos() {

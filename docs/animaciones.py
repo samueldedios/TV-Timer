@@ -113,13 +113,28 @@ def ingreso(t):
             q.ellipse([162, 178, 222, 238], outline=TIN, width=13); q.arc([132, 262, 252, 382], 180, 360, fill=TIN, width=13); q.arc([204, 178, 264, 238], -70, 70, fill=TIN, width=13); q.arc([180, 262, 296, 382], 295, 360, fill=TIN, width=13)
         poner(c.resize((z, z), Image.LANCZOS), cx - z / 2, y + 330 - z + (z - 210) / 2, a, 46)
         letrero(s, 26 if es else 24, LUZ if es else TXT, y + 355 + (6 if es else 0), a, 46, cx)
-    letrero(S["in_ayuda"], 17, SUA, y + 399, llega(700))
-    punto = "     ·     "
-    letrero(punto.join((tex("in_hoy_de", "45 min", "2 h"), tex("in_duerme", "20:30"))), 16, TXT, 497, 1)
-    letrero(punto.join(("TV Sala", "192.168.1.40", tex("in_activo", "3 h 12 min"), "TV Timer 3.43")), 13, SUA, 518, 1)
+    letrero(S["in_ayuda"], 17, SUA, y + 388, llega(700))
+    l = [("hoy", tex("in_hoy_de", "45 min", "2 h")), ("dormir", tex("in_duerme", "20:30"))]; an = [int(let(15).getlength(s)) + 50 for _, s in l]; x = 480 - (sum(an) + 8) / 2
+    for (i, s), w in zip(l, an):
+        d.rounded_rectangle([x, 479, x + w, 507], 14, fill=TAR); trazo(im, i, x + 12, 484.5, 17); d.text((x + 36, 493), s, font=let(15), fill=TXT, anchor="lm"); x += w + 8
+    l = ("TV Sala", "192.168.1.40", tex("in_activo", "3 h 12 min"), "TV Timer 3.43"); an = [let(13).getlength(s) for s in l]; x = 480 - (sum(an) + 63) / 2
+    for n, (s, w) in enumerate(zip(l, an)):
+        if n: d.line([x - 11, 516, x - 11, 526], fill=CAR)
+        d.text((x, 521), s, font=let(13), fill=SUA, anchor="lm"); x += w + 21
     boton(d, 860, 478, 52, 50, "", 17); rueda(im, 871, 486)
     w = let(15).getlength(S["activa"]) + 28; d.rounded_rectangle([54, 488, 54 + w, 520], 14, fill="#9BE3B0"); d.text((54 + w / 2, 503), S["activa"], font=let(15), fill=TIN, anchor="mm")
     return im
+
+
+def trazo(im, cual, x, y, lado):
+    """Los iconos del pie, de res/drawable: tres barras o una luna."""
+    g = Image.new("L", (240, 240)); q = ImageDraw.Draw(g)
+    if cual == "hoy":
+        for a, b in ((4, 11), (12, 4), (20, 14)): q.rounded_rectangle([a * 10 - 10, b * 10 - 10, a * 10 + 10, 210], 10, fill=255)
+    else:
+        q.ellipse([25, 30, 215, 220], fill=255); q.ellipse([95, 15, 245, 165], fill=0)
+        q.ellipse([47, 52, 193, 198], fill=0); q.arc([85, 5, 235, 155], 75, 195, fill=255, width=20)
+    g = g.resize((lado, lado), Image.LANCZOS); im.paste(Image.new("RGB", (lado, lado), LUZ), (int(x), int(y)), g)
 
 
 def rueda(im, x, y):

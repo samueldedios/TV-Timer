@@ -74,7 +74,7 @@ final class Quienes extends LinearLayout {
         pin.setVisibility(GONE);
         addView(pin);
         ayuda = letra(c, 17, Ui.SUAVE);
-        ayuda.setPadding(0, control.dp(20), 0, 0);
+        ayuda.setPadding(0, control.dp(12), 0, control.dp(14));
         addView(ayuda);
         ocultar();
     }
