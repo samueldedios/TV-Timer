@@ -1,21 +1,21 @@
 {
   "formato": "tvtimer-version",
-  "codigo": 69,
-  "version": "3.46",
+  "codigo": 70,
+  "version": "3.46.1",
   "minimo": 21,
   "notas": {
-    "es": "La animación de entrada lleva el logo nuevo, en los colores de cada TV.",
-    "en": "The opening animation has the new logo, in each TV's colors.",
-    "pt": "A animação de abertura traz o logo novo, nas cores de cada TV."
+    "es": "La animación de entrada lleva el logo nuevo, en los colores de cada TV: clara de día y oscura de noche.",
+    "en": "The opening animation has the new logo, in each TV's colors: light by day and dark at night.",
+    "pt": "A animação de abertura traz o logo novo, nas cores de cada TV: clara de dia e escura à noite."
   },
   "completa": {
-    "archivo": "TV-Timer-3.46.apk",
-    "sha256": "73e0d9aac4894768c0b658cd57f01a17fadb65e88f08babe448fdd7d50ea171a",
+    "archivo": "TV-Timer-3.46.1.apk",
+    "sha256": "19679c34c7276e86007f531f878426cf2a4904642a5ac78989664912e6a153aa",
     "bytes": 789881
   },
   "directa": {
-    "archivo": "TV-Timer-3.46-directa.apk",
-    "sha256": "795a07251286d238bcf1a869ab92771afd18117eb0137719dd18610fbc89ec16",
+    "archivo": "TV-Timer-3.46.1-directa.apk",
+    "sha256": "dc239a92ecd1deb4d3dd78bc5e6238e96bd83a4c7036b479be4ca4259ab2456e",
     "bytes": 785576
   }
 }
