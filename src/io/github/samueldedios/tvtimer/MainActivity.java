@@ -191,6 +191,7 @@ public class MainActivity extends Activity {
     /** Un fondo liso hasta que aparezcan los círculos encima, y se cierra. */
     private void esperarIngreso() {
         modo = ENTRAR;
+        dentro = false;
         pin = null;
         final View fondo = new View(this);
         fondo.setBackgroundColor(Ui.FONDO);
@@ -202,9 +203,14 @@ public class MainActivity extends Activity {
                     public void run() {
                         // Entretanto tocaron el engranaje: ya se ve el PIN.
                         if (pin != null || modo != ENTRAR) return;
-                        if (control.cubierto() || SystemClock.elapsedRealtime() - desde > 4000) {
+                        if (control.cubierto()) {
                             finish();
                             overridePendingTransition(0, 0);
+                        } else if (SystemClock.elapsedRealtime() - desde > 4000) {
+                            // Los círculos no pudieron salir: que un adulto pueda entrar igual.
+                            Registro.problema("ingreso: no salieron los círculos");
+                            control.volverAlTv();
+                            pedirPin(ENTRAR);
                         } else {
                             fondo.postDelayed(this, 100);
                         }

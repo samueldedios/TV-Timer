@@ -734,8 +734,21 @@ public class Prueba {
         r.unaMas = 5 * M;
         r.bloquearAlEncender();
         ok(
-                r.decidir(lunes(10), "a", false) == Reglas.MANUAL && r.unaMas == 0,
-                "al encender queda bloqueado hasta el PIN");
+                r.decidir(lunes(10), "a", false) == Reglas.MANUAL && r.unaMas == 5 * M,
+                "encender bloquea y conserva lo que queda de un programa mas");
+        // Un nino elige y el programa sigue: al terminar, bloquea como lo pidio el adulto.
+        r.manual = false;
+        r.tick(lunes(10), 0, "a", true, false);
+        ok(!r.tick(lunes(10), 4 * M, "a", true, false), "un programa mas: todavia no termina");
+        ok(
+                r.tick(lunes(10), 6 * M, "a", true, false)
+                        && r.decidir(lunes(10), "a", false) == Reglas.MANUAL,
+                "un programa mas: avisa al terminar, para que un nino no lo quite eligiendo");
+        ok(!r.tick(lunes(10), 7 * M, "a", true, false), "un programa mas: avisa una sola vez");
+        r.manual = false;
+        r.unaMas = 5 * M;
+        r.tick(lunes(10) + 24 * 60 * M, 7 * M + 24 * 60 * M, "a", true, false);
+        ok(r.unaMas == 0 && !r.manual, "un programa mas no pasa al dia siguiente");
         r.extra(Reglas.MANUAL, "a", -1, lunes(10));
         ok(r.decidir(lunes(10), "a", false) == Reglas.LIBRE, "el PIN lo libera");
         ok(

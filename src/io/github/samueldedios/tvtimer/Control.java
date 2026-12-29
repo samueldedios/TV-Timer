@@ -439,7 +439,13 @@ final class Control {
                         && !app.contains("screensaver");
         boolean yt = esYoutube(app);
         long t = ahora();
-        reglas.tick(t, SystemClock.elapsedRealtime(), app, activo && esApp(app), yt);
+        if (reglas.tick(t, SystemClock.elapsedRealtime(), app, activo && esApp(app), yt)) {
+            // Terminó "un programa más": es el bloqueo de un adulto, y un niño no lo quita
+            // eligiendo.
+            Registro.nota("termina un programa más");
+            salirIngreso();
+            sinEncendido();
+        }
         if (pendiente) {
             if (reglas.vigente(t) == Reglas.LIBRE) {
                 // Si ya se eligió quién ve en este encendido, no se pregunta otra vez.
@@ -698,7 +704,7 @@ final class Control {
 
     /** Lo que se deja en pausa mientras se elige quién va a ver, por si se arrepienten. */
     private final class Antes {
-        final long suspendido = reglas.suspendido, unaMas = reglas.unaMas;
+        final long suspendido = reglas.suspendido;
         final long proxima = ingreso.proxima;
         final boolean padre = ingreso.padre, sesion = ingreso.sesion;
         final String quien = ingreso.quien;
@@ -744,7 +750,6 @@ final class Control {
         Registro.nota("ingreso: vuelven al TV sin elegir");
         reglas.manual = false;
         reglas.suspendido = x.suspendido;
-        reglas.unaMas = x.unaMas;
         ingreso.pregunta = false;
         ingreso.padre = x.padre;
         ingreso.sesion = x.sesion;
@@ -789,6 +794,8 @@ final class Control {
 
     private boolean cerroApp() {
         return conIngreso()
+                && ninoSolo()
+                && alEncender() != 0
                 && !reglas.suspendida(ahora())
                 && ingreso.volvio(
                         inicios().contains(app), esApp(app), SystemClock.elapsedRealtime());

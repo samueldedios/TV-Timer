@@ -205,16 +205,20 @@ final class Reglas {
         return usadoTv + previoTv;
     }
 
-    void tick(long pared, long elapsed, String app, boolean activo, boolean youtube) {
+    boolean tick(long pared, long elapsed, String app, boolean activo, boolean youtube) {
         long delta = ultimo < 0 ? 0 : Math.max(0, elapsed - ultimo);
+        boolean seguido = ultimo >= 0 && delta < 10 * MIN;
         ultimo = elapsed;
         long d = diaDe(pared);
         if (d > dia) {
+            // Si el TV estuvo apagado, un programa a medias no pasa de un día a otro.
+            if (dia > 0 && !seguido) unaMas = 0;
             dia = d;
             ponerEnCero();
             previo.clear();
             previoTv = 0;
         }
+        boolean termina = unaMas > 0 && unaMas <= delta;
         if (unaMas > 0) {
             unaMas -= delta;
             if (unaMas <= 0) {
@@ -226,7 +230,7 @@ final class Reglas {
         boolean cuenta = activo && decidir(pared, app, youtube) == LIBRE,
                 aparte = suspendida(pared);
         motor.tick(pared, elapsed, zona - reinicio * HORA, ciclo && cuenta && youtube && !aparte);
-        if (!cuenta) return;
+        if (!cuenta) return termina;
         long x = Math.min(delta, 5000);
         if (aparte) {
             // Lo que se ve con la protección suspendida va a las estadísticas, no a los límites.
@@ -236,6 +240,7 @@ final class Reglas {
             usadoTv += x;
             if (app.length() > 0) usado.put(app, de(usado, app) + x);
         }
+        return termina;
     }
 
     boolean suspendida(long pared) {
@@ -456,9 +461,11 @@ final class Reglas {
         return modo == 2 && latido >= 0 && ahora - latido > 2 * MIN;
     }
 
-    /** Deja el TV bloqueado hasta que un adulto ingrese el PIN. */
+    /**
+     * Deja el TV bloqueado hasta que un adulto ingrese el PIN o un niño elija. Lo que queda de "un
+     * programa más" sigue corriendo: apagar y prender no lo quita.
+     */
     void bloquearAlEncender() {
-        unaMas = 0;
         manual = true;
     }
 

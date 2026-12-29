@@ -18,6 +18,9 @@ Son del 27 y 28 de diciembre de 2026 y son versiones de prueba. La **directa** s
 - **Con el modo hijos, los mensajes llevan el nombre del niño** que inició: al dormir, por la mañana, en las pausas, al acabarse el día y en el aviso de que falta poco.
 - Cuando termina la hora de dormir con el TV encendido, sigue la bienvenida del niño que esperaba, con sus apps. Antes el TV quedaba libre sin preguntar.
 - Si la hora de dormir o un descanso empezaba mientras se elegía quién va a ver, al niño le salía la pantalla del código. Ahora ve la que corresponde.
+- **Corregido:** con «Un programa más» en marcha, un niño podía quitárselo apagando el TV o volviendo a elegir su círculo. Ahora sigue corriendo y, al terminar, el TV se bloquea hasta que un adulto ponga su código.
+- **Corregido:** si los círculos no pueden salir al abrir la app, a los cuatro segundos se pide el PIN y se entra igual a los ajustes.
+- Si se apaga **Los niños entran sin código** o el bloqueo al encender durante el turno de un niño, deja de volver a su bienvenida.
 
 APK: [completa](apk/TV-Timer-3.42.apk), [directa](apk/TV-Timer-3.42-directa.apk)
 
