@@ -143,7 +143,7 @@ final class PantallaBloqueo {
             };
 
     boolean capaClara;
-    int color;
+    String armado = "";
 
     /** Se dibujó la mañana, en lugar de la noche. */
     boolean manana;
@@ -155,7 +155,7 @@ final class PantallaBloqueo {
     void mostrarCapa(Anfitrion a) {
         Context c = Ui.tele(a.contexto());
         capaClara = control.capaClara();
-        color = control.colorTv();
+        armado = control.armado();
         manana = control.tipo == Reglas.SUENO && control.reglas.manana(control.ahora());
         Ui.tema(capaClara, control.colorTv());
         FrameLayout f = crearMarco(c);

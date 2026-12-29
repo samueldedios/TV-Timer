@@ -196,7 +196,7 @@ final class Control {
                             calladoDesde = tapadoEn = 0;
                         }
                         if (prende && bloqueo.intro != null) {
-                            if (temaViejo()) rehacer();
+                            if (porRehacer()) rehacer();
                             if (bloqueo.intro != null) bloqueo.intro.invalidate();
                         }
                         if (prende || Intent.ACTION_DREAMING_STOPPED.equals(i.getAction())) {
@@ -1025,15 +1025,31 @@ final class Control {
     }
 
     /**
-     * El bloqueo se armó con otros colores: era de noche y ya es de día, o al revés. La entrada
-     * también cuenta, mientras no haya empezado: espera con el TV apagado, a veces hasta el día
-     * siguiente.
+     * Lo que el bloqueo lee una sola vez, al armarse. Todo se puede cambiar desde la web con el
+     * bloqueo en pantalla.
      */
-    private boolean temaViejo() {
+    String armado() {
+        return colorTv()
+                + "|"
+                + acceso()
+                + "|"
+                + nivelReto()
+                + "|"
+                + Idioma.elegido(contexto)
+                + "|"
+                + (conNombres() ? datos.prefs.getString("hijosLista", "") : "");
+    }
+
+    /**
+     * El bloqueo se armó con otros ajustes u otros colores: era de noche y ya es de día, o al
+     * revés. La entrada también cuenta, mientras no haya empezado: espera con el TV apagado, a
+     * veces hasta el día siguiente.
+     */
+    private boolean porRehacer() {
         return bloqueo.capa != null
                 && (bloqueo.intro == null || !bloqueo.intro.empezo())
                 && (bloqueo.capaClara != capaClara()
-                        || bloqueo.color != colorTv()
+                        || !armado().equals(bloqueo.armado)
                         || bloqueo.manana != (tipo == Reglas.SUENO && reglas.manana(ahora())));
     }
 
@@ -1045,8 +1061,8 @@ final class Control {
         if (bloqueo.capa != null && (bloqueo.dueno != a || bloqueo.tipoCapa != tipo)) {
             bloqueo.quitarCapa();
         }
-        // Al pasar de día a noche se redibuja, si nadie está escribiendo.
-        if (temaViejo()
+        // Al pasar de día a noche o cambiar un ajuste se redibuja, si nadie está escribiendo.
+        if (porRehacer()
                 && bloqueo.fase == 0
                 && bloqueo.pin.pin.pos == 0
                 && !bloqueo.ocupado()

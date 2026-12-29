@@ -169,7 +169,24 @@ public final class PruebaTurnos {
                 empezo ? "una entrada en curso no cambia" : "la entrada sale con el tema del dia");
     }
 
+    /** Se agrega un hijo desde la web con los círculos en pantalla. */
+    private static void hijoNuevo() throws Exception {
+        nuevo(LUNES_10);
+        int antes = k.bloqueo.veces;
+        pasar(5);
+        ok(k.bloqueo.veces == antes, "sin cambios no se redibuja");
+        k.ponerHijo(k.hijos().size(), new Ingreso.Hijo("Ana", Ingreso.OSITA, 2));
+        pasar(1);
+        ok(k.bloqueo.veces == antes + 1 && k.ingreso.pregunta, "el hijo nuevo sale enseguida");
+        k.quitarHijo(k.hijos().size() - 1);
+        pasar(1);
+        ok(k.bloqueo.veces == antes + 2, "y el que se quita tambien se va");
+        pasar(5);
+        ok(k.bloqueo.veces == antes + 2, "despues queda quieto");
+    }
+
     private static void turnos() throws Exception {
+        hijoNuevo();
         amanecer(false);
         amanecer(true);
         nuevo(LUNES_10);

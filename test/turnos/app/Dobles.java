@@ -34,7 +34,8 @@ final class PantallaBloqueo {
     int fase, tipoCapa;
     long quieto, puesta;
     boolean capaClara, manana;
-    int color;
+    String armado = "";
+    int veces;
     private final Control control;
 
     PantallaBloqueo(Control c) {
@@ -46,7 +47,8 @@ final class PantallaBloqueo {
         dueno = a;
         tipoCapa = control.tipo;
         capaClara = control.capaClara();
-        color = control.colorTv();
+        armado = control.armado();
+        veces++;
         manana = control.tipo == Reglas.SUENO && control.reglas.manana(control.ahora());
     }
 
@@ -208,6 +210,10 @@ final class PinVista {
 }
 
 final class Idioma {
+    static String elegido(Context c) {
+        return "";
+    }
+
     static String t(Context c, int id, Object... v) {
         return "";
     }

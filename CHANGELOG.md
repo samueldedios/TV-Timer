@@ -2,11 +2,12 @@
 
 Son del 27 al 29 de diciembre de 2026 y son versiones de prueba. La **directa** es la que se instala desde el TV; la **completa** es la que baja la app al activar todas las funciones.
 
-## 3.47
+## 3.47.1
 
 - **Entrar al control web desde la pantalla del PIN.** Al pie salen un código QR que abre la página de ingreso, la dirección fija (`nombre.local:9994`) y la IP actual. Solo si el control web está activado. El QR lleva la dirección, no el código que cambia la contraseña.
+- **Corregido:** al agregar, cambiar o quitar un hijo desde la web, los círculos del TV se actualizan al momento. Antes había que entrar a los ajustes y salir. Vale también para el idioma y para la forma de ingresar de los adultos.
 
-APK: [completa](apk/TV-Timer-3.47.apk), [directa](apk/TV-Timer-3.47-directa.apk)
+APK: [completa](apk/TV-Timer-3.47.1.apk), [directa](apk/TV-Timer-3.47.1-directa.apk)
 
 ## 3.46.1
 

@@ -1,1 +1,0 @@
-The PIN screen shows a QR code, the name and the IP to open web control from your phone.
