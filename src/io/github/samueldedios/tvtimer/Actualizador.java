@@ -168,9 +168,9 @@ final class Actualizador {
                 && !nombre.equals(prefs.getString("oficialNombre", ""));
     }
 
-    /** Se eligió el canal de desarrollo o la versión instalada salió de ahí. */
+    /** La versión instalada es de desarrollo, sin importar el canal elegido. */
     boolean esDesarrollo() {
-        return puede && (canal() == Version.DESARROLLO || adelantada());
+        return puede && adelantada();
     }
 
     /** Se puede pasar de las funciones básicas a todas. */

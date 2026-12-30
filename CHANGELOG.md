@@ -2,7 +2,7 @@
 
 Son del 27 al 29 de diciembre de 2026 y son versiones de prueba. La **directa** es la que se instala desde el TV; la **completa** es la que baja la app al activar todas las funciones.
 
-## 3.47.4
+## 3.47.5
 
 - **Candado desde la web.** Para cuando el niño no hace caso, aunque le quede tiempo. Se elige cuánto dura, de 5 minutos a 2 horas o hasta que un adulto lo quite. Cierra toda la pantalla con un candado grande y la cuenta, y el control remoto no sirve: solo OK, que pide el código de un adulto. Apagar el TV no lo quita y el tiempo del día no se gasta.
 - **Entrar al control web desde la pantalla del PIN.** Al pie salen un código QR que abre la página de ingreso, la dirección fija (`nombre.local:9994`) y la IP actual. Solo si el control web está activado. El QR lleva la dirección, no el código que cambia la contraseña.
@@ -12,9 +12,9 @@ Son del 27 al 29 de diciembre de 2026 y son versiones de prueba. La **directa** 
 - **«Hoy» y «Duerme» salen siempre en la pantalla de ingreso**, con hijos o sin ellos. **Mostrar datos del TV** ahora solo oculta el nombre, la dirección y la actividad.
 - **Las reglas de hoy, contadas para los niños.** **Protección activa** lleva un candado y, al pulsarla, el gato explica cuánto tiempo queda, el descanso de YouTube, la hora de dormir y las apps permitidas. No pide código, porque solo se mira. Si algo falta, el candado sale abierto y lleva a un adulto a los permisos.
 - **Volver a la oficial.** En **Actualizaciones**, una versión de desarrollo ofrece regresar a la oficial aunque sea anterior, sin perder el PIN, los hijos ni los límites.
-- **El canal, a la vista.** Una versión de desarrollo muestra una cucaracha y la palabra «Desarrollo» en la pantalla de ingreso.
+- **El canal, a la vista.** Una versión de desarrollo muestra una cucaracha y la palabra «Desarrollo» en la pantalla de ingreso. Con la versión oficial no sale nada, aunque el TV tenga elegido el canal de desarrollo.
 
-APK: [completa](apk/TV-Timer-3.47.4.apk), [directa](apk/TV-Timer-3.47.4-directa.apk)
+APK: [completa](apk/TV-Timer-3.47.5.apk), [directa](apk/TV-Timer-3.47.5-directa.apk)
 
 ## 3.46.1
 
