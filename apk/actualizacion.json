@@ -1,35 +1,21 @@
 {
   "formato": "tvtimer-version",
-  "codigo": 90,
-  "version": "3.47.11",
+  "codigo": 92,
+  "version": "3.48",
   "minimo": 21,
   "notas": {
-    "es": "El QR del PIN es grande y muestra si llegan datos al servidor. Hijos creados desde la web, al momento. Permisos más simples. Candado desde la web por un tiempo. PIN nuevo desde la web. Web instalable en el celular. Seleccionar o quitar todas las apps. Protección activa cuenta las reglas a los niños. Se puede volver a la versión oficial. Temperatura en °C o °F.",
-    "en": "Big QR on the PIN screen, plus server status. Children added from the web show up right away. Simpler permissions. Padlock from the web for a while. New PIN from the web. Web control installs on your phone. Select or clear all apps. Children can see today's rules. You can go back to the official version. Temperature in °C or °F.",
-    "pt": "QR grande na tela do PIN e estado do servidor. Filhos criados pela web, na hora. Permissões mais simples. Cadeado pela web por um tempo. PIN novo pela web. Web instalável no celular. Selecionar ou limpar todos os apps. Proteção ativa conta as regras às crianças. Dá para voltar à versão oficial. Temperatura em °C ou °F."
+    "es": "Hora de internet, configurable. Candado desde la web por un tiempo. Control web instalable en el celular y con cambio de PIN. QR grande y estado del servidor en la pantalla del PIN. Permisos más simples. Seleccionar o quitar todas las apps. Protección activa cuenta las reglas a los niños. Se puede volver a la versión oficial. Temperatura en °C o °F.",
+    "en": "Internet time, configurable. Padlock from the web for a while. Web control installs on your phone and can change the PIN. Big QR and server status on the PIN screen. Simpler permissions. Select or clear all apps. Children can see today's rules. You can go back to the official version. Temperature in °C or °F.",
+    "pt": "Hora da internet, configurável. Cadeado pela web por um tempo. Controle web instalável no celular e com troca de PIN. QR grande e estado do servidor na tela do PIN. Permissões mais simples. Selecionar ou limpar todos os apps. Proteção ativa conta as regras às crianças. Dá para voltar à versão oficial. Temperatura em °C ou °F."
   },
   "completa": {
-    "archivo": "TV-Timer-3.47.11.apk",
-    "sha256": "ae9c03707ed091f1d5e1690010d0dd736b2f581e5eb6cfcdf095a3fc52a79f3e",
-    "bytes": 860158
+    "archivo": "TV-Timer-3.48.apk",
+    "sha256": "ed853928f69a9b7d9510bb15409dc4837d8006a4504544248e41fcd16e215961",
+    "bytes": 876542
   },
   "directa": {
-    "archivo": "TV-Timer-3.47.11-directa.apk",
-    "sha256": "38d387f22081631761c3e3fea43444f2d5ed1e52e48b13795a7e82832e798308",
-    "bytes": 859949
-  },
-  "regreso": {
-    "codigo": 91,
-    "version": "3.46.1",
-    "completa": {
-      "archivo": "TV-Timer-3.46.1-regreso.apk",
-      "sha256": "91d7319a8297ae9a4193ce8bf1e04660b074f513c8c8ddda54297a3074db52e6",
-      "bytes": 789881
-    },
-    "directa": {
-      "archivo": "TV-Timer-3.46.1-directa-regreso.apk",
-      "sha256": "1fc23085d9ab67e6a597ed62d813dffbac297be5a5ef0fd83de67d18310e7070",
-      "bytes": 785576
-    }
+    "archivo": "TV-Timer-3.48-directa.apk",
+    "sha256": "5f3cf4bb105a6b4abe803b6450210a964cb9af80aeb561917d2815b1a7005cc8",
+    "bytes": 872237
   }
 }
