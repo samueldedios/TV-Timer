@@ -24,8 +24,9 @@ def teclas(*k):
 def pantalla():
     """La Activity de arriba y las ventanas propias que la cubren."""
     a = re.findall(r"(?:topResumedActivity|mResumedActivity|ResumedActivity)[=:].*?(\S+/\S+)", sh("dumpsys activity activities"))
-    f = re.search(r"mCurrentFocus=(.*)", sh("dumpsys window"))
-    return (a[0] if a else "?"), (f.group(1).strip() if f else "?")
+    # Android 14 puede listar más de una pantalla, cada una con su foco.
+    f = re.findall(r"mCurrentFocus=(.*)", sh("dumpsys window"))
+    return (a[0] if a else "?"), " + ".join(x.strip() for x in f) or "?"
 
 
 def registro(): return sh(f"cat /data/data/{P}/files/registro.txt.1 /data/data/{P}/files/registro.txt 2>/dev/null")
