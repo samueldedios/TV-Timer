@@ -1,7 +1,7 @@
 {
   "formato": "tvtimer-version",
-  "codigo": 94,
-  "version": "3.48.1",
+  "codigo": 96,
+  "version": "3.48.2",
   "minimo": 21,
   "notas": {
     "es": "Hora de internet, configurable, en 24 o 12 horas. Candado desde la web por un tiempo. Control web instalable en el celular y con cambio de PIN. QR grande y estado del servidor en la pantalla del PIN. Permisos más simples. Seleccionar o quitar todas las apps. Protección activa cuenta las reglas a los niños. Se puede volver a la versión oficial. Temperatura en °C o °F.",
@@ -9,13 +9,13 @@
     "pt": "Hora da internet, configurável, em 24 ou 12 horas. Cadeado pela web por um tempo. Controle web instalável no celular e com troca de PIN. QR grande e estado do servidor na tela do PIN. Permissões mais simples. Selecionar ou limpar todos os apps. Proteção ativa conta as regras às crianças. Dá para voltar à versão oficial. Temperatura em °C ou °F."
   },
   "completa": {
-    "archivo": "TV-Timer-3.48.1.apk",
-    "sha256": "7673c98fa7861f8876e042253cac245cf4339d5d4981bfa066eab3d9886f50a4",
-    "bytes": 876542
+    "archivo": "TV-Timer-3.48.2.apk",
+    "sha256": "c02a6cda94b1290a22c117e00477080a475c5cb8fd2dbbfee125ebfa7018724e",
+    "bytes": 880638
   },
   "directa": {
-    "archivo": "TV-Timer-3.48.1-directa.apk",
-    "sha256": "efd5f1802ea424489d8b106b7cd911558e72ba395989a74b3e5d1bae5c434d49",
+    "archivo": "TV-Timer-3.48.2-directa.apk",
+    "sha256": "313c3c742dc928035adec1f1c64e1667e3c91958a2b4f65ed6e3a4e73a41a5cb",
     "bytes": 876333
   }
 }
