@@ -28,16 +28,14 @@ def pantalla():
     return (a[0] if a else "?"), (f.group(1).strip() if f else "?")
 
 
-def textos():
-    """Lo que dice la ventana con el foco, con su lugar en la pantalla."""
-    sh("uiautomator dump /data/local/tmp/v.xml")
-    return re.findall(r'text="([^"]+)"[^>]*?bounds="([^"]+)"', sh("cat /data/local/tmp/v.xml"))
+def registro(): return sh(f"cat /data/data/{P}/files/registro.txt.1 /data/data/{P}/files/registro.txt 2>/dev/null")
 
 
-def dice(caso, *esperado):
-    l = textos(); foto(caso); todo = " | ".join(x for x, _ in l)
-    bien = all(e in todo for e in esperado)
-    print(("ok    " if bien else "FALLA ") + f"{caso}: dice {esperado}. " + " ".join(f"{x!r}{b}" for x, b in l), flush=True)
+def anota(caso, texto, *k):
+    """Pulsa las teclas y espera esa nota en el registro de la app."""
+    antes = registro().count(texto); teclas(*k); time.sleep(3); foto(caso)
+    bien = registro().count(texto) > antes
+    print(("ok    " if bien else "FALLA ") + f"{caso}: «{texto}». Foco {pantalla()[1]}", flush=True)
     if not bien: fallas.append(caso)
 
 
@@ -95,7 +93,7 @@ def correr(apk, hijos):
     print(f"\n== {c}", flush=True)
     preparar(apk, hijos)
     abrir()
-    if "directa" in c: teclas("HOME"); abrir()  # la primera vez arranca el servicio
+    teclas("HOME"); time.sleep(3); abrir()  # la primera vez arranca el servicio
     comprobar(c + "-1-circulos", BLOQUEO, "salen los círculos")
     teclas(DER, DER, DER, DER, OK); time.sleep(4)
     comprobar(c + "-2-engranaje", AJUSTES, "el engranaje de los círculos pide el PIN")
@@ -115,12 +113,16 @@ def correr(apk, hijos):
     teclas(ABA, DER, OK); time.sleep(4); comprobar(c + "-8-engranaje", AJUSTES, "el engranaje de la bienvenida")
     # Un padre entra, y vuelve a los círculos con la protección desactivada.
     teclas(ATRAS); time.sleep(4); sh("input keyevent KEYCODE_BACK"); time.sleep(2)
-    teclas(DER, DER, DER, DER, IZQ, OK); time.sleep(1); teclas(*PIN); time.sleep(4)
-    comprobar(c + "-9-padre", lambda a, f: "TV Timer" not in f, "el padre usa el TV")
-    abrir(); dice(c + "-10-indicador", "Protection off")
-    teclas(DER, DER, DER, DER, IZQ, OK); time.sleep(2); dice(c + "-11-turno", "turned off by a parent", "Keep watching", "Renew for 3 h")
-    teclas(DER, OK); time.sleep(2); dice(c + "-12-activar", "Protection is on")
-    r = sh(f"cat /data/data/{P}/files/registro.txt; find /data/data/{P} -name 'registro.txt*'")
+    padre = (DER, DER, DER, DER, ARR, OK)
+    anota(c + "-9-padre", "protección suspendida", *padre, *PIN)
+    comprobar(c + "-9b-libre", lambda a, f: "TV Timer" not in f, "el padre usa el TV")
+    abrir(); anota(c + "-10-seguir", "vuelven al TV sin elegir", *padre, OK)
+    comprobar(c + "-10b-libre", lambda a, f: "TV Timer" not in f, "sigue usando el TV")
+    abrir(); anota(c + "-11-renovar", "protección suspendida", *padre, DER, DER, OK, *PIN)
+    abrir(); anota(c + "-12-activar", "un adulto activa la protección", *padre, DER, OK)
+    comprobar(c + "-12b-circulos", BLOQUEO, "quedan los círculos")
+    anota(c + "-13-codigo", "protección suspendida", *padre, *PIN)
+    r = registro()
     (SALIDA / f"{c}.txt").write_text(r)
     l = adb("logcat", "-d", "-s", "AndroidRuntime:E", "TVTimer:*", "ActivityTaskManager:*")
     (SALIDA / f"{c}.log").write_text(l)
