@@ -1,34 +1,34 @@
 {
   "formato": "tvtimer-version",
-  "codigo": 84,
-  "version": "3.47.8",
+  "codigo": 86,
+  "version": "3.47.9",
   "minimo": 21,
   "notas": {
-    "es": "La pantalla del PIN muestra un código QR, el nombre y la IP para entrar al control web desde el celular. Los hijos creados desde la web salen al momento. Primera configuración con permisos más simples. Botones para seleccionar o quitar todas las apps. Protección activa cuenta las reglas del día a los niños. Se puede volver a la versión oficial. Candado desde la web: cierra el TV por un tiempo. Temperatura en °C o °F. El PIN muestra si llegan datos al servidor.",
-    "en": "The PIN screen shows a QR code, the name and the IP to open web control from your phone. Children added from the web show up right away. Simpler permissions in the first setup. Buttons to select or clear all apps. Protection is on: press it and children see today's rules. You can go back to the official version. Padlock from the web: closes the TV for a while. Temperature in °C or °F. PIN screen shows server status.",
-    "pt": "A tela do PIN mostra um código QR, o nome e o IP para abrir o controle web pelo celular. Os filhos criados pela web aparecem na hora. Permissões mais simples na primeira configuração. Botões para selecionar ou limpar todos os apps. Proteção ativa conta as regras do dia às crianças. Dá para voltar à versão oficial. Cadeado pela web: fecha a TV por um tempo. Temperatura em °C ou °F. A tela do PIN mostra o estado do servidor."
+    "es": "El QR del PIN es grande y muestra si llegan datos al servidor. Hijos creados desde la web, al momento. Permisos más simples. Candado desde la web por un tiempo. PIN nuevo desde la web. Web instalable en el celular. Seleccionar o quitar todas las apps. Protección activa cuenta las reglas a los niños. Se puede volver a la versión oficial. Temperatura en °C o °F.",
+    "en": "Big QR on the PIN screen, plus server status. Children added from the web show up right away. Simpler permissions. Padlock from the web for a while. New PIN from the web. Web control installs on your phone. Select or clear all apps. Children can see today's rules. You can go back to the official version. Temperature in °C or °F.",
+    "pt": "QR grande na tela do PIN e estado do servidor. Filhos criados pela web, na hora. Permissões mais simples. Cadeado pela web por um tempo. PIN novo pela web. Web instalável no celular. Selecionar ou limpar todos os apps. Proteção ativa conta as regras às crianças. Dá para voltar à versão oficial. Temperatura em °C ou °F."
   },
   "completa": {
-    "archivo": "TV-Timer-3.47.8.apk",
-    "sha256": "54c30ca1fb9accc6d32b9172b9ea8b667aaf58758840fcde5753fef72c62912d",
-    "bytes": 810587
+    "archivo": "TV-Timer-3.47.9.apk",
+    "sha256": "2456f22706925d987db3f3c16fd8a14a530c6ed07cecec985aed4ac3f061908e",
+    "bytes": 860158
   },
   "directa": {
-    "archivo": "TV-Timer-3.47.8-directa.apk",
-    "sha256": "32cc1d00bf6c69733c816763a220f4dde831f866e269532a623d931e28929d37",
-    "bytes": 810378
+    "archivo": "TV-Timer-3.47.9-directa.apk",
+    "sha256": "07cadc62f9b0627da56c203fe5775ce7c7eb7cfa8b6d224ff62b94f72fd4ebe4",
+    "bytes": 855853
   },
   "regreso": {
-    "codigo": 85,
+    "codigo": 87,
     "version": "3.46.1",
     "completa": {
       "archivo": "TV-Timer-3.46.1-regreso.apk",
-      "sha256": "b02fd364e620d5ab835b81bf8fe8d74ff0babf82d487e051bed603b4af80ed6e",
+      "sha256": "2010c294e62ababbd4efe7006e4716fc9c44ef43267310eb64459f2030909afe",
       "bytes": 789881
     },
     "directa": {
       "archivo": "TV-Timer-3.46.1-directa-regreso.apk",
-      "sha256": "38fee90b5e67cde632eef3493cc880206f810cae4f185e8f6d215dcb051b05c5",
+      "sha256": "91ca5995224ca7aa87f1a82e12ab5f67982585ef778654690f49a8ef62e705f1",
       "bytes": 785576
     }
   }
