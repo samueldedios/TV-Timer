@@ -55,7 +55,7 @@ AJUSTES = lambda a, f: "MainActivity" in a and "MainActivity" in f
 BLOQUEO = lambda a, f: "MainActivity" not in f and (P in f or "TV Timer" in f)
 
 
-def preparar(apk, hijos):
+def preparar(apk, hijos, mas=""):
     adb("uninstall", P)
     print(adb("install", "-g", apk).strip().splitlines()[-1])
     completa = P + "/.BloqueoService" in sh(f"dumpsys package {P}") or "BIND_ACCESSIBILITY" in sh(f"dumpsys package {P}")
@@ -65,7 +65,7 @@ def preparar(apk, hijos):
     sal = "sal-de-prueba"
     n = f'<string name="sal">{sal}</string><string name="pin">{RESUMEN(sal)}</string><boolean name="tuvoDirecta" value="true" /><boolean name="tuvoAcceso" value="true" /><boolean name="intro" value="false" />'
     if hijos: n += '<string name="hijosLista">0&#9;0&#9;Mateo&#10;1&#9;1&#9;Lucía&#10;</string>'
-    x = x.replace("</map>", n + "\n</map>")
+    x = x.replace("</map>", n + mas + "\n</map>")
     (SALIDA / "p.xml").write_text(x)
     adb("push", str(SALIDA / "p.xml"), "/data/local/tmp/p.xml")
     sh(f"mkdir -p {d}; cp /data/local/tmp/p.xml {d}/tvtimer.xml; chown $(stat -c %u:%g /data/data/{P}) {d} {d}/tvtimer.xml; chmod 660 {d}/tvtimer.xml; restorecon -R /data/data/{P}")

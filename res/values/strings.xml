@@ -50,6 +50,15 @@
     <string name="ho_formato">Format</string>
     <string name="ho_24">24-hour (20:30)</string>
     <string name="ho_12">12-hour (8:30 PM)</string>
+    <string name="cs_titulo">Secure connection (https)</string>
+    <string name="cs_sub">Encrypts everything to and from your phone</string>
+    <string name="cs_nota">Each phone installs this TV\'s certificate once. Open the usual address and follow the steps.</string>
+    <string name="cs_activar_sub">Changing it closes all sessions: sign in again</string>
+    <string name="cs_huella">Certificate fingerprint (SHA-256)</string>
+    <string name="cs_compara">Before installing it, check that the phone shows the same one.</string>
+    <string name="cs_otro">Create another certificate</string>
+    <string name="cs_otro_sub">Phones that already had it must install the new one</string>
+    <string name="cs_falla">The secure connection could not start on this TV. Turn it off to use the web control.</string>
     <string name="ho_fuente">Where it comes from</string>
     <string name="ho_internet">From the internet</string>
     <string name="ho_internet_d">A public time server. Recommended</string>
@@ -680,6 +689,7 @@
         <item>Purple</item>
     </string-array>
     <string-array name="ac_cambios">
+        <item>3.49|Secure connection (https) for the web control, using the TV\'s own certificate. Animations use much less processor: the characters rest between greetings.</item>
         <item>3.48.2|Internet time, configurable, in 24 or 12 hours. Padlock from the web for a while. Web control installs on your phone and can change the PIN. Big QR and server status on the PIN screen. Simpler permissions. Select or clear all apps. Children can see today\'s rules. You can go back to the official version. Temperature in °C or °F.</item>
         <item>3.46.1|The opening animation has the new logo, in each TV\'s colors: light by day and dark at night.</item>
         <item>3.45|A color for each TV: Blue, Night, Red or Navy, in Appearance or on the web page. New logo.</item>

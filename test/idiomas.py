@@ -4,7 +4,7 @@ import xml.etree.ElementTree as ET
 R = pathlib.Path(__file__).resolve().parents[1]
 
 # Nombres propios y claves internas
-PROPIOS = {"hora", "zonas", "ingreso", "permitidas", "clima", "hijo", "dispositivo", "panel", "nombre", "usuario", "YouTube: ", "guia", "YouTube ", "registro", "compartir", "acerca", "desarrollador", "tecnologias", "licencia", "novedades", "GPL-3.0", "TV Timer ", "asistente", "tema", "temas", "claroDesde", "oscuroDesde", "cronometro", "nivelReto", "acceso", "mano", "inicio", "rapida", "Shorts", "\\u2039  TV Timer", "menu", "idiomas", "apps", "semana", "ciclo", "dormir", "unaMas", "contenido", "permisos", "consentir", "aceptarUso", "servidor", "sans-serif-medium", "OVERLAY_PERMISSION", "package:", "TV Timer", "limite", "YouTube"}
+PROPIOS = {"hora", "https", "zonas", "ingreso", "permitidas", "clima", "hijo", "dispositivo", "panel", "nombre", "usuario", "YouTube: ", "guia", "YouTube ", "registro", "compartir", "acerca", "desarrollador", "tecnologias", "licencia", "novedades", "GPL-3.0", "TV Timer ", "asistente", "tema", "temas", "claroDesde", "oscuroDesde", "cronometro", "nivelReto", "acceso", "mano", "inicio", "rapida", "Shorts", "\\u2039  TV Timer", "menu", "idiomas", "apps", "semana", "ciclo", "dormir", "unaMas", "contenido", "permisos", "consentir", "aceptarUso", "servidor", "sans-serif-medium", "OVERLAY_PERMISSION", "package:", "TV Timer", "limite", "YouTube"}
 
 
 def leer(d):
@@ -51,7 +51,7 @@ for f, s in codigo.items():
 web, web_js = {}, (R / "assets/web/textos.js").read_text()
 for d, cuerpo in re.findall(r"^(es|en|pt): \{\n(.*?)^\},", web_js, re.S | re.M):
     web[d] = {k: v for k, v in re.findall(r"(\w+): ('(?:[^'\\]|\\.)*'|\"[^\"]*\")", cuerpo)}
-app_js = "".join((R / "assets/web" / f).read_text() for f in ("app.js", "remoto.js", "informe.js", "configuracion.js", "personajes.js", "ayuda.js", "instalar.js"))
+app_js = "".join((R / "assets/web" / f).read_text() for f in ("app.js", "remoto.js", "informe.js", "configuracion.js", "personajes.js", "ayuda.js", "instalar.js", "seguro.js"))
 for d in ("en", "pt"):
     errores += [f"web {d}: {k}" for k in web["es"].keys() ^ web[d].keys()]
     errores += [f"web {d}: huecos distintos en {k}" for k in web["es"].keys() & web[d].keys() if sorted(re.findall(r"\{\d\}", web["es"][k])) != sorted(re.findall(r"\{\d\}", web[d][k]))]

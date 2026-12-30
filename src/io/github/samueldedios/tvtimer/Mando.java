@@ -19,6 +19,7 @@ import java.io.File;
 import java.io.IOException;
 import java.io.InputStream;
 import java.net.InetAddress;
+import java.security.GeneralSecurityException;
 import java.util.Collection;
 import java.util.HashSet;
 import java.util.List;
@@ -38,6 +39,8 @@ final class Mando implements Web.Fuente, Ordenes.Aparato, Mandos.Imagenes {
     private final Ordenes ordenes;
     final Acceso acceso;
     private Web web;
+    private final Seguro seguro;
+    private String falloSeguro = "";
     private String fallo = "", falloNombre = "";
     private volatile NombreRed red;
     private WifiManager.MulticastLock antena;
@@ -53,20 +56,21 @@ final class Mando implements Web.Fuente, Ordenes.Aparato, Mandos.Imagenes {
                         control.reglas,
                         this,
                         new Historico(new File(control.contexto.getFilesDir(), "historico.tsv")));
-        acceso =
-                new Acceso(
-                        new Acceso.Almacen() {
-                            @Override
-                            public String leer(String k) {
-                                return control.datos.prefs.getString(k, null);
-                            }
+        Acceso.Almacen almacen =
+                new Acceso.Almacen() {
+                    @Override
+                    public String leer(String k) {
+                        return control.datos.prefs.getString(k, null);
+                    }
 
-                            @Override
-                            public void escribir(String k, String v) {
-                                SharedPreferences.Editor e = control.datos.prefs.edit();
-                                e.putString(k, v).apply();
-                            }
-                        });
+                    @Override
+                    public void escribir(String k, String v) {
+                        SharedPreferences.Editor e = control.datos.prefs.edit();
+                        e.putString(k, v).apply();
+                    }
+                };
+        acceso = new Acceso(almacen);
+        seguro = new Seguro(almacen);
     }
 
     /** Una vez al día y al empezar, en otro hilo: guarda el resumen de los días terminados. */
@@ -97,6 +101,7 @@ final class Mando implements Web.Fuente, Ordenes.Aparato, Mandos.Imagenes {
     void revisar() {
         revisarServidor();
         revisarNombre();
+        revisarSeguro();
     }
 
     private void revisarServidor() {
@@ -109,12 +114,69 @@ final class Mando implements Web.Fuente, Ordenes.Aparato, Mandos.Imagenes {
         }
         try {
             web = new Web(Web.PUERTO, acceso, this);
+            if (conHttps()) web.soltarSeguro();
             fallo = "";
             Registro.nota("control web en el puerto " + Web.PUERTO);
         } catch (IOException e) {
             // El mismo error en cada intento se anota una vez.
             if (!fallo.equals(String.valueOf(e))) Registro.error("control web", e);
             fallo = String.valueOf(e);
+        }
+    }
+
+    /** El control web solo por https; ver {@link Seguro}. */
+    boolean conHttps() {
+        return control.datos.prefs.getBoolean("https", false);
+    }
+
+    boolean httpsAbierto() {
+        return abierto() && web.conSeguro();
+    }
+
+    /** Las sesiones de antes viajaron sin cifrar: hay que entrar otra vez. */
+    void ponerHttps(boolean si) {
+        Registro.nota("control web: https " + si);
+        control.datos.prefs.edit().putBoolean("https", si).apply();
+        acceso.cerrarTodas();
+        reabrir();
+    }
+
+    /** Otra raíz: los celulares deben instalarla de nuevo. */
+    void otroCertificado() {
+        Registro.nota("control web: certificado nuevo");
+        seguro.olvidar();
+        acceso.cerrarTodas();
+        reabrir();
+    }
+
+    String huella() {
+        return seguro.huella();
+    }
+
+    private void reabrir() {
+        falloSeguro = "";
+        if (web != null) {
+            web.cerrar();
+            web = null;
+        }
+        revisar();
+    }
+
+    /** Lo abre, y lo cambia si el TV tiene otra dirección u otro nombre o si está por vencer. */
+    private void revisarSeguro() {
+        String ip = Compartir.ip();
+        if (!conHttps() || !abierto() || ip == null) return;
+        long t = control.ahora();
+        if (web.conSeguro() && seguro.alDia(nombreRed(), ip, t)) return;
+        try {
+            // El puerto es el mismo: primero se suelta.
+            web.soltarSeguro();
+            web.asegurar(seguro.abrir(Seguro.PUERTO, nombreRed(), ip, t), seguro.raiz());
+            falloSeguro = "";
+            Registro.nota("control web por https en el puerto " + Seguro.PUERTO);
+        } catch (IOException | GeneralSecurityException | RuntimeException e) {
+            if (!falloSeguro.equals(String.valueOf(e))) Registro.error("https", e);
+            falloSeguro = String.valueOf(e);
         }
     }
 

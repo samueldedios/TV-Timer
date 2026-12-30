@@ -50,6 +50,15 @@
     <string name="ho_formato">Formato</string>
     <string name="ho_24">24 horas (20:30)</string>
     <string name="ho_12">12 horas (8:30 PM)</string>
+    <string name="cs_titulo">Conexión segura (https)</string>
+    <string name="cs_sub">Cifra todo lo que va y viene del celular</string>
+    <string name="cs_nota">Cada celular instala el certificado de este TV una vez. Abre la dirección de siempre y sigue los pasos.</string>
+    <string name="cs_activar_sub">Al cambiarlo se cierran las sesiones: hay que entrar otra vez</string>
+    <string name="cs_huella">Huella del certificado (SHA-256)</string>
+    <string name="cs_compara">Antes de instalarlo, comprueba que el celular muestre la misma.</string>
+    <string name="cs_otro">Crear otro certificado</string>
+    <string name="cs_otro_sub">Los celulares que ya lo tenían deben instalar el nuevo</string>
+    <string name="cs_falla">No se pudo abrir la conexión segura en este TV. Desactívala para usar el control web.</string>
     <string name="ho_fuente">De dónde sale</string>
     <string name="ho_internet">De internet</string>
     <string name="ho_internet_d">Un servidor público de hora. Lo recomendado</string>
@@ -680,6 +689,7 @@
         <item>Morado</item>
     </string-array>
     <string-array name="ac_cambios">
+        <item>3.49|Conexión segura (https) en el control web, con el certificado del propio TV. Las animaciones gastan mucho menos procesador: los personajes descansan entre un saludo y otro.</item>
         <item>3.48.2|Hora de internet, configurable, en 24 o 12 horas. Candado desde la web por un tiempo. Control web instalable en el celular y con cambio de PIN. QR grande y estado del servidor en la pantalla del PIN. Permisos más simples. Seleccionar o quitar todas las apps. Protección activa cuenta las reglas a los niños. Se puede volver a la versión oficial. Temperatura en °C o °F.</item>
         <item>3.46.1|La animación de entrada lleva el logo nuevo, en los colores de cada TV: clara de día y oscura de noche.</item>
         <item>3.45|Un color para cada TV: Azul, Noche, Rojo o Marino, en Apariencia o en la web. Logo nuevo.</item>

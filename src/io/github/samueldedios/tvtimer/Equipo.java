@@ -148,7 +148,7 @@ final class Equipo {
     }
 
     /** Lo que tarda un personaje en salir y en ocultarse. */
-    private static final long SALE = 800, SE_VA = 500;
+    static final long SALE = 800, SE_VA = 500;
 
     /**
      * Personajes que se turnan en un mismo lugar. Cuánto está oculto el de ahora: 1 del todo, 0 a
@@ -170,8 +170,31 @@ final class Equipo {
     /** Lo que dura la alegría del personaje elegido, antes de entrar. */
     static final long ALEGRIA = 1700;
 
-    /** Cada cuánto saluda: los hermanos se contestan; el que está solo descansa más. */
-    static final long CICLO_HIJOS = SALUDO + 2 * VAIVEN, CICLO_TURNO = SALUDO + 3 * VAIVEN;
+    /**
+     * Cada cuánto saluda y cuánto espera quieto antes de su vaivén. Entre un movimiento y otro no
+     * hay nada que redibujar, y el procesador queda libre.
+     */
+    static final long CICLO = 20000, QUIETO = 5000;
+
+    /** Desde aquí nadie los está mirando de cerca: saludan una vez por minuto y nada más. */
+    static final long CALMA = 60000;
+
+    /** Lo que tarda el hermano en contestar: empieza cuando el primero ya volvió. */
+    static final long CONTESTA = 3200;
+
+    /** En qué momento de su ciclo está; t cuenta desde su primer saludo y puede ser negativo. */
+    static long enCiclo(long t) {
+        return t < 0 ? SALUDO : t < CALMA ? t % CICLO : Math.min(SALUDO, t % CALMA);
+    }
+
+    /** Milisegundos que seguirá sin moverse; 0 si se mueve. */
+    static long quieto(long t) {
+        if (t < 0) return -t;
+        long u = enCiclo(t), v = SALUDO + QUIETO;
+        if (u < SALUDO) return 0;
+        if (t >= CALMA) return CALMA - t % CALMA;
+        return u < v ? v - u : u < v + VAIVEN ? 0 : CICLO - u;
+    }
 
     /** Cuánto sale del círculo al saludar, de 0 a 1. t cuenta desde que empieza el saludo. */
     static float asoma(long t) {
@@ -181,11 +204,11 @@ final class Equipo {
         return x * x * (3 - 2 * x);
     }
 
-    /** Cuadro de la animación, en milisegundos: el saludo y después un vaivén con la mano abajo. */
+    /** Cuadro de la animación, en milisegundos: el saludo, una pausa y un vaivén. */
     static long cuadroSaludo(long t) {
         if (t < SALUDO) return t;
-        long u = (t - SALUDO) % VAIVEN;
-        return SALUDO - Math.min(u, VAIVEN - u);
+        long u = t - SALUDO - QUIETO;
+        return u <= 0 || u >= VAIVEN ? SALUDO : SALUDO - Math.min(u, VAIVEN - u);
     }
 
     static final int OTRA = 0, WIFI = 1, CABLE = 2;

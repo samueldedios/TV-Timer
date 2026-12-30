@@ -214,15 +214,32 @@ final class Ui {
         }
     }
 
-    /** Vista animada. Se detiene si no se ve o si el TV tiene desactivadas las animaciones. */
+    /**
+     * Vista animada. Se detiene si no se ve o si el TV tiene desactivadas las animaciones, y entre
+     * un movimiento y otro no se redibuja: ver {@link #espera}.
+     */
     abstract static class Animada extends View {
+        /**
+         * 30 y 15 cuadros por segundo. Con menos de 18 reales el equipo no puede: se queda en 10.
+         */
+        static final long FLUIDO = 33, LENTO = 66, MINIMO = 100;
+
         final Dibujo dibujo = new Dibujo();
         final float dp = getResources().getDisplayMetrics().density;
         final boolean animar;
         final long inicio = SystemClock.uptimeMillis();
-        private long previo;
-        private float ritmo = 33;
+        private long previo, pedida;
+        private float ritmo = FLUIDO;
         private boolean lento;
+
+        /** Uno solo en espera: si no, cada redibujado por otra causa sumaría una cadena más. */
+        private final Runnable siguiente =
+                new Runnable() {
+                    @Override
+                    public void run() {
+                        invalidate();
+                    }
+                };
 
         Animada(Context c) {
             super(c);
@@ -237,23 +254,42 @@ final class Ui {
 
         abstract void cuadro(Canvas k, long t);
 
+        /**
+         * Milisegundos hasta el próximo cuadro distinto. Por defecto, 30 por segundo y 15 después
+         * de 2 minutos, para no calentar el TV en bloqueos largos.
+         */
+        long espera(long t) {
+            return t < 120000 ? FLUIDO : LENTO;
+        }
+
         @Override
         protected void onDraw(Canvas k) {
             long t = SystemClock.uptimeMillis() - inicio;
             cuadro(k, animar ? t : 400);
-            // 30 cuadros por segundo; 15 después de 2 minutos, para no calentar el TV en bloqueos
-            // largos.
-            // Si el equipo no llega a 18 por segundo, baja a 10 y deja libre el procesador.
-            if (previo > 0 && t - previo < 1000) ritmo += (t - previo - ritmo) * .05f;
+            // Solo cuentan los cuadros que se pidieron seguidos.
+            if (pedida == FLUIDO && t - previo < 1000) {
+                ritmo += (t - previo - ritmo) * .05f;
+                if (ritmo > 55) lento = true;
+            }
             previo = t;
-            if (t < 120000 && ritmo > 55) lento = true;
-            if (animar && isShown()) postInvalidateDelayed(lento ? 100 : t < 120000 ? 33 : 66);
+            removeCallbacks(siguiente);
+            if (!animar || !isShown()) return;
+            long e = espera(t);
+            pedida = e;
+            postDelayed(siguiente, lento ? Math.max(MINIMO, e) : e);
         }
 
         @Override
         protected void onWindowVisibilityChanged(int v) {
             super.onWindowVisibilityChanged(v);
             if (v == VISIBLE) invalidate();
+            else removeCallbacks(siguiente);
+        }
+
+        @Override
+        protected void onDetachedFromWindow() {
+            super.onDetachedFromWindow();
+            removeCallbacks(siguiente);
         }
     }
 
@@ -272,6 +308,13 @@ final class Ui {
      */
     static final class Escena extends Animada {
         private static final long TURNO = 3 * Dibujo.BUCLE;
+
+        /** Pasados dos minutos se mueve en un bucle de cada cuatro; empalman, así que no salta. */
+        private static final long ATENTO = 25 * Dibujo.BUCLE, RONDA = 4 * Dibujo.BUCLE;
+
+        /** El único dibujo que no cuenta nada nuevo: descansa desde el segundo bucle. */
+        private long atento = ATENTO;
+
         private final int[] recursos;
         private final SparseArray<Lottie> leidas = new SparseArray<Lottie>();
         private int vista;
@@ -298,8 +341,24 @@ final class Ui {
             Lottie x = leidas.get(r);
             // Sin animaciones se muestra un cuadro con el dibujo ya completo.
             Lottie.claro = claro;
-            if (x != null) x.dibujar(k, getWidth() / x.ancho, animar ? t : 3600);
+            if (x != null) x.dibujar(k, getWidth() / x.ancho, !animar ? 3600 : quieto(t) ? 0 : t);
             Lottie.claro = false;
+        }
+
+        /** Para acompañar una pantalla en la que se hace otra cosa. */
+        Escena discreta() {
+            atento = 2 * Dibujo.BUCLE;
+            return this;
+        }
+
+        private boolean quieto(long t) {
+            return t >= atento && (t - atento) % RONDA < RONDA - Dibujo.BUCLE;
+        }
+
+        @Override
+        long espera(long t) {
+            if (quieto(t)) return RONDA - Dibujo.BUCLE - (t - atento) % RONDA;
+            return t < atento ? FLUIDO : LENTO;
         }
     }
 
@@ -321,7 +380,14 @@ final class Ui {
         private Lottie[] l, feliz;
         private int[] adornos;
         private boolean espejo;
+
+        /** Cuánto después saluda; ver {@link Equipo#CONTESTA}. */
         private long desfase;
+
+        /** El color liso que tiene detrás, si lo es: taparlo cuesta mucho menos que recortar. */
+        private int liso;
+
+        private final Path tapa = new Path();
         private boolean elegido;
 
         /** Cuándo empezó a celebrar y quién; 0 si no. */
@@ -346,7 +412,7 @@ final class Ui {
         Personaje(Context c, Ingreso.Hijo h, int mira, int turno) {
             super(c);
             poner(h, mira);
-            desfase = turno * Equipo.CICLO_HIJOS / 2;
+            desfase = turno * Equipo.CONTESTA;
         }
 
         void poner(Ingreso.Hijo h, int mira) {
@@ -365,6 +431,47 @@ final class Ui {
             invalidate();
         }
 
+        Personaje sobre(int color) {
+            liso = color;
+            return this;
+        }
+
+        private boolean turnos() {
+            return l.length > 1;
+        }
+
+        /** Con dos personajes, el tiempo empieza de nuevo cada vez que sale uno. */
+        private long suyo(long t) {
+            return turnos() ? t % TURNO + (t < TURNO ? 0 : Equipo.CALMA) : t - desfase;
+        }
+
+        @Override
+        long espera(long t) {
+            if (celebra > 0) return FLUIDO;
+            long q = Equipo.quieto(suyo(t)), d = t % TURNO;
+            if (turnos()) {
+                // Al salir y al ocultarse siempre se mueve.
+                if (d < Equipo.SALE || d >= TURNO - Equipo.SE_VA) return FLUIDO;
+                q = Math.min(q, TURNO - Equipo.SE_VA - d);
+            }
+            // Asomarse es lo que se nota; lo demás son movimientos lentos.
+            return q > 0 ? q : Equipo.enCiclo(suyo(t)) < 3000 ? FLUIDO : LENTO;
+        }
+
+        @Override
+        protected void onSizeChanged(int w, int h, int a, int b) {
+            super.onSizeChanged(w, h, a, b);
+            float r = w / AIRE / 2, x = w / 2f, y = h - r - dp * 2;
+            tapa.reset();
+            // Todo lo que queda por debajo de la mitad, menos el medio círculo.
+            tapa.moveTo(0, y);
+            tapa.lineTo(0, h);
+            tapa.lineTo(w, h);
+            tapa.lineTo(w, y);
+            tapa.arcTo(new RectF(x - r + dp, y - r + dp, x + r - dp, y + r - dp), 0, 180);
+            tapa.close();
+        }
+
         void elegir(boolean x) {
             if (x == elegido) return;
             elegido = x;
@@ -376,7 +483,7 @@ final class Ui {
             boolean turnos = l.length > 1;
             boolean alegre = celebra > 0;
             int i = alegre ? quien : turnos && animar ? (int) (t / TURNO % l.length) : 0;
-            long d = turnos ? t % TURNO : t + desfase;
+            long d = t % TURNO;
             float w = getWidth(), h = getHeight(), lado = w / AIRE, r = lado / 2;
             float x = w / 2, y = h - r - dp * 2;
             int fondo = fondo(adornos[i]);
@@ -399,24 +506,23 @@ final class Ui {
                 cuadro = Math.min(t - celebra, Equipo.ALEGRIA);
                 fuera = Math.min(1, cuadro / 250f);
             } else if (animar) {
-                long ciclo = turnos ? Equipo.CICLO_TURNO : Equipo.CICLO_HIJOS;
-                // Antes de ocultarse ya no empieza otro saludo.
-                long u = turnos && d > TURNO - Equipo.SALUDO ? Equipo.SALUDO + d : d % ciclo;
+                long u = Equipo.enCiclo(suyo(t));
                 fuera = Equipo.asoma(u);
                 cuadro = Equipo.cuadroSaludo(u);
                 if (turnos) oculto = Equipo.oculto(d, TURNO);
             }
-            recorte.reset();
-            recorte.addCircle(x, y, r - dp, Path.Direction.CW);
-            // Por arriba puede salirse; por abajo, el círculo lo tapa.
-            recorte.addRect(0, 0, w, y, Path.Direction.CW);
             k.save();
-            if (oculto > 0) {
-                // Al salir y al ocultarse no debe verse fuera del círculo.
+            boolean tapar = liso != 0 && oculto <= 0;
+            if (tapar) {
+                k.clipRect(0, 0, w, h);
+            } else {
                 recorte.reset();
                 recorte.addCircle(x, y, r - dp, Path.Direction.CW);
+                // Por arriba puede salirse; por abajo, el círculo lo tapa. Al salir y al ocultarse
+                // no debe verse fuera del círculo.
+                if (oculto <= 0) recorte.addRect(0, 0, w, y, Path.Direction.CW);
+                k.clipPath(recorte);
             }
-            k.clipPath(recorte);
             // En reposo se ve de los hombros arriba; al saludar saca la cabeza del círculo.
             float e = lado / dibujado.ancho * 1.2f;
             k.translate(x, y + r + lado * (.5f - .42f * fuera + oculto));
@@ -426,6 +532,14 @@ final class Ui {
             dibujado.dibujar(k, 1, cuadro);
             Lottie.adorno = 0;
             k.restore();
+            if (tapar) {
+                pincel.setStyle(Paint.Style.FILL);
+                int borde = pincel.getColor();
+                pincel.setColor(liso);
+                k.drawPath(tapa, pincel);
+                pincel.setColor(borde);
+                pincel.setStyle(Paint.Style.STROKE);
+            }
             // La mitad de abajo del borde queda delante del personaje.
             k.save();
             k.clipRect(0, y, w, h);
@@ -540,6 +654,12 @@ final class Ui {
         @Override
         void cuadro(Canvas k, long t) {
             dibujo.barra(k, getWidth(), getHeight(), f, t);
+        }
+
+        /** El brillo solo acompaña los primeros dos minutos. */
+        @Override
+        long espera(long t) {
+            return t < 120000 ? LENTO : 1000;
         }
     }
 
@@ -689,6 +809,12 @@ final class Ui {
             }
             if (reloj != null) reloj.dibujar(k, getWidth() / reloj.ancho, t);
             dibujo.segundos(k, getWidth(), ms, tope, s);
+        }
+
+        /** El chico va sobre el video, y su aro avanza menos de un punto por cuadro. */
+        @Override
+        long espera(long t) {
+            return grande ? FLUIDO : 250;
         }
     }
 

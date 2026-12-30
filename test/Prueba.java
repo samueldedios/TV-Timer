@@ -581,10 +581,23 @@ public class Prueba {
                             && Equipo.asoma(3000) == 0
                             && Equipo.cuadroSaludo(1000) == 1000
                             && Equipo.cuadroSaludo(Equipo.SALUDO) == Equipo.SALUDO
-                            && Equipo.cuadroSaludo(Equipo.SALUDO + Equipo.VAIVEN / 2)
+                            && Equipo.cuadroSaludo(
+                                            Equipo.SALUDO + Equipo.QUIETO + Equipo.VAIVEN / 2)
                                     == Equipo.SALUDO - Equipo.VAIVEN / 2
-                            && Equipo.cuadroSaludo(Equipo.CICLO_HIJOS - 1) >= Equipo.SALUDO - 1,
-                    "saludo: se asoma del circulo, vuelve y descansa sin saltos");
+                            && Equipo.cuadroSaludo(Equipo.CICLO - 1) == Equipo.SALUDO,
+                    "saludo: se asoma del circulo, vuelve y descansa");
+            // Mientras dice que está quieto, el cuadro no cambia; y nunca salta de golpe.
+            boolean fijo = true;
+            long mueve = 0, salto = 0;
+            for (long y = -5000; y < 300000; y += 10) {
+                long c = Equipo.cuadroSaludo(Equipo.enCiclo(y)),
+                        d = Equipo.cuadroSaludo(Equipo.enCiclo(y + 10));
+                if (Equipo.quieto(y) > 10) fijo &= c == d;
+                else mueve += 10;
+                if (c != Equipo.SALUDO || d != 0) salto = Math.max(salto, Math.abs(c - d));
+            }
+            ok(fijo && salto <= 10, "saludo: quieto de verdad y sin saltos");
+            ok(mueve < 50000, "saludo: en cinco minutos se mueve menos de uno: " + mueve);
             ok(
                     Ingreso.mira(0, 1) == 0
                             && Ingreso.mira(0, 2) == 1

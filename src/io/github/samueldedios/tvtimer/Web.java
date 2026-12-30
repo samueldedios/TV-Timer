@@ -10,7 +10,9 @@ import java.net.InetAddress;
 import java.net.ServerSocket;
 import java.net.Socket;
 import java.nio.charset.StandardCharsets;
+import java.util.Arrays;
 import java.util.HashMap;
+import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 import java.util.concurrent.ArrayBlockingQueue;
@@ -72,6 +74,12 @@ final class Web {
         /** Con este nombre, el navegador lo descarga en lugar de mostrarlo. */
         String archivo;
 
+        /** La pide la página sin cifrar, para saber si este celular ya confía. */
+        boolean ajena;
+
+        /** La página puede preguntar por https. */
+        boolean busca;
+
         /** Las imágenes no cambian: el navegador puede guardarlas. */
         boolean guardable;
 
@@ -91,6 +99,20 @@ final class Web {
     }
 
     private static final String JSON = "application/json; charset=utf-8", COOKIE = "tvtimer";
+
+    /** Con ese prefijo, el navegador no deja que una página sin cifrar la escriba. */
+    private static final String COOKIE_SEGURA = "__Host-tvtimer";
+
+    /** Lo que usa seguro.html, además de ella misma. */
+    private static final List<String> INSTALAR =
+            Arrays.asList(
+                    "/app.css",
+                    "/textos.js",
+                    "/seguro.js",
+                    "/nunito.ttf",
+                    "/icono.png",
+                    "/favicon-azul.svg");
+
     private static final Map<String, String> PAGINA = new HashMap<String, String>();
 
     static {
@@ -106,6 +128,8 @@ final class Web {
         PAGINA.put("app.js", "text/javascript; charset=utf-8");
         PAGINA.put("remoto.js", "text/javascript; charset=utf-8");
         PAGINA.put("instalar.js", "text/javascript; charset=utf-8");
+        PAGINA.put("seguro.html", "text/html; charset=utf-8");
+        PAGINA.put("seguro.js", "text/javascript; charset=utf-8");
         PAGINA.put("sw.js", "text/javascript; charset=utf-8");
         PAGINA.put("manifest.webmanifest", "application/manifest+json");
         PAGINA.put("portada.png", "image/png");
@@ -120,6 +144,15 @@ final class Web {
     final Acceso acceso;
     private final Fuente fuente;
     private final ServerSocket servidor;
+
+    /** El de https; null si no se activó. Con él, por http solo se instala el certificado. */
+    private volatile ServerSocket seguro;
+
+    private volatile byte[] raiz;
+
+    /** Se pidió https: si no abre, no se vuelve a http sin avisar. */
+    private volatile boolean soloCifrado;
+
     private final ThreadPoolExecutor hilos =
             new ThreadPoolExecutor(
                     4, 4, 30, TimeUnit.SECONDS, new ArrayBlockingQueue<Runnable>(32));
@@ -129,15 +162,25 @@ final class Web {
         this.fuente = fuente;
         servidor = new ServerSocket(puerto, 16);
         hilos.allowCoreThreadTimeOut(true);
-        Thread t =
-                new Thread("web") {
-                    @Override
-                    public void run() {
-                        escuchar();
-                    }
-                };
-        t.setDaemon(true);
-        t.start();
+        escuchar(servidor, false);
+    }
+
+    /** Desde aquí, la página y las sesiones van solo por este puerto. */
+    void asegurar(ServerSocket s, byte[] raiz) {
+        this.raiz = raiz;
+        seguro = s;
+        escuchar(s, true);
+    }
+
+    /** Para cambiarlo por otro. Mientras tanto no se atiende nada por http. */
+    void soltarSeguro() {
+        soloCifrado = true;
+        if (seguro != null) cerrar(seguro);
+    }
+
+    boolean conSeguro() {
+        ServerSocket s = seguro;
+        return s != null && !s.isClosed();
     }
 
     int puerto() {
@@ -145,28 +188,45 @@ final class Web {
     }
 
     void cerrar() {
+        cerrar(servidor);
+        if (seguro != null) cerrar(seguro);
+        hilos.shutdownNow();
+    }
+
+    static void cerrar(ServerSocket s) {
         try {
-            servidor.close();
+            s.close();
         } catch (IOException e) {
             /* ya estaba */
         }
-        hilos.shutdownNow();
     }
 
     boolean abierto() {
         return !servidor.isClosed();
     }
 
-    private void escuchar() {
-        while (!servidor.isClosed()) {
+    private void escuchar(final ServerSocket s, final boolean cifrado) {
+        Thread t =
+                new Thread(cifrado ? "web-https" : "web") {
+                    @Override
+                    public void run() {
+                        aceptar(s, cifrado);
+                    }
+                };
+        t.setDaemon(true);
+        t.start();
+    }
+
+    private void aceptar(ServerSocket s, final boolean cifrado) {
+        while (!s.isClosed()) {
             try {
-                final Socket c = servidor.accept();
+                final Socket c = s.accept();
                 try {
                     hilos.execute(
                             new Runnable() {
                                 @Override
                                 public void run() {
-                                    visita(c);
+                                    visita(c, cifrado);
                                 }
                             });
                 } catch (RejectedExecutionException e) {
@@ -183,11 +243,12 @@ final class Web {
         return d.isSiteLocalAddress() || d.isLoopbackAddress() || d.isLinkLocalAddress();
     }
 
-    private void visita(Socket c) {
+    private void visita(Socket c, boolean cifrado) {
         try {
             if (!deCasa(c.getInetAddress())) return;
             c.setSoTimeout(3000);
             Peticion q = Peticion.leer(c.getInputStream(), c.getInetAddress().getHostAddress());
+            if (q != null) q.cifrado = cifrado;
             Respuesta r;
             // El cuerpo grande de un archivo solo se lee si quien lo manda ya entró.
             if (q != null && !q.leerCuerpo(c.getInputStream(), traeArchivo(q))) q = null;
@@ -212,7 +273,7 @@ final class Web {
     private boolean traeArchivo(Peticion q) {
         return (q.ruta.equals("/api/importar") || q.ruta.equals("/api/importar-configuracion"))
                 && "1".equals(q.cabecera("x-tvtimer"))
-                && acceso.valida(q.cookie(COOKIE), fuente.reloj());
+                && acceso.valida(q.sesion(), fuente.reloj());
     }
 
     private Respuesta responder(Peticion q) throws Exception {
@@ -222,33 +283,21 @@ final class Web {
             return Respuesta.error(421, "direccion");
         boolean escribe = q.metodo.equals("POST");
         if (!escribe && !q.metodo.equals("GET")) return Respuesta.error(405, "metodo");
+        if ((soloCifrado || seguro != null) && !q.cifrado) return soloInstalar(escribe, q.ruta);
+        if (q.ruta.equals("/api/hola")) {
+            Respuesta r = Respuesta.json(200, "{}");
+            r.ajena = true;
+            return r;
+        }
         if (!q.ruta.startsWith("/api/")) return pagina(escribe, q.ruta);
         // Otra página no puede mandar esta cabecera sin permiso del TV, que nunca lo da.
         if (escribe && (!"1".equals(q.cabecera("x-tvtimer")) || !q.mismoOrigen())) {
             return Respuesta.error(403, "origen");
         }
         long t = fuente.reloj();
-        String ruta = q.ruta.substring(5), sesion = q.cookie(COOKIE);
+        String ruta = q.ruta.substring(5), sesion = q.sesion();
         boolean dentro = acceso.valida(sesion, t);
-        if (!escribe && ruta.equals("sesion")) {
-            return Respuesta.json(
-                    200,
-                    "{\"dentro\":"
-                            + dentro
-                            + ",\"creada\":"
-                            + acceso.configurado()
-                            + ",\"idioma\":\""
-                            + fuente.idioma()
-                            + "\",\"nombre\":\""
-                            + fuente.nombreTv()
-                            + "\",\"color\":\""
-                            + fuente.color()
-                            + "\",\"usuario\":\""
-                            + fuente.usuario()
-                            + "\",\"red\":\""
-                            + fuente.nombreRed()
-                            + ".local\"}");
-        }
+        if (!escribe && ruta.equals("sesion")) return presentar(dentro);
         if (escribe && ruta.equals("reto")) {
             return Respuesta.json(
                     200,
@@ -263,7 +312,7 @@ final class Web {
         if (escribe && (ruta.equals("entrar") || ruta.equals("crear"))) return entrar(q, ruta, t);
         if (escribe && ruta.equals("usar-pase")) {
             String s = acceso.usarPase(q.campo("pase"), t);
-            return s == null ? Respuesta.error(403, "pase") : conSesion(s);
+            return s == null ? Respuesta.error(403, "pase") : conSesion(s, q.cifrado);
         }
         if (!dentro) return Respuesta.error(401, "sesion");
         if (escribe && ruta.equals("pase")) {
@@ -284,14 +333,53 @@ final class Web {
         }
         if (escribe && ruta.equals("salir")) {
             acceso.cerrar(sesion);
-            return conCookie(Respuesta.json(200, "{}"), "", 0);
+            return conCookie(Respuesta.json(200, "{}"), "", 0, q.cifrado);
         }
         if (escribe && ruta.equals("salir-todas")) {
             acceso.cerrarTodas();
-            return conCookie(Respuesta.json(200, "{}"), "", 0);
+            return conCookie(Respuesta.json(200, "{}"), "", 0, q.cifrado);
         }
         Respuesta r = fuente.atender(escribe, ruta, q.consulta, q.cuerpo);
         return r == null ? Respuesta.error(404, "ruta") : r;
+    }
+
+    /** Lo que puede saber quien aún no entra. */
+    private Respuesta presentar(boolean dentro) {
+        return Respuesta.json(
+                200,
+                "{\"dentro\":"
+                        + dentro
+                        + ",\"creada\":"
+                        + acceso.configurado()
+                        + ",\"idioma\":\""
+                        + fuente.idioma()
+                        + "\",\"nombre\":\""
+                        + fuente.nombreTv()
+                        + "\",\"color\":\""
+                        + fuente.color()
+                        + "\",\"usuario\":\""
+                        + fuente.usuario()
+                        + "\",\"red\":\""
+                        + fuente.nombreRed()
+                        + ".local\"}");
+    }
+
+    /**
+     * Con https activado, por http solo queda la página que instala el certificado y salta a la
+     * segura. Ni la contraseña ni la sesión pasan por aquí.
+     */
+    private Respuesta soloInstalar(boolean escribe, String ruta) throws IOException {
+        if (escribe) return Respuesta.error(403, "https");
+        if (ruta.equals("/api/sesion")) return presentar(false);
+        if (ruta.equals("/tv-timer.crt") && raiz != null) {
+            Respuesta r = new Respuesta(200, "application/x-x509-ca-cert", raiz);
+            r.archivo = "tv-timer.crt";
+            return r;
+        }
+        if (ruta.startsWith("/api/")) return Respuesta.error(403, "https");
+        Respuesta r = pagina(false, INSTALAR.contains(ruta) ? ruta : "/seguro.html");
+        r.busca = true;
+        return r;
     }
 
     private Respuesta entrar(Peticion q, String ruta, long t) {
@@ -313,7 +401,7 @@ final class Web {
                             t);
         }
         Registro.nota("control web: " + ruta + (s == null ? " fallido" : " correcto"));
-        if (s != null) return conSesion(s);
+        if (s != null) return conSesion(s, q.cifrado);
         espera = acceso.espera(q.ip, t);
         return espera > 0
                 ? espera(espera)
@@ -324,13 +412,19 @@ final class Web {
         return Respuesta.json(429, "{\"error\":\"espera\",\"segundos\":" + segundos + "}");
     }
 
-    private static Respuesta conSesion(String s) {
-        return conCookie(Respuesta.json(200, "{}"), s, (int) (Acceso.DURA_SESION / 1000));
+    private static Respuesta conSesion(String s, boolean cifrado) {
+        return conCookie(Respuesta.json(200, "{}"), s, (int) (Acceso.DURA_SESION / 1000), cifrado);
     }
 
-    private static Respuesta conCookie(Respuesta r, String valor, int dura) {
+    private static Respuesta conCookie(Respuesta r, String valor, int dura, boolean cifrado) {
         r.cookie =
-                COOKIE + "=" + valor + "; Path=/; Max-Age=" + dura + "; HttpOnly; SameSite=Strict";
+                (cifrado ? COOKIE_SEGURA : COOKIE)
+                        + "="
+                        + valor
+                        + "; Path=/; Max-Age="
+                        + dura
+                        + "; HttpOnly; SameSite=Strict"
+                        + (cifrado ? "; Secure" : "");
         return r;
     }
 
@@ -359,12 +453,14 @@ final class Web {
         c.append("Content-Length: ").append(r.datos.length).append("\r\n");
         c.append("Content-Security-Policy: default-src 'none'; script-src 'self'; style-src")
                 .append(
-                        " 'self'; img-src 'self' blob:; font-src 'self'; connect-src 'self';"
+                        " 'self'; img-src 'self' blob:; font-src 'self'; connect-src 'self'"
+                                + (r.busca ? " https:;" : ";")
                                 + " manifest-src 'self'; worker-src 'self';"
                                 + " form-action")
                 .append(" 'none'; base-uri 'none'; frame-ancestors 'none'\r\n");
         c.append("X-Content-Type-Options: nosniff\r\nX-Frame-Options: DENY\r\n");
-        c.append("Referrer-Policy: no-referrer\r\nCross-Origin-Resource-Policy: same-origin\r\n");
+        c.append("Referrer-Policy: no-referrer\r\nCross-Origin-Resource-Policy: ");
+        c.append(r.ajena ? "cross-origin\r\n" : "same-origin\r\n");
         c.append("Cache-Control: ")
                 .append(r.guardable ? "private, max-age=86400" : "no-store")
                 .append("\r\n");
@@ -382,6 +478,7 @@ final class Web {
     /** Lo que pide el navegador. */
     static final class Peticion {
         String metodo, ruta, consulta = "", cuerpo = "", ip;
+        boolean cifrado;
         private final Map<String, String> cabeceras = new HashMap<String, String>();
 
         static Peticion leer(InputStream i, String ip) throws IOException {
@@ -453,6 +550,10 @@ final class Web {
             return o == null
                     || o.equals("http://" + cabecera("host"))
                     || o.equals("https://" + cabecera("host"));
+        }
+
+        String sesion() {
+            return cookie(cifrado ? COOKIE_SEGURA : COOKIE);
         }
 
         String cookie(String n) {

@@ -1,0 +1,1 @@
+Conexão segura (https) no controle web, com o certificado da própria TV. As animações gastam muito menos processador: os personagens descansam entre um aceno e outro.

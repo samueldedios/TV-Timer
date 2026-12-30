@@ -519,3 +519,9 @@ footer { margin-top: 20px; }
 .pasos { list-style: decimal; margin: 8px 0 12px; padding-left: 1.4em; }
 .pasos li { padding: 4px 0; }
 .campo.ancho { display: block; } .campo.ancho input { display: block; width: 100%; max-width: 340px; margin-top: 8px; }
+
+/* La página que instala el certificado */
+#seguro { max-width: 560px; margin: 0 auto; padding: 24px 16px 40px; display: grid; gap: 16px; }
+#seguro .boton { width: 100%; }
+#seguro ol { margin: 16px 0; padding-left: 22px; display: grid; gap: 10px; }
+#seguro .chico { margin-top: 12px; }

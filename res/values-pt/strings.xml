@@ -50,6 +50,15 @@
     <string name="ho_formato">Formato</string>
     <string name="ho_24">24 horas (20:30)</string>
     <string name="ho_12">12 horas (8:30 PM)</string>
+    <string name="cs_titulo">Conexão segura (https)</string>
+    <string name="cs_sub">Criptografa tudo o que vai e vem do celular</string>
+    <string name="cs_nota">Cada celular instala o certificado desta TV uma vez. Abra o endereço de sempre e siga os passos.</string>
+    <string name="cs_activar_sub">Ao mudar, as sessões são encerradas: é preciso entrar de novo</string>
+    <string name="cs_huella">Impressão do certificado (SHA-256)</string>
+    <string name="cs_compara">Antes de instalar, confira se o celular mostra a mesma.</string>
+    <string name="cs_otro">Criar outro certificado</string>
+    <string name="cs_otro_sub">Os celulares que já o tinham devem instalar o novo</string>
+    <string name="cs_falla">Não foi possível abrir a conexão segura nesta TV. Desative-a para usar o controle web.</string>
     <string name="ho_fuente">De onde vem</string>
     <string name="ho_internet">Da internet</string>
     <string name="ho_internet_d">Um servidor público de hora. O recomendado</string>
@@ -680,6 +689,7 @@
         <item>Roxo</item>
     </string-array>
     <string-array name="ac_cambios">
+        <item>3.49|Conexão segura (https) no controle web, com o certificado da própria TV. As animações gastam muito menos processador: os personagens descansam entre um aceno e outro.</item>
         <item>3.48.2|Hora da internet, configurável, em 24 ou 12 horas. Cadeado pela web por um tempo. Controle web instalável no celular e com troca de PIN. QR grande e estado do servidor na tela do PIN. Permissões mais simples. Selecionar ou limpar todos os apps. Proteção ativa conta as regras às crianças. Dá para voltar à versão oficial. Temperatura em °C ou °F.</item>
         <item>3.46.1|A animação de abertura traz o logo novo, nas cores de cada TV: clara de dia e escura à noite.</item>
         <item>3.45|Uma cor para cada TV: Azul, Noite, Vermelho ou Marinho, em Aparência ou na web. Logo novo.</item>

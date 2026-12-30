@@ -3,6 +3,7 @@
 package io.github.samueldedios.tvtimer;
 
 import android.graphics.Canvas;
+import android.graphics.Matrix;
 import android.graphics.Paint;
 import android.graphics.Path;
 import android.graphics.RectF;
@@ -16,6 +17,7 @@ import java.io.ByteArrayOutputStream;
 import java.io.IOException;
 import java.io.InputStream;
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.zip.ZipEntry;
 import java.util.zip.ZipInputStream;
 
@@ -211,7 +213,11 @@ final class Lottie {
     private static final class Pintura {
         final Path camino = new Path();
         final int color;
-        final float grosor;
+        float grosor;
+
+        /** Opacidad de los grupos que se fundieron con este. */
+        float parte = 1;
+
         final Valor opacidad;
 
         Pintura(JSONObject j, boolean trazo) throws JSONException {
@@ -240,7 +246,12 @@ final class Lottie {
                 if (y.equals("tr")) {
                     tr = x;
                 } else if (y.equals("gr")) {
-                    r.add(0, new Grupo(x.getJSONArray("it"), null));
+                    Grupo g = new Grupo(x.getJSONArray("it"), null);
+                    if (g.fundir()) {
+                        r.addAll(0, Arrays.asList(g.partes));
+                    } else {
+                        r.add(0, g);
+                    }
                 } else if (y.equals("fl") || y.equals("st")) {
                     Pintura q = new Pintura(x, y.equals("st"));
                     for (JSONObject f : formas) sumar(q.camino, f);
@@ -257,6 +268,38 @@ final class Lottie {
             escala = new Valor(tr.getJSONObject("s"));
             giro = new Valor(tr.getJSONObject("r"));
             opacidad = new Valor(tr.getJSONObject("o"));
+        }
+
+        /**
+         * Si el grupo no se mueve, lleva su posición, escala y giro a los trazados una sola vez, y
+         * quien lo contiene los dibuja como propios. Quita cuatro de cada cinco operaciones por
+         * cuadro.
+         */
+        private boolean fundir() {
+            for (Valor v : new Valor[] {pos, ancla, escala, giro, opacidad}) {
+                if (v.t != null) return false;
+            }
+            float x = escala.v[0] / 100, y = escala.v[1] / 100;
+            for (Object p : partes) {
+                // Con distinta escala en cada eje, el grosor de un trazo no es uno solo.
+                if (p instanceof Grupo
+                        || (((Pintura) p).grosor > 0
+                                && Math.abs(Math.abs(x) - Math.abs(y)) > 1e-4f)) {
+                    return false;
+                }
+            }
+            Matrix m = new Matrix();
+            m.setTranslate(-ancla.v[0], -ancla.v[1]);
+            m.postScale(x, y);
+            m.postRotate(giro.v[0]);
+            m.postTranslate(pos.v[0], pos.v[1]);
+            for (Object p : partes) {
+                Pintura q = (Pintura) p;
+                q.camino.transform(m);
+                q.grosor *= Math.abs(x);
+                q.parte *= opacidad.v[0] / 100;
+            }
+            return true;
         }
 
         private static void sumar(Path c, JSONObject j) throws JSONException {
@@ -315,7 +358,17 @@ final class Lottie {
                 p.setStrokeCap(Paint.Cap.ROUND);
                 p.setStrokeJoin(Paint.Join.ROUND);
                 p.setColor(
-                        Math.round(255 * Math.max(0, Math.min(1, alfa * t.opacidad.en(f)[0] / 100)))
+                        Math.round(
+                                                255
+                                                        * Math.max(
+                                                                0,
+                                                                Math.min(
+                                                                        1,
+                                                                        alfa
+                                                                                * t.parte
+                                                                                * t.opacidad
+                                                                                        .en(f)[0]
+                                                                                / 100)))
                                         << 24
                                 | tono(t.color, t.grosor > 0));
                 k.drawPath(t.camino, p);

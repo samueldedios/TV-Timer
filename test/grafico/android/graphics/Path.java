@@ -17,6 +17,10 @@ public class Path {
         p.closePath();
     }
 
+    public void transform(Matrix t) {
+        p.transform(t.m);
+    }
+
     public void reset() {
         p.reset();
     }

@@ -3,6 +3,7 @@
 package io.github.samueldedios.tvtimer;
 
 import android.content.Intent;
+import android.graphics.Typeface;
 import android.widget.EditText;
 import android.widget.LinearLayout;
 import android.widget.TextView;
@@ -83,6 +84,19 @@ final class PantallaWeb extends Pantalla {
                             })
                     .sub(t(R.string.w_cerrar_sub))
                     .valor(String.valueOf(n));
+        }
+        if (x.activo()) {
+            fila(
+                            v,
+                            t(R.string.cs_titulo),
+                            new AlPulsar() {
+                                void pulsar() {
+                                    dejarDeVincular();
+                                    https();
+                                }
+                            })
+                    .sub(t(R.string.cs_sub))
+                    .valor(siNo(x.conHttps()));
         }
         seccion(v, t(R.string.sb_tv));
         fila(
@@ -171,6 +185,44 @@ final class PantallaWeb extends Pantalla {
         c.setPadding(0, dp(4), 0, 0);
         act.lado.addView(d);
         act.lado.addView(c);
+    }
+
+    /** Activar https y la huella que se compara al instalar el certificado en un celular. */
+    private void https() {
+        final Mando x = control.mando;
+        LinearLayout v = base("https", t(R.string.cs_titulo), t(R.string.cs_nota), alWeb);
+        fila(
+                        v,
+                        t(R.string.cs_titulo),
+                        new AlPulsar() {
+                            void pulsar() {
+                                x.ponerHttps(!x.conHttps());
+                                https();
+                            }
+                        })
+                .sub(t(R.string.cs_activar_sub))
+                .encendido(x.conHttps(), siNo(x.conHttps()));
+        if (!x.conHttps()) return;
+        if (!x.httpsAbierto()) {
+            nota(v, t(R.string.cs_falla), Ui.ALERTA);
+            return;
+        }
+        seccion(v, t(R.string.cs_huella));
+        TextView h = Ui.texto(act, x.huella(), 20, Ui.TEXTO, true);
+        h.setTypeface(Typeface.MONOSPACE);
+        h.setPadding(dp(4), 0, 0, dp(4));
+        v.addView(h);
+        nota(v, t(R.string.cs_compara), Ui.SUAVE);
+        fila(
+                        v,
+                        t(R.string.cs_otro),
+                        new AlPulsar() {
+                            void pulsar() {
+                                x.otroCertificado();
+                                https();
+                            }
+                        })
+                .sub(t(R.string.cs_otro_sub));
     }
 
     /** Nombre fijo del TV: se escribe o se elige uno de la lista. */

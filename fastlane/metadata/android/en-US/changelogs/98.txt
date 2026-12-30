@@ -1,0 +1,1 @@
+Secure connection (https) for the web control, using the TV's own certificate. Animations use much less processor: the characters rest between greetings.

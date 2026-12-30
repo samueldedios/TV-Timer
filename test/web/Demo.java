@@ -133,17 +133,18 @@ final class Demo implements Web.Fuente, Ordenes.Aparato {
         Registro.problema("nombre en la red: sin respuesta");
         final Demo d = new Demo(c, a.length > 3 ? fijo : System.currentTimeMillis());
         if (!(a.length > 2 && a[2].equals("vacio"))) d.llenar();
-        Acceso x =
-                new Acceso(
-                        new Acceso.Almacen() {
-                            public String leer(String k) {
-                                return d.guardado.get(k);
-                            }
+        Acceso.Almacen almacen =
+                new Acceso.Almacen() {
+                    public String leer(String k) {
+                        return d.guardado.get(k);
+                    }
 
-                            public void escribir(String k, String v) {
-                                d.guardado.put(k, v);
-                            }
-                        });
+                    public void escribir(String k, String v) {
+                        d.guardado.put(k, v);
+                    }
+                };
+        Acceso x = new Acceso(almacen);
+        Seguro seguro = new Seguro(almacen);
         Web w = new Web(Integer.parseInt(a[1]), x, d);
         System.out.println(w.puerto() + " " + x.nuevoCodigo(d.reloj()));
         System.out.flush();
@@ -166,6 +167,21 @@ final class Demo implements Web.Fuente, Ordenes.Aparato {
             if (l.equals("ciclo")) d.reglas.motor.bloquear(83 * Reglas.MIN);
             if (l.startsWith("version ")) d.version = l.substring(8);
             if (l.equals("libre")) d.reglas.motor.liberar();
+            if (l.equals("robada")) {
+                System.out.println(d.guardado.get("httpsRaizClave"));
+                System.out.flush();
+                continue;
+            }
+            if (l.startsWith("https")) {
+                // "https" lo activa; "https IP" es como si el router cambiara la dirección.
+                String ip = l.length() > 5 ? l.substring(6) : "127.0.0.1";
+                w.soltarSeguro();
+                w.asegurar(
+                        seguro.abrir(Seguro.PUERTO, d.nombreRed(), ip, d.reloj()), seguro.raiz());
+                System.out.println(seguro.huella().replaceAll("\\s", ""));
+                System.out.flush();
+                continue;
+            }
             if (l.equals("pin")) System.out.println("pin" + d.pin);
             if (!l.equals("codigo") && !l.equals("olvido") && !l.equals("pin")) {
                 System.out.println("ok");
@@ -303,7 +319,7 @@ final class Demo implements Web.Fuente, Ordenes.Aparato {
     }
 
     public String version() {
-        return "3.48.2";
+        return "3.49";
     }
 
     public String[] contenido() {

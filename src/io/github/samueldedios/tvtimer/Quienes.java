@@ -129,8 +129,9 @@ final class Quienes extends LinearLayout {
         } else {
             v.addView(
                     hijos.isEmpty()
-                            ? new Ui.Personaje(c)
-                            : new Ui.Personaje(c, hijos.get(i), Ingreso.mira(i, ninos), i % 2),
+                            ? new Ui.Personaje(c).sobre(Ui.FONDO)
+                            : new Ui.Personaje(c, hijos.get(i), Ingreso.mira(i, ninos), i % 2)
+                                    .sobre(Ui.FONDO),
                     new LayoutParams(marco, marco));
         }
         TextView n = letra(c, ninos > 2 ? 20 : 24, Ui.TEXTO);

@@ -700,7 +700,7 @@ function confirmar(titulo, texto, accion) {
 
 // ---- El nombre del TV ----
 
-const direccion = () => 'http://' + aparato.red + (location.port ? ':' + location.port : '');
+const direccion = () => location.protocol + '//' + aparato.red + (location.port ? ':' + location.port : '');
 const porNombre = () => location.hostname === aparato.red;
 
 /** El dibujo de la marca en el color de este TV. */

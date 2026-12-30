@@ -1,7 +1,7 @@
 {
   "formato": "tvtimer-configuracion",
   "version": 1,
-  "app": "TV Timer 3.48.2",
+  "app": "TV Timer 3.49",
   "tv": "TV Sala",
   "ayuda": [
     "Este archivo se puede editar. Lo que borres de él no cambia en el TV.",

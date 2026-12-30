@@ -54,9 +54,10 @@ mkdir -p build/adb
 javac -nowarn -encoding UTF-8 -d build/adb src/io/github/samueldedios/tvtimer/{Adb,Ayudante}.java test/adb/PruebaAdb.java
 python3 test/adb/prueba_adb.py
 mkdir -p build/web
-javac -nowarn -encoding UTF-8 -cp "$JSON" -d build/web src/io/github/samueldedios/tvtimer/{Motor,Reglas,Ingreso,Equipo,Pronostico,Ntp,Zonas,Intentos,Registro,Acceso,Web,Historial,ArchivoConfig,Version,Edicion,Colores,Ordenes,Historico,Mandos,Teclas,NombreRed}.java test/web/*.java
+javac -nowarn -encoding UTF-8 -cp "$JSON" -d build/web src/io/github/samueldedios/tvtimer/{Motor,Reglas,Ingreso,Equipo,Pronostico,Ntp,Zonas,Intentos,Registro,Acceso,Seguro,Web,Historial,ArchivoConfig,Version,Edicion,Colores,Ordenes,Historico,Mandos,Teclas,NombreRed}.java test/web/*.java
 java -cp "build/web:$JSON" io.github.samueldedios.tvtimer.PruebaWeb
 python3 test/web/prueba_web.py "build/web:$JSON"
+python3 test/web/prueba_https.py "build/web:$JSON"
 mkdir -p build/panel
 javac -nowarn -encoding UTF-8 -cp "$JSON" -d build/panel $(find test/panel build/gen -name '*.java') src/io/github/samueldedios/tvtimer/{Panel,RedPanel,Reporte,Cliente,Reglas,Motor,Equipo}.java
 java -cp "build/panel:$JSON" io.github.samueldedios.tvtimer.PruebaPanel

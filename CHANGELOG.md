@@ -1,6 +1,14 @@
 # Historial de versiones
 
-Son del 27 al 29 de diciembre de 2026 y son versiones de prueba. La **directa** es la que se instala desde el TV; la **completa** es la que baja la app al activar todas las funciones.
+Son del 27 al 30 de diciembre de 2026 y son versiones de prueba. La **directa** es la que se instala desde el TV; la **completa** es la que baja la app al activar todas las funciones.
+
+## 3.49
+
+- **Conexión segura (https) en el control web.** Se activa en **Control web > Conexión segura**, sin permisos nuevos ni internet. El TV crea su propio certificado, que cada celular instala una vez siguiendo los pasos de la misma página; después entra directo, y se renueva solo aunque cambie la IP. Con él activado, por `http` ya no se puede entrar ni leer nada. Además, Android permite instalar el control web como app. Viene apagada.
+- **Las animaciones gastan mucho menos.** Los personajes se saludan, se contestan y se quedan quietos: mientras tanto no se redibuja nada. Pasado un minuto saludan una vez por minuto, y las escenas de los bloqueos largos descansan tres de cada cuatro vueltas. El dibujo es el mismo.
+- **Corregido:** cada vez que cambiaba el círculo elegido se sumaba un redibujado que no se apagaba.
+
+APK: [completa](apk/TV-Timer-3.49.apk), [directa](apk/TV-Timer-3.49-directa.apk)
 
 ## 3.48.2
 
@@ -25,7 +33,7 @@ Son del 27 al 29 de diciembre de 2026 y son versiones de prueba. La **directa** 
 - **Volver a la oficial.** En **Actualizaciones**, una versión de desarrollo ofrece regresar a la oficial aunque sea anterior, sin perder el PIN, los hijos ni los límites.
 - **El canal, a la vista.** Una versión de desarrollo muestra una cucaracha y la palabra «Desarrollo» en la pantalla de ingreso. Con la versión oficial no sale nada, aunque el TV tenga elegido el canal de desarrollo.
 
-APK: [completa](apk/TV-Timer-3.48.2.apk), [directa](apk/TV-Timer-3.48.2-directa.apk)
+APK: [completa](apk/anteriores/TV-Timer-3.48.2.apk), [directa](apk/anteriores/TV-Timer-3.48.2-directa.apk)
 
 ## 3.46.1
 

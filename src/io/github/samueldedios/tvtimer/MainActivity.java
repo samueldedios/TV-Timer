@@ -392,7 +392,7 @@ public class MainActivity extends Activity {
         }
         v.addView(cuando, new LinearLayout.LayoutParams(-2, -2));
         v.addView(
-                new Ui.Escena(this, R.raw.candado),
+                new Ui.Escena(this, R.raw.candado).discreta(),
                 new LinearLayout.LayoutParams(dp(208), dp(120)));
         pin =
                 new PinVista(

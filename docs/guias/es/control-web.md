@@ -70,7 +70,21 @@ En **Ayuda > Ponla en tu celular** la página dice los pasos de tu navegador.
 | iPhone | App a pantalla completa | App a pantalla completa |
 | Android con Chrome o Firefox | Un icono que abre el navegador | App a pantalla completa, que abre aunque el TV no responda |
 
-Android exige `https` con un certificado válido. Si tienes un dominio y un servidor en casa, un proxy inverso lo resuelve. Con [Caddy](https://caddyserver.com):
+## Conexión segura
+
+El control web viene por `http`: la contraseña y el PIN no viajan a la vista, pero alguien en tu red podría copiar una sesión abierta. **Conexión segura** cifra todo.
+
+1. En el TV, entra a **Control web > Conexión segura (https)** y actívala. Se cierran las sesiones.
+2. En el celular, abre la dirección de siempre. La página dice cómo instalar el certificado en tu navegador.
+3. Antes de aceptarlo, compara la huella SHA-256 con la que muestra el TV.
+
+Se hace una vez por celular. El certificado se renueva solo, también si cambia la IP, y solo sirve para direcciones de casa. Sin instalarlo la página abre igual, con una advertencia del navegador.
+
+Ningún celular deja que una página o una app instale el certificado por su cuenta: Android 11 y posteriores solo lo aceptan desde sus Ajustes.
+
+## Con tu propio dominio
+
+Si tienes un dominio y un servidor en casa, un proxy inverso evita instalar nada en los celulares. Usa esta opción con **Conexión segura** apagada. Con [Caddy](https://caddyserver.com):
 
 ```
 tv.tudominio.com {

@@ -70,7 +70,21 @@ In **Help > Put it on your phone** the page shows the steps for your browser.
 | iPhone | Full-screen app | Full-screen app |
 | Android with Chrome or Firefox | An icon that opens the browser | Full-screen app that opens even if the TV does not respond |
 
-Android requires `https` with a valid certificate. If you have a domain and a server at home, a reverse proxy solves it. With [Caddy](https://caddyserver.com):
+## Secure connection
+
+The web control comes over `http`: the password and the PIN never travel in the clear, but someone on your network could copy an open session. **Secure connection** encrypts everything.
+
+1. On the TV, go to **Web control > Secure connection (https)** and turn it on. All sessions are closed.
+2. On the phone, open the usual address. The page explains how to install the certificate in your browser.
+3. Before accepting it, compare the SHA-256 fingerprint with the one on the TV.
+
+You do this once per phone. The certificate renews itself, even if the IP changes, and it is only valid for home addresses. Without it the page still opens, with a browser warning.
+
+No phone lets a page or an app install the certificate by itself: Android 11 and later only accept it from Settings.
+
+## With your own domain
+
+If you have a domain and a server at home, a reverse proxy avoids installing anything on the phones. Use it with **Secure connection** off. With [Caddy](https://caddyserver.com):
 
 ```
 tv.yourdomain.com {
