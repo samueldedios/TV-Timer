@@ -65,7 +65,8 @@ call :publicar 3.42 b9690bb3f857cc832ad9ca521c87682ec1a5ea2b false apk\anteriore
 call :publicar 3.43.4 210522d9dc2f68c3141d8e2238e067f79ea5e51a false apk\anteriores\TV-Timer-3.43.4-directa.apk apk\anteriores\TV-Timer-3.43.4-directa.apk.sha256 apk\anteriores\TV-Timer-3.43.4.apk apk\anteriores\TV-Timer-3.43.4.apk.sha256 || exit /b 1
 call :publicar 3.44 4969d1a41c9149202c4a093d1166c9f3b4163bc2 false apk\anteriores\TV-Timer-3.44-directa.apk apk\anteriores\TV-Timer-3.44-directa.apk.sha256 apk\anteriores\TV-Timer-3.44.apk apk\anteriores\TV-Timer-3.44.apk.sha256 || exit /b 1
 call :publicar 3.45 32ee49813426dc55770861ba41a71e254f78e1af false apk\anteriores\TV-Timer-3.45-directa.apk apk\anteriores\TV-Timer-3.45-directa.apk.sha256 apk\anteriores\TV-Timer-3.45.apk apk\anteriores\TV-Timer-3.45.apk.sha256 || exit /b 1
-call :publicar 3.46.1 89a4174b662dde05ff7a5ba5f02ce4bcb1aaf21f true apk\TV-Timer-3.46.1-directa.apk apk\TV-Timer-3.46.1-directa.apk.sha256 apk\TV-Timer-3.46.1.apk apk\TV-Timer-3.46.1.apk.sha256 || exit /b 1
+call :publicar 3.46.1 89a4174b662dde05ff7a5ba5f02ce4bcb1aaf21f false apk\anteriores\TV-Timer-3.46.1-directa.apk apk\anteriores\TV-Timer-3.46.1-directa.apk.sha256 apk\anteriores\TV-Timer-3.46.1.apk apk\anteriores\TV-Timer-3.46.1.apk.sha256 || exit /b 1
+call :publicar 3.48.1 754e2e792cbd75fd5e682a849277043911e58b97 true apk\TV-Timer-3.48.1-directa.apk apk\TV-Timer-3.48.1-directa.apk.sha256 apk\TV-Timer-3.48.1.apk apk\TV-Timer-3.48.1.apk.sha256 || exit /b 1
 echo Listo: https://github.com/%R%/releases
 exit /b 0
 
