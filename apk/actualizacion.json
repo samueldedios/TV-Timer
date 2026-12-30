@@ -1,7 +1,7 @@
 {
   "formato": "tvtimer-version",
-  "codigo": 86,
-  "version": "3.47.9",
+  "codigo": 88,
+  "version": "3.47.10",
   "minimo": 21,
   "notas": {
     "es": "El QR del PIN es grande y muestra si llegan datos al servidor. Hijos creados desde la web, al momento. Permisos más simples. Candado desde la web por un tiempo. PIN nuevo desde la web. Web instalable en el celular. Seleccionar o quitar todas las apps. Protección activa cuenta las reglas a los niños. Se puede volver a la versión oficial. Temperatura en °C o °F.",
@@ -9,26 +9,26 @@
     "pt": "QR grande na tela do PIN e estado do servidor. Filhos criados pela web, na hora. Permissões mais simples. Cadeado pela web por um tempo. PIN novo pela web. Web instalável no celular. Selecionar ou limpar todos os apps. Proteção ativa conta as regras às crianças. Dá para voltar à versão oficial. Temperatura em °C ou °F."
   },
   "completa": {
-    "archivo": "TV-Timer-3.47.9.apk",
-    "sha256": "2456f22706925d987db3f3c16fd8a14a530c6ed07cecec985aed4ac3f061908e",
+    "archivo": "TV-Timer-3.47.10.apk",
+    "sha256": "77aa19ca45882818bb65c46a8566d73e052f495ebda7a46e7454f02516582ee4",
     "bytes": 860158
   },
   "directa": {
-    "archivo": "TV-Timer-3.47.9-directa.apk",
-    "sha256": "07cadc62f9b0627da56c203fe5775ce7c7eb7cfa8b6d224ff62b94f72fd4ebe4",
+    "archivo": "TV-Timer-3.47.10-directa.apk",
+    "sha256": "2fe94939221c84c7aa1b1b5e3ff2b68526b3e07552b26e839f811090e3bb92e1",
     "bytes": 855853
   },
   "regreso": {
-    "codigo": 87,
+    "codigo": 89,
     "version": "3.46.1",
     "completa": {
       "archivo": "TV-Timer-3.46.1-regreso.apk",
-      "sha256": "2010c294e62ababbd4efe7006e4716fc9c44ef43267310eb64459f2030909afe",
+      "sha256": "b18adf9c772f68bf94fe7fd87f491cf1db403ef02d8d22269f8a8933b4ac5c7b",
       "bytes": 789881
     },
     "directa": {
       "archivo": "TV-Timer-3.46.1-directa-regreso.apk",
-      "sha256": "91ca5995224ca7aa87f1a82e12ab5f67982585ef778654690f49a8ef62e705f1",
+      "sha256": "30e0e7dcba60d032c7a045d0efff8222126b83582cfda32454b0a04e7d5caa7b",
       "bytes": 785576
     }
   }
