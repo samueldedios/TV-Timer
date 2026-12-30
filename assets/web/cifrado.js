@@ -87,6 +87,13 @@ const Cifrado = (() => {
     return {reto: r.reto, sal, tapada, prueba: hex(hmac(c, texto('crear' + r.reto + sal + tapada)))};
   }
 
-  return {sha, hmac, derivar, hex, texto, entrar, crear};
+  /** PIN nuevo del TV: va tapado y con la prueba de saber la contraseña. */
+  function pin(contrasena, nuevo, r) {
+    const k = derivar(texto(contrasena), texto(r.sal), r.vueltas), h = sha(k);
+    const tapado = hex(xor(texto(nuevo), hmac(h, texto('tapar-pin' + r.reto))));
+    return {reto: r.reto, tapado, prueba: hex(xor(k, hmac(h, texto('pin' + r.reto + tapado))))};
+  }
+
+  return {sha, hmac, derivar, hex, texto, entrar, crear, pin};
 })();
 if (typeof module !== 'undefined') module.exports = Cifrado;

@@ -366,7 +366,7 @@ function pintarTv(v) {
   const parte = tope > 0 ? s.usadoTv / tope : 0, barra = el('i' + (parte >= 1 ? '.fin' : ''));
   barra.style.width = Math.min(100, parte * 100) + '%';
   const act = s.actualizacion;
-  v.replaceChildren(!s.protegido && el('p.nota.mal', {role: 'alert'}, t('faltan_permisos')) || act.version && el('p.nota.nueva', {}, el('b', {}, t('up_hay', act.version)), ' ', el('button.enlace', {onclick: () => ir('acerca')}, t('up_ver'))) || '',
+  v.replaceChildren(!s.protegido && el('p.nota.mal', {role: 'alert'}, t('faltan_permisos')) || sugerencia.toca() && sugerencia.nota() || act.version && el('p.nota.nueva', {}, el('b', {}, t('up_hay', act.version)), ' ', el('button.enlace', {onclick: () => ir('acerca')}, t('up_ver'))) || '',
     el('section.lado', {}, el('div.tele', {}, vidrio), sala),
     el('section.tarjeta.orden', {}, mando),
     el('section.tarjeta.hoy', {}, el('div.entre', {}, el('h2', {}, t('hoy')), el('b.num', {}, s.limiteTv >= 0 ? t('de_limite', dur(s.usadoTv), dur(tope)) : dur(s.usadoTv))),
@@ -713,6 +713,8 @@ async function conocer() {
   aparato = {nombre: s.nombre, usuario: s.usuario, red: s.red, color: aparato.color};
   pintarColor(s.color);
   document.title = s.nombre;
+  // En el iPhone, el nombre que se propone para el icono: con varios TV se distinguen.
+  document.querySelector('meta[name=apple-mobile-web-app-title]').content = s.nombre;
   return s;
 }
 

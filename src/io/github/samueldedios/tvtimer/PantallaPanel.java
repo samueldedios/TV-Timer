@@ -113,7 +113,7 @@ final class PantallaPanel extends Pantalla {
         LinearLayout v =
                 base("panel", t(R.string.pn_titulo), t(R.string.pn_pasos, donde), alCancelar);
         try {
-            LinearLayout.LayoutParams p = new LinearLayout.LayoutParams(dp(170), dp(170));
+            LinearLayout.LayoutParams p = new LinearLayout.LayoutParams(dp(220), dp(220));
             p.topMargin = dp(14);
             act.lado.addView(new Ui.CodigoQr(act, x.qr), p);
         } catch (IllegalArgumentException e) {

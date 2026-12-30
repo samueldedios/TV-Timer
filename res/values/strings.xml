@@ -132,18 +132,15 @@
     <string name="d_permisos">Turn on what is required for the limits to work.</string>
     <string name="d_idioma">Changes the language of TV Timer, not of the TV.</string>
     <string name="d_pin">Only grown-ups should know it.</string>
-    <string name="pi_proteccion">Protection</string>
-    <string name="pi_activa">On</string>
     <string name="pi_inactiva">A permission is missing</string>
-    <string name="pi_inactiva_d">Go in and check Permissions and PIN</string>
-    <string name="pi_servidor">TV Timer Server</string>
-    <string name="pi_envia">Connected, sending data</string>
-    <string name="pi_no_envia">No data is being sent</string>
-    <string name="pi_espera">Connecting…</string>
-    <string name="pi_sin_servidor">Not linked</string>
-    <string name="pi_sin_servidor_d">Data stays on this TV</string>
-    <string name="pi_version">Version</string>
-    <string name="pi_celular">From your phone</string>
+    <string name="pi_envia">Server: data sent %1$s</string>
+    <string name="pi_no_envia">The server gets no data, %1$s</string>
+    <string name="pi_espera">Server: connecting…</string>
+    <string name="pi_sin_servidor">No server linked</string>
+    <string name="pi_nueva">New version: %1$s</string>
+    <string name="pi_apunta">Point your camera at the code</string>
+    <string name="pi_sin_web">Turn on web control to manage this TV from your phone.</string>
+    <string name="pi_celular">Control it from your phone</string>
     <string name="pi_hoy">Today</string>
     <string name="pi_hoy_n">Today, with %1$s</string>
     <string name="pi_visto">Watched</string>
@@ -653,7 +650,7 @@
         <item>Purple</item>
     </string-array>
     <string-array name="ac_cambios">
-        <item>3.47.8|The PIN screen shows a QR code, the name and the IP to open web control from your phone. Children added from the web show up right away. Simpler permissions in the first setup. Buttons to select or clear all apps. Protection is on: press it and children see today\'s rules. You can go back to the official version. Padlock from the web: closes the TV for a while. Temperature in °C or °F. PIN screen shows server status.</item>
+        <item>3.47.9|Big QR on the PIN screen, plus server status. Children added from the web show up right away. Simpler permissions. Padlock from the web for a while. New PIN from the web. Web control installs on your phone. Select or clear all apps. Children can see today\'s rules. You can go back to the official version. Temperature in °C or °F.</item>
         <item>3.46.1|The opening animation has the new logo, in each TV\'s colors: light by day and dark at night.</item>
         <item>3.45|A color for each TV: Blue, Night, Red or Navy, in Appearance or on the web page. New logo.</item>
         <item>3.44|A single download: Turn on all features adds Shorts and channel blocking from the TV, with no PC. Privacy policy in About.</item>

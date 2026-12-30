@@ -1,5 +1,5 @@
 """El servidor del control web de verdad, con un TV simulado: entrada, sesiones y peticiones hostiles."""
-import hashlib, hmac, json, os, pathlib, shutil, socket, subprocess, sys, tempfile, time
+import re, hashlib, hmac, json, os, pathlib, shutil, socket, subprocess, sys, tempfile, time
 
 CP, RAIZ = sys.argv[1], pathlib.Path(__file__).resolve().parents[2]
 dir_ = tempfile.mkdtemp()
@@ -70,6 +70,11 @@ privadas = ["estado", "ajustes", "calendario", "historial?dia=1", "estadisticas?
 ok(all(pide("/api/" + x)[0] == 401 for x in privadas), "sin sesion no se lee nada")
 ok(pide("/api/orden", {"que": "bloquear"})[0] == 401, "sin sesion no se ordena nada")
 c, cab, b = pide("/")
+ok(b"manifest.webmanifest" in b and "manifest-src 'self'; worker-src 'self'" in str(cab), "instalar: la pagina lleva su manifiesto")
+m_ = json.loads(pide("/manifest.webmanifest")[2])
+ok(m_["display"] == "standalone" and {i["purpose"] for i in m_["icons"]} == {"any", "maskable"} and all(pide("/" + i["src"])[0] == 200 for i in m_["icons"]) and pide("/icono-180.png")[0] == 200, "instalar: los iconos existen")
+sw_ = pide("/sw.js")[2].decode()
+ok("'/api/'" in sw_ and all(pide(r)[0] == 200 for r in re.findall(r"'(/[a-z-]*(?:\.[a-z]+)?)'", sw_.split("];")[0])), "instalar: lo que se guarda sin conexion existe, y nunca lo de api")
 ok(c == 200 and b"<div id=\"raiz\">" in b and "default-src 'none'" in cab and "no-store" in cab, "la pagina llega con sus protecciones")
 ok(all(pide(x)[0] == 404 for x in ["/../AndroidManifest.xml", "/web/app.js", "/%2e%2e/x", "/registro.txt", "/app.js/", "//etc/passwd"]), "no se puede pedir otro archivo")
 # Crear la contraseña
@@ -266,6 +271,18 @@ cod = manda("olvido")
 ok(pide("/api/estado", galleta=s1)[0] == 401 and json.loads(pide("/api/sesion")[2])["usuario"] == "admin", "olvido: cierra las sesiones")
 ok(pide("/api/entrar", prueba("clave-que-olvido"))[0] == 409 and crear("clave-nueva-1", "AAAAAAAA")[0] == 403, "olvido: la clave vieja no entra y sin el codigo no se crea otra")
 ok(crear("clave-nueva-1", cod)[0] == 200 and pide("/api/entrar", prueba("clave-nueva-1"))[0] == 200, "olvido: la clave nueva entra")
+# El PIN del TV: solo con sesión, con la contraseña otra vez y sin que se lea en el camino
+def pin_(clave, nuevo, otro=None):
+    r = json.loads(pide("/api/reto", {})[2]); k = hashlib.pbkdf2_hmac("sha256", clave.encode(), r["sal"].encode(), r["vueltas"]); h = hashlib.sha256(k).digest()
+    tapado = xor(nuevo.encode(), H(h, "tapar-pin" + r["reto"])).hex()
+    return {"reto": r["reto"], "tapado": otro or tapado, "prueba": xor(k, H(h, "pin" + r["reto"] + tapado)).hex()}
+s1 = galleta(pide("/api/entrar", prueba("clave-nueva-1"))[1])
+p = pin_("clave-nueva-1", "4821")
+ok(pide("/api/cambiar-pin", p)[0] == 401 and manda("pin") == "pin", "pin: sin sesion no se cambia")
+ok("4821" not in json.dumps(p) and pide("/api/cambiar-pin", p, s1)[0] == 200 and manda("pin") == "pin4821", "pin: se cambia, y no viaja a la vista")
+ok(pide("/api/cambiar-pin", p, s1)[0] == 403 and pide("/api/cambiar-pin", pin_("clave-nueva-1", "1111", "00000000"), s1)[0] == 403 and manda("pin") == "pin4821", "pin: ni repetido ni cambiado en el camino")
+pide("/api/entrar", prueba("clave-nueva-1"))
+ok(pide("/api/cambiar-pin", pin_("clave-nueva-1", "12a4"), s1)[0] == 403 and [pide("/api/cambiar-pin", pin_("mala", "1111"), s1)[0] for _ in range(3)][-1] == 429 and manda("pin") == "pin4821", "pin: con otra clave no, y tras tres errores hay que esperar")
 for _ in range(130): reto()
 ok(pide("/api/sesion")[0] == 200, "pedir muchos retos no lo llena")
 # El cifrado de la página da lo mismo que el de aquí
@@ -273,6 +290,11 @@ if shutil.which("node"):
     js = "const C=require('./assets/web/cifrado.js');console.log(C.hex(C.derivar(C.texto('niño 2026'),C.texto('ab12'),500)))"
     r = subprocess.run(["node", "-e", js], cwd=RAIZ, capture_output=True, text=True).stdout.strip()
     ok(r == hashlib.pbkdf2_hmac("sha256", "niño 2026".encode(), b"ab12", 500).hex(), "el cifrado de la pagina es el estandar")
+    r = {"reto": "ab" * 16, "sal": "cd" * 16, "vueltas": 500}
+    js = "const C=require('./assets/web/cifrado.js');console.log(JSON.stringify(C.pin('niño 2026','4821'," + json.dumps(r) + ")))"
+    x = json.loads(subprocess.run(["node", "-e", js], cwd=RAIZ, capture_output=True, text=True).stdout)
+    k = hashlib.pbkdf2_hmac("sha256", "niño 2026".encode(), r["sal"].encode(), 500); h = hashlib.sha256(k).digest()
+    ok(xor(bytes.fromhex(x["tapado"]), H(h, "tapar-pin" + r["reto"])) == b"4821" and x["prueba"] == xor(k, H(h, "pin" + r["reto"] + x["tapado"])).hex(), "pin: la pagina lo tapa igual")
 D.kill()
 shutil.rmtree(dir_)
 print(n, "pruebas del servidor web correctas")

@@ -173,6 +173,18 @@ final class Mando implements Web.Fuente, Ordenes.Aparato, Mandos.Imagenes {
     }
 
     @Override
+    public void ponerPin(final String pin) {
+        control.principal.post(
+                new Runnable() {
+                    @Override
+                    public void run() {
+                        control.datos.ponerPin(pin);
+                        control.intentos.bien();
+                    }
+                });
+    }
+
+    @Override
     public String color() {
         return Colores.NOMBRES[control.colorTv()];
     }

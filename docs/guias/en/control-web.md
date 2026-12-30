@@ -51,10 +51,34 @@ Manage it from a phone or PC without touching the TV or installing anything: the
 - **Help:** missing permissions, frequent questions and app log.
 - **About:** version, device details, what's new and license. On a PC it is at the bottom left; on a phone, at the end of every page.
 
-**Only on the TV.** The PIN, permissions, the link with the panel and the metrics key are changed with the remote. The page travels unencrypted over your home network, so those keys never go through it.
+**Change the PIN.** In **Settings > Security**. It asks for the page password again, and neither the password nor the PIN travels in plain sight.
+
+**Only on the TV.** Permissions, the link with the panel and the metrics key are changed with the remote. The page travels unencrypted over your home network, so those keys never go through it.
 
 **Live.** Press **View live**: the image changes every second and a half, without sound, and is not saved. The TV tells whoever is watching. Without all features on, permission is given only once with **Permissions and PIN > Grant permissions with one button**, without Android's recording notice: the image comes through the TV's own debugging, which must stay on. You can also use the Android notice, but it repeats each time the TV turns on. With all features on and Android 11 or later, it is not needed. Some apps, such as movie services, do not allow copying their video and appear black.
 
 **Titles and captures.** Optional and off by default. They save the title, the channel and a WebP thumbnail **every minute**, only while an app is playing something. They take about 1 MB per hour of video and 150 MB at most: after that, the oldest are deleted. If the TV has less than 200 MB free, none are saved. When the TV turns on, a notice tells whoever is watching. Titles need **Turn on all features**; captures also work without it, with live view on. If the TV returns a black video, the artwork published by the app is used. **Permissions and PIN > Turn on all features** keeps your settings.
 
 **Away from home** it does not answer, and opening the port on your router is not a good idea. Use a VPN to your network, such as WireGuard. If the TV is disconnected from the network, the page does not answer either. More in [SECURITY.md](../../../SECURITY.md).
+
+## Put it on your phone
+
+In **Help > Put it on your phone** the page shows the steps for your browser.
+
+| Phone | Over `http`, as it comes | Over `https` |
+|---|---|---|
+| iPhone | Full-screen app | Full-screen app |
+| Android with Chrome or Firefox | An icon that opens the browser | Full-screen app that opens even if the TV does not respond |
+
+Android requires `https` with a valid certificate. If you have a domain and a server at home, a reverse proxy solves it. With [Caddy](https://caddyserver.com):
+
+```
+tv.yourdomain.com {
+	reverse_proxy 192.168.1.50:9994 {
+		header_up Host {upstream_hostport}
+		header_up Origin http://{upstream_hostport}
+	}
+}
+```
+
+Change the domain and the TV's IP. Both `header_up` lines are needed: the TV rejects names that are not its own. **Do not publish that address on the internet:** use it only at home or over a VPN. The TV accepts visits from the home network, and through the proxy they all look like that.

@@ -145,6 +145,11 @@ final class Panel {
         return Math.max(0, vence - SystemClock.elapsedRealtime());
     }
 
+    /** La hora del último intento. */
+    String cuando() {
+        return cuando;
+    }
+
     static final int SIN = 0, ESPERA = 1, ENVIA = 2, FALLA = 3;
 
     /** Cómo va el envío: no hay servidor, aún no responde, llegó el último o falló. */

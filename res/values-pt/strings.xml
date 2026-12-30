@@ -132,18 +132,15 @@
     <string name="d_permisos">Ative o que é obrigatório para os limites funcionarem.</string>
     <string name="d_idioma">Muda o idioma do TV Timer, não o da TV.</string>
     <string name="d_pin">Só os adultos devem saber.</string>
-    <string name="pi_proteccion">Proteção</string>
-    <string name="pi_activa">Ativa</string>
     <string name="pi_inactiva">Falta uma permissão</string>
-    <string name="pi_inactiva_d">Entre e confira Permissões e PIN</string>
-    <string name="pi_servidor">TV Timer Server</string>
-    <string name="pi_envia">Conectado, enviando dados</string>
-    <string name="pi_no_envia">Os dados não são enviados</string>
-    <string name="pi_espera">Conectando…</string>
-    <string name="pi_sin_servidor">Não vinculado</string>
-    <string name="pi_sin_servidor_d">Os dados ficam nesta TV</string>
-    <string name="pi_version">Versão</string>
-    <string name="pi_celular">Pelo celular</string>
+    <string name="pi_envia">Servidor: dados enviados %1$s</string>
+    <string name="pi_no_envia">O servidor não recebe dados, %1$s</string>
+    <string name="pi_espera">Servidor: conectando…</string>
+    <string name="pi_sin_servidor">Servidor não vinculado</string>
+    <string name="pi_nueva">Há uma nova: %1$s</string>
+    <string name="pi_apunta">Aponte a câmera para o código</string>
+    <string name="pi_sin_web">Ative o controle web para comandar esta TV pelo celular.</string>
+    <string name="pi_celular">Controle pelo celular</string>
     <string name="pi_hoy">Hoje</string>
     <string name="pi_hoy_n">Hoje, com %1$s</string>
     <string name="pi_visto">Visto</string>
@@ -653,7 +650,7 @@
         <item>Roxo</item>
     </string-array>
     <string-array name="ac_cambios">
-        <item>3.47.8|A tela do PIN mostra um código QR, o nome e o IP para abrir o controle web pelo celular. Os filhos criados pela web aparecem na hora. Permissões mais simples na primeira configuração. Botões para selecionar ou limpar todos os apps. Proteção ativa conta as regras do dia às crianças. Dá para voltar à versão oficial. Cadeado pela web: fecha a TV por um tempo. Temperatura em °C ou °F. A tela do PIN mostra o estado do servidor.</item>
+        <item>3.47.9|QR grande na tela do PIN e estado do servidor. Filhos criados pela web, na hora. Permissões mais simples. Cadeado pela web por um tempo. PIN novo pela web. Web instalável no celular. Selecionar ou limpar todos os apps. Proteção ativa conta as regras às crianças. Dá para voltar à versão oficial. Temperatura em °C ou °F.</item>
         <item>3.46.1|A animação de abertura traz o logo novo, nas cores de cada TV: clara de dia e escura à noite.</item>
         <item>3.45|Uma cor para cada TV: Azul, Noite, Vermelho ou Marinho, em Aparência ou na web. Logo novo.</item>
         <item>3.44|Um só download: Ativar todas as funções acrescenta o bloqueio de Shorts e canais pela TV, sem PC. Política de privacidade em Sobre.</item>

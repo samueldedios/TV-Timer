@@ -51,10 +51,34 @@ Se maneja desde el celular o la PC, sin tocar el TV y sin instalar nada: la pág
 - **Ayuda:** permisos que faltan, preguntas frecuentes y registro de la app.
 - **Acerca de:** versión, datos del dispositivo, novedades y licencia. En la PC está abajo a la izquierda; en el celular, al final de cada página.
 
-**Solo en el TV.** El PIN, los permisos, el vínculo con el panel y la clave de medición se cambian con el control remoto. La página viaja sin cifrar por la red de casa, así que esas claves no pasan por ella.
+**Cambiar el PIN.** En **Configuración > Seguridad**. Pide otra vez la contraseña de la página, y ni ella ni el PIN viajan a la vista.
+
+**Solo en el TV.** Los permisos, el vínculo con el panel y la clave de medición se cambian con el control remoto. La página viaja sin cifrar por la red de casa, así que esas claves no pasan por ella.
 
 **En vivo.** Pulsa **Ver en vivo**: la imagen cambia cada segundo y medio, sin sonido, y no se guarda. El TV avisa a quien lo ve. Si no activaste todas las funciones, el permiso se da una sola vez con **Permisos y PIN > Dar permisos con un botón**, sin el aviso de grabación de Android: la imagen sale por la depuración del propio TV, que debe quedar activada. También puedes usar el aviso de Android, pero lo repite en cada encendido. Con todas las funciones activas y Android 11 o posterior, no hace falta. Algunas apps, como las de películas, no dejan copiar su video y se ven en negro.
 
 **Títulos y capturas.** Son opcionales y vienen apagados. Guardan el título, el canal y una miniatura WebP **por minuto**, solo mientras una app reproduce algo. Ocupan alrededor de 1 MB por hora de video y 150 MB como mucho: al llegar ahí se borran las más antiguas. Si al TV le quedan menos de 200 MB, no se guardan. Al encender el TV, un aviso se lo dice a quien lo ve. Los títulos necesitan **Activar todas las funciones**; las capturas funcionan también sin eso, con la vista en vivo activa. Si el TV entrega el video en negro, se usa la carátula que publica la app. **Permisos y PIN > Activar todas las funciones** conserva tus ajustes.
 
 **Fuera de casa** no responde, y no conviene abrir el puerto en el router. Entra con una VPN a tu red, como WireGuard. Con el TV desconectado de la red, la página tampoco responde. Más en [SECURITY.md](../../../SECURITY.md).
+
+## Ponerla en el celular
+
+En **Ayuda > Ponla en tu celular** la página dice los pasos de tu navegador.
+
+| Celular | Por `http`, como viene | Por `https` |
+|---|---|---|
+| iPhone | App a pantalla completa | App a pantalla completa |
+| Android con Chrome o Firefox | Un icono que abre el navegador | App a pantalla completa, que abre aunque el TV no responda |
+
+Android exige `https` con un certificado válido. Si tienes un dominio y un servidor en casa, un proxy inverso lo resuelve. Con [Caddy](https://caddyserver.com):
+
+```
+tv.tudominio.com {
+	reverse_proxy 192.168.1.50:9994 {
+		header_up Host {upstream_hostport}
+		header_up Origin http://{upstream_hostport}
+	}
+}
+```
+
+Cambia el dominio y la IP del TV. Las dos líneas `header_up` hacen falta: el TV rechaza los nombres que no son suyos. **No publiques esa dirección en internet:** úsala solo dentro de casa o por VPN. El TV acepta visitas de la red de casa, y a través del proxy todas parecen serlo.

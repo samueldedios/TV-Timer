@@ -16,6 +16,7 @@ async function verAyuda(v) {
     el('section.tarjeta', {}, el('h2', {}, t('ay_estado')), el('p.protege' + (x.protegido ? '.bien' : '.mal'), {}, t(x.protegido ? 'ay_bien' : 'ay_mal')),
       el('ul.estado', {}, x.permisos.map(p => ['admin', 'depuracion'].includes(p.cual) && !p.ok ? permiso('pm_' + p.cual, false, t('no_v'), true) : permiso('pm_' + p.cual, p.ok)), permiso('p_inicio', x.inicio === 1 || x.inicio === 3, inicio, x.inicio === 0)),
       el('p.chico', {}, t('ay_permisos'))),
+    grupoInstalar(),
     el('section.tarjeta', {}, el('h2', {}, t('ay_preguntas')), [1, 2, 3, 4, 5, 6, 7].map(i => plegar(t('f' + i), el('p', {}, t('f' + i + '_d')))), enlace(guia('instalar.md'), t('ver_guia'))),
     registro());
 }

@@ -391,7 +391,7 @@ public class MainActivity extends Activity {
         v.addView(cuando, new LinearLayout.LayoutParams(-2, -2));
         v.addView(
                 new Ui.Escena(this, R.raw.candado),
-                new LinearLayout.LayoutParams(dp(236), dp(136)));
+                new LinearLayout.LayoutParams(dp(208), dp(120)));
         pin =
                 new PinVista(
                         this,
@@ -409,8 +409,9 @@ public class MainActivity extends Activity {
                 nota(v, t(op < 0 ? R.string.ayuda_pin : R.string.ayuda_op), Ui.SUAVE);
         ayuda.setGravity(Gravity.CENTER);
         if (m == ENTRAR) {
-            vistazo.estado();
+            vistazo.celular();
             vistazo.hoy(v);
+            vistazo.estado(v);
         }
         // La hora y la espera por intentos fallidos avanzan solas mientras se vea esta pantalla.
         final TextView esta = titulo;

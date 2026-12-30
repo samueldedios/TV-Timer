@@ -2,12 +2,14 @@
 
 Son del 27 al 29 de diciembre de 2026 y son versiones de prueba. La **directa** es la que se instala desde el TV; la **completa** es la que baja la app al activar todas las funciones.
 
-## 3.47.8
+## 3.47.9
 
 - **Candado desde la web.** Para cuando el niño no hace caso, aunque le quede tiempo. Se elige cuánto dura, de 5 minutos a 2 horas o hasta que un adulto lo quite. Cierra toda la pantalla con un candado grande y la cuenta, y el control remoto no sirve: solo OK, que pide el código de un adulto. Apagar el TV no lo quita y el tiempo del día no se gasta. Al abrirse vuelve la bienvenida del niño o, si nadie había elegido, la pregunta de quién va a ver.
 - **Temperatura en Celsius o Fahrenheit.** Se elige en **Ingreso al TV > Temperatura** o en la web. Si no se elige, se usa la del país del TV.
 - **Código QR con el diseño de la app:** tarjeta redondeada, puntos suaves y esquinas azules, dentro de la tarjeta del control web.
-- **La pantalla del PIN, reordenada.** A la izquierda, cómo está el TV: si la protección está activa, si **TV Timer Server** recibe los datos y a qué hora fue el último envío, la versión y cómo entrar desde el celular. Bajo el PIN, el día en tarjetas: lo visto, YouTube, la hora de dormir y la app más usada.
+- **La pantalla del PIN, reordenada.** A la izquierda, un código QR grande para controlar el TV desde el celular, que se lee desde el sofá. Bajo el PIN, el día en tarjetas: lo visto, YouTube, la hora de dormir y la app más usada. Al pie, si la protección está activa, si **TV Timer Server** recibe los datos y a qué hora fue el último envío, y la versión.
+- **El control web se instala en el celular**, con su icono y a pantalla completa. En el iPhone, tal como viene. En Android, Chrome y Firefox lo instalan si se entra con `https`; si no, dejan un icono que abre el navegador. **Ayuda > Ponla en tu celular** dice los pasos de cada uno.
+- **Cambiar el PIN desde la web**, en **Configuración > Seguridad**. Pide otra vez la contraseña, y ninguno de los dos viaja a la vista.
 - **Entrar al control web desde la pantalla del PIN.** Al pie salen un código QR que abre la página de ingreso, la dirección fija (`nombre.local:9994`) y la IP actual. Solo si el control web está activado. El QR lleva la dirección, no el código que cambia la contraseña.
 - **Corregido:** al agregar, cambiar o quitar un hijo desde la web, los círculos del TV se actualizan al momento. Antes había que entrar a los ajustes y salir. Vale también para el idioma y para la forma de ingresar de los adultos.
 - **Los permisos, más simples la primera vez.** En la primera configuración ya no sale la pantalla técnica: **Dar los permisos** trabaja en el mismo paso, el gato y la osita cuentan cómo va, las tarjetas se marcan solas y al final queda **Seguir**. Con la Depuración USB activada, un toque los da todos en cualquier TV. La pantalla con detalles sigue en **Permisos y PIN**.
@@ -17,7 +19,7 @@ Son del 27 al 29 de diciembre de 2026 y son versiones de prueba. La **directa** 
 - **Volver a la oficial.** En **Actualizaciones**, una versión de desarrollo ofrece regresar a la oficial aunque sea anterior, sin perder el PIN, los hijos ni los límites.
 - **El canal, a la vista.** Una versión de desarrollo muestra una cucaracha y la palabra «Desarrollo» en la pantalla de ingreso. Con la versión oficial no sale nada, aunque el TV tenga elegido el canal de desarrollo.
 
-APK: [completa](apk/TV-Timer-3.47.8.apk), [directa](apk/TV-Timer-3.47.8-directa.apk)
+APK: [completa](apk/TV-Timer-3.47.9.apk), [directa](apk/TV-Timer-3.47.9-directa.apk)
 
 ## 3.46.1
 

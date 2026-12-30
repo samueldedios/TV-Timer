@@ -166,7 +166,10 @@ final class Demo implements Web.Fuente, Ordenes.Aparato {
             if (l.equals("ciclo")) d.reglas.motor.bloquear(83 * Reglas.MIN);
             if (l.startsWith("version ")) d.version = l.substring(8);
             if (l.equals("libre")) d.reglas.motor.liberar();
-            if (!l.equals("codigo") && !l.equals("olvido")) System.out.println("ok");
+            if (l.equals("pin")) System.out.println("pin" + d.pin);
+            if (!l.equals("codigo") && !l.equals("olvido") && !l.equals("pin")) {
+                System.out.println("ok");
+            }
             System.out.flush();
         }
         w.cerrar();
@@ -300,7 +303,7 @@ final class Demo implements Web.Fuente, Ordenes.Aparato {
     }
 
     public String version() {
-        return "3.47.8";
+        return "3.47.9";
     }
 
     public String[] contenido() {
@@ -618,6 +621,12 @@ final class Demo implements Web.Fuente, Ordenes.Aparato {
 
     public String nombreRed() {
         return NombreRed.enRed(nombreTv);
+    }
+
+    String pin = "";
+
+    public void ponerPin(String p) {
+        pin = p;
     }
 
     public String color() {

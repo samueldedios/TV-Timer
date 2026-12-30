@@ -58,6 +58,9 @@ final class Web {
 
         /** Ese nombre en la red, sin ".local". */
         String nombreRed();
+
+        /** Un adulto cambió el PIN del TV desde la página. */
+        void ponerPin(String pin);
     }
 
     static final class Respuesta {
@@ -102,7 +105,13 @@ final class Web {
         PAGINA.put("ayuda.js", "text/javascript; charset=utf-8");
         PAGINA.put("app.js", "text/javascript; charset=utf-8");
         PAGINA.put("remoto.js", "text/javascript; charset=utf-8");
+        PAGINA.put("instalar.js", "text/javascript; charset=utf-8");
+        PAGINA.put("sw.js", "text/javascript; charset=utf-8");
+        PAGINA.put("manifest.webmanifest", "application/manifest+json");
         PAGINA.put("portada.png", "image/png");
+        for (String n : new String[] {"180", "512", "lleno"}) {
+            PAGINA.put("icono-" + n + ".png", "image/png");
+        }
         PAGINA.put("nunito.ttf", "font/ttf");
         PAGINA.put("icono.png", "image/png");
         for (String c : Colores.NOMBRES) PAGINA.put("favicon-" + c + ".svg", "image/svg+xml");
@@ -260,6 +269,19 @@ final class Web {
         if (escribe && ruta.equals("pase")) {
             return Respuesta.json(200, "{\"pase\":\"" + acceso.pase(t) + "\"}");
         }
+        if (escribe && ruta.equals("cambiar-pin")) {
+            int espera = acceso.espera(q.ip, t);
+            if (espera > 0) return espera(espera);
+            String p =
+                    acceso.pinNuevo(q.ip, q.campo("reto"), q.campo("tapado"), q.campo("prueba"), t);
+            Registro.nota("control web: cambiar el PIN" + (p == null ? " fallido" : ""));
+            if (p != null) {
+                fuente.ponerPin(p);
+                return Respuesta.json(200, "{}");
+            }
+            espera = acceso.espera(q.ip, t);
+            return espera > 0 ? espera(espera) : Respuesta.error(403, "clave");
+        }
         if (escribe && ruta.equals("salir")) {
             acceso.cerrar(sesion);
             return conCookie(Respuesta.json(200, "{}"), "", 0);
@@ -338,6 +360,7 @@ final class Web {
         c.append("Content-Security-Policy: default-src 'none'; script-src 'self'; style-src")
                 .append(
                         " 'self'; img-src 'self' blob:; font-src 'self'; connect-src 'self';"
+                                + " manifest-src 'self'; worker-src 'self';"
                                 + " form-action")
                 .append(" 'none'; base-uri 'none'; frame-ancestors 'none'\r\n");
         c.append("X-Content-Type-Options: nosniff\r\nX-Frame-Options: DENY\r\n");

@@ -128,6 +128,10 @@ if __name__ == "__main__":
         png(hoja(108, 108, dibujo("isotipo-blanco", *I, "#fff")), RES / f"mipmap-{d}/icono_mono.png", round(108 * k))
     png(clasico, AQUI.parent / "assets/web/icono.png", 192)
     cuadrado = (MARCA / "actual/tv-timer-icono-azul.svg").read_text()
+    # La web instalada: el iPhone recorta él mismo las esquinas; Android, hasta un círculo.
+    png(clasico, AQUI.parent / "assets/web/icono-512.png", 512)
+    png(cuadrado, AQUI.parent / "assets/web/icono-180.png", 180)
+    png(cuadrado.replace("><path", '><g transform="translate(256,256) scale(.88) translate(-256,-256)"><path', 1).replace("</svg>", "</g></svg>"), AQUI.parent / "assets/web/icono-lleno.png", 512)
     png(cuadrado, AQUI.parent / "docs/img/icono-512.png", 512)
     for i in ("es-ES", "en-US", "pt-BR"): png(cuadrado, AQUI.parent / f"fastlane/metadata/android/{i}/images/icon.png", 512)
     for d, k in (("xhdpi", 1), ("xxhdpi", 1.5), ("xxxhdpi", 2)): png((MARCA / "actual/tv-timer-banner-androidtv.svg").read_text(), RES / f"drawable-{d}/banner.png", round(320 * k))

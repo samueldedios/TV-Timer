@@ -237,7 +237,34 @@ async function temaSeguridad(c) {
       o.acceso > 0 && [elegir(t('dificultad'), t('nota_op'), o.nivelReto, [[1, t('dif_1')], [0, t('dif_0')]], v => opcion('nivelReto', v))]),
     grupo(t('sb_encender'), elegir(t('al_encender'), t('qa_encender'), o.alEncender, [[0, t('nunca')], [1, t('enc_reinicio')], [2, t('enc_siempre')]], v => opcion('alEncender', v))),
     grupo(t('r_suspender'), elegir(t('su_dura'), t('suspender_d'), aj.suspension, minutos([15, 30, 60, 90, 120, 180, 240, 300, 360, 480, 720], aj.suspension), v => guardar({suspension: +v}))),
-    soloTv(['st_pin', 'st_permisos']));
+    grupoPin(),
+    soloTv(['st_permisos']));
+}
+
+/** El PIN del TV. Pide otra vez la contraseña, y ninguno de los dos viaja a la vista. */
+function grupoPin() {
+  const caja = o => el('input', {type: 'password', required: true, ...o});
+  const cifras = {inputmode: 'numeric', pattern: '[0-9]{4}', maxlength: 4, autocomplete: 'off'};
+  const clave = caja({autocomplete: 'current-password'}), nuevo = caja(cifras), otra = caja(cifras);
+  const mal = el('p.mal', {role: 'alert'}), boton = el('button.boton', {type: 'submit'}, t('st_pin'));
+  const enviar = async ev => {
+    ev.preventDefault();
+    mal.textContent = '';
+    if (!/^[0-9]{4}$/.test(nuevo.value)) { mal.textContent = t('pi_cuatro'); return; }
+    if (nuevo.value !== otra.value) { mal.textContent = t('pi_distintos'); return; }
+    boton.disabled = true;
+    try {
+      const r = await pedir('reto', {});
+      // Deja que se pinte el botón: el cálculo ocupa el navegador un instante.
+      await new Promise(x => setTimeout(x, 30));
+      await pedir('cambiar-pin', Cifrado.pin(clave.value, nuevo.value, r));
+      ev.target.reset();
+      avisar(t('pi_listo'));
+    } catch (e) { mal.textContent = mensaje(e); }
+    boton.disabled = false;
+  };
+  return grupo(t('st_pin'), el('p.chico', {}, t('pi_d')), el('form', {onsubmit: enviar},
+    el('label.campo', {}, el('span', {}, t('contrasena')), clave), el('label.campo', {}, el('span', {}, t('pi_nuevo')), nuevo), el('label.campo', {}, el('span', {}, t('pi_repite')), otra), mal, boton));
 }
 
 /** Quién va a ver: si se pregunta, los hijos y, aparte, el turno del padre. */
@@ -276,8 +303,7 @@ async function temaTv(c) {
     grupo(t('usuario'), el('p.chico', {}, t('qa_usuario')), el('label.campo', {}, el('span', {}, t('usuario')), usuario),
       el('div.fila', {}, el('button.boton', {onclick: ev => guardarUsuario(ev.currentTarget)}, t('guardar_usuario')))),
     grupo(t('sb_sesion'), el('p.chico', {}, t('cambiar_clave')),
-      botones(...['salir', 'salir_todas'].map(k => [el('button.boton', {onclick: async () => { try { await pedir(k.replace('_', '-'), {}); } catch (e) { avisar(mensaje(e)); return; } entrada(); }}, t(k)), 'qb_' + k]))),
-    soloTv(['st_pin']));
+      botones(...['salir', 'salir_todas'].map(k => [el('button.boton', {onclick: async () => { try { await pedir(k.replace('_', '-'), {}); } catch (e) { avisar(mensaje(e)); return; } entrada(); }}, t(k)), 'qb_' + k]))));
 }
 
 // ---- Exportar e importar ----

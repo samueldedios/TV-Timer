@@ -31,7 +31,7 @@ final class Acceso {
     }
 
     static final String USUARIO = "admin";
-    static final int VUELTAS = 20000, MAX_SESIONES = 10, LARGO_CODIGO = 8;
+    static final int VUELTAS = 20000, MAX_SESIONES = 10, LARGO_CODIGO = 8, LARGO_PIN = 4;
     static final long DURA_RETO = 2 * 60000L,
             DURA_CODIGO = 10 * 60000L,
             DURA_PASE = 60000L,
@@ -151,6 +151,29 @@ final class Acceso {
         quitarCodigo();
         cerrarTodas();
         return abrir(t);
+    }
+
+    /**
+     * El PIN nuevo del TV, o null. Pide otra vez la contraseña: con copiar la sesión no alcanza.
+     * tapado es el PIN xor HMAC(H(K), reto) y la prueba lo incluye, así que no se lee ni se cambia
+     * por el camino.
+     */
+    synchronized String pinNuevo(String ip, String reto, String tapado, String prueba, long t) {
+        String guardada = almacen.leer("webClave");
+        if (guardada == null || espera(ip, t) > 0 || !gastar(reto, t)) return null;
+        byte[] h = deHex(guardada), p = deHex(prueba), x = deHex(tapado);
+        boolean ok = p.length == 32 && x.length == LARGO_PIN;
+        if (ok) {
+            byte[] m = hmac(h, texto("pin" + reto + tapado));
+            for (int i = 0; i < 32; i++) p[i] ^= m[i];
+            ok = MessageDigest.isEqual(sha(p), h);
+        }
+        anotar(ip, ok, t);
+        if (!ok) return null;
+        byte[] m = hmac(h, texto("tapar-pin" + reto));
+        for (int i = 0; i < x.length; i++) x[i] ^= m[i];
+        String s = new String(x, StandardCharsets.UTF_8);
+        return s.matches("[0-9]{" + LARGO_PIN + "}") ? s : null;
     }
 
     /**

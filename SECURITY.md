@@ -22,6 +22,8 @@ TV Timer está hecha para que un niño con el control remoto no se salte la regl
 | Tres contraseñas equivocadas desde un equipo lo hacen esperar 5 minutos | Impide probar muchas |
 | La contraseña se crea con un código del TV, detrás del PIN, de un solo uso y 10 minutos | Solo un adulto con acceso al TV puede ponerla o cambiarla |
 | Se exige la dirección IP o el nombre de este TV, el mismo origen y una cabecera propia | Una página web ajena no puede dar órdenes al TV a través de tu navegador |
+| Cambiar el PIN desde la web pide otra vez la contraseña. El PIN va tapado con un resumen de ella y un número de un solo uso, y la prueba lo incluye | Copiar la sesión no alcanza para cambiarlo, y quien espíe la red no lo lee ni lo altera |
+| Sin conexión, la página instalada guarda solo sus archivos | Nada de `/api/` queda en el celular |
 | La pantalla del PIN muestra la dirección del control web, en QR y escrita | La ve cualquiera en la sala: sin la contraseña no se entra. El código para crearla o cambiarla solo sale en **Control web**, después del PIN |
 | El nombre del TV solo se anuncia en la red de casa, con el control web activo | Usa mDNS (RFC 6762). Publica el nombre y la IP, nada más. Los finales aceptados (`.local`, `.lan`, `.home.arpa`) no se pueden registrar en internet, así que una página ajena no puede usarlos para llegar al TV |
 | La temperatura es opcional y no lleva datos de la familia | Solo si se pone una ciudad. open-meteo.com recibe por HTTPS la búsqueda de esa ciudad, la zona redondeada a unos 11 km y la IP pública de la casa; ni el modelo del TV ni su nombre |

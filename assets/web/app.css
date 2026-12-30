@@ -514,3 +514,5 @@ footer { margin-top: 20px; }
 .colores-tv label:has(:focus-visible) { outline: 3px solid var(--marca); outline-offset: 2px; }
 .colores-tv input { position: absolute; opacity: 0; }
 .colores-tv img { width: 44px; height: 44px; border-radius: 22%; }
+.pasos { list-style: decimal; margin: 8px 0 12px; padding-left: 1.4em; }
+.pasos li { padding: 4px 0; }

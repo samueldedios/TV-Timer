@@ -5,7 +5,6 @@ package io.github.samueldedios.tvtimer;
 import android.graphics.drawable.GradientDrawable;
 import android.text.TextUtils;
 import android.view.Gravity;
-import android.view.View;
 import android.widget.ImageView;
 import android.widget.LinearLayout;
 import android.widget.TextView;
@@ -13,54 +12,45 @@ import android.widget.TextView;
 import java.util.Map;
 
 /**
- * Lo que un padre quiere saber antes de poner su PIN. A la izquierda, cómo está el TV: protección,
- * servidor, versión y cómo entrar desde el celular. Bajo el PIN, cómo va el día. También lo ven los
+ * Lo que un padre quiere saber antes de poner su PIN. A la izquierda, cómo entrar desde el celular.
+ * Bajo el PIN, cómo va el día y cómo está el TV: protección, servidor y versión. También lo ven los
  * niños: no lleva códigos ni cuentas.
  */
 final class Vistazo extends Pantalla {
     private static final int GRIS = 0xFF9BB6C6;
 
-    /** Una línea del estado: un círculo de color con su dibujo, qué es y cómo está. */
-    private final class Linea {
+    /** Una pastilla del estado: un círculo de color con su dibujo y una frase corta. */
+    private final class Pastilla {
         private final ImageView dibujo;
-        private final TextView dato, detalle;
+        private final TextView dato;
 
-        Linea(int icono, int titulo) {
-            LinearLayout f = new LinearLayout(act), c = new LinearLayout(act);
+        Pastilla(LinearLayout fila, int icono) {
+            LinearLayout f = new LinearLayout(act);
             f.setGravity(Gravity.CENTER_VERTICAL);
             dibujo = new ImageView(act);
             dibujo.setImageResource(icono);
             dibujo.setColorFilter(0xFF0F2230);
-            dibujo.setPadding(dp(8), dp(8), dp(8), dp(8));
-            LinearLayout.LayoutParams d = new LinearLayout.LayoutParams(dp(36), dp(36));
-            d.rightMargin = dp(12);
+            dibujo.setPadding(dp(4), dp(4), dp(4), dp(4));
+            LinearLayout.LayoutParams d = new LinearLayout.LayoutParams(dp(22), dp(22));
+            d.rightMargin = dp(7);
             f.addView(dibujo, d);
-            c.setOrientation(LinearLayout.VERTICAL);
-            c.addView(corta(t(titulo), 13, Ui.SUAVE, false));
-            dato = corta("", 16, Ui.TEXTO, true);
-            detalle = Ui.texto(act, "", 13, Ui.SUAVE, false);
-            detalle.setMaxLines(2);
-            detalle.setEllipsize(TextUtils.TruncateAt.END);
-            c.addView(dato);
-            c.addView(detalle);
-            f.addView(c, new LinearLayout.LayoutParams(0, -2, 1));
-            LinearLayout.LayoutParams p = new LinearLayout.LayoutParams(-1, -2);
-            p.topMargin = dp(12);
-            act.lado.addView(f, p);
+            dato = corta("", 14, Ui.TEXTO, false);
+            f.addView(dato);
+            LinearLayout.LayoutParams p = new LinearLayout.LayoutParams(-2, -2);
+            p.leftMargin = p.rightMargin = dp(9);
+            fila.addView(f, p);
         }
 
-        void poner(int color, String s, String mas) {
+        void poner(int color, String s) {
             GradientDrawable o = new GradientDrawable();
             o.setShape(GradientDrawable.OVAL);
             o.setColor(color);
             dibujo.setBackground(o);
             cambiar(dato, s);
-            cambiar(detalle, mas);
-            detalle.setVisibility(mas.length() == 0 ? View.GONE : View.VISIBLE);
         }
     }
 
-    private Linea proteccion, servidor, version;
+    private Pastilla proteccion, servidor, version;
 
     Vistazo(MainActivity act) {
         super(act);
@@ -78,13 +68,16 @@ final class Vistazo extends Pantalla {
         if (!s.contentEquals(v.getText())) v.setText(s);
     }
 
-    /** El panel izquierdo. */
-    void estado() {
-        proteccion = new Linea(R.drawable.i_permisos, R.string.pi_proteccion);
-        servidor = new Linea(R.drawable.i_web, R.string.pi_servidor);
-        version = new Linea(R.drawable.i_unamas, R.string.pi_version);
+    /** Cómo está el TV, en una línea al pie. */
+    void estado(LinearLayout v) {
+        LinearLayout f = new LinearLayout(act);
+        f.setGravity(Gravity.CENTER);
+        f.setPadding(0, dp(14), 0, 0);
+        v.addView(f, new LinearLayout.LayoutParams(-1, -2));
+        proteccion = new Pastilla(f, R.drawable.i_permisos);
+        servidor = new Pastilla(f, R.drawable.i_web);
+        version = new Pastilla(f, R.drawable.i_unamas);
         refrescar();
-        celular();
     }
 
     /** Se llama cada segundo: el servidor puede responder mientras se ve la pantalla. */
@@ -92,67 +85,72 @@ final class Vistazo extends Pantalla {
         if (proteccion == null) return;
         boolean ok = Permisos.activa(act);
         if (ok && reglas.suspendida(control.ahora())) {
-            proteccion.poner(
-                    Ui.LUZ, t(R.string.su_estado, control.horaTexto(reglas.suspendido)), "");
+            proteccion.poner(Ui.LUZ, t(R.string.su_estado, control.horaTexto(reglas.suspendido)));
         } else {
             proteccion.poner(
-                    ok ? Ui.BIEN : Ui.FALLA,
-                    t(ok ? R.string.pi_activa : R.string.pi_inactiva),
-                    ok ? "" : t(R.string.pi_inactiva_d));
+                    ok ? Ui.BIEN : Ui.FALLA, t(ok ? R.string.activa : R.string.pi_inactiva));
         }
         Panel p = control.panel;
         switch (p.salud()) {
             case Panel.ENVIA:
-                servidor.poner(Ui.BIEN, t(R.string.pi_envia), p.estado());
+                servidor.poner(Ui.BIEN, t(R.string.pi_envia, p.cuando()));
                 break;
             case Panel.FALLA:
-                servidor.poner(Ui.FALLA, t(R.string.pi_no_envia), p.estado());
+                servidor.poner(Ui.FALLA, t(R.string.pi_no_envia, p.cuando()));
                 break;
             case Panel.ESPERA:
-                servidor.poner(Ui.LUZ, t(R.string.pi_espera), "");
+                servidor.poner(Ui.LUZ, t(R.string.pi_espera));
                 break;
             default:
-                servidor.poner(GRIS, t(R.string.pi_sin_servidor), t(R.string.pi_sin_servidor_d));
+                servidor.poner(GRIS, t(R.string.pi_sin_servidor));
         }
         Actualizador a = Actualizador.de(act);
-        boolean nueva = a.hay();
-        version.poner(
-                nueva ? Ui.LUZ : a.esDesarrollo() ? GRIS : Ui.BIEN,
-                control.version() + (a.esDesarrollo() ? " " + t(R.string.up_desarrollo) : ""),
-                nueva ? t(R.string.up_hay, a.nueva.nombre) : "");
+        if (a.hay()) {
+            version.poner(Ui.LUZ, t(R.string.pi_nueva, a.nueva.nombre));
+        } else {
+            version.poner(
+                    a.esDesarrollo() ? GRIS : Ui.BIEN,
+                    control.version() + (a.esDesarrollo() ? " " + t(R.string.up_desarrollo) : ""));
+        }
     }
 
     /**
-     * Cómo abrir el control web desde el celular: el código QR, el nombre fijo y la IP. Es solo la
-     * dirección, sin el código que cambia la contraseña.
+     * En el panel izquierdo, cómo abrir el control web desde el celular: un código QR grande, para
+     * leerlo desde el sofá, el nombre fijo y la IP. Es solo la dirección, sin el código que cambia
+     * la contraseña.
      */
-    private void celular() {
+    void celular() {
         String ip = control.mando.abierto() ? Compartir.ip() : null;
-        if (ip == null) return;
+        if (ip == null) {
+            TextView n = Ui.texto(act, t(R.string.pi_sin_web), 15, Ui.SUAVE, false);
+            n.setPadding(0, dp(14), 0, 0);
+            act.lado.addView(n);
+            return;
+        }
         String u = ip + ":" + Web.PUERTO;
-        LinearLayout hueco = new LinearLayout(act),
-                f = new LinearLayout(act),
-                c = new LinearLayout(act);
-        // El alto lo pone lo que quede libre: si es poco, el código se achica.
-        hueco.setGravity(Gravity.BOTTOM);
+        LinearLayout hueco = new LinearLayout(act), f = new LinearLayout(act);
+        hueco.setGravity(Gravity.CENTER);
         LinearLayout.LayoutParams p = new LinearLayout.LayoutParams(-1, 0, 1);
-        p.topMargin = dp(12);
+        p.topMargin = dp(10);
         act.lado.addView(hueco, p);
-        f.setGravity(Gravity.CENTER_VERTICAL);
-        f.setBackground(Ui.caja(act, Ui.TARJETA, 18));
-        f.setPadding(dp(10), dp(10), dp(12), dp(10));
+        f.setOrientation(LinearLayout.VERTICAL);
+        f.setGravity(Gravity.CENTER_HORIZONTAL);
+        f.setBackground(Ui.caja(act, Ui.TARJETA, 20));
+        f.setPadding(dp(14), dp(12), dp(14), dp(12));
         hueco.addView(f, new LinearLayout.LayoutParams(-1, -2));
+        TextView h = Ui.texto(act, t(R.string.pi_celular), 17, Ui.TEXTO, true),
+                d = Ui.texto(act, t(R.string.pi_apunta), 14, Ui.SUAVE, false),
+                n = corta(control.mando.direccionFija(), 16, Ui.ACENTO, true),
+                i = corta(u, 14, Ui.SUAVE, false);
+        for (TextView x : new TextView[] {h, d, n, i}) x.setGravity(Gravity.CENTER);
+        f.addView(h);
+        f.addView(d);
         // Va la IP: no todos los celulares entienden ".local".
-        LinearLayout.LayoutParams q = new LinearLayout.LayoutParams(dp(104), -2);
-        q.rightMargin = dp(14);
+        LinearLayout.LayoutParams q = new LinearLayout.LayoutParams(dp(206), dp(206));
+        q.topMargin = q.bottomMargin = dp(10);
         f.addView(new Ui.CodigoQr(act, "http://" + u), q);
-        c.setOrientation(LinearLayout.VERTICAL);
-        f.addView(c, new LinearLayout.LayoutParams(0, -2, 1));
-        c.addView(Ui.texto(act, t(R.string.pi_celular), 14, Ui.SUAVE, false));
-        // Un nombre largo se parte antes de ".local", y no en cualquier letra.
-        String fija = control.mando.direccionFija().replace(".local", "\u200b.local");
-        c.addView(Ui.texto(act, fija, 15, Ui.TEXTO, true));
-        c.addView(Ui.texto(act, u, 14, Ui.SUAVE, false));
+        f.addView(n);
+        f.addView(i);
     }
 
     /** El día en cuatro tarjetas, debajo del PIN. */
