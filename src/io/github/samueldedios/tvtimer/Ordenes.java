@@ -200,6 +200,7 @@ final class Ordenes {
         {"ninoSolo", 1},
         {"datosTv", 1},
         {"colegio", 1},
+        {"unidad", 1},
         {"padreCada", 120}
     };
 

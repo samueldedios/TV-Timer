@@ -60,6 +60,7 @@ final class ArchivoConfig {
         {"pantalla", "cronometro", "cronometro", new String[] {NO, "en_youtube", "en_todas"}},
         {"pantalla", "atenuar_en_minutos", "reposo", NUMERO},
         {"pantalla", "animacion_de_entrada", "intro", SI_NO},
+        {"pantalla", "temperatura_en", "unidad", new String[] {"celsius", "fahrenheit"}},
         {
             "proteccion",
             "bloquear_al_encender",

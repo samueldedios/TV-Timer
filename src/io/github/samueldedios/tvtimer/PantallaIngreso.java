@@ -166,6 +166,18 @@ final class PantallaIngreso extends Pantalla {
                         estado.setText(k.estado());
                     }
                 });
+        final boolean f = k.fahrenheit();
+        fila(
+                        v,
+                        t(R.string.cl_unidad),
+                        new AlPulsar() {
+                            void pulsar() {
+                                poner("unidad", f ? 0 : 1);
+                                clima();
+                            }
+                        })
+                .sub(t(R.string.cl_unidad_d))
+                .valor(t(f ? R.string.cl_f : R.string.cl_c));
         if (c.length() == 0) return;
         fila(
                 v,

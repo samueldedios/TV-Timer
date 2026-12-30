@@ -300,7 +300,7 @@ final class Demo implements Web.Fuente, Ordenes.Aparato {
     }
 
     public String version() {
-        return "3.47.6";
+        return "3.47.7";
     }
 
     public String[] contenido() {
@@ -435,7 +435,9 @@ final class Demo implements Web.Fuente, Ordenes.Aparato {
     }
 
     public String clima() {
-        return ciudad.isEmpty() ? "" : ciudad + "  \u00b7  19 °C";
+        return ciudad.isEmpty()
+                ? ""
+                : ciudad + "  \u00b7  " + Pronostico.grados(19, opcion("unidad") == 1);
     }
 
     public void ponerCiudad(String s) {

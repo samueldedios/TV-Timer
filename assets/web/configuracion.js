@@ -222,7 +222,12 @@ function grupoClima() {
     dice.textContent = aj.clima;
   };
   return grupo(t('cl_titulo'), el('p.chico', {}, t('cl_nota')), el('label.campo', {}, el('span', {}, t('cl_ciudad')), ciudad), dice,
-    el('button.boton', {onclick: ev => poner(ev.currentTarget)}, t('guardar')));
+    el('button.boton', {onclick: ev => poner(ev.currentTarget)}, t('guardar')),
+    elegir(t('cl_unidad'), '', aj.opciones.unidad, [[0, t('cl_c')], [1, t('cl_f')]], async v => {
+      const si = await opcion('unidad', v);
+      if (si) dice.textContent = (await pedir('ajustes')).clima;
+      return si;
+    }));
 }
 
 async function temaSeguridad(c) {

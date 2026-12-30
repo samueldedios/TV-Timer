@@ -19,7 +19,7 @@ final class Dibujo {
 
     static boolean claro;
     static int luz = 0xFFFFC857;
-    private static final int TINTA = 0xFF0F2230, BLANCO = 0xFFF2F6F7;
+    private static final int TINTA = 0xFF0F2230, BLANCO = 0xFFF2F6F7, AZUL = 0xFF1F5FA8;
 
     private final Paint pincel = new Paint(Paint.ANTI_ALIAS_FLAG);
     private final RectF rect = new RectF();
@@ -89,6 +89,50 @@ final class Dibujo {
         k.drawPath(camino, pincel);
         trazo(claro ? 0xFF9DC0DC : 0xFF3A5A70, b);
         k.drawPath(camino, pincel);
+    }
+
+    /**
+     * Código QR con las formas de la app: tarjeta clara, puntos unidos de bordes redondos y las
+     * tres esquinas con el centro azul. Siempre oscuro sobre claro, para que lo lea cualquier
+     * celular.
+     */
+    void qr(Canvas k, boolean[][] m, float lado) {
+        int n = m.length;
+        float u = lado / (n + 7), o = 3.5f * u;
+        lleno(0xFFFFFFFF, 1);
+        cuadro(k, 0, 0, lado, lado, 3 * u);
+        lleno(TINTA, 1);
+        for (int y = 0; y < n; y++) {
+            for (int x = 0; x < n; x++) {
+                if (!punto(m, x, y)) continue;
+                float a = o + x * u, b = o + y * u;
+                cuadro(k, a, b, a + u, b + u, u / 2);
+                // Los vecinos se unen de centro a centro, y solo quedan redondas las puntas.
+                if (punto(m, x + 1, y)) cuadro(k, a + u / 2, b, a + 1.5f * u, b + u, 0);
+                if (punto(m, x, y + 1)) cuadro(k, a, b + u / 2, a + u, b + 1.5f * u, 0);
+            }
+        }
+        for (int i = 0; i < 3; i++) {
+            float a = o + (i == 1 ? n - 7 : 0) * u, b = o + (i == 2 ? n - 7 : 0) * u;
+            lleno(TINTA, 1);
+            cuadro(k, a, b, a + 7 * u, b + 7 * u, .4f * u);
+            lleno(0xFFFFFFFF, 1);
+            cuadro(k, a + u, b + u, a + 6 * u, b + 6 * u, .4f * u);
+            lleno(AZUL, 1);
+            cuadro(k, a + 2 * u, b + 2 * u, a + 5 * u, b + 5 * u, .8f * u);
+        }
+    }
+
+    /** Un punto oscuro que no es de las tres esquinas, que se dibujan aparte. */
+    private static boolean punto(boolean[][] m, int x, int y) {
+        int n = m.length;
+        if (x >= n || y >= n || !m[y][x]) return false;
+        return !(y < 7 && (x < 7 || x >= n - 7)) && !(x < 7 && y >= n - 7);
+    }
+
+    private void cuadro(Canvas k, float a, float b, float c, float d, float radio) {
+        rect.set(a, b, c, d);
+        k.drawRoundRect(rect, radio, radio, pincel);
     }
 
     /** Círculo del aviso. ms es lo que falta; tope, lo que equivale al círculo completo. */

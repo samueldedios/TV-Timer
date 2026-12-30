@@ -563,18 +563,14 @@ final class Ui {
         }
     }
 
-    /**
-     * Código QR sobre blanco, con su margen, para que el celular lo lea también en el tema oscuro.
-     */
+    /** Código QR, con su tarjeta clara y su margen. */
     static final class CodigoQr extends View {
         private final boolean[][] m;
-        private final Paint p = new Paint();
+        private final Dibujo dibujo = new Dibujo();
 
         CodigoQr(Context c, String s) {
             super(c);
             m = Qr.crear(s);
-            setBackgroundColor(0xFFFFFFFF);
-            p.setColor(0xFF000000);
         }
 
         /** Cuadrado, y más chico si no hay lugar. */
@@ -592,17 +588,7 @@ final class Ui {
 
         @Override
         protected void onDraw(Canvas k) {
-            // Puntos de tamaño entero, para que los bordes salgan nítidos.
-            int u = Math.max(1, getWidth() / (m.length + 8)),
-                    x0 = (getWidth() - u * m.length) / 2,
-                    y0 = (getHeight() - u * m.length) / 2;
-            for (int y = 0; y < m.length; y++) {
-                for (int x = 0; x < m.length; x++) {
-                    if (m[y][x]) {
-                        k.drawRect(x0 + x * u, y0 + y * u, x0 + (x + 1) * u, y0 + (y + 1) * u, p);
-                    }
-                }
-            }
+            dibujo.qr(k, m, Math.min(getWidth(), getHeight()));
         }
     }
 

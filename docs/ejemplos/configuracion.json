@@ -1,7 +1,7 @@
 {
   "formato": "tvtimer-configuracion",
   "version": 1,
-  "app": "TV Timer 3.47.6",
+  "app": "TV Timer 3.47.7",
   "tv": "TV Sala",
   "ayuda": [
     "Este archivo se puede editar. Lo que borres de él no cambia en el TV.",
@@ -57,6 +57,7 @@
     "cronometro": "en_youtube",
     "atenuar_en_minutos": 2,
     "animacion_de_entrada": true,
+    "temperatura_en": "celsius",
     "idioma": "el_del_tv",
     "ciudad": "Lima, Perú"
   },

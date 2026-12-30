@@ -103,7 +103,13 @@ final class Clima {
     /** "22 °C", o vacío si no hay ciudad o el dato ya es viejo. */
     String texto() {
         if (leida == 0 || SystemClock.elapsedRealtime() - leida > VALE) return "";
-        return Pronostico.grados(grados, Locale.getDefault().getCountry().equals("US"));
+        return Pronostico.grados(grados, fahrenheit());
+    }
+
+    /** Lo que eligió un adulto o, si no, lo que se usa en el país del TV. */
+    boolean fahrenheit() {
+        int deEsteTv = Locale.getDefault().getCountry().equals("US") ? 1 : 0;
+        return control.datos.prefs.getInt("unidad", deEsteTv) == 1;
     }
 
     /** Lo llama la pantalla que la muestra; consulta como mucho cada media hora. */

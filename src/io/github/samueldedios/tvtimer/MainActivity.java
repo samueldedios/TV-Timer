@@ -503,18 +503,22 @@ public class MainActivity extends Activity {
         String ip = control.mando.abierto() ? Compartir.ip() : null;
         if (ip == null) return;
         String u = ip + ":" + Web.PUERTO;
-        LinearLayout f = new LinearLayout(this), c = new LinearLayout(this);
-        f.setGravity(Gravity.CENTER_VERTICAL);
+        LinearLayout hueco = new LinearLayout(this),
+                f = new LinearLayout(this),
+                c = new LinearLayout(this);
+        // El alto lo pone lo que quede libre: si es poco, el código se achica.
+        hueco.setGravity(Gravity.CENTER_VERTICAL);
         LinearLayout.LayoutParams p = new LinearLayout.LayoutParams(-1, 0, 1);
-        p.topMargin = dp(14);
-        lado.addView(f, p);
-        // El alto lo pone lo que quede libre. Va la IP: no todos los celulares entienden ".local".
-        LinearLayout marco = new LinearLayout(this);
-        marco.setGravity(Gravity.CENTER_VERTICAL);
-        marco.addView(new Ui.CodigoQr(this, "http://" + u), new LinearLayout.LayoutParams(-2, -2));
-        LinearLayout.LayoutParams q = new LinearLayout.LayoutParams(dp(100), -1);
-        q.rightMargin = dp(12);
-        f.addView(marco, q);
+        p.topMargin = dp(12);
+        lado.addView(hueco, p);
+        f.setGravity(Gravity.CENTER_VERTICAL);
+        f.setBackground(Ui.caja(this, Ui.TARJETA, 18));
+        f.setPadding(dp(10), dp(10), dp(12), dp(10));
+        hueco.addView(f, new LinearLayout.LayoutParams(-1, -2));
+        // Va la IP: no todos los celulares entienden ".local".
+        LinearLayout.LayoutParams q = new LinearLayout.LayoutParams(dp(104), -2);
+        q.rightMargin = dp(14);
+        f.addView(new Ui.CodigoQr(this, "http://" + u), q);
         c.setOrientation(LinearLayout.VERTICAL);
         f.addView(c, new LinearLayout.LayoutParams(0, -2, 1));
         c.addView(Ui.texto(this, t(R.string.w_titulo), 14, Ui.SUAVE, false));

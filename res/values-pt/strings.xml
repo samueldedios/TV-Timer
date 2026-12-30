@@ -224,6 +224,10 @@
     <string name="in_duerme">Dorme %1$s</string>
     <string name="cl_titulo">Temperatura</string>
     <string name="cl_sub">Abaixo da data</string>
+    <string name="cl_unidad">Mostrar em</string>
+    <string name="cl_unidad_d">Aperte OK para mudar</string>
+    <string name="cl_c">Celsius (°C)</string>
+    <string name="cl_f">Fahrenheit (°F)</string>
     <string name="cl_ninguna">Sem cidade</string>
     <string name="cl_ciudad">Cidade, país</string>
     <string name="cl_buscando">Buscando…</string>
@@ -630,7 +634,7 @@
         <item>Roxo</item>
     </string-array>
     <string-array name="ac_cambios">
-        <item>3.47.6|A tela do PIN mostra um código QR, o nome e o IP para abrir o controle web pelo celular. Os filhos criados pela web aparecem na hora. Permissões mais simples na primeira configuração. Botões para selecionar ou limpar todos os apps. Proteção ativa conta as regras do dia às crianças. Dá para voltar à versão oficial. Cadeado pela web: fecha a TV por um tempo.</item>
+        <item>3.47.7|A tela do PIN mostra um código QR, o nome e o IP para abrir o controle web pelo celular. Os filhos criados pela web aparecem na hora. Permissões mais simples na primeira configuração. Botões para selecionar ou limpar todos os apps. Proteção ativa conta as regras do dia às crianças. Dá para voltar à versão oficial. Cadeado pela web: fecha a TV por um tempo. Temperatura em °C ou °F.</item>
         <item>3.46.1|A animação de abertura traz o logo novo, nas cores de cada TV: clara de dia e escura à noite.</item>
         <item>3.45|Uma cor para cada TV: Azul, Noite, Vermelho ou Marinho, em Aparência ou na web. Logo novo.</item>
         <item>3.44|Um só download: Ativar todas as funções acrescenta o bloqueio de Shorts e canais pela TV, sem PC. Política de privacidade em Sobre.</item>

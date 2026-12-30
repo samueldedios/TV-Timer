@@ -612,6 +612,7 @@ final class Mando implements Web.Fuente, Ordenes.Aparato, Mandos.Imagenes {
         if (k.equals("modoHijos")) return control.modoHijos() ? 1 : 0;
         if (k.equals("ninoSolo")) return control.ninoSolo() ? 1 : 0;
         if (k.equals("colegio")) return control.conColegio() ? 1 : 0;
+        if (k.equals("unidad")) return control.clima.fahrenheit() ? 1 : 0;
         if (k.equals("datosTv")) return control.conDatos() ? 1 : 0;
         if (k.equals("padreCada")) return control.padreCada();
         throw new IllegalArgumentException(k);
