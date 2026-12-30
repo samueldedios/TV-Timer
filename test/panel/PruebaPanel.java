@@ -40,7 +40,7 @@ final class PruebaPanel {
         PublicKey clave;
         long ultimo, reloj;
         String estado = "esperando", fallo;
-        int codigo = 200, estados, conHora;
+        int codigo = 200, estados, conHora, esquema;
         JSONObject recibido;
 
         Servidor() throws IOException {
@@ -84,7 +84,13 @@ final class PruebaPanel {
                 } else {
                     recibido = new JSONObject(new String(b, StandardCharsets.UTF_8));
                     estados++;
-                    r = "{'ok':true,'nombre':'Sala grande'}";
+                    r = "{'ok':true,'nombre':'Sala grande'";
+                    r += (esquema > 0 ? ",'esquema':" + esquema : "") + "}";
+                    // Uno de antes no acepta lo que no conoce.
+                    if (esquema == 0 && recibido.has("tramos")) {
+                        c = 422;
+                        r = "{'error':'formato'}";
+                    }
                 }
             } catch (Exception e) {
                 fallo = e.toString();
@@ -199,7 +205,8 @@ final class PruebaPanel {
         }
 
         // Otra vez encendido: sigue vinculado, con la misma clave
-        final Panel q = new Panel(c, uso());
+        final Control k = uso();
+        final Panel q = new Panel(c, k);
         ok(q.vinculado() && q.nombre.equals("Sala grande"), "recuerda el vínculo");
         final int van = s.estados;
         q.enviar("", 0);
@@ -219,6 +226,8 @@ final class PruebaPanel {
         q.enviar("", 0);
         hasta("reintento", () -> s.estados > antes && q.estado().equals("est_ok"));
         ok(s.recibido.getJSONArray("eventos").length() == 1, "el suceso esperó al servidor");
+
+        historial(s, q, k);
 
         s.codigo = 410;
         q.enviar("", 0);
@@ -245,6 +254,62 @@ final class PruebaPanel {
         ok(s.fallo == null, "el servidor halló un error: " + s.fallo);
         System.out.println("Panel: " + hechas + " comprobaciones correctas");
         System.exit(0);
+    }
+
+    private static JSONObject envia(final Servidor s, final Panel p) throws Exception {
+        final int van = s.estados;
+        SystemClock.mas += 61000;
+        p.enviar("", 0);
+        hasta("envío", () -> s.estados > van);
+        for (int i = 0; i < 3; i++) {
+            Runnable r = Handler.COLA.poll(200, TimeUnit.MILLISECONDS);
+            if (r != null) r.run();
+        }
+        return s.recibido;
+    }
+
+    /** El historial por hijo va solo a un servidor que lo entiende, y sin repetir lo ya enviado. */
+    private static void historial(Servidor s, Panel p, Control k) throws Exception {
+        long t = System.currentTimeMillis() - 3 * Reglas.HORA;
+        k.historial.quien = "Mateo";
+        long d = k.reglas.diaDe(t);
+        for (int i = 0; i <= 240; i++) {
+            k.historial.anotar(
+                    d, t + i * 30000L, 'u', i % 2 == 0 ? "a.uno" : "a.dos", "Título", "Canal");
+            k.historial.anotar(
+                    d,
+                    t + i * 30000L + 20000,
+                    'u',
+                    i % 2 == 0 ? "a.uno" : "a.dos",
+                    "Título",
+                    "Canal");
+        }
+        ok(!envia(s, p).has("tramos"), "historial: a un servidor de antes no se le manda");
+        s.esquema = 2;
+        ok(!envia(s, p).has("tramos"), "historial: primero el servidor dice que lo entiende");
+        JSONObject j = envia(s, p);
+        ok(
+                j.getInt("esquema") == 2 && j.getJSONArray("tramos").length() == Reporte.MAX_TRAMOS,
+                "historial: lo atrasado va por partes");
+        String copia = System.getenv("GUARDAR_ENVIO");
+        if (copia != null) {
+            java.nio.file.Files.write(
+                    java.nio.file.Paths.get(copia), j.toString().getBytes(StandardCharsets.UTF_8));
+        }
+        JSONObject x = j.getJSONArray("tramos").getJSONObject(0);
+        ok(
+                x.getString("quien").equals("Mateo")
+                        && x.getString("tipo").equals("uso")
+                        && !j.toString().contains("Título")
+                        && j.getJSONArray("personas").getJSONObject(0).getInt("color") == 3,
+                "historial: con quién vio, sin títulos ni canales");
+        ok(envia(s, p).getJSONArray("tramos").length() == 41, "historial: y después, el resto");
+        ok(envia(s, p).getJSONArray("tramos").length() == 0, "historial: nada se repite");
+        s.esquema = 0;
+        envia(s, p);
+        ok(
+                !envia(s, p).has("tramos"),
+                "historial: si vuelve un servidor de antes, deja de mandarlo");
     }
 
     private static void conReal(String donde) throws Exception {

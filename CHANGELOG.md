@@ -9,6 +9,7 @@ Sin APK todavía. Falta probarlo en un TV.
 - **Horario permitido, en lugar de hora de dormir.** Desde y hasta qué hora se puede usar el TV cada día. Fuera de él queda bloqueado, también de madrugada, aunque sobre tiempo. La hora de dormir que ya tenías se convierte sola; si no había ninguna, el menú y la web avisan que falta elegirla.
 - **El día empieza a las 00:00,** ya no a las 4:00, y no se configura. Con el horario permitido, el tiempo renovado se usa desde la mañana.
 - **Historial por hijo.** Cada rato y cada bloqueo llevan la etiqueta de quien inició, con su color. La web filtra por hijo la lista, las estadísticas y el informe en PDF, que además compara a todos. Cambiar el nombre o quitar a un hijo no parte su historial. Lo de antes queda con el nombre que tenía, o como «Sin identificar».
+- **El historial por hijo también llega a TV Timer Server,** si su versión lo entiende: se ve con el TV apagado o desenchufado. Va quién inició, qué app y a qué hora; nunca títulos, canales ni capturas.
 - **Control web con el TV apagado.** Una opción mantiene la red en espera para que la página abra. Depende de cada TV.
 - **Corregido:** los sucesos que se envían al servidor llevan la hora de la app y no la del reloj del TV; con uno mal puesto, se perdían.
 

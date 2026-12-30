@@ -21,7 +21,7 @@ Solo la consulta de la hora y la de versiones nuevas, que se pueden apagar. Lo d
 
 - **Hora:** se pide a time.cloudflare.com o, si no responde, a time.google.com cada seis horas. La consulta no lleva ningún dato tuyo. Se puede apagar o usar tu propio servidor en **Idioma y hora**.
 - **Control web:** muestra estos datos en un celular o una PC de tu red, con usuario y contraseña. La conexión es http y no sale de tu casa.
-- **Tu servidor:** si vinculas el TV con un TV Timer Server o activas la medición, los datos van solo a la dirección que tú pongas.
+- **Tu servidor:** si vinculas el TV con un TV Timer Server o activas la medición, los datos van solo a la dirección que tú pongas. A un TV Timer Server le llegan también el nombre de cada hijo y qué app se vio a cada hora, sin títulos ni imágenes.
 - **Temperatura:** si escribes tu ciudad, se envía el nombre y después su ubicación aproximada a [open-meteo.com](https://open-meteo.com/en/terms).
 - **Versiones nuevas:** la app que se baja de GitHub consulta ahí si hay una versión nueva. Se puede apagar. Las de las tiendas no lo hacen.
 

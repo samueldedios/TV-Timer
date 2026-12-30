@@ -472,6 +472,8 @@ final class Panel {
                 .remove("nombre")
                 .remove("correo")
                 .remove("eventos")
+                .remove("esquema")
+                .remove("historial")
                 .apply();
         Registro.nota("ya no está vinculado con el panel");
     }
@@ -513,9 +515,12 @@ final class Panel {
         if (fase != VINCULADO || ocupado || SystemClock.elapsedRealtime() < proximo) return;
         final String cuerpo;
         final HashSet<String> ids;
+        final boolean conHistorial = prefs.getInt("esquema", 1) >= 2;
+        long llega = 0;
         try {
             JSONObject j = reporte.resumen(app, tipo, control.ahora() / 1000);
             ids = Reporte.ids(j);
+            if (conHistorial) llega = reporte.historial(j, prefs.getLong("historial", 0));
             cuerpo = j.toString();
         } catch (JSONException x) {
             Log.e("TVTimer", "resumen", x);
@@ -524,16 +529,22 @@ final class Panel {
         ocupado = true;
         final Destino d = destino;
         final int este = intento;
+        final long hasta = llega;
         hilo.execute(
                 new Runnable() {
                     @Override
                     public void run() {
-                        int c = -1;
+                        int c = -1, e = 1;
                         String n = "";
                         try {
                             RedPanel.Respuesta r = firmado(d, "/v1/tv/estado", cuerpo);
                             c = r.codigo;
-                            if (c == 200) n = new JSONObject(r.texto()).optString("nombre");
+                            if (c == 200) {
+                                JSONObject j = new JSONObject(r.texto());
+                                n = j.optString("nombre");
+                                // Un servidor de antes de la 1.3 no lo dice, y rechazaría el resto.
+                                e = j.optInt("esquema", 1);
+                            }
                             if (c == 422
                                     && new JSONObject(r.texto()).optString("error").equals("dia")) {
                                 c = MALA_FECHA;
@@ -544,16 +555,31 @@ final class Panel {
                         }
                         final int codigo = c;
                         final String llamado = n;
+                        final int esquema = e;
                         principal.post(
                                 new Runnable() {
                                     @Override
                                     public void run() {
                                         ocupado = false;
-                                        if (este == intento) enviado(codigo, llamado, ids);
+                                        if (este != intento) return;
+                                        historial(codigo, esquema, conHistorial, hasta);
+                                        enviado(codigo, llamado, ids);
                                     }
                                 });
                     }
                 });
+    }
+
+    /** Anota hasta dónde tiene el historial el servidor, y si lo sigue aceptando. */
+    private void historial(int codigo, int esquema, boolean iba, long hasta) {
+        if (codigo == 200) {
+            SharedPreferences.Editor e = prefs.edit().putInt("esquema", esquema);
+            if (iba) e.putLong("historial", hasta);
+            e.apply();
+        } else if (codigo == 422 && iba) {
+            // Se volvió a una versión anterior del servidor: el próximo envío va sin historial.
+            prefs.edit().remove("esquema").apply();
+        }
     }
 
     private void enviado(int codigo, String llamado, HashSet<String> ids) {

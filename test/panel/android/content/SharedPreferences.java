@@ -19,6 +19,11 @@ public class SharedPreferences {
             return this;
         }
 
+        public Editor putInt(String k, int v) {
+            m.put(k, v);
+            return this;
+        }
+
         public Editor remove(String k) {
             m.remove(k);
             return this;
@@ -39,6 +44,10 @@ public class SharedPreferences {
         return (String) m.getOrDefault(k, o == null ? "\0" : o) == "\0"
                 ? null
                 : (String) m.getOrDefault(k, o);
+    }
+
+    public int getInt(String k, int o) {
+        return (Integer) m.getOrDefault(k, o);
     }
 
     public long getLong(String k, long o) {

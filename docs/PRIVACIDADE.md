@@ -21,7 +21,7 @@ Só a consulta da hora e a de versões novas, que podem ser desligadas. O resto,
 
 - **Hora:** é pedida a time.cloudflare.com ou, se não responder, a time.google.com a cada seis horas. A consulta não leva nenhum dado seu. Dá para desligar ou usar seu próprio servidor em **Idioma e hora**.
 - **Controle web:** mostra estes dados em um celular ou computador da sua rede, com usuário e senha. A conexão é http e não sai da sua casa.
-- **Seu servidor:** se você vincular a TV a um TV Timer Server ou ativar a medição, os dados vão só para o endereço que você puser.
+- **Seu servidor:** se você vincular a TV a um TV Timer Server ou ativar a medição, os dados vão só para o endereço que você puser. Um TV Timer Server também recebe o nome de cada filho e qual app foi visto a cada hora, sem títulos nem imagens.
 - **Temperatura:** se você escrever sua cidade, o nome e depois a localização aproximada são enviados a [open-meteo.com](https://open-meteo.com/en/terms).
 - **Versões novas:** o app baixado do GitHub consulta ali se há versão nova. Dá para desligar. As versões das lojas não fazem isso.
 

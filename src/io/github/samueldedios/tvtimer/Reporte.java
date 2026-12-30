@@ -13,6 +13,7 @@ import org.json.JSONObject;
 import java.util.Calendar;
 import java.util.HashSet;
 import java.util.Locale;
+import java.util.Map;
 import java.util.TimeZone;
 import java.util.UUID;
 
@@ -65,6 +66,47 @@ final class Reporte {
 
     void olvidar() {
         prefs.edit().remove("eventos").apply();
+    }
+
+    static final int MAX_TRAMOS = 200;
+
+    /**
+     * El historial con quién vio cada rato, para un servidor que lo entiende. Lleva lo que cambió
+     * desde el último envío, del más antiguo al más nuevo: si faltan días, llegan de a poco. Sin
+     * títulos ni canales, que no salen del TV. Devuelve hasta dónde llega.
+     */
+    long historial(JSONObject resumen, long enviado) throws JSONException {
+        Reglas r = control.reglas;
+        long hoy = r.diaDe(control.ahora()), hasta = enviado;
+        JSONArray tramos = new JSONArray(), personas = new JSONArray();
+        long d = Math.max(hoy - Historial.DIAS + 1, r.diaDe(enviado) - 1);
+        for (; d <= hoy && tramos.length() < MAX_TRAMOS; d++) {
+            for (Historial.Tramo x : control.historial.dia(d)) {
+                if (tramos.length() == MAX_TRAMOS) break;
+                if (x.hasta <= enviado || x.dura() < Historial.MINIMO) continue;
+                boolean uso = x.tipo == Historial.USO;
+                String n = uso ? control.nombre(x.app) : x.app;
+                tramos.put(
+                        new JSONObject()
+                                .put("desde", x.desde / 1000)
+                                .put("hasta", x.hasta / 1000)
+                                .put("tipo", uso ? "uso" : "bloqueo")
+                                .put("app", x.app)
+                                .put("nombre", limpio(n, x.app, MAX_NOMBRE))
+                                .put("quien", x.quien));
+                hasta = Math.max(hasta, x.hasta);
+            }
+        }
+        for (Map.Entry<String, Ingreso.Hijo> e :
+                control.personas().todas(control.hijos()).entrySet()) {
+            personas.put(
+                    new JSONObject()
+                            .put("id", e.getKey())
+                            .put("nombre", limpio(e.getValue().nombre, "?", 40))
+                            .put("color", e.getValue().color));
+        }
+        resumen.put("esquema", 2).put("personas", personas).put("tramos", tramos);
+        return hasta;
     }
 
     static HashSet<String> ids(JSONObject resumen) throws JSONException {

@@ -21,7 +21,7 @@ Only the time request and the check for new versions, and you can turn both off.
 
 - **Time:** requested from time.cloudflare.com or, if it does not answer, from time.google.com every six hours. The request carries none of your data. You can turn it off or use your own server in **Language and time**.
 - **Web control:** shows this data on a phone or computer in your network, with a user name and password. The connection is http and does not leave your home.
-- **Your server:** if you link the TV to a TV Timer Server or turn on metrics, data only goes to the address you enter.
+- **Your server:** if you link the TV to a TV Timer Server or turn on metrics, data only goes to the address you enter. A TV Timer Server also receives each child's name and which app was watched at each hour, without titles or images.
 - **Temperature:** if you type your city, its name and then its approximate location are sent to [open-meteo.com](https://open-meteo.com/en/terms).
 - **New versions:** the app downloaded from GitHub checks there for new versions. You can turn it off. The store versions do not do this.
 

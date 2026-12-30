@@ -59,7 +59,7 @@ java -cp "build/web:$JSON" io.github.samueldedios.tvtimer.PruebaWeb
 python3 test/web/prueba_web.py "build/web:$JSON"
 python3 test/web/prueba_https.py "build/web:$JSON"
 mkdir -p build/panel
-javac -nowarn -encoding UTF-8 -cp "$JSON" -d build/panel $(find test/panel build/gen -name '*.java') src/io/github/samueldedios/tvtimer/{Panel,RedPanel,Reporte,Cliente,Reglas,Motor,Equipo}.java
+javac -nowarn -encoding UTF-8 -cp "$JSON" -d build/panel $(find test/panel build/gen -name '*.java') src/io/github/samueldedios/tvtimer/{Panel,RedPanel,Reporte,Cliente,Reglas,Motor,Equipo,Historial,Personas,Ingreso,Acceso,Intentos}.java
 java -cp "build/panel:$JSON" io.github.samueldedios.tvtimer.PruebaPanel
 mkdir -p build/g
 javac -nowarn -encoding UTF-8 -cp "$JSON" -d build/g test/grafico/android/graphics/*.java src/io/github/samueldedios/tvtimer/{Colores,Dibujo,Lottie}.java test/grafico/Previa.java
