@@ -132,6 +132,25 @@
     <string name="d_permisos">Activa lo obligatorio para que los límites funcionen.</string>
     <string name="d_idioma">Cambia el idioma de TV Timer, no el del TV.</string>
     <string name="d_pin">Solo los adultos deben conocerlo.</string>
+    <string name="pi_proteccion">Protección</string>
+    <string name="pi_activa">Activa</string>
+    <string name="pi_inactiva">Falta un permiso</string>
+    <string name="pi_inactiva_d">Entra y revisa Permisos y PIN</string>
+    <string name="pi_servidor">TV Timer Server</string>
+    <string name="pi_envia">Conectado, enviando datos</string>
+    <string name="pi_no_envia">No se envían datos</string>
+    <string name="pi_espera">Conectando…</string>
+    <string name="pi_sin_servidor">Sin vincular</string>
+    <string name="pi_sin_servidor_d">Los datos se quedan en este TV</string>
+    <string name="pi_version">Versión</string>
+    <string name="pi_celular">Desde tu celular</string>
+    <string name="pi_hoy">Hoy</string>
+    <string name="pi_hoy_n">Hoy, con %1$s</string>
+    <string name="pi_visto">Visto</string>
+    <string name="pi_youtube">YouTube</string>
+    <string name="pi_dormir">A dormir</string>
+    <string name="pi_se_apaga">se cierra el TV</string>
+    <string name="pi_mas_usada">Más usada</string>
     <string name="usado_hoy">Apps usadas hoy</string>
     <string name="sesion_yt">Sesión de YouTube</string>
     <string name="sin_uso">Aún no hay uso registrado hoy.</string>
@@ -634,7 +653,7 @@
         <item>Morado</item>
     </string-array>
     <string-array name="ac_cambios">
-        <item>3.47.7|La pantalla del PIN muestra un código QR, el nombre y la IP para entrar al control web desde el celular. Los hijos creados desde la web salen al momento. Primera configuración con permisos más simples. Botones para seleccionar o quitar todas las apps. Protección activa cuenta las reglas del día a los niños. Se puede volver a la versión oficial. Candado desde la web: cierra el TV por un tiempo. Temperatura en °C o °F.</item>
+        <item>3.47.8|La pantalla del PIN muestra un código QR, el nombre y la IP para entrar al control web desde el celular. Los hijos creados desde la web salen al momento. Primera configuración con permisos más simples. Botones para seleccionar o quitar todas las apps. Protección activa cuenta las reglas del día a los niños. Se puede volver a la versión oficial. Candado desde la web: cierra el TV por un tiempo. Temperatura en °C o °F. El PIN muestra si llegan datos al servidor.</item>
         <item>3.46.1|La animación de entrada lleva el logo nuevo, en los colores de cada TV: clara de día y oscura de noche.</item>
         <item>3.45|Un color para cada TV: Azul, Noche, Rojo o Marino, en Apariencia o en la web. Logo nuevo.</item>
         <item>3.44|Una sola descarga: Activar todas las funciones agrega el bloqueo de Shorts y canales desde el TV, sin PC. Política de privacidad en Acerca de.</item>

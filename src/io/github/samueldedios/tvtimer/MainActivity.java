@@ -22,9 +22,6 @@ import android.widget.ScrollView;
 import android.widget.TextView;
 import android.widget.Toast;
 
-import java.util.ArrayList;
-import java.util.Collections;
-import java.util.Comparator;
 import java.util.HashMap;
 import java.util.Locale;
 
@@ -51,6 +48,7 @@ public class MainActivity extends Activity {
     PantallaGuia pantallaGuia;
     PantallaAcerca pantallaAcerca;
     PantallaActualizar pantallaActualizar;
+    private Vistazo vistazo;
     PantallaServidor pantallaServidor;
     PantallaWeb pantallaWeb;
     PantallaPanel pantallaPanel;
@@ -104,6 +102,7 @@ public class MainActivity extends Activity {
         pantallaGuia = new PantallaGuia(this);
         pantallaAcerca = new PantallaAcerca(this);
         pantallaActualizar = new PantallaActualizar(this);
+        vistazo = new Vistazo(this);
         actual = this;
         control.diagnostico.hito("mano");
         Vigia.iniciar(this);
@@ -392,7 +391,7 @@ public class MainActivity extends Activity {
         v.addView(cuando, new LinearLayout.LayoutParams(-2, -2));
         v.addView(
                 new Ui.Escena(this, R.raw.candado),
-                new LinearLayout.LayoutParams(dp(270), dp(155)));
+                new LinearLayout.LayoutParams(dp(236), dp(136)));
         pin =
                 new PinVista(
                         this,
@@ -410,9 +409,8 @@ public class MainActivity extends Activity {
                 nota(v, t(op < 0 ? R.string.ayuda_pin : R.string.ayuda_op), Ui.SUAVE);
         ayuda.setGravity(Gravity.CENTER);
         if (m == ENTRAR) {
-            datosLado();
-            entrarPorWeb();
-            masUsadas(v);
+            vistazo.estado();
+            vistazo.hoy(v);
         }
         // La hora y la espera por intentos fallidos avanzan solas mientras se vea esta pantalla.
         final TextView esta = titulo;
@@ -427,6 +425,7 @@ public class MainActivity extends Activity {
                 hora.setText(control.horaTexto(a));
                 fecha.setText(control.fechaTexto(a));
                 if (modo == ENTRAR) {
+                    vistazo.refrescar();
                     int falta = control.intentos.espera(SystemClock.elapsedRealtime());
                     if (falta > 0) {
                         esta.setText(
@@ -492,87 +491,6 @@ public class MainActivity extends Activity {
                     reglas.motor.usado / (float) reglas.motor.limite);
         }
         if (noche >= 0) medidor(t(R.string.hora_dormir), reloj(noche), -1);
-    }
-
-    /**
-     * Al pie, cómo abrir el control web desde el celular: el código QR, el nombre fijo y la IP. Es
-     * solo la dirección: esta pantalla la ven los niños, así que no lleva el código que cambia la
-     * contraseña.
-     */
-    private void entrarPorWeb() {
-        String ip = control.mando.abierto() ? Compartir.ip() : null;
-        if (ip == null) return;
-        String u = ip + ":" + Web.PUERTO;
-        LinearLayout hueco = new LinearLayout(this),
-                f = new LinearLayout(this),
-                c = new LinearLayout(this);
-        // El alto lo pone lo que quede libre: si es poco, el código se achica.
-        hueco.setGravity(Gravity.CENTER_VERTICAL);
-        LinearLayout.LayoutParams p = new LinearLayout.LayoutParams(-1, 0, 1);
-        p.topMargin = dp(12);
-        lado.addView(hueco, p);
-        f.setGravity(Gravity.CENTER_VERTICAL);
-        f.setBackground(Ui.caja(this, Ui.TARJETA, 18));
-        f.setPadding(dp(10), dp(10), dp(12), dp(10));
-        hueco.addView(f, new LinearLayout.LayoutParams(-1, -2));
-        // Va la IP: no todos los celulares entienden ".local".
-        LinearLayout.LayoutParams q = new LinearLayout.LayoutParams(dp(104), -2);
-        q.rightMargin = dp(14);
-        f.addView(new Ui.CodigoQr(this, "http://" + u), q);
-        c.setOrientation(LinearLayout.VERTICAL);
-        f.addView(c, new LinearLayout.LayoutParams(0, -2, 1));
-        c.addView(Ui.texto(this, t(R.string.w_titulo), 14, Ui.SUAVE, false));
-        // Un nombre largo se parte antes de ".local", y no en cualquier letra.
-        String fija = control.mando.direccionFija().replace(".local", "\u200b.local");
-        c.addView(Ui.texto(this, fija, 15, Ui.TEXTO, true));
-        c.addView(Ui.texto(this, u, 14, Ui.SUAVE, false));
-    }
-
-    /** Hasta tres apps con más uso hoy, debajo del PIN. */
-    private void masUsadas(LinearLayout v) {
-        ArrayList<String> l = new ArrayList<String>();
-        for (String s : reglas.usado.keySet()) {
-            if (Reglas.de(reglas.usado, s) >= Motor.MIN && !s.equals(getPackageName())) l.add(s);
-        }
-        if (l.isEmpty()) return;
-        Collections.sort(
-                l,
-                new Comparator<String>() {
-                    @Override
-                    public int compare(String a, String b) {
-                        long x = Reglas.de(reglas.usado, a), y = Reglas.de(reglas.usado, b);
-                        return x < y ? 1 : x > y ? -1 : 0;
-                    }
-                });
-        TextView h = Ui.texto(this, t(R.string.mas_usadas), 14, Ui.SUAVE, false);
-        h.setPadding(0, dp(6), 0, dp(6));
-        h.setGravity(Gravity.CENTER);
-        v.addView(h);
-        LinearLayout f = new LinearLayout(this);
-        f.setGravity(Gravity.CENTER);
-        for (String s : l.subList(0, Math.min(3, l.size()))) {
-            LinearLayout tarjeta = new LinearLayout(this), c = new LinearLayout(this);
-            tarjeta.setGravity(Gravity.CENTER_VERTICAL);
-            tarjeta.setBackground(Ui.caja(this, Ui.TARJETA, 12));
-            tarjeta.setPadding(dp(12), dp(8), dp(10), dp(8));
-            LinearLayout.LayoutParams ic = new LinearLayout.LayoutParams(dp(32), dp(32));
-            ic.rightMargin = dp(10);
-            tarjeta.addView(Ui.Iconos.crear(this, s), ic);
-            c.setOrientation(LinearLayout.VERTICAL);
-            tarjeta.addView(c, new LinearLayout.LayoutParams(0, -2, 1));
-            TextView n = Ui.texto(this, control.nombre(s), 15, Ui.TEXTO, true);
-            n.setSingleLine(true);
-            n.setEllipsize(TextUtils.TruncateAt.END);
-            c.addView(n);
-            TextView d = Ui.texto(this, dur(Reglas.de(reglas.usado, s)), 14, Ui.ACENTO, false);
-            d.setSingleLine(true);
-            d.setEllipsize(TextUtils.TruncateAt.END);
-            c.addView(d);
-            LinearLayout.LayoutParams q = new LinearLayout.LayoutParams(dp(168), -2);
-            q.setMargins(dp(5), 0, dp(5), 0);
-            f.addView(tarjeta, q);
-        }
-        v.addView(f);
     }
 
     @Override

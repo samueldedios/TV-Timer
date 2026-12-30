@@ -145,6 +145,14 @@ final class Panel {
         return Math.max(0, vence - SystemClock.elapsedRealtime());
     }
 
+    static final int SIN = 0, ESPERA = 1, ENVIA = 2, FALLA = 3;
+
+    /** Cómo va el envío: no hay servidor, aún no responde, llegó el último o falló. */
+    int salud() {
+        if (fase != VINCULADO) return SIN;
+        return resultado == 0 ? ESPERA : resultado == 200 ? ENVIA : FALLA;
+    }
+
     String estado() {
         if (resultado == 0) return t(R.string.est_nada);
         if (resultado == 200) return t(R.string.est_ok, cuando);
