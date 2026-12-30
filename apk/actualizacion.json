@@ -1,21 +1,35 @@
 {
   "formato": "tvtimer-version",
-  "codigo": 96,
-  "version": "3.48.2",
+  "codigo": 98,
+  "version": "3.49",
   "minimo": 21,
   "notas": {
-    "es": "Hora de internet, configurable, en 24 o 12 horas. Candado desde la web por un tiempo. Control web instalable en el celular y con cambio de PIN. QR grande y estado del servidor en la pantalla del PIN. Permisos más simples. Seleccionar o quitar todas las apps. Protección activa cuenta las reglas a los niños. Se puede volver a la versión oficial. Temperatura en °C o °F.",
-    "en": "Internet time, configurable, in 24 or 12 hours. Padlock from the web for a while. Web control installs on your phone and can change the PIN. Big QR and server status on the PIN screen. Simpler permissions. Select or clear all apps. Children can see today's rules. You can go back to the official version. Temperature in °C or °F.",
-    "pt": "Hora da internet, configurável, em 24 ou 12 horas. Cadeado pela web por um tempo. Controle web instalável no celular e com troca de PIN. QR grande e estado do servidor na tela do PIN. Permissões mais simples. Selecionar ou limpar todos os apps. Proteção ativa conta as regras às crianças. Dá para voltar à versão oficial. Temperatura em °C ou °F."
+    "es": "Conexión segura (https) en el control web, con el certificado del propio TV. Las animaciones gastan mucho menos procesador: los personajes descansan entre un saludo y otro.",
+    "en": "Secure connection (https) for the web control, using the TV's own certificate. Animations use much less processor: the characters rest between greetings.",
+    "pt": "Conexão segura (https) no controle web, com o certificado da própria TV. As animações gastam muito menos processador: os personagens descansam entre um aceno e outro."
   },
   "completa": {
-    "archivo": "TV-Timer-3.48.2.apk",
-    "sha256": "c02a6cda94b1290a22c117e00477080a475c5cb8fd2dbbfee125ebfa7018724e",
-    "bytes": 880638
+    "archivo": "TV-Timer-3.49.apk",
+    "sha256": "694add5e49669475480484b674ba1985178c62aca08016cad90f2d70083211f6",
+    "bytes": 893060
   },
   "directa": {
-    "archivo": "TV-Timer-3.48.2-directa.apk",
-    "sha256": "313c3c742dc928035adec1f1c64e1667e3c91958a2b4f65ed6e3a4e73a41a5cb",
-    "bytes": 876333
+    "archivo": "TV-Timer-3.49-directa.apk",
+    "sha256": "d6f992a5d6b147c52d57eee0d73463d8858918b0bf4fa91c5ee870cd4ca04f22",
+    "bytes": 892851
+  },
+  "regreso": {
+    "codigo": 99,
+    "version": "3.48.2",
+    "completa": {
+      "archivo": "TV-Timer-3.48.2-regreso.apk",
+      "sha256": "3b00325cc7671ebee224586769f37485a239a70fa1d28077044e51f7d566933d",
+      "bytes": 880638
+    },
+    "directa": {
+      "archivo": "TV-Timer-3.48.2-directa-regreso.apk",
+      "sha256": "9da18716baeb16150d9a969f82161919c7de5eeebfd801990d7ee5975fc86fc5",
+      "bytes": 876333
+    }
   }
 }
