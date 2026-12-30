@@ -583,12 +583,12 @@ final class Control {
             archivado = reglas.dia;
             mando.archivar(archivado, reglas.zona);
         }
+        historial.quien = personas().id(ingreso.quien);
         if (!activo || (tipo == Reglas.LIBRE && !esApp(app))) {
             historial.cortar();
         } else if (tipo == Reglas.LIBRE) {
             // Los títulos solo se guardan si un adulto lo pidió.
             boolean con = capturas.activas();
-            historial.quien = ingreso.quien;
             historial.anotar(
                     reglas.dia, t, Historial.USO, app, con ? titulo : "", con ? canal : "");
         } else {
@@ -723,7 +723,7 @@ final class Control {
 
     /** "Duerme 20:30", o vacío si esta noche no hay hora de dormir. */
     String duermeTexto() {
-        int m = reglas.duermeHoy(ahora());
+        int m = reglas.cierraHoy(ahora());
         return m < 0 ? "" : t(R.string.in_duerme, Equipo.hora(m));
     }
 
@@ -740,23 +740,49 @@ final class Control {
         return datos.prefs.getInt("modoHijos", 1) == 1;
     }
 
+    /** El identificador de cada hijo, para su historial. */
+    Personas personas() {
+        if (personas == null) personas = new Personas(datos.prefs.getString("personas", ""));
+        return personas;
+    }
+
+    private Personas personas;
+
+    void guardarPersonas() {
+        datos.prefs.edit().putString("personas", personas().escribir()).apply();
+    }
+
     /** Cambia uno, o lo agrega si el lugar es el que sigue al último. */
     void ponerHijo(int i, Ingreso.Hijo h) {
         List<Ingreso.Hijo> l = hijos();
-        h.nombre = Ingreso.limpiar(h.nombre, t(R.string.in_nino_n, i + 1));
+        h.nombre = Ingreso.unico(Ingreso.limpiar(h.nombre, t(R.string.in_nino_n, i + 1)), l, i);
         SharedPreferences.Editor e = datos.prefs.edit();
         if (i < l.size()) {
+            String antes = l.get(i).nombre;
+            personas().cambiar(antes, h);
+            // Está viendo ahora mismo: su turno sigue, con el nombre nuevo.
+            if (ingreso.quien.equals(antes)) {
+                ingreso.quien = h.nombre;
+                guardarIngreso();
+            }
             l.set(i, h);
         } else if (l.size() < Ingreso.MAX_HIJOS) {
+            personas().agregar(h);
             l.add(h);
             e.putInt("modoHijos", 1);
         }
         e.putString("hijosLista", Ingreso.escribir(l)).apply();
+        guardarPersonas();
     }
 
     void quitarHijo(int i) {
         List<Ingreso.Hijo> l = hijos();
-        if (i < l.size()) l.remove(i);
+        if (i < l.size()) {
+            // Su historial queda, con su nombre.
+            Ingreso.Hijo h = l.remove(i);
+            personas().cambiar(h.nombre, h);
+            guardarPersonas();
+        }
         datos.prefs.edit().putString("hijosLista", Ingreso.escribir(l)).apply();
     }
 
@@ -913,7 +939,8 @@ final class Control {
 
     /** La noche es siempre oscura, para no despertar a nadie; la mañana, clara si se puede. */
     boolean capaClara() {
-        return tipo != Reglas.SUENO ? claro() : tema() != 2 && reglas.manana(ahora());
+        if (tipo != Reglas.SUENO || reglas.espera(ahora())) return claro();
+        return tema() != 2 && reglas.manana(ahora());
     }
 
     /** Si tiene tiempo, un niño entra sin el código de un adulto. */

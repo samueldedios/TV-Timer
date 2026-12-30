@@ -15,7 +15,7 @@ TV Timer está hecha para que un niño con el control remoto no se salte la regl
 | `allowBackup="false"` | El PIN y los límites no salen en una copia de seguridad |
 | La clave de la depuración local se crea en el TV y no sale de él | Es la que usa **Dar permisos con un botón**, que solo se conecta a `127.0.0.1`. Al terminar conviene apagar la depuración |
 | El control web viene apagado y solo atiende a la red de casa | Nadie de fuera llega, salvo que abras el puerto. No lo hagas: usa una VPN |
-| La contraseña del control web nunca viaja ni se guarda | El navegador demuestra que la sabe con el esquema de SCRAM (RFC 5802, PBKDF2 de 20 000 vueltas). El TV guarda un resumen que no sirve para entrar |
+| La contraseña del control web nunca viaja ni se guarda | El navegador demuestra que la sabe con el esquema de SCRAM (RFC 5802, PBKDF2 de 20 000 vueltas). El TV guarda un resumen que no sirve para entrar. Quien grabe un ingreso por `http` sí puede probar contraseñas por su cuenta: una corta o común se adivina. Usa una larga, o activa la conexión segura |
 | El historial importado se revisa entero antes de guardar nada, y solo se lee con sesión | Un archivo dañado o preparado no cambia los datos ni agota la memoria |
 | El informe en PDF se arma en el navegador y la copia exportada puede llevar títulos de videos | Nada sale de la red de casa, pero el archivo queda donde lo guardes: trátalo como privado |
 | El usuario del control web se muestra antes de entrar | Sirve para reconocer la cuenta y para el gestor de contraseñas. No es un secreto: lo que protege es la contraseña |
@@ -51,7 +51,7 @@ TV Timer está hecha para que un niño con el control remoto no se salte la regl
 
 ## Lo que el control web no resuelve
 
-Dentro de casa no hay HTTPS: ninguna autoridad da certificados para una IP privada, y uno propio obligaría a aceptar una advertencia. Por eso, alguien que ya esté dentro de tu red y espíe el tráfico **no obtiene la contraseña, pero sí podría ver los datos o copiar una sesión abierta**. Si te preocupa, pon el TV en una red aparte, o entra por una VPN o un proxy con HTTPS que llame al TV por su IP. **Cerrar en todos los equipos** anula las sesiones.
+Dentro de casa no hay HTTPS: ninguna autoridad da certificados para una IP privada, y uno propio obligaría a aceptar una advertencia. Por eso, alguien que ya esté dentro de tu red y espíe el tráfico **no ve la contraseña, pero podría adivinar una fácil, ver los datos o copiar una sesión abierta**. Si te preocupa, pon el TV en una red aparte, o entra por una VPN o un proxy con HTTPS que llame al TV por su IP. **Cerrar en todos los equipos** anula las sesiones.
 
 ## Clave de firma
 

@@ -145,12 +145,16 @@ final class PruebaWeb {
             e.historial.anotar(9, t, 'u', i < 300 ? "demo.inicio" : "demo.cuentos", null, null);
         }
         org.json.JSONObject x =
-                e.ordenes.estadisticas(e.historial, 9, 1, 0).getJSONArray("dias").getJSONObject(0);
+                e.ordenes
+                        .estadisticas(e.historial, 9, 1, 0, null)
+                        .getJSONArray("dias")
+                        .getJSONObject(0);
         ok(
                 x.getJSONObject("apps").length() == 1
                         && x.getJSONObject("apps").getLong("demo.cuentos") == 300000
-                        && e.ordenes.dia(e.historial, 9).getJSONArray("tramos").length() == 1,
+                        && e.ordenes.dia(e.historial, 9, null).getJSONArray("tramos").length() == 1,
                 "estadisticas: la pantalla de inicio no cuenta");
+        porHijo(c);
         versiones();
         ok(
                 tipo("RIFF....WEBPVP8 ").equals("image/webp")
@@ -165,6 +169,110 @@ final class PruebaWeb {
                         && !Web.deCasa(InetAddress.getByName("172.32.0.1")),
                 "solo la red de casa");
         System.out.println(n + " pruebas del control web correctas");
+    }
+
+    private static long ms(Demo d, String quien, String id) throws Exception {
+        org.json.JSONObject x = d.ordenes.estadisticas(d.historial, 20, 3, 0, quien);
+        if (id != null) {
+            x = x.getJSONObject("porQuien").optJSONObject(id);
+            return x == null ? 0 : x.getLong("ms");
+        }
+        long t = 0;
+        for (int i = 0; i < 3; i++) {
+            org.json.JSONObject apps =
+                    x.getJSONArray("dias").getJSONObject(i).getJSONObject("apps");
+            for (java.util.Iterator<String> k = apps.keys(); k.hasNext(); )
+                t += apps.getLong(k.next());
+        }
+        return t;
+    }
+
+    private static void ve(Demo d, long dia, int hora, int min, String quien, char tipo) {
+        d.historial.quien = quien.isEmpty() ? "" : d.personas.id(quien);
+        long t = dia * Reglas.DIA + hora * Reglas.HORA;
+        for (int i = 0; i <= min * 60; i += 30) {
+            d.historial.anotar(
+                    dia, t + i * 1000L, tipo, tipo == 'u' ? "demo.cuentos" : "dormir", null, null);
+        }
+    }
+
+    /** Cada hijo con su historial, aunque cambie de nombre, se vaya o pase el mes de detalle. */
+    static void porHijo(File c) throws Exception {
+        Demo d = new Demo(new File(c, "ph"), 20 * Reglas.DIA + 20 * Reglas.HORA);
+        String nadie = Personas.NADIE;
+        ve(d, 19, 10, 10, "Mateo", 'u');
+        ve(d, 19, 11, 20, "Luc\u00eda", 'u');
+        ve(d, 19, 12, 5, "", 'u');
+        ve(d, 19, 13, 2, "Mateo", 'b');
+        ve(d, 20, 10, 40, Ingreso.PADRE, 'u');
+        long m = Reglas.MIN;
+        ok(
+                ms(d, "Mateo", null) == 10 * m
+                        && ms(d, "Luc\u00eda", null) == 20 * m
+                        && ms(d, nadie, null) == 5 * m
+                        && ms(d, Ingreso.PADRE, null) == 40 * m
+                        && ms(d, null, null) == 75 * m,
+                "por hijo: cada filtro suma lo suyo, y todos juntos el total");
+        ok(
+                ms(d, "Mateo", "Luc\u00eda") == 20 * m,
+                "por hijo: la comparacion no depende del filtro");
+        d.ponerHijo(0, new Ingreso.Hijo("Sof\u00eda", Ingreso.OSITA, 3));
+        ve(d, 20, 12, 7, "Sof\u00eda", 'u');
+        ok(
+                ms(d, "Mateo", null) == 17 * m && d.personas.id("Sof\u00eda").equals("Mateo"),
+                "por hijo: al cambiarle el nombre, su historial sigue entero");
+        d.ponerHijo(2, new Ingreso.Hijo("Mateo", Ingreso.GATO, 1));
+        String nuevo = d.personas.id("Mateo");
+        ok(
+                Personas.esId(nuevo) && ms(d, nuevo, null) == 0,
+                "por hijo: uno nuevo con un nombre ya usado empieza de cero");
+        ve(d, 20, 14, 3, "Mateo", 'u');
+        d.quitarHijo(2);
+        ok(
+                ms(d, nuevo, null) == 3 * m
+                        && new Personas(d.personas.escribir())
+                                .todas(d.hijos)
+                                .get(nuevo)
+                                .nombre
+                                .equals("Mateo"),
+                "por hijo: al quitarlo, lo que vio conserva su nombre");
+        d.ponerHijo(2, new Ingreso.Hijo("Mateo", Ingreso.GATO, 1));
+        ok(d.personas.id("Mateo").equals(nuevo), "por hijo: si vuelve, es el mismo");
+        d.ponerHijo(2, new Ingreso.Hijo("luc\u00eda", Ingreso.GATO, 1));
+        ok(d.hijos.get(2).nombre.equals("luc\u00eda 2"), "por hijo: dos no pueden llamarse igual");
+        // Pasa el mes: solo queda el resumen, también por hijo, y sobrevive a guardarlo y leerlo.
+        d.ordenes.archivar(d.historial, 21, 0);
+        Historico.Dia x = new Historico(new File(c, "ph-resumen")).dia(19);
+        File f = new File(c, "ph-resumen");
+        Historico a = new Historico(f);
+        a.poner(19, d.ordenes.historico.dia(19));
+        a.guardar(21);
+        Historico.Dia y = new Historico(f).dia(19);
+        ok(
+                x == null
+                        && y.de("Mateo").total() == 10 * m
+                        && y.de("Mateo").bloqueos == 1
+                        && y.de(nadie).total() == 5 * m
+                        && y.de(nadie).horas[12] == 5 * m
+                        && y.total() == 35 * m,
+                "por hijo: el resumen de cada dia guarda lo de cada uno");
+        String todo = new String(Files.readAllBytes(f.toPath()), "UTF-8");
+        Files.write(f.toPath(), todo.replaceAll("(?m)^h\t.*\n", "").getBytes("UTF-8"));
+        y = new Historico(f).dia(19);
+        ok(
+                y.total() == 35 * m && y.de(nadie).total() == 35 * m,
+                "por hijo: un resumen de antes queda sin identificar, y no se pierde");
+        // A otro TV: quien se llama igual es el mismo; quien no está, conserva su nombre.
+        String copia = d.ordenes.exportar(d.historial, 20, 0).toString();
+        Demo o = new Demo(new File(c, "ph2"), 20 * Reglas.DIA + 20 * Reglas.HORA);
+        o.quitarHijo(0);
+        o.ordenes.importar(copia, o.historial, 20, 0);
+        ok(
+                ms(o, "Luc\u00eda", null) == 20 * m
+                        && ms(o, null, null) == ms(d, null, null)
+                        && ms(o, nuevo, null) == 3 * m
+                        && o.personas.todas(o.hijos).get(nuevo).nombre.startsWith("luc\u00eda 2"),
+                "por hijo: el historial exportado llega a otro TV con sus nombres");
     }
 
     /** Quién vio, y los historiales de antes de la 3.40, que no lo traían. */
@@ -264,8 +372,8 @@ final class PruebaWeb {
                 new String[] {
                     "{\"que\":\"ajustes\",\"sesion\":45,\"tv\":[1,2,3]}",
                     "{\"que\":\"ajustes\",\"sesion\":45,\"tv\":[60,60,60,60,60,60,1441]}",
-                    "{\"que\":\"ajustes\",\"sesion\":45,\"duerme\":[1200,420,1200,1200],\"despierta\":[420,420,480,420]}",
-                    "{\"que\":\"ajustes\",\"sesion\":45,\"duerme\":[1200,1300]}",
+                    "{\"que\":\"ajustes\",\"sesion\":45,\"desde\":[420,420,420,420,420,420,420],\"cierra\":[1200,420,1200,1200,1200,1200,1200]}",
+                    "{\"que\":\"ajustes\",\"sesion\":45,\"cierra\":[1200,1300]}",
                     "{\"que\":\"ajustes\",\"sesion\":45,\"app\":\"../x\",\"limite\":null}",
                     "{\"que\":\"ajustes\",\"sesion\":\"45\"}",
                     "{\"que\":\"ajustes\",\"sesion\":45.5}",

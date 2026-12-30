@@ -265,9 +265,7 @@ public class Prueba {
     static void reglas() {
         long M = Reglas.MIN;
         Reglas r = nueva();
-        ok(
-                r.hoy(lunes(10)) == 0 && r.hoy(lunes(3)) == 6,
-                "el dia cambia a las 4:00, no a medianoche");
+        ok(r.diaDe(lunes(23.9)) + 1 == r.diaDe(lunes(24)), "el dia cambia a las 00:00");
         r.limites.put("yt", new int[] {15, 15, 15, 15, 15, 60, 0});
         r.tick(lunes(10), 0, "yt", true, true);
         long[] x = correr(r, lunes(10), 0, 899, "yt", true);
@@ -276,18 +274,18 @@ public class Prueba {
                 "limite por app: libre hasta 15 min");
         x = correr(r, x[0], x[1], 1, "yt", true);
         ok(
-                r.decidir(x[0], "yt", true) == Reglas.APP && r.hasta == lunes(28),
-                "bloquea la app hasta las 4:00 del dia siguiente");
+                r.decidir(x[0], "yt", true) == Reglas.APP && r.hasta == lunes(24),
+                "bloquea la app hasta las 00:00 del dia siguiente");
         ok(r.decidir(x[0], "nf", false) == Reglas.LIBRE, "las demas apps siguen libres");
         r.decidir(x[0], "yt", true);
         r.extra(Reglas.APP, "yt", 15 * M, x[0]);
         ok(r.queda(x[0], "yt", true) == 15 * M, "bono de 15 min");
         x = correr(r, x[0], x[1], 900, "yt", true);
         ok(r.decidir(x[0], "yt", true) == Reglas.APP, "el bono se agota");
-        r.tick(lunes(28.1), x[1] + 18 * H, "", false, false);
+        r.tick(lunes(24.1), x[1] + 14 * H, "", false, false);
         ok(
-                r.decidir(lunes(28.1), "yt", true) == Reglas.LIBRE && r.usado.isEmpty(),
-                "se reinicia a las 4:00");
+                r.decidir(lunes(24.1), "yt", true) == Reglas.LIBRE && r.usado.isEmpty(),
+                "se reinicia a las 00:00");
         ok(
                 r.limiteApp(lunes(10) + 5 * D, "yt") == 60
                         && r.decidir(lunes(10) + 6 * D, "yt", true) == Reglas.APP,
@@ -303,7 +301,7 @@ public class Prueba {
         ok(r.decidir(x[0], "c", false) == Reglas.LIBRE, "quitar bloqueo por hoy");
 
         r = nueva();
-        r.duerme = Reglas.noches(new int[] {20 * 60 + 30, 22 * 60});
+        r.ponerNoches(new int[] {20 * 60 + 30, 22 * 60}, new int[] {420, 480});
         ok(
                 r.decidir(lunes(20.4), "a", false) == Reglas.LIBRE
                         && r.queda(lunes(20.4), "a", false) == 6 * M,
@@ -437,12 +435,12 @@ public class Prueba {
         // Hallazgos de la revisión independiente
         r = nueva();
         r.tv = new int[] {30, 30, 30, 30, 30, 30, 30};
-        r.duerme = Reglas.noches(new int[] {20 * 60 + 30, 22 * 60});
+        r.ponerNoches(new int[] {20 * 60 + 30, 22 * 60}, new int[] {420, 480});
         r.usadoTv = 30 * M;
         r.dia = r.diaDe(lunes(18));
         ok(
                 r.decidir(lunes(18), "a", false) == Reglas.TV && r.hasta == lunes(31),
-                "promete volver al terminar de dormir, no a las 4:00");
+                "promete volver al terminar de dormir, no a las 00:00");
         r = nueva();
         r.limites.put("x", new int[7]);
         ok(
@@ -450,7 +448,7 @@ public class Prueba {
                 "app bloqueada siempre: no promete una hora");
         r.limites.put("x", new int[] {0, 0, 0, 0, 0, 60, 60});
         ok(
-                r.decidir(lunes(18), "x", false) == Reglas.APP && r.hasta == lunes(4) + 5 * D,
+                r.decidir(lunes(18), "x", false) == Reglas.APP && r.hasta == lunes(0) + 5 * D,
                 "bloqueada entre semana: vuelve el sabado");
         Motor q = new Motor();
         q.reanudar(lunes(10), 0);
@@ -472,8 +470,7 @@ public class Prueba {
             // Lunes 5 de enero de 1970, en hora UTC.
             long lun = 4 * Reglas.DIA;
             Reglas hh = new Reglas();
-            hh.duerme = Reglas.noches(new int[] {1230, 1320});
-            hh.despierta = Reglas.noches(new int[] {420, 480});
+            hh.ponerNoches(new int[] {1230, 1320}, new int[] {420, 480});
             hh.dia = hh.diaDe(lun + 12 * Reglas.HORA);
             hh.motor.restante = 2 * Reglas.HORA;
             ok(
@@ -498,7 +495,7 @@ public class Prueba {
                             && java.util.Arrays.equals(sm.get(2), new int[] {5, 5, 480, 1320, -1})
                             && java.util.Arrays.equals(sm.get(3), new int[] {6, 6, 480, 1230, -1}),
                     "horario semanal agrupado");
-            hh.duerme = Reglas.noches(new int[] {-1, -1});
+            hh.ponerNoches(new int[] {-1, -1}, new int[] {420, 480});
             hh.limites.put("a", new int[] {30, 30, 30, 30, 30, 90, 90});
             ok(
                     hh.semanal(null).size() == 1
@@ -632,7 +629,8 @@ public class Prueba {
                     "permitidas: ajustes y tiendas no se ofrecen a los ninos");
             // 1970-01-01 fue jueves: el día 1 es viernes y el 2, sábado.
             Reglas ma = new Reglas();
-            ma.duerme = new int[] {20 * 60 + 30, 21 * 60, 21 * 60, 20 * 60 + 30};
+            ma.ponerNoches(
+                    new int[] {20 * 60 + 30, 21 * 60, 21 * 60, 20 * 60 + 30}, new int[] {420, 480});
             long vi = Reglas.DIA;
             ok(
                     !ma.manana(vi + 5 * Reglas.HORA + 59 * Reglas.MIN)
@@ -799,7 +797,7 @@ public class Prueba {
                     vg.vigente(lu + 12 * Reglas.HORA) == Reglas.CICLO,
                     "apagar y prender conserva el descanso");
             vg.motor.restante = 0;
-            vg.duerme = Reglas.noches(new int[] {1230, 1320});
+            vg.ponerNoches(new int[] {1230, 1320}, new int[] {420, 480});
             ok(
                     vg.vigente(lu + 21 * Reglas.HORA) == Reglas.SUENO
                             && vg.vigente(lu + 12 * Reglas.HORA) == Reglas.LIBRE,
@@ -946,9 +944,9 @@ public class Prueba {
                         && Reglas.inicio(7, 8, 8, M) == 1,
                 "detecta si el TV impide el inicio automático");
         r = nueva();
-        r.duerme = Reglas.noches(new int[] {1230, 1320});
+        r.ponerNoches(new int[] {1230, 1320}, new int[] {420, 480});
         ok(
-                r.duermeHoy(lunes(10)) == 1230 && r.duermeHoy(lunes(10) + 4 * 24 * H) == 1320,
+                r.cierraHoy(lunes(10)) == 1230 && r.cierraHoy(lunes(10) + 4 * 24 * H) == 1320,
                 "hora de dormir de esta noche");
         Intentos in = new Intentos();
         in.mal(0);
@@ -1133,25 +1131,29 @@ public class Prueba {
         r.limites.put(YT, new int[] {20, 20, 20, 20, 20, 20, 20});
         ok(r.queda(lunes(10), YT, true) == 20 * M, "cronometro: manda el limite mas cercano");
         r = nueva();
-        r.duerme = new int[] {1200, 1290, 1320, 1230};
-        r.despierta = new int[] {420, 480, 540, 390};
+        r.ponerNoches(new int[] {1200, 1290, 1320, 1230}, new int[] {420, 480, 540, 390});
         long dd = 24 * H;
         ok(
-                r.duermeHoy(lunes(12)) == 1200
-                        && r.duermeHoy(lunes(12) + 3 * dd) == 1200
-                        && r.duermeHoy(lunes(12) + 4 * dd) == 1290
-                        && r.duermeHoy(lunes(12) + 5 * dd) == 1320
-                        && r.duermeHoy(lunes(12) + 6 * dd) == 1230,
+                r.cierraHoy(lunes(12)) == 1200
+                        && r.cierraHoy(lunes(12) + 3 * dd) == 1200
+                        && r.cierraHoy(lunes(12) + 4 * dd) == 1290
+                        && r.cierraHoy(lunes(12) + 5 * dd) == 1320
+                        && r.cierraHoy(lunes(12) + 6 * dd) == 1230,
                 "dormir: viernes, sabado y domingo por separado");
         ok(
                 r.finSueno(lunes(23) + 5 * dd) == lunes(9) + 6 * dd
                         && r.finSueno(lunes(1) + 7 * dd) == lunes(6) + 7 * dd + 30 * M
                         && r.semanal(null).size() == 5,
                 "dormir: cada noche abre a su hora la manana siguiente");
+        Reglas dos = new Reglas();
+        dos.ponerNoches(new int[] {1230, 1320}, new int[] {420, 480});
         ok(
                 java.util.Arrays.equals(
-                        Reglas.noches(new int[] {1230, 1320}), new int[] {1230, 1320, 1320, 1230}),
-                "dormir: los dos horarios de antes se conservan");
+                                dos.cierra, new int[] {1230, 1230, 1230, 1230, 1320, 1320, 1230})
+                        && java.util.Arrays.equals(
+                                dos.desde, new int[] {420, 420, 420, 420, 420, 480, 480}),
+                "horario: los dos grupos de antes se conservan");
+        horarioPermitido();
         ok(
                 Equipo.callar(0, true, false, false) == Equipo.PAUSAR
                         && Equipo.callar(2000, true, false, false) == Equipo.TAPAR
@@ -1278,5 +1280,90 @@ public class Prueba {
                         && Equipo.esClaro(0, 30, 1200, 60)
                         && !Equipo.esClaro(0, 720, 1200, 60),
                 "tema segun la hora");
+    }
+
+    /** Minutos desde el lunes a las 00:00, hora de Lima. */
+    static long en(int dia, int min) {
+        return lunes(0) + dia * D + min * Reglas.MIN;
+    }
+
+    /** De madrugada no se usa, aunque a las 00:00 se haya renovado el tiempo. */
+    static void horarioPermitido() {
+        Reglas r = nueva();
+        ok(!r.conHorario() && r.finSueno(en(1, 180)) == 0, "horario: sin elegirlo, no bloquea");
+        r.horarioInicial();
+        r.tv = new int[] {120, 120, 120, 120, 120, 120, 120};
+        boolean bien = r.conHorario();
+        for (int d = 0; d < 7; d++) {
+            for (int m = 0; m < 1440; m += 5) {
+                boolean abierto = m >= r.desde[d] && m < r.cierra[d];
+                bien &= (r.decidir(en(d, m), "a", false) == Reglas.LIBRE) == abierto;
+            }
+        }
+        ok(bien, "horario: cada minuto de la semana, abierto solo en su rango");
+        long t = en(4, 23 * 60);
+        ok(
+                r.finSueno(t) == en(5, 480) && r.abre(t, Reglas.SUENO, null) == en(5, 480),
+                "horario: el viernes de noche promete el sabado a las 8:00");
+        r = nueva();
+        r.horarioInicial();
+        r.tv = new int[] {30, 30, 30, 30, 30, 30, 30};
+        r.tick(en(0, 1140), 0, "a", true, false);
+        long[] x = correr(r, en(0, 1140), 0, 1799, "a", false);
+        x = correr(r, x[0], x[1], 1, "a", false);
+        ok(r.usadoTv == 30 * Reglas.MIN, "horario: usa todo su tiempo del lunes");
+        r.tick(en(1, 1), x[1] + 4 * H, "a", true, false);
+        ok(
+                r.usadoTv == 0 && r.decidir(en(1, 1), "a", false) == Reglas.SUENO,
+                "horario: a las 00:00 se renueva el tiempo, y el TV sigue cerrado");
+        for (int i = 1; i <= 600; i++)
+            r.tick(en(1, 1) + i * 1000L, x[1] + 4 * H + i * 1000L, "a", true, false);
+        ok(r.usadoTv == 0, "horario: insistir de madrugada no gasta el tiempo del dia");
+        ok(
+                r.decidir(en(1, 419), "a", false) == Reglas.SUENO
+                        && r.decidir(en(1, 420), "a", false) == Reglas.LIBRE,
+                "horario: abre a las 7:00 en punto");
+        r.decidir(en(1, 60), "a", false);
+        r.extra(Reglas.SUENO, "a", 15 * Reglas.MIN, en(1, 60));
+        ok(
+                r.decidir(en(1, 74), "a", false) == Reglas.LIBRE
+                        && r.queda(en(1, 74), "a", false) == Reglas.MIN
+                        && r.decidir(en(1, 75), "a", false) == Reglas.SUENO,
+                "horario: el tiempo extra de un adulto se cierra solo");
+        r = nueva();
+        r.desde[2] = 15 * 60;
+        r.cierra[2] = 20 * 60;
+        ok(
+                r.espera(en(2, 13 * 60))
+                        && !r.espera(en(2, 11 * 60))
+                        && !r.espera(en(2, 21 * 60))
+                        && r.manana(en(2, 11 * 60)),
+                "horario: de dia y cerrado, ni duermen ni se alistan");
+        ok(
+                r.finSueno(en(2, 21 * 60)) == en(3, 0) && r.cierraHoy(en(5, 600)) == -1,
+                "horario: si el dia siguiente es libre, abre a las 00:00");
+        r.desde[4] = 7 * 60;
+        ok(
+                r.cierraHoy(en(3, 600)) == Reglas.TODO
+                        && r.queda(en(3, 1430), "a", false) == 10 * Reglas.MIN
+                        && r.finSueno(en(4, 0)) == en(4, 420),
+                "horario: un dia hasta las 24:00 avisa si el siguiente abre mas tarde");
+        r = nueva();
+        r.ponerNoches(new int[] {30, -1, -1, -1}, new int[] {420, 480, 480, 420});
+        ok(
+                r.desde[0] == 420 && r.cierra[0] == Reglas.TODO && r.desde[4] == 0,
+                "horario: dormir pasada la medianoche se convierte en la madrugada de ese dia");
+        r = nueva();
+        r.desde[0] = 9 * 60;
+        r.aplicarPerfil(1);
+        ok(
+                r.perfil() == 1
+                        && r.desde[0] == 9 * 60
+                        && r.desde[1] == 7 * 60
+                        && r.cierra[4] == 22 * 60,
+                "horario: un perfil respeta la hora de abrir ya elegida");
+        ok(
+                Equipo.hora(Reglas.TODO).equals("24:00") && Equipo.hora(0).equals("00:00"),
+                "horario: 24:00");
     }
 }

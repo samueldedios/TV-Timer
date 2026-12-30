@@ -36,9 +36,7 @@ final class PantallaTiempos extends Pantalla {
                 base(
                         "hoy",
                         t(R.string.hoy),
-                        t(R.string.d_hoy)
-                                + "\n"
-                                + t(R.string.reinicia, MainActivity.reloj(reglas.reinicio * 60)),
+                        t(R.string.d_hoy) + "\n" + t(R.string.reinicia, MainActivity.reloj(0)),
                         act.alMenu);
         int lim = reglas.tv[reglas.hoy(t)];
         uso(
@@ -398,23 +396,6 @@ final class PantallaTiempos extends Pantalla {
                                 f == 1
                                         ? R.string.horario_1
                                         : f == 2 ? R.string.horario_2 : R.string.horario_3));
-        if (p == null) {
-            seccion(v, t(R.string.sb_cambio));
-            ajuste(
-                    v,
-                    t(R.string.reinicio_dia),
-                    new Ui.Ajuste() {
-                        @Override
-                        public String texto() {
-                            return MainActivity.reloj(reglas.reinicio * 60);
-                        }
-
-                        @Override
-                        public void mover(int p) {
-                            reglas.reinicio = Math.max(0, Math.min(12, reglas.reinicio + p));
-                        }
-                    });
-        }
     }
 
     private void dia(
@@ -573,48 +554,14 @@ final class PantallaTiempos extends Pantalla {
                         t(R.string.hora_dormir),
                         t(R.string.d_dormir) + "\n\n" + t(R.string.d_ajuste),
                         act.alMenu);
-        int[] g = {
-            R.string.noche_lun_jue, R.string.noche_vie, R.string.noche_sab, R.string.noche_dom
-        };
-        for (int i = 0; i < g.length; i++) {
-            final int k = i;
-            seccion(v, t(g[i]));
-            ajuste(
-                    v,
-                    t(R.string.se_apaga),
-                    new Ui.Ajuste() {
-                        @Override
-                        public String texto() {
-                            return reglas.duerme[k] < 0
-                                    ? t(R.string.nunca)
-                                    : MainActivity.reloj(reglas.duerme[k]);
-                        }
-
-                        @Override
-                        public void mover(int p) {
-                            int x =
-                                    reglas.duerme[k] < 0
-                                            ? (p > 0 ? 17 * 60 : -1)
-                                            : reglas.duerme[k] + 15 * p;
-                            reglas.duerme[k] = x < 17 * 60 ? -1 : Math.min(x, 23 * 60 + 45);
-                        }
-                    });
-            ajuste(
-                    v,
-                    t(R.string.abre),
-                    new Ui.Ajuste() {
-                        @Override
-                        public String texto() {
-                            return MainActivity.reloj(reglas.despierta[k]);
-                        }
-
-                        @Override
-                        public void mover(int p) {
-                            reglas.despierta[k] =
-                                    Math.max(240, Math.min(720, reglas.despierta[k] + 15 * p));
-                        }
-                    });
+        String[] dias = Idioma.de(act).getStringArray(R.array.dias);
+        // De lunes a jueves van juntos, salvo que desde la web se hayan puesto distintos.
+        boolean juntos = true;
+        for (int i = 1; i < 4; i++) {
+            juntos &= reglas.desde[i] == reglas.desde[0] && reglas.cierra[i] == reglas.cierra[0];
         }
+        if (juntos) horario(v, t(R.string.ha_semana), 0, 3);
+        for (int i = juntos ? 4 : 0; i < 7; i++) horario(v, dias[i], i, i);
         seccion(v, t(R.string.ma_titulo, Equipo.hora(360)));
         final boolean si = control.conColegio();
         fila(
@@ -628,6 +575,43 @@ final class PantallaTiempos extends Pantalla {
                         })
                 .sub(t(R.string.ma_colegio_sub))
                 .encendido(si, siNo(si));
+    }
+
+    /** Desde y hasta qué hora se puede usar el TV en esos días, de cuarto en cuarto de hora. */
+    private void horario(LinearLayout v, String nombre, final int a, final int b) {
+        seccion(v, nombre);
+        ajuste(
+                v,
+                t(R.string.abre),
+                new Ui.Ajuste() {
+                    @Override
+                    public String texto() {
+                        return MainActivity.reloj(reglas.desde[a]);
+                    }
+
+                    @Override
+                    public void mover(int p) {
+                        int x = reglas.desde[a] + 15 * p;
+                        x = Math.max(0, Math.min(reglas.cierra[a] - 15, x));
+                        for (int i = a; i <= b; i++) reglas.desde[i] = Math.max(0, x);
+                    }
+                });
+        ajuste(
+                v,
+                t(R.string.se_apaga),
+                new Ui.Ajuste() {
+                    @Override
+                    public String texto() {
+                        return MainActivity.reloj(reglas.cierra[a]);
+                    }
+
+                    @Override
+                    public void mover(int p) {
+                        int x = reglas.cierra[a] + 15 * p;
+                        x = Math.min(Reglas.TODO, Math.max(reglas.desde[a] + 15, x));
+                        for (int i = a; i <= b; i++) reglas.cierra[i] = x;
+                    }
+                });
     }
 
     void unaMas() {

@@ -2,6 +2,16 @@
 
 Son del 27 al 30 de diciembre de 2026 y son versiones de prueba. La **directa** es la que se instala desde el TV; la **completa** es la que baja la app al activar todas las funciones.
 
+## En desarrollo
+
+Sin APK todavía. Falta probarlo en un TV.
+
+- **Horario permitido, en lugar de hora de dormir.** Desde y hasta qué hora se puede usar el TV cada día. Fuera de él queda bloqueado, también de madrugada, aunque sobre tiempo. La hora de dormir que ya tenías se convierte sola; si no había ninguna, el menú y la web avisan que falta elegirla.
+- **El día empieza a las 00:00,** ya no a las 4:00, y no se configura. Con el horario permitido, el tiempo renovado se usa desde la mañana.
+- **Historial por hijo.** Cada rato y cada bloqueo llevan la etiqueta de quien inició, con su color. La web filtra por hijo la lista, las estadísticas y el informe en PDF, que además compara a todos. Cambiar el nombre o quitar a un hijo no parte su historial. Lo de antes queda con el nombre que tenía, o como «Sin identificar».
+- **Control web con el TV apagado.** Una opción mantiene la red en espera para que la página abra. Depende de cada TV.
+- **Corregido:** los sucesos que se envían al servidor llevan la hora de la app y no la del reloj del TV; con uno mal puesto, se perdían.
+
 ## 3.49
 
 - **Conexión segura (https) en el control web.** Se activa en **Control web > Conexión segura**, sin permisos nuevos ni internet. El TV crea su propio certificado, que cada celular instala una vez siguiendo los pasos de la misma página; después entra directo, y se renueva solo aunque cambie la IP. Con él activado, por `http` ya no se puede entrar ni leer nada. Además, Android permite instalar el control web como app. Viene apagada.

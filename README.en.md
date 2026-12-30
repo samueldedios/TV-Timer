@@ -42,7 +42,7 @@ What better way to share my work than open source, something I am passionate abo
   <tr>
     <td width="33%" valign="top"><img width="40" alt="" src="docs/img/iconos/youtube.svg"><br><b>YouTube in sessions</b><br>30 minutes of use and a 2-hour break. You can change both. SmartTube and TizenTube count too.</td>
     <td width="33%" valign="top"><img width="40" alt="" src="docs/img/iconos/apps.svg"><br><b>Limit per app</b><br>In 15-minute steps, for each day of the week. At zero, the app is blocked.</td>
-    <td width="33%" valign="top"><img width="40" alt="" src="docs/img/iconos/dormir.svg"><br><b>Bedtime</b><br>Separate times for Monday to Thursday, Friday, Saturday and Sunday.</td>
+    <td width="33%" valign="top"><img width="40" alt="" src="docs/img/iconos/dormir.svg"><br><b>Allowed hours</b><br>From when and until when the TV can be used each day. Locked late at night.</td>
   </tr>
   <tr>
     <td width="33%" valign="top"><img width="40" alt="" src="docs/img/iconos/web.svg"><br><b>Web control</b><br>See the TV live, remote control, lock it, give more time and change rules from your phone.</td>
@@ -86,7 +86,7 @@ From a phone or PC on your network, with nothing to install. The app itself serv
 
 | | Just installed | With all features |
 |---|---|---|
-| Limits, bedtime, sessions, PIN and extra time | Yes | Yes |
+| Limits, allowed hours, sessions, PIN and extra time | Yes | Yes |
 | Shorts, channels and pause counting | No | Yes |
 | Turning the TV off during a long lock | No; the screen goes black | Yes, from Android 9 |
 | Blocking the Home button on the lock screen | No; the lock stays on top | Yes |

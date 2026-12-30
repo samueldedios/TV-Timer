@@ -112,7 +112,8 @@ final class Equipo {
     }
 
     static String sinSufijo(int min) {
-        int h = min / 60 % 24, m = min % 60;
+        // El cierre a la medianoche se lee mejor como 24:00 que como 00:00.
+        int h = min == Reglas.TODO && !doce ? 24 : min / 60 % 24, m = min % 60;
         return doce
                 ? String.format(Locale.ROOT, "%d:%02d", h % 12 == 0 ? 12 : h % 12, m)
                 : String.format(Locale.ROOT, "%02d:%02d", h, m);

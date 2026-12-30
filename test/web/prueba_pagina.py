@@ -95,7 +95,7 @@ with sync_playwright() as p:
     ver(g, url, "configuracion/tiempo"); g.locator(".semana select").first.select_option("90"); g.locator(".detalle .enlace", has_text="Copiar").or_(g.locator(".semana + .enlace")).first.click(); g.locator(".guardar").click(); g.wait_for_timeout(400)
     ok(leer()["tv"] == [90] * 7, "tiempo: un valor para toda la semana")
     ver(g, url, "configuracion/dormir"); g.locator("input[type=time]").first.fill("19:45"); g.locator(".llave").nth(3).click(); g.locator(".guardar").click(); g.wait_for_timeout(400)
-    ok(leer()["duerme"][0] == 1185 and leer()["duerme"][3] == -1, "dormir: hora y noche apagada")
+    ok(leer()["desde"][0] == 1185 and leer()["cierra"][3] == 1440 and leer()["desde"][3] == 0, "horario: hora de un dia, y otro sin horario")
     ver(g, url, "configuracion/apps"); g.locator(".lista .abre").last.click(); g.locator(".dentro select:visible").first.select_option("45"); g.locator(".dentro .boton:visible").click(); g.wait_for_timeout(400)
     ok(sum(1 for x in leer()["apps"] if x["limite"] and x["limite"][0] == 45) == 1, "apps: limite de una")
     ver(g, url, "configuracion/pantalla"); g.locator("input[type=time]").first.fill("06:30"); g.locator("input[type=time]").first.dispatch_event("change"); g.wait_for_timeout(400)
@@ -125,6 +125,21 @@ with sync_playwright() as p:
     ok(g.evaluate("[lineaDelError('{\\n\"a\": 1\\n\"b\": 2}'), lineaDelError('{\"a\": [1, 2\\n}'), lineaDelError('{\\n\\n\"a: 1}')]") == [3, 2, 3], "configuracion: falta una coma, un corchete o una comilla")
     g.evaluate("pedir('orden', {que: 'quitarHijo', cual: 2})"); g.evaluate("pedir('orden', {que: 'permitirTodas'})")
     ver(g, url, "historial"); ok({"Mateo", "Lucía"} & {x.inner_text() for x in g.locator(".quien").all()}, "historial: dice quien inicio")
+    # Filtros por hijo: la lista, las estadísticas y el informe
+    todos = g.locator(".ratos li").count(); chips = [x.inner_text() for x in g.locator(".filtro button").all()]
+    ok(chips[0] == "Todos" and len(chips) >= 3 and g.locator(".filtro [aria-pressed=true]").inner_text() == "Todos", f"filtro: todos y cada hijo {chips}")
+    partes = 0
+    for x in chips[1:]:
+        g.locator(".filtro button", has_text=x).click(); g.wait_for_timeout(400)
+        ok({y.inner_text() for y in g.locator(".ratos .quien").all()} <= {x}, f"filtro: solo lo de {x}")
+        partes += g.locator(".ratos li").count()
+    ok(partes >= todos, "filtro: entre todos no falta ningun rato")
+    g.locator(".filtro button", has_text="Lucía").click(); g.wait_for_timeout(300)
+    ver(g, url, "estadisticas"); g.wait_for_selector(".gente"); suma = g.locator(".gente li").count(); ok(suma >= 3 and "Sin identificar" in g.locator(".gente").inner_text(), "estadisticas: compara a cada hijo, y lo que quedo sin identificar")
+    g.locator(".filtro button", has_text="Lucía").click(); g.wait_for_timeout(500); ok(g.locator(".gente").count() == 0 and g.locator(".cifras").count() == 1, "estadisticas: solo las de uno")
+    g.evaluate("ir('informe')"); g.wait_for_selector(".informe a[download]", timeout=20000); ok("lucia" in g.locator(".informe a[download]").get_attribute("download"), "informe: el archivo dice de quien es")
+    g.locator(".filtro button").first.click(); g.wait_for_timeout(1500)
+    ver(g, url, "historial")
     # Calendario: los días marcados son los que tienen datos
     con = lambda: {int(b.get_attribute("data-d")) for b in g.locator(".malla .con").all()}
     dias = {int(k) for k in g.evaluate("pedir('calendario')")["dias"]}; hoy = g.evaluate("estado.dia"); vistos = con()

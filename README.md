@@ -42,7 +42,7 @@ Qué mejor manera de compartir mi trabajo que con el código abierto, algo que m
   <tr>
     <td width="33%" valign="top"><img width="40" alt="" src="docs/img/iconos/youtube.svg"><br><b>YouTube por sesiones</b><br>30 minutos de uso y 2 horas de descanso. Los tiempos se cambian. Cuenta también SmartTube y TizenTube.</td>
     <td width="33%" valign="top"><img width="40" alt="" src="docs/img/iconos/apps.svg"><br><b>Límite por app</b><br>De 15 en 15 minutos, por día de la semana. En cero, la app queda bloqueada.</td>
-    <td width="33%" valign="top"><img width="40" alt="" src="docs/img/iconos/dormir.svg"><br><b>Hora de dormir</b><br>Horarios separados para lunes a jueves, viernes, sábado y domingo.</td>
+    <td width="33%" valign="top"><img width="40" alt="" src="docs/img/iconos/dormir.svg"><br><b>Horario permitido</b><br>Desde y hasta qué hora se usa el TV cada día. De madrugada queda bloqueado.</td>
   </tr>
   <tr>
     <td width="33%" valign="top"><img width="40" alt="" src="docs/img/iconos/web.svg"><br><b>Control web</b><br>El TV en vivo, control remoto, bloquear, dar tiempo y cambiar reglas desde el celular.</td>

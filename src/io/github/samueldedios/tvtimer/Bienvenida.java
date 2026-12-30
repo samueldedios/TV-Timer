@@ -187,7 +187,7 @@ final class Bienvenida extends LinearLayout {
                                         R.string.ni_tienes,
                                         Idioma.duracion(control.contexto, queda * Reglas.MIN));
         poner(globo, hola + "\n" + dice);
-        int visto = (int) (control.reglas.usadoTv / Reglas.MIN), d = control.reglas.duermeHoy(t);
+        int visto = (int) (control.reglas.usadoTv / Reglas.MIN), d = control.reglas.cierraHoy(t);
         dato(0, R.string.ni_queda, queda < 0 ? "\u2014" : Equipo.breve(queda));
         dato(1, R.string.ni_visto, Equipo.breve(visto));
         dato(2, R.string.ni_duerme, d < 0 ? "\u2014" : Equipo.hora(d));

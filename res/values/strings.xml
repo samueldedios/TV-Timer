@@ -11,7 +11,7 @@
     <string name="abre_manana">The TV opens tomorrow at %1$s</string>
     <string name="tv_bloqueado">The TV is locked</string>
     <string name="pide_adulto">Ask a grown-up to open it</string>
-    <string name="hora_dormir">Bedtime</string>
+    <string name="hora_dormir">Allowed hours</string>
     <string name="fin_tv">TV time is over for today</string>
     <string name="app_bloqueada">%1$s: blocked today</string>
     <string name="fin_app">Time is up for %1$s</string>
@@ -46,10 +46,12 @@
     <string name="idioma">Language</string>
     <string name="idioma_hora">Language and time</string>
     <string name="ho_titulo">Time</string>
-    <string name="ho_nota">Limits and bedtime follow this time. It does not change the Android clock.</string>
+    <string name="ho_nota">Limits and allowed hours follow this time. It does not change the Android clock.</string>
     <string name="ho_formato">Format</string>
     <string name="ho_24">24-hour (20:30)</string>
     <string name="ho_12">12-hour (8:30 PM)</string>
+    <string name="es_titulo">Keep it on with the TV off</string>
+    <string name="es_sub">Keeps the network on standby so the page opens. Uses a little more power, and not every TV allows it</string>
     <string name="cs_titulo">Secure connection (https)</string>
     <string name="cs_sub">Encrypts everything to and from your phone</string>
     <string name="cs_nota">Each phone installs this TV\'s certificate once. Open the usual address and follow the steps.</string>
@@ -86,7 +88,7 @@
     <string name="ho_buscando">Getting the time…</string>
     <string name="idioma_auto">Automatic (same as the TV)</string>
     <string name="r_quedan">%1$s left</string>
-    <string name="reinicia">Resets at %1$s</string>
+    <string name="reinicia">Time renews at %1$s</string>
     <string name="horario_1">Same every day</string>
     <string name="horario_2">Weekdays and weekend</string>
     <string name="horario_3">Each day</string>
@@ -103,12 +105,12 @@
     <string name="probar">Test a 1-minute lock</string>
     <string name="sesion_cero">Reset the session</string>
     <string name="listo">Done</string>
-    <string name="noche_lun_jue">Monday to Thursday nights</string>
-    <string name="noche_vie">Friday night</string>
-    <string name="noche_sab">Saturday night</string>
-    <string name="noche_dom">Sunday night</string>
-    <string name="se_apaga">Locks</string>
-    <string name="abre">Opens</string>
+    <string name="se_apaga">Until</string>
+    <string name="abre">From</string>
+    <string name="k_espera_n">%1$s, it is not TV time yet</string>
+    <string name="k_espera">It is not TV time yet</string>
+    <string name="ha_falta">Not set yet</string>
+    <string name="ha_semana">Monday to Thursday</string>
     <string name="nunca">never</string>
     <string name="una_mas_t">One more show</string>
     <string name="una_mas_nota">When it ends, the TV locks until you enter the PIN.</string>
@@ -123,7 +125,6 @@
     <string name="p_uso">Usage access (backup)</string>
     <string name="p_notif">Notifications (Shorts, channels and pauses)</string>
     <string name="p_admin">Make uninstalling harder (optional)</string>
-    <string name="reinicio_dia">The day resets at</string>
     <string name="cambiar_pin">Change PIN</string>
     <string name="sin_pantalla">Look for Special app access in the settings. If it is missing, grant the permission from a computer with configurar-inicio.</string>
     <string name="acc_t">Use of Accessibility</string>
@@ -167,7 +168,7 @@
     <string name="d_ajuste">Left and right change the value.</string>
     <string name="d_hoy">Counts app use, not the TV being on. Choose one to change its limit.</string>
     <string name="d_apps">Choose an app to give it a daily limit.</string>
-    <string name="d_dormir">The TV locks at the time you choose and opens in the morning.</string>
+    <string name="d_dormir">The TV can only be used during these hours. Outside them it stays locked, also late at night, even if there is time left for the day.\n\nA new day starts at 00:00, with its full time.</string>
     <string name="d_contenido">Applies to the YouTube app on this TV.</string>
     <string name="d_permisos">Turn on what is required for the limits to work.</string>
     <string name="d_idioma">Changes the language of TV Timer, not of the TV.</string>
@@ -200,7 +201,7 @@
     <string name="perfil_1">Strict</string>
     <string name="perfil_2">Balanced</string>
     <string name="perfil_3">Flexible</string>
-    <string name="perfil_d">YouTube: %1$s · Break: %2$s\nBedtime: %3$s on school nights, %4$s on weekends</string>
+    <string name="perfil_d">YouTube: %1$s · Break: %2$s\nUntil %3$s, and %4$s on Friday and Saturday</string>
     <string name="perfil_no">Set it up myself</string>
     <string name="g_ahora">Now</string>
     <string name="g_tiempos">Time limits</string>
@@ -220,7 +221,6 @@
     <string name="sb_pantalla">On screen</string>
     <string name="sb_probar">Test and reset</string>
     <string name="sb_por_dia">Time per day</string>
-    <string name="sb_cambio">New day</string>
     <string name="sb_colores">Colors</string>
     <string name="sb_reposo">While the TV is locked</string>
     <string name="sb_perfiles">Profiles</string>
@@ -230,7 +230,7 @@
     <string name="f_bloquear">Lock now</string>
     <string name="f_apps">Apps</string>
     <string name="f_tv">TV time</string>
-    <string name="f_dormir">Bedtime</string>
+    <string name="f_dormir">Hours</string>
     <string name="f_permisos">Permissions, PIN</string>
     <string name="f_falta">Not set up</string>
     <string name="k_pausa">Time for a break!</string>
@@ -331,7 +331,7 @@
     <string name="pr_tiempo_libre">There is no TV limit today</string>
     <string name="pr_tiempo_fin">More tomorrow</string>
     <string name="pr_youtube">of YouTube, then it rests for %1$s</string>
-    <string name="pr_dormir">The TV goes to sleep, and so do you</string>
+    <string name="pr_dormir">At that time the TV goes to sleep, and so do you</string>
     <string name="pr_sin_hora">No set time</string>
     <string name="pr_sin_hora_d">The TV stays on tonight</string>
     <string name="pr_apps">apps you can open</string>
@@ -495,7 +495,7 @@
     <string name="gu_d3">Up and down change the time. OK moves to the next one.</string>
     <string name="gu_d4">Almost there! If a card shows !, open it and we will fix it together.</string>
     <string name="gu_despues">%1$s break</string>
-    <string name="gu_duerme">Bedtime at %1$s</string>
+    <string name="gu_duerme">TV until %1$s</string>
     <string name="gu_p1">To show the lock</string>
     <string name="gu_p2">To count the time</string>
     <string name="gu_p3">So it does not shut down</string>

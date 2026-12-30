@@ -7,6 +7,7 @@ import android.content.SharedPreferences;
 import android.content.res.Resources;
 import android.graphics.Bitmap;
 import android.net.wifi.WifiManager;
+import android.os.PowerManager;
 import android.os.SystemClock;
 import android.provider.Settings;
 
@@ -102,6 +103,7 @@ final class Mando implements Web.Fuente, Ordenes.Aparato, Mandos.Imagenes {
         revisarServidor();
         revisarNombre();
         revisarSeguro();
+        revisarEspera();
     }
 
     private void revisarServidor() {
@@ -121,6 +123,48 @@ final class Mando implements Web.Fuente, Ordenes.Aparato, Mandos.Imagenes {
             // El mismo error en cada intento se anota una vez.
             if (!fallo.equals(String.valueOf(e))) Registro.error("control web", e);
             fallo = String.valueOf(e);
+        }
+    }
+
+    /** El control web sigue atendiendo con el TV en espera. */
+    boolean enEspera() {
+        return control.datos.prefs.getInt("enEspera", 0) == 1;
+    }
+
+    private PowerManager.WakeLock despierta;
+    private WifiManager.WifiLock wifi;
+
+    /**
+     * Al apagar la pantalla, Android duerme el procesador y el wifi, y la página deja de abrir. Si
+     * un adulto lo pidió, se mantienen los dos mientras el control web esté abierto. Hay TV que
+     * cortan la corriente de la red al apagarse: eso no lo puede evitar una app.
+     */
+    private void revisarEspera() {
+        boolean si = enEspera() && abierto();
+        try {
+            if (despierta == null) {
+                if (!si) return;
+                despierta =
+                        control.energia.newWakeLock(PowerManager.PARTIAL_WAKE_LOCK, "tvtimer:web");
+                despierta.setReferenceCounted(false);
+                WifiManager w =
+                        (WifiManager) control.contexto.getSystemService(Context.WIFI_SERVICE);
+                if (w != null) {
+                    wifi = w.createWifiLock(WifiManager.WIFI_MODE_FULL_HIGH_PERF, "tvtimer:web");
+                    wifi.setReferenceCounted(false);
+                }
+            }
+            if (si == despierta.isHeld()) return;
+            Registro.nota("control web con el TV en espera: " + si);
+            if (si) {
+                despierta.acquire();
+                if (wifi != null) wifi.acquire();
+            } else {
+                despierta.release();
+                if (wifi != null) wifi.release();
+            }
+        } catch (RuntimeException e) {
+            Registro.error("control web en espera", e);
         }
     }
 
@@ -699,6 +743,7 @@ final class Mando implements Web.Fuente, Ordenes.Aparato, Mandos.Imagenes {
         if (k.equals("unidad")) return control.clima.fahrenheit() ? 1 : 0;
         if (k.equals("datosTv")) return control.conDatos() ? 1 : 0;
         if (k.equals("padreCada")) return control.padreCada();
+        if (k.equals("enEspera")) return enEspera() ? 1 : 0;
         throw new IllegalArgumentException(k);
     }
 
@@ -720,6 +765,7 @@ final class Mando implements Web.Fuente, Ordenes.Aparato, Mandos.Imagenes {
             e.putInt(k, v).apply();
         }
         if (k.equals("modoCanales")) control.cargarContenido();
+        if (k.equals("enEspera")) revisarEspera();
     }
 
     @Override
@@ -784,6 +830,16 @@ final class Mando implements Web.Fuente, Ordenes.Aparato, Mandos.Imagenes {
     @Override
     public List<Ingreso.Hijo> hijos() {
         return control.hijos();
+    }
+
+    @Override
+    public Personas personas() {
+        return control.personas();
+    }
+
+    @Override
+    public void guardarPersonas() {
+        control.guardarPersonas();
     }
 
     @Override

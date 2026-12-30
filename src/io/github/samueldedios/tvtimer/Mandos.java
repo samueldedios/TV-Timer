@@ -6,6 +6,8 @@ import org.json.JSONException;
 import org.json.JSONObject;
 
 import java.io.IOException;
+import java.io.UnsupportedEncodingException;
+import java.net.URLDecoder;
 
 /** Rutas del control web que exigen sesión. Sin dependencias de Android. */
 final class Mandos {
@@ -77,7 +79,7 @@ final class Mandos {
         if (ruta.equals("historial")) {
             String d = Web.Peticion.parametro(consulta, "dia");
             if (!d.matches("-?\\d{1,7}")) return Web.Respuesta.error(400, "valor");
-            return Web.Respuesta.json(200, o.dia(h, Long.parseLong(d)).toString());
+            return Web.Respuesta.json(200, o.dia(h, Long.parseLong(d), quien(consulta)).toString());
         }
         if (ruta.equals("calendario")) {
             return Web.Respuesta.json(200, o.calendario(h, r.dia, r.zona).toString());
@@ -91,7 +93,9 @@ final class Mandos {
             }
             long fin = r.dia - (a.length() == 0 ? 0 : Integer.parseInt(a));
             return Web.Respuesta.json(
-                    200, o.estadisticas(h, fin, Integer.parseInt(d), r.zona).toString());
+                    200,
+                    o.estadisticas(h, fin, Integer.parseInt(d), r.zona, quien(consulta))
+                            .toString());
         }
         if (ruta.equals("exportar")) {
             Web.Respuesta x = Web.Respuesta.json(200, o.exportar(h, r.dia, r.zona).toString());
@@ -114,6 +118,20 @@ final class Mandos {
             return p.matches("[A-Za-z0-9_.]{1,150}") ? guardable(imagen(i.icono(p))) : null;
         }
         return null;
+    }
+
+    /**
+     * De quién se pide el historial; null, de todos. Viene codificado: un id puede llevar tildes.
+     */
+    private static String quien(String consulta) {
+        try {
+            String q = URLDecoder.decode(Web.Peticion.parametro(consulta, "quien"), "UTF-8");
+            return q.isEmpty() ? null : q;
+        } catch (UnsupportedEncodingException e) {
+            throw new IllegalStateException(e);
+        } catch (IllegalArgumentException e) {
+            return null;
+        }
     }
 
     private static Web.Respuesta tecla(String cuerpo, Imagenes i) throws Exception {

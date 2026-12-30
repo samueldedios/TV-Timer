@@ -514,7 +514,7 @@ final class Panel {
         final String cuerpo;
         final HashSet<String> ids;
         try {
-            JSONObject j = reporte.resumen(app, tipo, System.currentTimeMillis() / 1000);
+            JSONObject j = reporte.resumen(app, tipo, control.ahora() / 1000);
             ids = Reporte.ids(j);
             cuerpo = j.toString();
         } catch (JSONException x) {

@@ -103,9 +103,7 @@ final class Datos {
         r.ciclo = prefs.getBoolean("ciclo", true);
         r.motor.limite = prefs.getInt("limite", 30) * Motor.MIN;
         r.motor.bloqueo = prefs.getInt("bloqueo", 120) * Motor.MIN;
-        r.reinicio = prefs.getInt("reinicio", 4);
-        r.duerme = Reglas.noches(semana(prefs.getString("duerme", "-1,-1")));
-        r.despierta = Reglas.noches(semana(prefs.getString("despierta", "420,480")));
+        cargarHorario(r);
         r.tv = semana(prefs.getString("tv", "-1,-1,-1,-1,-1,-1,-1"));
         r.limites.clear();
         r.juntas = prefs.getBoolean("juntas", true);
@@ -118,6 +116,29 @@ final class Datos {
             }
         } catch (JSONException e) {
             Log.e("TVTimer", "limites", e);
+        }
+    }
+
+    /**
+     * El horario de cada día. Antes de la 3.50 había una hora de dormir por noche, que se convierte
+     * sin cambiar cuándo se puede usar. Una app recién instalada trae el recomendado; una que ya se
+     * usaba sin hora de dormir sigue sin horario hasta que un adulto lo elija.
+     */
+    private void cargarHorario(Reglas r) {
+        if (prefs.contains("desde")) {
+            System.arraycopy(semana(prefs.getString("desde", "")), 0, r.desde, 0, 7);
+            System.arraycopy(semana(prefs.getString("cierra", "")), 0, r.cierra, 0, 7);
+        } else if (prefs.contains("duerme") || hayPin()) {
+            r.ponerNoches(
+                    semana(prefs.getString("duerme", "-1,-1")),
+                    semana(prefs.getString("despierta", "420,480")));
+        } else {
+            r.horarioInicial();
+            // Se guarda ya: al crear el PIN dejaría de parecer una instalación nueva.
+            prefs.edit()
+                    .putString("desde", unir(r.desde))
+                    .putString("cierra", unir(r.cierra))
+                    .apply();
         }
     }
 
@@ -135,9 +156,8 @@ final class Datos {
         e.putBoolean("ciclo", r.ciclo)
                 .putInt("limite", (int) (r.motor.limite / Motor.MIN))
                 .putInt("bloqueo", (int) (r.motor.bloqueo / Motor.MIN))
-                .putInt("reinicio", r.reinicio)
-                .putString("duerme", unir(r.duerme))
-                .putString("despierta", unir(r.despierta))
+                .putString("desde", unir(r.desde))
+                .putString("cierra", unir(r.cierra))
                 .putBoolean("juntas", r.juntas)
                 .putString("tv", unir(r.tv))
                 .putString("limites", new JSONObject(l).toString())

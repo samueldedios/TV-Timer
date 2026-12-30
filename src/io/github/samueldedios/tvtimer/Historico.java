@@ -28,6 +28,31 @@ final class Historico {
         final long[] horas = new long[24];
         int bloqueos;
 
+        /** Lo mismo, de cada hijo o del padre, por su id. Lo que falta es de quién no se supo. */
+        final Map<String, Dia> hijos = new HashMap<String, Dia>();
+
+        /** Solo lo de uno; con {@link Personas#NADIE}, lo que no se sabe de quién es. */
+        Dia de(String quien) {
+            Dia r = new Dia();
+            if (!quien.equals(Personas.NADIE)) {
+                Dia x = hijos.get(quien);
+                return x == null ? r : x;
+            }
+            r.apps.putAll(apps);
+            System.arraycopy(horas, 0, r.horas, 0, 24);
+            r.bloqueos = bloqueos;
+            for (Dia x : hijos.values()) {
+                for (Map.Entry<String, Long> e : x.apps.entrySet()) {
+                    long queda = Reglas.de(r.apps, e.getKey()) - e.getValue();
+                    if (queda > 0) r.apps.put(e.getKey(), queda);
+                    else r.apps.remove(e.getKey());
+                }
+                for (int i = 0; i < 24; i++) r.horas[i] = Math.max(0, r.horas[i] - x.horas[i]);
+                r.bloqueos = Math.max(0, r.bloqueos - x.bloqueos);
+            }
+            return r;
+        }
+
         long total() {
             long t = 0;
             for (long x : apps.values()) t += x;
@@ -80,16 +105,13 @@ final class Historico {
             b.append("n\t").append(e.getKey()).append('\t').append(e.getValue()).append('\n');
         }
         for (Map.Entry<Long, Dia> e : dias.entrySet()) {
-            Dia x = e.getValue();
-            b.append("d\t").append(e.getKey()).append('\t').append(x.bloqueos).append('\t');
-            for (int i = 0; i < 24; i++) b.append(i > 0 ? "," : "").append(x.horas[i]);
-            b.append('\t');
-            String coma = "";
-            for (Map.Entry<String, Long> a : x.apps.entrySet()) {
-                b.append(coma).append(a.getKey()).append('=').append(a.getValue());
-                coma = ",";
+            b.append("d\t").append(e.getKey());
+            escribir(b, e.getValue());
+            // En renglones aparte: una versión anterior a la 3.50 los salta y lee el resto.
+            for (Map.Entry<String, Dia> h : e.getValue().hijos.entrySet()) {
+                b.append("h\t").append(e.getKey()).append('\t').append(h.getKey());
+                escribir(b, h.getValue());
             }
-            b.append('\n');
         }
         File n = new File(archivo.getPath() + ".tmp");
         try {
@@ -101,6 +123,18 @@ final class Historico {
         } catch (IOException e) {
             Registro.error("histórico", e);
         }
+    }
+
+    private static void escribir(StringBuilder b, Dia x) {
+        b.append('\t').append(x.bloqueos).append('\t');
+        for (int i = 0; i < 24; i++) b.append(i > 0 ? "," : "").append(x.horas[i]);
+        b.append('\t');
+        String coma = "";
+        for (Map.Entry<String, Long> a : x.apps.entrySet()) {
+            b.append(coma).append(a.getKey()).append('=').append(a.getValue());
+            coma = ",";
+        }
+        b.append('\n');
     }
 
     synchronized void borrar() {
@@ -124,22 +158,29 @@ final class Historico {
         }
     }
 
+    private static Dia leer(String bloqueos, String horas, String apps) {
+        Dia x = new Dia();
+        x.bloqueos = Integer.parseInt(bloqueos);
+        String[] h = horas.split(",");
+        for (int i = 0; i < 24; i++) x.horas[i] = Long.parseLong(h[i]);
+        if (apps.length() == 0) return x;
+        for (String a : apps.split(",")) {
+            int i = a.indexOf('=');
+            x.apps.put(a.substring(0, i), Long.parseLong(a.substring(i + 1)));
+        }
+        return x;
+    }
+
     /** Un renglón dañado se salta; los demás días se conservan. */
     private void leer(String[] p) {
         try {
             if (p[0].equals("n") && p.length == 3) nombres.put(p[1], p[2]);
-            if (!p[0].equals("d") || p.length != 5) return;
-            Dia x = new Dia();
-            x.bloqueos = Integer.parseInt(p[2]);
-            String[] h = p[3].split(",");
-            for (int i = 0; i < 24; i++) x.horas[i] = Long.parseLong(h[i]);
-            if (p[4].length() > 0) {
-                for (String a : p[4].split(",")) {
-                    int i = a.indexOf('=');
-                    x.apps.put(a.substring(0, i), Long.parseLong(a.substring(i + 1)));
-                }
+            if (p[0].equals("d") && p.length == 5) {
+                dias.put(Long.parseLong(p[1]), leer(p[2], p[3], p[4]));
+            } else if (p[0].equals("h") && p.length == 6) {
+                Dia d = dias.get(Long.parseLong(p[1]));
+                if (d != null) d.hijos.put(p[2], leer(p[3], p[4], p[5]));
             }
-            dias.put(Long.parseLong(p[1]), x);
         } catch (RuntimeException e) {
             Registro.problema("histórico: un día dañado");
         }

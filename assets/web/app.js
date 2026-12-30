@@ -314,6 +314,7 @@ function pintarTv(v) {
   seguirEnVivo();
 
   const sala = el('div.sala', {});
+  if (!s.conHorario) sala.append(el('div.nota', {}, el('p', {}, t('ha_aviso')), el('button.boton', {onclick: () => ir('configuracion/dormir')}, t('ha_elegir'))));
   if (!s.enUso) sala.append(el('h1', {}, t('apagado')), el('p', {}, libre ? t('apagado_d') : t('b_' + s.bloqueo)));
   else if (libre) {
     sala.append(el('h1', {}, s.app ? s.titulo || t('viendo', s.nombre) : t('inicio_tv')));
@@ -431,30 +432,69 @@ function filaApp(x, parte) {
   return el('li', {}, deApp(x.app), el('b', {}, x.nombre), el('span.num', {}, x.limite > 0 ? t('de_limite', dur(x.ms), dur(x.limite * MIN)) : dur(x.ms)), el('div.via', {}, i));
 }
 
+// ---- Quién vio ----
+
+const PADRE = '*', NADIE = '**';
+/** De quién se ve el historial, las estadísticas y el informe; vacío, de todos. */
+let quienVisto = '';
+
+function persona(personas, id) {
+  const fijo = {[PADRE]: 'in_padre_c', [NADIE]: 'sin_id', '': 'sin_id'}[id];
+  return fijo ? {id, nombre: t(fijo)} : personas.find(p => p.id === id) || {id, nombre: id[0] === PADRE ? t('sin_id') : id};
+}
+
+/** La etiqueta de un rato, con el color de ese hijo. */
+function etiqueta(p) {
+  const x = el('span.quien' + (p.tinte ? '' : '.sin'), {}, p.nombre);
+  if (p.tinte) x.style.setProperty('--tinte', p.tinte);
+  return x;
+}
+
+/** Todos, cada hijo de ahora y quien tenga algo que mostrar. hay: los id que aparecen en los datos. */
+function filtroQuien(personas, hay, cambiar) {
+  const ids = [...personas.filter(p => p.ahora || hay.has(p.id)).map(p => p.id), ...[PADRE, NADIE].filter(x => hay.has(x))];
+  if (quienVisto && !ids.includes(quienVisto)) ids.push(quienVisto);
+  if (!ids.length) return '';
+  const boton = (id, ...h) => el('button', {'aria-pressed': String(quienVisto === id), onclick: () => { quienVisto = id; cambiar(); }}, ...h);
+  return el('div.filtro', {role: 'group', 'aria-label': t('filtro')}, boton('', t('todos')), ids.map(id => boton(id, etiqueta(persona(personas, id)))));
+}
+
+const deQuien = () => quienVisto ? '&quien=' + encodeURIComponent(quienVisto) : '';
+
+/** Cuánto vio cada uno: [persona, datos], de más a menos. */
+const porPersona = e => Object.entries(e.porQuien).filter(x => x[1].ms >= MIN / 2 || x[1].bloqueos).sort((a, b) => b[1].ms - a[1].ms).map(([id, x]) => [persona(e.personas, id), x]);
+
 // ---- Estadísticas ----
 
 const PERIODOS = {7: 'semana', 31: 'mes', 90: 'trimestre', 365: 'anio'};
 
 async function verEstadisticas(v) {
-  const e = await pedir('estadisticas?dias=' + rango);
+  const e = await pedir('estadisticas?dias=' + rango + deQuien());
   if (pestana !== 'estadisticas') return;
+  const filtro = filtroQuien(e.personas, new Set(Object.keys(e.porQuien)), () => verEstadisticas(v).catch(fallo));
   const dias = e.dias.map(d => ({...d, ms: Object.values(d.apps).reduce((a, b) => a + b, 0)}));
   // El promedio cuenta desde el primer día con datos: antes no había historial.
   const desde = dias.findIndex(d => d.ms > 0), con = desde < 0 ? [] : dias.slice(desde), total = con.reduce((a, d) => a + d.ms, 0);
   const cambiar = n => el('button', {'aria-pressed': String(rango === n), onclick: () => { rango = n; verEstadisticas(v).catch(fallo); }}, t(PERIODOS[n]));
-  const cabeza = el('div.fila.barra-arriba', {}, el('div.elige', {role: 'group', 'aria-label': t('estadisticas')}, [7, 31, 90, 365].map(cambiar)), el('button.boton', {onclick: () => ir('informe')}, icono('informe'), t('informe')));
-  if (!con.length) { v.replaceChildren(cabeza, el('p.nota', {style: null}, t('sin_datos'))); v.lastChild.style.marginTop = '16px'; return; }
+  const cabeza = el('div.fila.barra-arriba', {}, el('div.elige', {role: 'group', 'aria-label': t('estadisticas')}, [7, 31, 90, 365].map(cambiar)), el('button.boton', {onclick: () => ir('informe')}, icono('informe'), t('informe')), filtro);
+  if (!con.length) { v.replaceChildren(cabeza, el('p.nota', {style: null}, t(quienVisto ? 'vacio_quien' : 'sin_datos'))); v.lastChild.style.marginTop = '16px'; return; }
   const mas = con.reduce((a, b) => b.ms > a.ms ? b : a), porApp = {};
   for (const d of dias) for (const [k, x] of Object.entries(d.apps)) porApp[k] = (porApp[k] || 0) + x;
   const apps = Object.entries(porApp).sort((a, b) => b[1] - a[1]), corta = d => fecha(d, {day: 'numeric', month: 'short'});
-  const lista = el('ul.apps');
+  const lista = el('ul.apps'), personas = porPersona(e);
   const pintar = n => lista.replaceChildren(...apps.slice(0, n).map(([k, ms]) => filaApp({app: k, nombre: e.nombres[k] || k, ms, limite: -1}, ms / apps[0][1])));
   pintar(8);
   v.replaceChildren(cabeza,
     el('dl.cifras', {}, [['promedio', dur(total / con.length)], ['total', dur(total)], ['mas_dia', fecha(mas.dia, rango > 31 ? {day: 'numeric', month: 'short'} : {weekday: 'short', day: 'numeric'})]].map(([k, x]) => el('div', {}, el('dt', {}, t(k)), el('dd', {}, x)))),
     el('section.tarjeta.ancha', {}, el('h2', {}, t(rango > 90 ? 'por_mes' : rango > 31 ? 'por_semana' : 'por_dia')), el('p.chico', {}, t(rango > 31 ? 'q_barras_largo' : 'q_barras')),
-      barras(agrupar(rango > 31 ? con : dias, rango).map(b => ({...b, abrir: b.dia === undefined ? null : () => { diaVisto = b.dia; ir('historial'); }})), estado.limiteTv > 0 ? estado.limiteTv * MIN : 0, 1100),
+      barras(agrupar(rango > 31 ? con : dias, rango).map(b => ({...b, abrir: b.dia === undefined ? null : () => { diaVisto = b.dia; ir('historial'); }})), !quienVisto && estado.limiteTv > 0 ? estado.limiteTv * MIN : 0, 1100),
       tabla([t('dia'), t('tiempo'), t('bloqueos')], [...con].reverse().map(d => [estado.dia - d.dia > 30 ? fecha(d.dia, {day: 'numeric', month: 'short', year: 'numeric'}) : el('button.enlace', {onclick: () => { diaVisto = d.dia; ir('historial'); }}, fecha(d.dia, {weekday: 'short', day: 'numeric', month: 'short'})), dur(d.ms), d.bloqueos]))),
+    !quienVisto && personas.length > 1 && el('section.tarjeta', {}, el('h2', {}, t('por_hijo')), el('p.chico', {}, t('q_por_hijo')), el('ul.apps.gente', {}, personas.map(([p, x]) => {
+      const i = el('i');
+      i.style.width = x.ms / personas[0][1].ms * 100 + '%';
+      i.style.background = p.tinte || 'var(--suave)';
+      return el('li', {}, etiqueta(p), el('span.num', {}, dur(x.ms) + (x.bloqueos ? ' · ' + t('bloqueos') + ': ' + x.bloqueos : '')), el('div.via', {}, i));
+    }))),
     el('section.tarjeta', {}, el('h2', {}, t('por_app')), el('p.chico', {}, t('q_por_app')), lista, apps.length > 8 && el('button.enlace', {onclick: ev => { pintar(apps.length); ev.currentTarget.remove(); }}, t('ver_mas'))),
     el('section.tarjeta', {}, el('h2', {}, t('por_hora')), el('p.chico', {}, t('q_por_hora')),
       barras(e.horas.map((ms, h) => ({ms, eje: h % 6 === 0 ? enEje(h) : '', pista: hm(h * 60) + '–' + hm((h + 1) % 24 * 60) + ': ' + dur(ms)})), 0),
@@ -496,18 +536,21 @@ function descargar(datos, nombre) {
 let informeListo = null;
 
 async function verInforme(v) {
-  const elegido = rango, caja = el('div', {'aria-live': 'polite'}), acciones = el('div');
+  const elegido = rango, de = quienVisto, caja = el('div', {'aria-live': 'polite'}), acciones = el('div'), filtro = el('div');
   const cambiar = n => el('button', {'aria-pressed': String(rango === n), onclick: () => { rango = n; verInforme(v).catch(fallo); }}, t(PERIODOS[n]));
   v.replaceChildren(
-    el('section.tarjeta', {}, el('p', {}, t('inf_d')), el('div.elige', {role: 'group', 'aria-label': t('informe')}, [7, 31, 90, 365].map(cambiar)), caja, acciones),
+    el('section.tarjeta', {}, el('p', {}, t('inf_d')), el('div.elige', {role: 'group', 'aria-label': t('informe')}, [7, 31, 90, 365].map(cambiar)), filtro, caja, acciones),
     el('section.tarjeta', {}, el('h2', {}, t('inf_incluye')), el('ul.puntos', {}, [1, 2, 3, 4, 5, 6].map(i => el('li', {}, t('inf_l' + i))))));
   caja.append(el('p.espera', {}, t('inf_armando')));
-  const x = await crearInforme(rango);
+  const personas = await pedir('estadisticas?dias=' + rango);
+  if (pestana !== 'informe' || !caja.isConnected) return;
+  filtro.replaceChildren(filtroQuien(personas.personas, new Set(Object.keys(personas.porQuien)), () => verInforme(v).catch(fallo)));
+  const x = await crearInforme(rango, de);
   // Mientras se armaba pudieron cambiar de periodo o de sección.
-  if (pestana !== 'informe' || elegido !== rango || !caja.isConnected) return;
+  if (pestana !== 'informe' || elegido !== rango || de !== quienVisto || !caja.isConnected) return;
   if (informeListo) URL.revokeObjectURL(informeListo);
   informeListo = null;
-  if (!x) { caja.replaceChildren(el('p.nota', {}, t('informe_sin'))); return; }
+  if (!x) { caja.replaceChildren(el('p.nota', {}, t(de ? 'vacio_quien' : 'informe_sin'))); return; }
   informeListo = URL.createObjectURL(x.pdf);
   caja.replaceChildren(
     el('p.chico', {}, t('inf_hojas', x.hojas, x.periodo)),
@@ -575,37 +618,39 @@ async function verHistorial(v) {
   const hoy = estado.dia, cal = (await pedir('calendario')).dias, con = Object.keys(cal).map(Number);
   // Más de 31 días atrás solo hay algo que ver si el día tiene resumen.
   const primero = Math.min(hoy - 30, ...con), d = diaVisto === null ? hoy : Math.max(primero, Math.min(hoy, diaVisto));
-  const r = await pedir('historial?dia=' + d);
+  const r = await pedir('historial?dia=' + d + deQuien());
   if (pestana !== 'historial') return;
   const abrir = (n, conFoco) => { diaVisto = n; verHistorial(v).then(() => conFoco && v.querySelector('.cal [aria-pressed=true]')?.focus({preventScroll: true})).catch(fallo); };
   const calen = calendario(cal, d, hoy, primero, n => abrir(n, true)), cab = el('h2.dia-visto', {'aria-live': 'polite'}, nombreDia(d));
-  const usos = r.tramos.filter(x => x.tipo === 'u'), total = usos.reduce((a, x) => a + x.hasta - x.desde, 0);
+  const hay = new Set(r.hay || r.tramos.map(x => x.quien || NADIE)), filtro = filtroQuien(r.personas, hay, () => abrir(d));
+  const tramos = r.tramos.filter(x => !quienVisto || (x.quien || NADIE) === quienVisto);
+  const usos = tramos.filter(x => x.tipo === 'u'), total = usos.reduce((a, x) => a + x.hasta - x.desde, 0);
   const nota = !estado.capturas && el('div.nota', {}, el('p', {}, t('sin_capturas')), el('button.boton', {onclick: async ev => {
     // Las capturas salen de la misma imagen que la vista en vivo.
     const b = ev.currentTarget;
     if (estado.vivo === 'no' && !await ordenar({que: 'vivo', activo: true}, t('v_cargando'), b)) return;
     if (await ordenar({que: 'ajustes', capturas: true}, t('capturas_si'), b)) { await refrescar(); abrir(d); }
   }}, t('activar_capturas')));
-  if (r.resumen) { v.replaceChildren(calen, resumenDeDia(cab, r), copia()); return; }
+  if (r.resumen) { v.replaceChildren(calen, resumenDeDia(cab, r, filtro), copia()); return; }
   if (!r.tramos.length) { v.replaceChildren(calen, el('div.linea', {}, cab, el('p', {}, t('vacio')), nota || ''), copia()); return; }
+  if (!tramos.length) { v.replaceChildren(calen, el('div.linea', {}, cab, filtro, el('p', {}, t('vacio_quien'))), copia()); return; }
 
-  // El día empieza a las 4:00 (o la hora elegida en el TV), no a medianoche.
-  const ini = d * DIA + estado.inicioDia * MIN - estado.zona;
+  const ini = d * DIA - estado.zona;
   const tira = el('div.tira', {'aria-hidden': 'true'});
-  for (const x of r.tramos) {
+  for (const x of tramos) {
     const i = el('i' + (x.tipo === 'b' ? '.b' : ''));
     i.style.left = (x.desde - ini) / DIA * 100 + '%';
     i.style.width = (x.hasta - x.desde) / DIA * 100 + '%';
     tira.append(i);
   }
-  const horas = el('div.horas', {'aria-hidden': 'true'}, [0, 6, 12, 18, 24].map(h => el('span', {}, hm(mod(estado.inicioDia + h * 60, 1440)))));
-  v.replaceChildren(calen, el('div.linea', {}, cab, el('p.total-dia', {}, t('total_dia', dur(total))), tira, horas, el('p.chico', {}, t('q_tira')), nota || '', el('ol.ratos', {}, juntar(r.tramos).reverse().map(x => rato(x, r.nombres)))), copia());
+  const horas = el('div.horas', {'aria-hidden': 'true'}, [0, 6, 12, 18, 24].map(h => el('span', {}, hm(h * 60 % 1440))));
+  v.replaceChildren(calen, el('div.linea', {}, cab, filtro, el('p.total-dia', {}, t('total_dia', dur(total))), tira, horas, el('p.chico', {}, t('q_tira')), nota || '', el('ol.ratos', {}, juntar(tramos).reverse().map(x => rato(x, r.nombres, r.personas)))), copia());
 }
 
 /** Un día de hace más de un mes: ya no hay detalle, pero sí cuánto, en qué apps y a qué horas. */
-function resumenDeDia(cab, {resumen: x, nombres}) {
+function resumenDeDia(cab, {resumen: x, nombres}, filtro) {
   const apps = Object.entries(x.apps).sort((a, b) => b[1] - a[1]), total = apps.reduce((a, [, ms]) => a + ms, 0);
-  return el('div.linea.resumen', {}, cab, el('p.total-dia', {}, t('total_dia', dur(total))), el('p.chico', {}, t('cal_resumen')),
+  return el('div.linea.resumen', {}, cab, filtro, el('p.total-dia', {}, t('total_dia', dur(total))), el('p.chico', {}, t('cal_resumen')),
     apps.length > 0 && el('section.tarjeta', {}, el('h2', {}, t('por_app')), el('ul.apps', {}, apps.map(([k, ms]) => filaApp({app: k, nombre: nombres[k] || k, ms, limite: -1}, ms / Math.max(1, apps[0][1]))))),
     total > 0 && el('section.tarjeta', {}, el('h2', {}, t('por_hora')), barras(x.horas.map((ms, h) => ({ms, eje: h % 6 === 0 ? enEje(h) : '', pista: hm(h * 60) + '–' + hm((h + 1) % 24 * 60) + ': ' + dur(ms)})), 0)),
     x.bloqueos > 0 && el('p.chico', {}, t('bloqueos') + ': ' + x.bloqueos));
@@ -667,10 +712,10 @@ function juntar(l) {
   return r.filter(x => x.tipo === 'b' || x.ms >= MIN / 2 || x.fotos.length);
 }
 
-function rato(x, nombres) {
-  if (x.tipo === 'b') return el('li', {}, el('span.cuando.num', {}, hora(x.desde)), el('div.que.b', {}, el('div', {}, t('bloqueo') + ': ' + t('b_' + x.app)), el('span.dura.num', {}, dur(x.ms))));
+function rato(x, nombres, personas) {
+  if (x.tipo === 'b') return el('li', {}, el('span.cuando.num', {}, hora(x.desde)), el('div.que.b', {}, el('div', {}, t('bloqueo') + ': ' + t('b_' + x.app), x.quien && etiqueta(persona(personas, x.quien))), el('span.dura.num', {}, dur(x.ms))));
   const n = nombres[x.app] || x.app;
-  return el('li', {}, el('span.cuando.num', {}, hora(x.desde)), el('div.todo', {}, el('div.que', {}, deApp(x.app), el('div', {}, el('b', {}, x.titulo || n), x.titulo && el('br'), x.titulo && el('small', {}, [x.canal, n].filter(Boolean).join(', ')), x.quien && el('span.quien', {}, x.quien === '*' ? t('in_padre_c') : x.quien)), el('span.dura.num', {}, dur(x.ms))),
+  return el('li', {}, el('span.cuando.num', {}, hora(x.desde)), el('div.todo', {}, el('div.que', {}, deApp(x.app), el('div', {}, el('b', {}, x.titulo || n), x.titulo && el('br'), x.titulo && el('small', {}, [x.canal, n].filter(Boolean).join(', ')), etiqueta(persona(personas, x.quien || NADIE))), el('span.dura.num', {}, dur(x.ms))),
     x.fotos.length > 0 && el('div.fotos', {}, x.fotos.map(f => el('button', {'aria-label': t('captura', hora(f * 1000)), onclick: () => ampliar(f, x.titulo || n)}, foto('/api/captura?id=' + f, {loading: 'lazy'}), el('time.num', {}, hora(f * 1000)))))));
 }
 

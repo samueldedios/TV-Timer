@@ -84,6 +84,7 @@ Las marcadas con ● no usan Android y se prueban en la PC.
 | | `Historico` ● | Resumen de cada día durante 3 años; lo que se exporta e importa |
 | | `Actualizador`, `Version` ●, `Instalado` | Busca la versión nueva en GitHub, la baja, comprueba su huella y la entrega al instalador de Android |
 | | `Remoto`, `Teclas` ●, `Encender` | Control remoto de la web: teclas dentro de la app, por Accesibilidad o por la depuración local, y prender la pantalla |
+| | `Personas` ● | El identificador fijo de cada hijo, con el que queda su historial |
 | | `Capturas` | Miniaturas del historial y vista en vivo, por Accesibilidad, `PantallaAdb` o `Espejo` |
 | | `PantallaAdb`, `Cuadro` ● | La pantalla por la depuración local, reducida según llega |
 | | `Espejo`, `PedirPantalla` | Copia de la pantalla con el permiso de Android; solo copia mientras alguien mira |
@@ -98,7 +99,7 @@ Las marcadas con ● no usan Android y se prueban en la PC.
 |---|---|---|
 | `MANUAL` | Un adulto lo pidió, o se encendió el TV | Con el PIN |
 | `CICLO` | Acabó la sesión de YouTube | Al cumplirse el descanso |
-| `SUENO` | Hora de dormir | Por la mañana |
+| `SUENO` | Fuera del horario permitido | Cuando empieza el horario |
 | `TV` | Se gastó el tiempo del día | Al día siguiente, a la hora de reinicio |
 | `APP` | Se gastó el tiempo de una app | Al día siguiente. Las demás apps siguen |
 | `MANIPULADO` | Alguien quitó un permiso | Con el PIN o al día siguiente, según el permiso |

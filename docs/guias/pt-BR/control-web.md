@@ -38,6 +38,8 @@ Controle pelo celular ou PC, sem tocar na TV e sem instalar nada: a página é s
 
 **Ligar e desligar.** Desligar deixa a TV em espera, como o botão do controle. Sem ativar todas as funções, precisa da Depuração USB ativada, como para reiniciar. **Ligar** funciona se a TV continuar na rede em espera: ajuda ativar o início rápido (**Quick start**). Fora da tomada, ou se ela cortar a rede ao desligar, use o controle dela.
 
+**Com a TV desligada.** A própria TV serve a página: se ela dorme, a página não abre. Em **Controle web > Continuar com a TV desligada** (ou **Configuração > Segurança** na web), a TV mantém a rede em espera. Gasta um pouco mais de energia, e algumas TVs cortam a rede mesmo assim: ative também o início rápido (**Quick start**). Fora da tomada não há como; para ver os dados sempre existe o TV Timer Server.
+
 **Se você esquecer a senha**, na TV entre em **Controle web > Esqueci a senha** e pressione OK duas vezes. O usuário, a senha e as sessões são apagados, e aparece um código para criar outros. As regras e o histórico não mudam.
 
 **Se o nome não abrir**, use o IP que a TV mostra. Acontece em celulares com um Android antigo, ou quando o celular e a TV estão em redes separadas. Você também pode criar o nome no roteador; no MikroTik: `/ip dns static add name=tv-sala.lan address=192.168.1.50`, com o IP da TV reservado. O app aceita os finais `.local`, `.lan` e `.home.arpa`.
@@ -47,7 +49,7 @@ Controle pelo celular ou PC, sem tocar na TV e sem instalar nada: a página é s
 - **Estatísticas:** tempo por dia, por app e por hora, de 7, 31 e 90 dias ou 1 ano.
 - **Histórico:** um calendário como o de um gravador de câmeras. Os dias com informação têm um canto colorido; ao tocar em um, aparece sua linha do tempo, com o que se viu, a que horas e os bloqueios. O detalhe fica na TV por 31 dias; dos dias mais antigos resta o resumo, por até 3 anos.
 - **Relatório:** o principal do período e o PDF para ver ou baixar.
-- **Configurações:** configuração rápida, tempo de TV, YouTube, limites por app, hora de dormir, conteúdo e canais, tela e idioma, proteção, nome e conta. Cada tema mostra o valor atual.
+- **Configurações:** configuração rápida, tempo de TV, YouTube, limites por app, horário permitido, conteúdo e canais, tela e idioma, proteção, nome e conta. Cada tema mostra o valor atual.
 - **Ajuda:** permissões que faltam, perguntas frequentes e registro do app.
 - **Sobre:** versão, dados do dispositivo, novidades e licença. No PC fica embaixo à esquerda; no celular, no fim de cada página.
 

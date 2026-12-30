@@ -41,7 +41,7 @@ final class Historial {
 
         String titulo = "", canal = "";
 
-        /** Quién inició: el nombre de un niño, {@link Ingreso#PADRE}, o "" si no se sabe. */
+        /** Quién inició: su id en {@link Personas}, {@link Ingreso#PADRE}, o "" si no se sabe. */
         String quien = "";
 
         /** Capturas de este tramo, por su número. */
@@ -64,10 +64,10 @@ final class Historial {
         this.carpeta = carpeta;
     }
 
-    /** Se llama cada segundo. d es el día según las reglas, que empieza a las 4:00. */
+    /** Se llama cada segundo. d es el día según las reglas, que empieza a las 00:00. */
     synchronized void anotar(long d, long t, char tipo, String app, String titulo, String canal) {
         if (d != dia) cambiarDia(d);
-        String ti = limpio(titulo), ca = limpio(canal), q = tipo == USO ? limpio(quien) : "";
+        String ti = limpio(titulo), ca = limpio(canal), q = limpio(quien);
         boolean sigue =
                 actual != null
                         && actual.tipo == tipo

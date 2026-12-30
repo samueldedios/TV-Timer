@@ -268,7 +268,8 @@ function laminas(pdf, d, periodo, barrasDias) {
     if (pdf.portada) pdf.imagen(pdf.portada, 440, 130, 480, 480 * pdf.portada.h / pdf.portada.w);
     let y = pdf.parrafo(t('i_titulo'), X, 150, 400, 46, P.marca, 50);
     y = pdf.parrafo(aparato.nombre, X, y + 4, 380, 24, P.tinta);
-    pdf.parrafo(periodo, X, y, 380, 17, P.suave);
+    y = pdf.parrafo(periodo, X, y, 380, 17, P.suave);
+    pdf.parrafo(d.quien ? t('i_de_quien', d.quien) : t('i_de_todos'), X, y + 2, 380, 17, P.tinta);
     pdf.caja(X, 366, 330, 98, P.luz, 18);
     pdf.texto(dur(d.media), X + 24, 416, 38, P.tinta);
     pdf.texto(t('i_al_dia'), X + 24, 444, 15, P.tinta);
@@ -284,6 +285,18 @@ function laminas(pdf, d, periodo, barrasDias) {
     }
   });
 
+  if (d.gente.length > 1) r.push(() => {
+    const g = d.gente[0], todo = d.gente.reduce((a, x) => a + x.ms, 0), y = titulo(t('i_hijos_t', g.nombre, porciento(g.ms / todo)), t('i_hijos_d')), alto = Math.min(70, (490 - y) / Math.min(6, d.gente.length));
+    d.gente.slice(0, 6).forEach((x, i) => {
+      const f = y + 8 + i * alto;
+      pdf.texto(pdf.corto(x.nombre, 260, 17), X, f + 16, 17, P.tinta);
+      pdf.texto(dur(x.ms) + ', ' + porciento(x.ms / todo), X + ANCHO, f + 16, 17, P.tinta, 1);
+      pdf.texto(pdf.corto([x.app && t('i_mas_vista', x.app), t('bloqueos') + ': ' + x.bloqueos].filter(Boolean).join(' · '), 440, 13), X + 280, f + 16, 13, P.suave);
+      pdf.caja(X, f + 26, ANCHO, 9, P.hueco, 4.5);
+      pdf.caja(X, f + 26, Math.max(9, ANCHO * x.ms / g.ms), 9, x.tinte || P.suave, 4.5);
+    });
+  });
+
   r.push(() => {
     const y = titulo(t('i_dia_t', fecha(d.mayor.dia, {weekday: 'long', day: 'numeric', month: 'long'}), dur(d.mayor.ms)), barrasDias.nota);
     columnas(pdf, barrasDias.l, barrasDias.limite, y + 24, 440 - y - 24);
@@ -297,8 +310,7 @@ function laminas(pdf, d, periodo, barrasDias) {
 
   r.push(() => {
     const y = titulo(t('i_horas_t', hm(d.pico * 60), hm((d.pico + 1) % 24 * 60)), t('i_horas_d'));
-    // El día empieza a las 4:00, así la noche queda junta a la derecha.
-    const dias = d.dias.length, l = Array.from({length: 24}, (_, i) => (i + 4) % 24).map(h => ({ms: d.horas[h] / dias, eje: h % 3 === 1 ? enEje(h) : ''}));
+    const dias = d.dias.length, l = d.horas.map((ms, h) => ({ms: ms / dias, eje: h % 3 === 0 ? enEje(h) : ''}));
     columnas(pdf, l, 0, y + 24, 450 - y - 24);
   });
 
@@ -329,9 +341,7 @@ function laminas(pdf, d, periodo, barrasDias) {
     reglon(t('sesion'), a.ciclo ? dur(a.sesion * MIN) : t('i_no'));
     if (a.ciclo) reglon(t('descanso'), dur(a.descanso * MIN));
     grupo(t('r_dormir'));
-    const horas = a.duerme.map((x, i) => x < 0 ? t('i_no') : hm(x) + ' – ' + hm(a.despierta[i]));
-    if (horas.every(h => h === horas[0])) reglon(t('i_todos'), horas[0]);
-    else ['n_semana', 'n_viernes', 'n_sabado', 'n_domingo'].forEach((k, i) => { if (f < 480) reglon(t(k), horas[i]); });
+    for (const [n, h] of tramosDeSemana(a.desde.map((x, i) => x === 0 && a.cierra[i] === 1440 ? t('i_no') : hm(x) + ' – ' + hm(a.cierra[i])))) if (f < 480) reglon(n, h);
     if (!d.motivos.length) return;
     const parte = d.motivos.reduce((s, x) => s + x[1], 0) < d.bloqueos;
     pdf.texto(t(parte ? 'i_motivos_31' : 'i_motivos'), X + w + 60, y + 12, 17, P.marca);
@@ -351,7 +361,7 @@ function laminas(pdf, d, periodo, barrasDias) {
   r.forEach((f, i) => {
     f();
     if (!i) return;
-    pdf.texto(aparato.nombre + ', ' + periodo, X, 518, 11, P.suave);
+    pdf.texto([aparato.nombre, d.quien, periodo].filter(Boolean).join(', '), X, 518, 11, P.suave);
     pdf.texto(i + 1 + ' / ' + r.length, X + ANCHO, 518, 11, P.suave, 1);
   });
   return r.length;
@@ -373,20 +383,25 @@ async function comoJpeg(ruta, fondo) {
 }
 
 /** Devuelve {pdf, nombre, d, periodo, hojas}, o null si no hay datos. Termina ayer, porque hoy está a medias. */
-async function crearInforme(cuantos) {
-  let antes = 1, e = await pedir(`estadisticas?dias=${cuantos}&antes=1`);
+async function crearInforme(cuantos, quien = '') {
+  const de = quien ? '&quien=' + encodeURIComponent(quien) : '';
+  let antes = 1, e = await pedir(`estadisticas?dias=${cuantos}&antes=1` + de);
   const vacio = x => x.dias.every(d => !Object.keys(d.apps).length);
-  if (vacio(e)) { antes = 0; e = await pedir('estadisticas?dias=' + cuantos); }
+  if (vacio(e)) { antes = 0; e = await pedir('estadisticas?dias=' + cuantos + de); }
   if (vacio(e)) return null;
-  const [previo, reglas, fuente] = await Promise.all([pedir(`estadisticas?dias=${cuantos}&antes=${cuantos + antes}`), pedir('ajustes'), fetch('nunito.ttf').then(r => r.arrayBuffer())]);
+  const [previo, reglas, fuente] = await Promise.all([pedir(`estadisticas?dias=${cuantos}&antes=${cuantos + antes}` + de), pedir('ajustes'), fetch('nunito.ttf').then(r => r.arrayBuffer())]);
   const d = analizar(e, previo, reglas), pdf = new Pdf(new Letra(fuente), 960, 540);
   if (!d.apps.length) return null;
+  // El límite del TV es de todos juntos: no dice nada de uno solo.
+  if (quien) d.conLimite = d.pasados = 0;
+  d.quien = quien && persona(e.personas, quien).nombre;
+  d.gente = quien ? [] : porPersona(e).map(([p, x]) => ({...p, ...x, app: x.apps[0] && (e.nombres[x.apps[0][0]] || x.apps[0][0])}));
   Object.assign(P, PALETAS[aparato.color === 'rojo' || aparato.color === 'marino' ? 1 : 0]);
   pdf.portada = await comoJpeg('portada.png', P.portada).catch(() => null);
   const a = d.dias[0].dia, b = d.dias[d.dias.length - 1].dia, f = {day: 'numeric', month: 'long', year: 'numeric'}, anio = x => fecha(x, {year: 'numeric'});
   const periodo = a === b ? fecha(a, f) : t('i_periodo', fecha(a, anio(a) === anio(b) ? {day: 'numeric', month: 'long'} : f), fecha(b, f));
-  const l = agrupar(d.dias, cuantos), iguales = new Set(reglas.tv).size === 1 && reglas.tv[0] > 0;
+  const l = agrupar(d.dias, cuantos), iguales = !quien && new Set(reglas.tv).size === 1 && reglas.tv[0] > 0;
   const hojas = laminas(pdf, d, periodo, {l, limite: iguales ? reglas.tv[0] * MIN : 0, nota: cuantos > 31 ? t(cuantos > 90 ? 'por_mes' : 'por_semana') : t('i_dia_d', dur(d.media))});
-  const titulo = t('i_titulo') + ', ' + aparato.nombre + ', ' + periodo;
-  return {d, periodo, hojas, pdf: pdf.terminar(titulo, IDIOMA), nombre: t('i_archivo') + '-' + aparato.red.replace('.local', '') + '-' + new Date(b * DIA).toISOString().slice(0, 10) + '.pdf'};
+  const titulo = [t('i_titulo'), aparato.nombre, d.quien, periodo].filter(Boolean).join(', ');
+  return {d, periodo, hojas, pdf: pdf.terminar(titulo, IDIOMA), nombre: t('i_archivo') + '-' + aparato.red.replace('.local', '') + '-' + (d.quien ? d.quien.normalize('NFD').replace(/[^\w ]/g, '').trim().replace(/ +/g, '-').toLowerCase() + '-' : '') + new Date(b * DIA).toISOString().slice(0, 10) + '.pdf'};
 }

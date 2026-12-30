@@ -88,7 +88,9 @@ final class Demo implements Web.Fuente, Ordenes.Aparato {
                     if (fin > inicio) break;
                     boolean con = a.equals(YT) || a.equals("demo.pelis");
                     for (long x = t; x <= fin; x += 30000) {
-                        historial.quien = hijos.get((int) (t / Reglas.HORA % 2)).nombre;
+                        // Uno de cada cinco ratos es de alguien que no se identificó.
+                        historial.quien =
+                                k == 3 ? "" : hijos.get((int) (t / Reglas.HORA % 2)).nombre;
                         historial.anotar(
                                 d,
                                 x,
@@ -117,7 +119,9 @@ final class Demo implements Web.Fuente, Ordenes.Aparato {
         historial.foto(ultima = String.valueOf(inicio / 1000));
         reglas.dia = hoy;
         reglas.tv = new int[] {120, 120, 120, 120, 120, 180, 180};
-        reglas.duerme = new int[] {20 * 60 + 30, 21 * 60 + 30, 22 * 60, 20 * 60 + 30};
+        reglas.ponerNoches(
+                new int[] {20 * 60 + 30, 21 * 60 + 30, 22 * 60, 20 * 60 + 30},
+                new int[] {420, 480, 480, 420});
         reglas.limites.put(YT, new int[] {60, 60, 60, 60, 60, 90, 90});
         reglas.limites.put("com.android.tv.settings", new int[7]);
         reglas.motor.usado = 12 * Reglas.MIN;
@@ -439,14 +443,28 @@ final class Demo implements Web.Fuente, Ordenes.Aparato {
         return hijos;
     }
 
+    final Personas personas = new Personas("");
+
+    public Personas personas() {
+        return personas;
+    }
+
+    public void guardarPersonas() {}
+
     public void ponerHijo(int i, Ingreso.Hijo h) {
-        h.nombre = Ingreso.limpiar(h.nombre, "Niño " + (i + 1));
-        if (i < hijos.size()) hijos.set(i, h);
-        else hijos.add(h);
+        h.nombre = Ingreso.unico(Ingreso.limpiar(h.nombre, "Niño " + (i + 1)), hijos, i);
+        if (i < hijos.size()) {
+            personas.cambiar(hijos.get(i).nombre, h);
+            hijos.set(i, h);
+        } else {
+            personas.agregar(h);
+            hijos.add(h);
+        }
     }
 
     public void quitarHijo(int i) {
-        hijos.remove(i);
+        Ingreso.Hijo h = hijos.remove(i);
+        personas.cambiar(h.nombre, h);
     }
 
     String ciudad = "";

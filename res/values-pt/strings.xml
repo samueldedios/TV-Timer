@@ -11,7 +11,7 @@
     <string name="abre_manana">A TV abre amanhã às %1$s</string>
     <string name="tv_bloqueado">A TV está bloqueada</string>
     <string name="pide_adulto">Peça a um adulto para abrir</string>
-    <string name="hora_dormir">Hora de dormir</string>
+    <string name="hora_dormir">Horário permitido</string>
     <string name="fin_tv">Acabou o tempo de TV de hoje</string>
     <string name="app_bloqueada">%1$s: bloqueado hoje</string>
     <string name="fin_app">Acabou o tempo de %1$s</string>
@@ -46,10 +46,12 @@
     <string name="idioma">Idioma</string>
     <string name="idioma_hora">Idioma e hora</string>
     <string name="ho_titulo">Hora</string>
-    <string name="ho_nota">Os limites e a hora de dormir seguem esta hora. Não muda o relógio do Android.</string>
+    <string name="ho_nota">Os limites e o horário permitido seguem esta hora. Não muda o relógio do Android.</string>
     <string name="ho_formato">Formato</string>
     <string name="ho_24">24 horas (20:30)</string>
     <string name="ho_12">12 horas (8:30 PM)</string>
+    <string name="es_titulo">Continuar com a TV desligada</string>
+    <string name="es_sub">Mantém a rede em espera para abrir a página. Gasta um pouco mais de energia e nem toda TV permite</string>
     <string name="cs_titulo">Conexão segura (https)</string>
     <string name="cs_sub">Criptografa tudo o que vai e vem do celular</string>
     <string name="cs_nota">Cada celular instala o certificado desta TV uma vez. Abra o endereço de sempre e siga os passos.</string>
@@ -86,7 +88,7 @@
     <string name="ho_buscando">Buscando a hora…</string>
     <string name="idioma_auto">Automático (o da TV)</string>
     <string name="r_quedan">restam %1$s</string>
-    <string name="reinicia">Reinicia às %1$s</string>
+    <string name="reinicia">O tempo se renova às %1$s</string>
     <string name="horario_1">Igual todos os dias</string>
     <string name="horario_2">Semana e fim de semana</string>
     <string name="horario_3">Cada dia</string>
@@ -103,12 +105,12 @@
     <string name="probar">Testar bloqueio de 1 minuto</string>
     <string name="sesion_cero">Zerar a sessão</string>
     <string name="listo">Pronto</string>
-    <string name="noche_lun_jue">Noites de segunda a quinta</string>
-    <string name="noche_vie">Noite de sexta</string>
-    <string name="noche_sab">Noite de sábado</string>
-    <string name="noche_dom">Noite de domingo</string>
-    <string name="se_apaga">Bloqueia</string>
-    <string name="abre">Abre</string>
+    <string name="se_apaga">Até</string>
+    <string name="abre">Das</string>
+    <string name="k_espera_n">%1$s, ainda não é hora da TV</string>
+    <string name="k_espera">Ainda não é hora da TV</string>
+    <string name="ha_falta">Falta escolher</string>
+    <string name="ha_semana">Segunda a quinta</string>
     <string name="nunca">nunca</string>
     <string name="una_mas_t">Mais um programa</string>
     <string name="una_mas_nota">Ao terminar, a TV fica bloqueada até você digitar o PIN.</string>
@@ -123,7 +125,6 @@
     <string name="p_uso">Acesso ao uso (reserva)</string>
     <string name="p_notif">Notificações (Shorts, canais e pausas)</string>
     <string name="p_admin">Dificultar a desinstalação (opcional)</string>
-    <string name="reinicio_dia">O dia reinicia às</string>
     <string name="cambiar_pin">Alterar PIN</string>
     <string name="sin_pantalla">Procure Acesso especial a apps nas configurações. Se não aparecer, dê a permissão por um computador com configurar-inicio.</string>
     <string name="acc_t">Uso da Acessibilidade</string>
@@ -167,7 +168,7 @@
     <string name="d_ajuste">Esquerda e direita mudam o valor.</string>
     <string name="d_hoy">Conta o uso de apps, não a TV ligada. Escolha um para mudar o limite.</string>
     <string name="d_apps">Escolha um app para definir um limite diário.</string>
-    <string name="d_dormir">A TV bloqueia no horário escolhido e abre pela manhã.</string>
+    <string name="d_dormir">A TV só pode ser usada neste horário. Fora dele fica bloqueada, também de madrugada, mesmo que sobre tempo do dia.\n\nÀs 00:00 começa um novo dia, com o tempo completo.</string>
     <string name="d_contenido">Vale para o app do YouTube desta TV.</string>
     <string name="d_permisos">Ative o que é obrigatório para os limites funcionarem.</string>
     <string name="d_idioma">Muda o idioma do TV Timer, não o da TV.</string>
@@ -200,7 +201,7 @@
     <string name="perfil_1">Rígido</string>
     <string name="perfil_2">Equilibrado</string>
     <string name="perfil_3">Flexível</string>
-    <string name="perfil_d">YouTube: %1$s · Pausa: %2$s\nDormir: %3$s durante a semana e %4$s no fim de semana</string>
+    <string name="perfil_d">YouTube: %1$s · Pausa: %2$s\nAté %3$s, e %4$s na sexta e no sábado</string>
     <string name="perfil_no">Configurar manualmente</string>
     <string name="g_ahora">Agora</string>
     <string name="g_tiempos">Tempos</string>
@@ -220,7 +221,6 @@
     <string name="sb_pantalla">Na tela</string>
     <string name="sb_probar">Testar e zerar</string>
     <string name="sb_por_dia">Tempo por dia</string>
-    <string name="sb_cambio">Mudança de dia</string>
     <string name="sb_colores">Cores</string>
     <string name="sb_reposo">Com a TV bloqueada</string>
     <string name="sb_perfiles">Perfis</string>
@@ -230,7 +230,7 @@
     <string name="f_bloquear">Bloquear agora</string>
     <string name="f_apps">Apps</string>
     <string name="f_tv">Tempo de TV</string>
-    <string name="f_dormir">Dormir</string>
+    <string name="f_dormir">Horário</string>
     <string name="f_permisos">Permissões e PIN</string>
     <string name="f_falta">Falta ativar</string>
     <string name="k_pausa">Hora de uma pausa!</string>
@@ -331,7 +331,7 @@
     <string name="pr_tiempo_libre">Hoje a TV não tem limite</string>
     <string name="pr_tiempo_fin">Amanhã tem mais</string>
     <string name="pr_youtube">de YouTube e depois descansa %1$s</string>
-    <string name="pr_dormir">A TV vai dormir, e você também</string>
+    <string name="pr_dormir">Nessa hora a TV vai dormir, e você também</string>
     <string name="pr_sin_hora">Sem hora</string>
     <string name="pr_sin_hora_d">Hoje à noite a TV não desliga sozinha</string>
     <string name="pr_apps">apps você pode abrir</string>
@@ -495,7 +495,7 @@
     <string name="gu_d3">Para cima e para baixo mudam o tempo. OK passa ao próximo.</string>
     <string name="gu_d4">Quase lá! Se vir um cartão com !, abra e resolvemos juntos.</string>
     <string name="gu_despues">%1$s de pausa</string>
-    <string name="gu_duerme">Dormir às %1$s</string>
+    <string name="gu_duerme">TV até %1$s</string>
     <string name="gu_p1">Para mostrar o bloqueio</string>
     <string name="gu_p2">Para contar o tempo</string>
     <string name="gu_p3">Para não desligar sozinho</string>

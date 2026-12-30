@@ -143,6 +143,11 @@ final class Ordenes {
 
         List<Ingreso.Hijo> hijos();
 
+        /** Los hijos y quienes ya no están, por el id con que queda su historial. */
+        Personas personas();
+
+        void guardarPersonas();
+
         /** Cambia uno, o lo agrega si el lugar es el que sigue al último. */
         void ponerHijo(int i, Ingreso.Hijo h);
 
@@ -225,13 +230,14 @@ final class Ordenes {
         {"unidad", 1},
         {"horaDe", 2},
         {"formatoHora", 1},
-        {"padreCada", 120}
+        {"padreCada", 120},
+        {"enEspera", 1}
     };
 
     /** Cada cuántos minutos se le puede preguntar al padre. */
     static final int[] CADA = {0, 30, 60, 120};
 
-    static final int MAX_LIMITE = 1440, MAX_APPS = 200, MAX_REGISTRO = 600;
+    static final int MAX_LIMITE = 1440, MAX_APPS = 200, MAX_REGISTRO = 600, MAX_PERSONAS = 50;
     private final Reglas reglas;
     private final Aparato tv;
     final Historico historico;
@@ -272,7 +278,7 @@ final class Ordenes {
                 .put("ahora", t)
                 .put("zona", reglas.zona)
                 .put("dia", reglas.diaDe(t))
-                .put("inicioDia", reglas.reinicio * 60)
+                .put("conHorario", reglas.conHorario())
                 .put("completa", tv.completa())
                 .put("protegido", tv.protegido())
                 .put("capturas", tv.capturas())
@@ -362,8 +368,8 @@ final class Ordenes {
                 .put("ciclo", reglas.ciclo)
                 .put("sesion", reglas.motor.limite / Reglas.MIN)
                 .put("descanso", reglas.motor.bloqueo / Reglas.MIN)
-                .put("duerme", lista(reglas.duerme))
-                .put("despierta", lista(reglas.despierta))
+                .put("desde", lista(reglas.desde))
+                .put("cierra", lista(reglas.cierra))
                 .put("completa", tv.completa())
                 .put("sinShorts", tv.sinShorts())
                 .put("capturas", tv.capturas())
@@ -374,7 +380,6 @@ final class Ordenes {
                 .put("perfil", reglas.perfil())
                 .put("perfiles", perfiles())
                 .put("juntas", reglas.juntas)
-                .put("reinicio", reglas.reinicio)
                 .put("idioma", tv.idiomaApp())
                 .put("opciones", opciones())
                 .put("canales", canales())
@@ -569,21 +574,20 @@ final class Ordenes {
     void ajustar(JSONObject o) throws JSONException, Mal {
         // Primero se revisa todo; después se cambia.
         int[] tvN = o.has("tv") ? dias(o.getJSONArray("tv"), 7, -1, MAX_LIMITE) : null,
-                duerme = o.has("duerme") ? dias(o.getJSONArray("duerme"), 4, -1, 1439) : null,
-                despierta =
-                        o.has("despierta") ? dias(o.getJSONArray("despierta"), 4, 0, 1439) : null;
+                desde = o.has("desde") ? dias(o.getJSONArray("desde"), 7, 0, 1439) : reglas.desde,
+                cierra =
+                        o.has("cierra")
+                                ? dias(o.getJSONArray("cierra"), 7, 1, Reglas.TODO)
+                                : reglas.cierra;
         int sesion = o.has("sesion") ? entero(o, "sesion", 1, 480) : 0,
                 descanso = o.has("descanso") ? entero(o, "descanso", 1, 1440) : 0;
         int suspension = o.has("suspension") ? entero(o, "suspension", 5, 720) : 0;
-        int reinicio = o.has("reinicio") ? entero(o, "reinicio", 0, 12) : reglas.reinicio;
         boolean juntas = o.has("juntas") ? o.getBoolean("juntas") : reglas.juntas;
         String idioma = o.has("idioma") ? o.getString("idioma") : null;
         if (idioma != null && !idioma.matches("(es|en|pt)?")) throw new Mal("valor");
         String nombre = o.has("nombre") ? o.getString("nombre") : null,
                 usuario = o.has("usuario") ? o.getString("usuario") : null;
-        int[] d = duerme == null ? reglas.duerme : duerme,
-                p = despierta == null ? reglas.despierta : despierta;
-        for (int i = 0; i < 4; i++) if (d[i] >= 0 && d[i] == p[i]) throw new Mal("horas");
+        for (int i = 0; i < 7; i++) if (cierra[i] <= desde[i]) throw new Mal("horas");
         String app = o.optString("app", "");
         int[] limite = null;
         if (app.length() > 0) {
@@ -602,10 +606,9 @@ final class Ordenes {
         if (capturas != null && capturas && !tv.puedeCapturas()) throw new Mal("sin_vivo");
 
         if (tvN != null) reglas.tv = tvN;
-        reglas.duerme = d;
-        reglas.despierta = p;
+        System.arraycopy(desde, 0, reglas.desde, 0, 7);
+        System.arraycopy(cierra, 0, reglas.cierra, 0, 7);
         reglas.ciclo = ciclo;
-        reglas.reinicio = reinicio;
         reglas.juntas = juntas;
         if (sesion > 0) reglas.motor.limite = sesion * Reglas.MIN;
         if (descanso > 0) reglas.motor.bloqueo = descanso * Reglas.MIN;
@@ -643,8 +646,31 @@ final class Ordenes {
         return r;
     }
 
-    /** Tramos de un día, para la línea de tiempo. */
-    JSONObject dia(Historial h, long d) throws JSONException {
+    /** Quién es quién en el historial: su nombre y su color. */
+    private JSONArray personas() throws JSONException {
+        JSONArray r = new JSONArray();
+        int ahora = tv.hijos().size();
+        for (Map.Entry<String, Ingreso.Hijo> e : tv.personas().todas(tv.hijos()).entrySet()) {
+            Ingreso.Hijo x = e.getValue();
+            r.put(
+                    new JSONObject()
+                            .put("id", e.getKey())
+                            .put("nombre", x.nombre)
+                            .put("quien", x.quien)
+                            .put("color", x.color)
+                            .put(
+                                    "tinte",
+                                    String.format(
+                                            Locale.ROOT,
+                                            "#%06x",
+                                            Ingreso.COLORES[x.color] & 0xFFFFFF))
+                            .put("ahora", ahora-- > 0));
+        }
+        return r;
+    }
+
+    /** Tramos de un día, para la línea de tiempo. quien: solo el resumen de uno; null, todos. */
+    JSONObject dia(Historial h, long d, String quien) throws JSONException {
         JSONArray r = new JSONArray();
         JSONObject nombres = new JSONObject();
         for (Historial.Tramo x : tramos(h, d)) {
@@ -663,10 +689,19 @@ final class Ordenes {
                 nombres.put(x.app, nombre(x.app));
             }
         }
-        JSONObject o = new JSONObject().put("dia", d).put("tramos", r).put("nombres", nombres);
+        JSONObject o =
+                new JSONObject()
+                        .put("dia", d)
+                        .put("tramos", r)
+                        .put("nombres", nombres)
+                        .put("personas", personas());
         // Sin detalle, porque es de hace más de un mes, queda su resumen.
         Historico.Dia x = r.length() > 0 ? null : historico.dia(d);
         if (x != null && conDatos(x)) {
+            JSONArray hay = new JSONArray(x.hijos.keySet());
+            if (conDatos(x.de(Personas.NADIE))) hay.put(Personas.NADIE);
+            o.put("hay", hay);
+            if (quien != null) x = x.de(quien);
             JSONArray horas = new JSONArray();
             for (long y : x.horas) horas.put(y);
             for (String p : x.apps.keySet()) nombres.put(p, nombre(p));
@@ -706,6 +741,20 @@ final class Ordenes {
             Historico.Dia x = historico.dia(d);
             return x == null ? new Historico.Dia() : x;
         }
+        Historico.Dia r = resumir(l, zona);
+        Map<String, List<Historial.Tramo>> de = new HashMap<String, List<Historial.Tramo>>();
+        for (Historial.Tramo x : l) {
+            if (x.quien.isEmpty()) continue;
+            if (!de.containsKey(x.quien)) de.put(x.quien, new ArrayList<Historial.Tramo>());
+            de.get(x.quien).add(x);
+        }
+        for (Map.Entry<String, List<Historial.Tramo>> e : de.entrySet()) {
+            r.hijos.put(e.getKey(), resumir(e.getValue(), zona));
+        }
+        return r;
+    }
+
+    private static Historico.Dia resumir(List<Historial.Tramo> l, long zona) {
         Historico.Dia r = new Historico.Dia();
         r.apps.putAll(Historial.porApp(l));
         Historial.porHora(l, zona, r.horas);
@@ -740,8 +789,13 @@ final class Ordenes {
         return g == null ? n : g;
     }
 
-    /** Tiempo por día, por app y por hora de los días que terminan en "fin". */
-    JSONObject estadisticas(Historial h, long fin, int cuantos, long zona) throws JSONException {
+    /**
+     * Tiempo por día, por app y por hora de los días que terminan en "fin". quien: solo lo de uno;
+     * null, lo de todos. "porQuien" compara a todos en cualquier caso.
+     */
+    JSONObject estadisticas(Historial h, long fin, int cuantos, long zona, String quien)
+            throws JSONException {
+        Map<String, Historico.Dia> por = new HashMap<String, Historico.Dia>();
         JSONArray dias = new JSONArray();
         JSONObject nombres = new JSONObject(), motivos = new JSONObject();
         Map<String, Long> videos = new HashMap<String, Long>(),
@@ -749,10 +803,15 @@ final class Ordenes {
         long[] horas = new long[24];
         for (long d = fin - cuantos + 1; d <= fin; d++) {
             Historico.Dia x = resumen(h, d, zona);
-            for (int i = 0; i < 24; i++) horas[i] += x.horas[i];
+            for (Map.Entry<String, Historico.Dia> e : x.hijos.entrySet()) {
+                acumular(por, e.getKey(), e.getValue());
+            }
+            acumular(por, Personas.NADIE, x.de(Personas.NADIE));
             for (String p : x.apps.keySet()) {
                 if (!nombres.has(p)) nombres.put(p, nombre(p));
             }
+            if (quien != null) x = x.de(quien);
+            for (int i = 0; i < 24; i++) horas[i] += x.horas[i];
             dias.put(
                     new JSONObject()
                             .put("dia", d)
@@ -760,6 +819,8 @@ final class Ordenes {
                             .put("apps", new JSONObject(x.apps))
                             .put("bloqueos", x.bloqueos));
             for (Historial.Tramo y : tramos(h, d)) {
+                String de = y.quien.isEmpty() ? Personas.NADIE : y.quien;
+                if (quien != null && !quien.equals(de)) continue;
                 if (y.tipo == Historial.BLOQUEO) motivos.put(y.app, motivos.optInt(y.app) + 1);
                 if (y.titulo.length() > 0) sumar(videos, y.titulo, y.dura());
                 if (y.canal.length() > 0) sumar(canales, y.canal, y.dura());
@@ -772,8 +833,34 @@ final class Ordenes {
                 .put("horas", hs)
                 .put("nombres", nombres)
                 .put("motivos", motivos)
+                .put("personas", personas())
+                .put("porQuien", comparar(por))
                 .put("videos", mayores(videos))
                 .put("canales", mayores(canales));
+    }
+
+    private static void acumular(Map<String, Historico.Dia> por, String quien, Historico.Dia x) {
+        if (!conDatos(x)) return;
+        Historico.Dia r = por.get(quien);
+        if (r == null) por.put(quien, r = new Historico.Dia());
+        for (Map.Entry<String, Long> e : x.apps.entrySet()) {
+            sumar(r.apps, e.getKey(), e.getValue());
+        }
+        r.bloqueos += x.bloqueos;
+    }
+
+    private static JSONObject comparar(Map<String, Historico.Dia> por) throws JSONException {
+        JSONObject r = new JSONObject();
+        for (Map.Entry<String, Historico.Dia> e : por.entrySet()) {
+            Historico.Dia x = e.getValue();
+            r.put(
+                    e.getKey(),
+                    new JSONObject()
+                            .put("ms", x.total())
+                            .put("bloqueos", x.bloqueos)
+                            .put("apps", mayores(x.apps)));
+        }
+        return r;
     }
 
     private static void sumar(Map<String, Long> m, String k, long ms) {
@@ -832,6 +919,21 @@ final class Ordenes {
                             .put("apps", new JSONObject(x.apps))
                             .put("horas", horas)
                             .put("bloqueos", x.bloqueos);
+            if (!x.hijos.isEmpty()) {
+                JSONObject de = new JSONObject();
+                for (Map.Entry<String, Historico.Dia> e : x.hijos.entrySet()) {
+                    Historico.Dia y = e.getValue();
+                    JSONArray hs = new JSONArray();
+                    for (long z : y.horas) hs.put(z);
+                    de.put(
+                            e.getKey(),
+                            new JSONObject()
+                                    .put("apps", new JSONObject(y.apps))
+                                    .put("horas", hs)
+                                    .put("bloqueos", y.bloqueos));
+                }
+                o.put("hijos", de);
+            }
             if (tr.length() > 0) o.put("tramos", tr);
             dias.put(o);
         }
@@ -840,6 +942,7 @@ final class Ordenes {
                 .put("version", VERSION_ARCHIVO)
                 .put("tv", tv.nombreTv())
                 .put("creado", tv.ahora())
+                .put("personas", personas())
                 .put("nombres", nombres)
                 .put("dias", dias);
     }
@@ -866,6 +969,7 @@ final class Ordenes {
     JSONObject importar(String cuerpo, Historial h, long hoy, long zona) throws Mal {
         List<Entrante> l = new ArrayList<Entrante>();
         Map<String, String> nombres = new HashMap<String, String>();
+        Map<String, Ingreso.Hijo> ajenas = new HashMap<String, Ingreso.Hijo>();
         try {
             if (hondo(cuerpo) > MAX_HONDO) throw new Mal("archivo");
             JSONObject o = new JSONObject(cuerpo);
@@ -876,16 +980,21 @@ final class Ordenes {
                 String p = i.next();
                 nombres.put(paquete(p), NombreRed.limpiar(ns.getString(p), p));
             }
+            quienes(o.optJSONArray("personas"), ajenas);
             JSONArray dias = o.getJSONArray("dias");
             if (dias.length() > Historico.DIAS + 1) throw new Mal("archivo");
             for (int i = 0; i < dias.length(); i++) {
-                Entrante e = revisar(dias.getJSONObject(i));
+                Entrante e = revisar(dias.getJSONObject(i), ajenas);
                 // Lo de un reloj adelantado, o de hace más de tres años, no se guarda.
                 if (e.dia <= hoy && e.dia > hoy - Historico.DIAS) l.add(e);
             }
         } catch (JSONException e) {
             throw new Mal("archivo");
         }
+        for (Map.Entry<String, Ingreso.Hijo> e : ajenas.entrySet()) {
+            if (Personas.esId(e.getKey())) tv.personas().recordar(e.getKey(), e.getValue());
+        }
+        tv.guardarPersonas();
         int nuevos = 0, completados = 0;
         for (Entrante e : l) {
             Historico.Dia antes = resumen(h, e.dia, zona);
@@ -916,23 +1025,67 @@ final class Ordenes {
         }
     }
 
-    private static Entrante revisar(JSONObject o) throws JSONException, Mal {
-        Entrante e = new Entrante();
-        e.dia = entre(o.get("dia"), 0, 100000);
-        e.resumen.bloqueos = (int) entre(o.get("bloqueos"), 0, Historial.TOPE_TRAMOS);
+    /** Las personas de un historial exportado, por el id que tenían allí. */
+    private static void quienes(JSONArray l, Map<String, Ingreso.Hijo> r)
+            throws JSONException, Mal {
+        if (l == null) return;
+        if (l.length() > MAX_PERSONAS) throw new Mal("archivo");
+        for (int i = 0; i < l.length(); i++) {
+            JSONObject x = l.getJSONObject(i);
+            r.put(
+                    x.getString("id"),
+                    new Ingreso.Hijo(
+                            Ingreso.limpiar(x.getString("nombre"), "?"),
+                            x.optInt("quien"),
+                            x.optInt("color")));
+        }
+    }
+
+    /**
+     * De quién es un rato que llega en un archivo. Si aquí hay alguien con ese nombre, es suyo; si
+     * no, conserva el id que traía. Los archivos de antes de la 3.50 traen el nombre.
+     */
+    private String deQuien(String q, Map<String, Ingreso.Hijo> ajenas) {
+        if (q.equals(Ingreso.PADRE)) return q;
+        Ingreso.Hijo h = ajenas.get(q);
+        String nombre = h != null ? h.nombre : Personas.esId(q) ? "" : Ingreso.limpiar(q, "");
+        String id = tv.personas().id(nombre);
+        return id.equals(nombre) && Personas.esId(q) ? q : id;
+    }
+
+    private static void contar(JSONObject o, Historico.Dia r) throws JSONException, Mal {
+        r.bloqueos = (int) entre(o.get("bloqueos"), 0, Historial.TOPE_TRAMOS);
         JSONObject apps = o.getJSONObject("apps");
         for (Iterator<String> i = apps.keys(); i.hasNext(); ) {
             String p = i.next();
-            e.resumen.apps.put(paquete(p), entre(apps.get(p), 0, Reglas.DIA));
+            r.apps.put(paquete(p), entre(apps.get(p), 0, Reglas.DIA));
         }
-        if (e.resumen.total() > Reglas.DIA + Reglas.HORA) throw new Mal("archivo");
+        if (r.total() > Reglas.DIA + Reglas.HORA) throw new Mal("archivo");
         JSONArray horas = o.getJSONArray("horas");
         if (horas.length() != 24) throw new Mal("archivo");
-        for (int i = 0; i < 24; i++) e.resumen.horas[i] = entre(horas.get(i), 0, Reglas.DIA);
+        for (int i = 0; i < 24; i++) r.horas[i] = entre(horas.get(i), 0, Reglas.DIA);
+    }
+
+    private Entrante revisar(JSONObject o, Map<String, Ingreso.Hijo> ajenas)
+            throws JSONException, Mal {
+        Entrante e = new Entrante();
+        e.dia = entre(o.get("dia"), 0, 100000);
+        contar(o, e.resumen);
+        JSONObject de = o.optJSONObject("hijos");
+        if (de != null) {
+            if (de.length() > MAX_PERSONAS) throw new Mal("archivo");
+            for (Iterator<String> i = de.keys(); i.hasNext(); ) {
+                String q = i.next(), id = deQuien(q, ajenas);
+                if (id.isEmpty()) continue;
+                Historico.Dia x = new Historico.Dia();
+                contar(de.getJSONObject(q), x);
+                e.resumen.hijos.put(id, x);
+            }
+        }
         JSONArray t = o.optJSONArray("tramos");
         if (t == null) return e;
         if (t.length() > Historial.TOPE_TRAMOS) throw new Mal("archivo");
-        // Un día va de 4:00 a 4:00, y la zona mueve hasta 14 horas.
+        // Antes de la 3.50 el día iba de 4:00 a 4:00, y la zona mueve hasta 14 horas.
         long ini = (e.dia - 1) * Reglas.DIA, fin = (e.dia + 3) * Reglas.DIA, ultimo = ini;
         for (int i = 0; i < t.length(); i++) {
             JSONArray x = t.getJSONArray(i);
@@ -949,8 +1102,7 @@ final class Ordenes {
             y.titulo = x.getString(4);
             y.canal = x.getString(5);
             // Los archivos de antes de la 3.40 no lo traen, y las versiones viejas lo ignoran.
-            String q = x.optString(6, "");
-            y.quien = q.equals(Ingreso.PADRE) ? q : Ingreso.limpiar(q, "");
+            y.quien = deQuien(x.optString(6, ""), ajenas);
             e.tramos.add(y);
         }
         return e;

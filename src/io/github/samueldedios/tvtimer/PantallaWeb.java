@@ -98,6 +98,19 @@ final class PantallaWeb extends Pantalla {
                     .sub(t(R.string.cs_sub))
                     .valor(siNo(x.conHttps()));
         }
+        if (x.activo()) {
+            fila(
+                            v,
+                            t(R.string.es_titulo),
+                            new AlPulsar() {
+                                void pulsar() {
+                                    x.ponerOpcion("enEspera", x.enEspera() ? 0 : 1);
+                                    web();
+                                }
+                            })
+                    .sub(t(R.string.es_sub))
+                    .encendido(x.enEspera(), siNo(x.enEspera()));
+        }
         seccion(v, t(R.string.sb_tv));
         fila(
                         v,

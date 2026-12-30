@@ -55,6 +55,22 @@ final class Ingreso {
         }
     }
 
+    /** Dos hijos no pueden llamarse igual: no se sabría de quién es cada rato del historial. */
+    static String unico(String nombre, List<Hijo> l, int lugar) {
+        String r = nombre;
+        for (int n = 2; repetido(r, l, lugar); n++) {
+            r = nombre.substring(0, Math.min(nombre.length(), MAX_NOMBRE - 2)).trim() + " " + n;
+        }
+        return r;
+    }
+
+    private static boolean repetido(String nombre, List<Hijo> l, int lugar) {
+        for (int i = 0; i < l.size(); i++) {
+            if (i != lugar && l.get(i).nombre.equalsIgnoreCase(nombre)) return true;
+        }
+        return false;
+    }
+
     /** Una línea por hijo, para guardarlos juntos. */
     static String escribir(List<Hijo> l) {
         StringBuilder b = new StringBuilder();

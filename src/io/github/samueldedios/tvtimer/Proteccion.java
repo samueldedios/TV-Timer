@@ -129,7 +129,7 @@ final class Proteccion extends LinearLayout {
                 Equipo.breve((int) (r.motor.limite / Motor.MIN)),
                 t(R.string.pr_youtube, Equipo.breve((int) (r.motor.bloqueo / Motor.MIN))));
 
-        int d = r.duermeHoy(t);
+        int d = r.cierraHoy(t);
         dato(
                 DORMIR,
                 d < 0 ? t(R.string.pr_sin_hora) : Equipo.hora(d),

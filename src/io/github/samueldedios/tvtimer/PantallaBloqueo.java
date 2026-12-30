@@ -154,6 +154,9 @@ final class PantallaBloqueo {
     /** Se dibujó la mañana, en lugar de la noche. */
     boolean manana;
 
+    /** Fuera de horario, pero de día: juegan en lugar de dormir. */
+    private boolean espera;
+
     private boolean soloApp() {
         return tipoCapa == Reglas.APP || (tipoCapa == Reglas.MANIPULADO && !control.reglas.sinUso);
     }
@@ -163,6 +166,7 @@ final class PantallaBloqueo {
         capaClara = control.capaClara();
         armado = control.armado();
         manana = control.tipo == Reglas.SUENO && control.reglas.manana(control.ahora());
+        espera = control.tipo == Reglas.SUENO && control.reglas.espera(control.ahora());
         Ui.tema(capaClara, control.colorTv());
         FrameLayout f = crearMarco(c);
         LinearLayout v = centro = new LinearLayout(c);
@@ -505,7 +509,7 @@ final class PantallaBloqueo {
                     R.raw.dientes,
                     hayColegio() ? R.raw.colegio : R.raw.pelota);
         }
-        if (control.tipo == Reglas.SUENO || control.tipo == Reglas.MANIPULADO) {
+        if (!espera && (control.tipo == Reglas.SUENO || control.tipo == Reglas.MANIPULADO)) {
             return new Ui.Escena(c, control.tipo == Reglas.SUENO ? R.raw.dormir : R.raw.candado);
         }
         // Empieza en una frase distinta cada vez. El bloqueo de un adulto muestra primero el
@@ -1076,6 +1080,9 @@ final class PantallaBloqueo {
     /** Lo que dice el personaje. Con el modo hijos, llama por su nombre al que inició. */
     private String saludo(String motivo) {
         if (manana) return buenosDias(escena.actual());
+        if (espera) {
+            return nombrar(R.string.k_espera, R.string.k_espera_n) + "\n" + frase(escena.actual());
+        }
         if (control.tipo == Reglas.SUENO) return nombrar(R.string.k_dormir, R.string.k_dormir_n);
         if (control.tipo == Reglas.MANUAL) {
             int i = escena.actual();

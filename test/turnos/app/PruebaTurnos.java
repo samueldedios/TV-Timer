@@ -185,7 +185,76 @@ public final class PruebaTurnos {
         ok(k.bloqueo.veces == antes + 2, "despues queda quieto");
     }
 
+    private static Reglas leidas() {
+        Reglas r = new Reglas();
+        k.datos.cargarConfig(r);
+        return r;
+    }
+
+    /** Qué horario queda al actualizar la app, y qué pasa de madrugada con un niño real. */
+    private static void horario() throws Exception {
+        nuevo(LUNES_10);
+        ok(!k.reglas.conHorario(), "horario: quien no tenia hora de dormir sigue sin ella");
+        nuevo(LUNES_10, "duerme", "1230,1290,1320,1230", "despierta", "420,480,480,420");
+        k.datos.guardarConfig(k.reglas);
+        Reglas r = leidas();
+        ok(
+                r.cierra[0] == 1230
+                        && r.cierra[4] == 1290
+                        && r.desde[0] == 420
+                        && r.desde[5] == 480,
+                "horario: la hora de dormir de antes se convierte y se guarda");
+        k.datos.prefs.edit().clear().apply();
+        leidas();
+        k.datos.prefs.edit().putString("pin", "x").apply();
+        ok(
+                leidas().conHorario() && leidas().cierra[4] == 22 * 60,
+                "horario: una instalacion nueva conserva el recomendado al crear el PIN");
+        // Sin más límite que el horario, un niño insiste toda la madrugada.
+        nuevo(23 * 60, "duerme", "1230,1230", "despierta", "420,420", "tv", "60,60,60,60,60,60,60");
+        for (int h = 0; h < 7; h++) {
+            apagar();
+            prender();
+            k.entrarNino("Mateo");
+            k.abrirApp(YT);
+            pasar(60 * 60);
+            ok(k.cubierto() && k.reglas.usadoTv == 0, "horario: de madrugada no entra, hora " + h);
+        }
+        k.conceder(Reglas.SUENO, 15 * Reglas.MIN);
+        pasar(14 * 60);
+        ok(libre(), "horario: un adulto puede dar quince minutos");
+        pasar(2 * 60);
+        ok(k.cubierto(), "horario: y se cierra solo");
+    }
+
+    /** El historial de cada hijo, con sus bloqueos, aunque le cambien el nombre a mitad. */
+    private static void personas() throws Exception {
+        nuevo(LUNES_10);
+        // La carpeta es la misma en todas las pruebas, y en la vez anterior.
+        k.historial.borrar();
+        entraYabre(YT);
+        pasar(60);
+        k.ponerHijo(0, new Ingreso.Hijo("Bruno", Ingreso.GATO, 1));
+        pasar(60);
+        ok(
+                libre() && k.ingreso.quien.equals("Bruno"),
+                "por hijo: cambiar el nombre no corta su turno");
+        k.candado(5);
+        pasar(60);
+        long uso = 0, bloqueo = 0;
+        for (Historial.Tramo x : k.historial.dia(k.reglas.dia)) {
+            if (!x.quien.equals("Mateo")) continue;
+            if (x.tipo == Historial.USO) uso += x.dura();
+            else bloqueo += x.dura();
+        }
+        ok(
+                uso >= 115000 && bloqueo >= 55000 && k.personas().id("Bruno").equals("Mateo"),
+                "por hijo: lo visto y lo bloqueado quedan juntos, " + uso + " " + bloqueo);
+    }
+
     private static void turnos() throws Exception {
+        horario();
+        personas();
         hijoNuevo();
         amanecer(false);
         amanecer(true);

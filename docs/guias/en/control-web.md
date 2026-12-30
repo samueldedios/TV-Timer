@@ -38,6 +38,8 @@ Manage it from a phone or PC without touching the TV or installing anything: the
 
 **Turn on and off.** Turning off leaves the TV in standby, as with the power button on the remote. Without all features on, it needs USB debugging on, as for restarting. **Turn on** works if the TV stays on the network in standby: turning on **Quick start** helps. If it is unplugged, or drops the network when off, use its remote.
 
+**With the TV off.** The TV itself serves the page: when it sleeps, the page does not open. In **Web control > Keep it on with the TV off** (or **Settings > Security** on the web), the TV keeps the network on standby. It uses a little more power, and some TVs still cut the network: turn on **Quick start** too. Unplugged, there is no way; TV Timer Server is there to see the data at any time.
+
 **If you forget the password**, on the TV go to **Web control > I forgot the password** and press OK twice. The username, password and sessions are deleted, and a code appears to create new ones. Rules and history do not change.
 
 **If the name does not open**, use the IP shown on the TV. It happens on phones with an old Android, or when the phone and the TV are on separate networks. You can also create the name on your router; on MikroTik: `/ip dns static add name=tv-bedroom.lan address=192.168.1.50`, with the TV's IP reserved. The app accepts names ending in `.local`, `.lan` and `.home.arpa`.
@@ -47,7 +49,7 @@ Manage it from a phone or PC without touching the TV or installing anything: the
 - **Statistics:** time per day, per app and per hour, over 7, 31 or 90 days, or 1 year.
 - **History:** a calendar like the one on a camera recorder. Days with information have a colored corner; tap one to see its timeline, with what was watched, when, and the locks. Details are kept on the TV for 31 days; older days keep a summary, for up to 3 years.
 - **Report:** the main points of the period and the PDF to view or download.
-- **Settings:** quick setup, TV time, YouTube, app limits, bedtime, content and channels, screen and language, protection, name and account. Each topic shows its current value.
+- **Settings:** quick setup, TV time, YouTube, app limits, allowed hours, content and channels, screen and language, protection, name and account. Each topic shows its current value.
 - **Help:** missing permissions, frequent questions and app log.
 - **About:** version, device details, what's new and license. On a PC it is at the bottom left; on a phone, at the end of every page.
 

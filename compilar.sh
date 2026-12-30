@@ -41,20 +41,20 @@ javac -nowarn -encoding UTF-8 -source 8 -target 8 -bootclasspath "$J" -d build/c
 
 if [ -z "$SIN_FIRMA$TIENDA" ]; then
 # 2. Pruebas: reglas, idiomas, cliente adb y animaciones. Corren en la PC, sin Android
-javac -nowarn -encoding UTF-8 -d build/t src/io/github/samueldedios/tvtimer/{Colores,Ntp,Zonas,Motor,Pin,Teclas,Intentos,Reglas,Ingreso,Reloj,Contenido,Equipo,Reto,Ayudante,Registro,Compartir,Qr,Adb,Cuadro,NombreRed,Web,Acceso}.java test/Prueba.java
+javac -nowarn -encoding UTF-8 -d build/t src/io/github/samueldedios/tvtimer/{Colores,Ntp,Zonas,Motor,Pin,Teclas,Intentos,Reglas,Ingreso,Personas,Reloj,Contenido,Equipo,Reto,Ayudante,Registro,Compartir,Qr,Adb,Cuadro,NombreRed,Web,Acceso}.java test/Prueba.java
 java -cp build/t io.github.samueldedios.tvtimer.Prueba
 python3 test/idiomas.py
 python3 test/ficha.py
 python3 herramientas/anunciar.py --revisar
 # Los turnos: el Control de la app, con un TV simulado
 mkdir -p build/turnos
-javac -nowarn -encoding UTF-8 -source 8 -target 8 -bootclasspath "$J" -d build/turnos $(find test/turnos build/gen -name '*.java') src/io/github/samueldedios/tvtimer/{Colores,Control,Datos,Zonas,Reglas,Motor,Ingreso,Intentos,Reloj,Equipo,Registro,Reto,Contenido,Anfitrion,Pin,Historial,Compartir,Adb,Ayudante}.java
+javac -nowarn -encoding UTF-8 -source 8 -target 8 -bootclasspath "$J" -d build/turnos $(find test/turnos build/gen -name '*.java') src/io/github/samueldedios/tvtimer/{Colores,Control,Datos,Personas,Acceso,Zonas,Reglas,Motor,Ingreso,Intentos,Reloj,Equipo,Registro,Reto,Contenido,Anfitrion,Pin,Historial,Compartir,Adb,Ayudante}.java
 java -cp "build/turnos:$JSON:$J" io.github.samueldedios.tvtimer.PruebaTurnos 100
 mkdir -p build/adb
 javac -nowarn -encoding UTF-8 -d build/adb src/io/github/samueldedios/tvtimer/{Adb,Ayudante}.java test/adb/PruebaAdb.java
 python3 test/adb/prueba_adb.py
 mkdir -p build/web
-javac -nowarn -encoding UTF-8 -cp "$JSON" -d build/web src/io/github/samueldedios/tvtimer/{Motor,Reglas,Ingreso,Equipo,Pronostico,Ntp,Zonas,Intentos,Registro,Acceso,Seguro,Web,Historial,ArchivoConfig,Version,Edicion,Colores,Ordenes,Historico,Mandos,Teclas,NombreRed}.java test/web/*.java
+javac -nowarn -encoding UTF-8 -cp "$JSON" -d build/web src/io/github/samueldedios/tvtimer/{Motor,Reglas,Ingreso,Personas,Equipo,Pronostico,Ntp,Zonas,Intentos,Registro,Acceso,Seguro,Web,Historial,ArchivoConfig,Version,Edicion,Colores,Ordenes,Historico,Mandos,Teclas,NombreRed}.java test/web/*.java
 java -cp "build/web:$JSON" io.github.samueldedios.tvtimer.PruebaWeb
 python3 test/web/prueba_web.py "build/web:$JSON"
 python3 test/web/prueba_https.py "build/web:$JSON"

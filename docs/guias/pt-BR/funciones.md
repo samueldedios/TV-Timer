@@ -22,11 +22,12 @@
 - **YouTube em sessões:** 30 minutos de uso e 2 horas de pausa com a TV inteira bloqueada. Os dois tempos podem ser alterados.
 - **Limite diário por app**, de 15 em 15 minutos. Em zero, o app fica bloqueado. O horário pode ser igual todos os dias, dividido entre semana e fim de semana, ou diferente a cada dia.
 - **Tempo total de TV** por dia. Soma o uso de apps: a TV ligada na tela inicial não conta.
-- **Hora de dormir**, com horários separados para as noites de segunda a quinta, sexta, sábado e domingo.
+- **Horário permitido**, de que hora até que hora a TV pode ser usada em cada dia. Fora dele fica bloqueada, também de madrugada, mesmo que sobre tempo do dia. Uma instalação nova vem com 07:00 a 20:30 de segunda a quinta, 08:00 a 22:00 na sexta e no sábado e 08:00 a 20:30 no domingo. Um adulto pode dar mais 15, 30 ou 60 minutos; depois se fecha sozinha.
+- **Histórico por filho:** cada momento leva a etiqueta de quem começou, também os bloqueios. Na web dá para filtrar por filho a lista, as estatísticas e o relatório em PDF. Mudar o nome não divide o histórico. O tempo do dia continua sendo um só para todos.
 - **Mais um programa:** contagem de 5 minutos a 2 horas e depois a TV bloqueia.
 - **Bloquear a TV agora**, até digitar o PIN.
 - **Cadeado por um tempo**, pela web: fecha a tela toda mesmo com tempo sobrando.
-- **Hora da internet:** os limites e a hora de dormir seguem um servidor público de hora, mesmo com o relógio da TV errado. Em **Idioma e hora**, ou na web, escolha outro servidor, a hora da TV ou ajuste à mão, e também o fuso horário.
+- **Hora da internet:** os limites e o horário permitido seguem um servidor público de hora, mesmo com o relógio da TV errado. Em **Idioma e hora**, ou na web, escolha outro servidor, a hora da TV ou ajuste à mão, e também o fuso horário.
 - **Suspender a proteção:** um botão na tela de bloqueio, com PIN, deixa a TV sem limites nem bloqueios por 3 horas. O tempo se muda em **Permissões e PIN** ou na web, de 15 minutos a 12 horas. O que for visto aparece nas estatísticas, mas não gasta o tempo do dia. Avisa 5 minutos antes de voltar, e dá para retomar antes. Se a TV for desligada e ligada nesse período, continua suspensa e não pede o PIN.
 - **Tempo extra** de 15, 30 ou 60 minutos na tela de bloqueio, com PIN.
 - **Avisos** quando faltam 5 minutos e 1 minuto.
@@ -35,7 +36,7 @@
 - **Resumo de hoje:** tempo usado, tempo restante e pausas de cada app.
 - **Painel próprio para ver a TV de fora de casa:** vincule ao [TV Timer Server](https://github.com/samueldedios/TV-Timer-Server) com um código e seu PIN. Ele só recebe dados.
 - **Medição opcional no seu home lab:** API própria com Prometheus e Home Assistant. Veja [servidor](../../../servidor/README.md) (em espanhol).
-- O dia reinicia às 4:00 (configurável). Mudar a hora ou o fuso horário não zera os limites. Ao viajar, entre uma vez com o PIN para aceitar a nova hora.
+- O dia começa às 00:00. Mudar a hora ou o fuso horário não zera os limites. Ao viajar, entre uma vez com o PIN para aceitar a nova hora.
 - Uma pausa voluntária tão longa quanto o descanso também renova a sessão do YouTube.
 - Se a Acessibilidade for desativada, os apps com limite ficam bloqueados pelo resto do dia (requer as permissões de reserva).
 

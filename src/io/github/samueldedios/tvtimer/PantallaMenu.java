@@ -323,13 +323,15 @@ final class PantallaMenu extends Pantalla {
         renglon.addView(f, hueco());
     }
 
-    /** A qué hora se duerme hoy. */
+    /** El horario permitido de hoy, o el aviso de que falta elegirlo. */
     private String noche() {
-        boolean alguna = false;
-        for (int x : reglas.duerme) alguna |= x >= 0;
-        if (!alguna) return t(R.string.desactivado);
-        int x = reglas.duermeHoy(control.ahora());
-        return t(R.string.h_hoy, x < 0 ? t(R.string.nunca) : MainActivity.reloj(x));
+        if (!reglas.conHorario()) return t(R.string.ha_falta);
+        int d = reglas.hoy(control.ahora());
+        return t(
+                R.string.h_hoy,
+                MainActivity.reloj(reglas.desde[d])
+                        + " \u2013 "
+                        + MainActivity.reloj(reglas.cierra[d]));
     }
 
     void aplicarPerfil(int i) {

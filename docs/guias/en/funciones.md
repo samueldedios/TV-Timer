@@ -22,11 +22,12 @@
 - **YouTube in sessions:** 30 minutes of viewing, then a 2-hour break with the whole TV locked. You can change both.
 - **Daily limit per app**, in 15-minute steps. Zero blocks the app. Use the same schedule every day, weekdays and weekend, or a different one each day.
 - **Total TV time** per day. It adds up app use: the TV sitting on its home screen does not count.
-- **Bedtime**, with separate times for Monday to Thursday, Friday, Saturday and Sunday nights.
+- **Allowed hours**, from when and until when the TV can be used each day. Outside them it stays locked, also late at night, even with time left. A new installation comes with 07:00 to 20:30 from Monday to Thursday, 08:00 to 22:00 on Friday and Saturday, and 08:00 to 20:30 on Sunday. A grown-up can give 15, 30 or 60 more minutes; then it locks by itself.
+- **History by child:** every entry is tagged with who started, including locks. On the web you can filter the list, the statistics and the PDF report by child. Renaming a child does not split their history. Everyone still shares one daily time.
 - **One more show:** a countdown of 5 minutes to 2 hours, then the TV locks.
 - **Lock the TV now**, until the PIN is entered.
 - **Padlock for a while**, from the web: closes the whole screen even with time left.
-- **Internet time:** limits and bedtime follow a public time server, even if the TV clock is wrong. In **Language and time**, or on the web, choose another server, the TV time or set it by hand, and also the time zone.
+- **Internet time:** limits and allowed hours follow a public time server, even if the TV clock is wrong. In **Language and time**, or on the web, choose another server, the TV time or set it by hand, and also the time zone.
 - **Suspend protection:** a button on the lock screen, with PIN, leaves the TV with no limits or locks for 3 hours. Change the time in **Permissions and PIN** or on the web, from 15 minutes to 12 hours. Viewing shows in the statistics but does not use up the daily time. It warns 5 minutes before returning, and you can resume it early. If the TV is turned off and on meanwhile, it stays suspended and does not ask for the PIN.
 - **Extra time** of 15, 30 or 60 minutes from the lock screen, with the PIN.
 - **Warnings** at 5 minutes and 1 minute.
@@ -35,7 +36,7 @@
 - **Today at a glance:** time used, time left and pauses for each app.
 - **Your own panel to check the TV from anywhere:** link it to [TV Timer Server](https://github.com/samueldedios/TV-Timer-Server) with a code and your PIN. It only receives data.
 - **Optional home lab metrics:** your own API with Prometheus and Home Assistant. See [server](../../../servidor/README.md) (in Spanish).
-- The day resets at 4:00 (configurable). Changing the clock or the time zone does not reset the limits. When you travel, enter the PIN once to accept the new time.
+- The day starts at 00:00. Changing the clock or the time zone does not reset the limits. When you travel, enter the PIN once to accept the new time.
 - A voluntary pause as long as the break also renews the YouTube session.
 - If Accessibility is turned off, apps with a limit stay locked for the rest of the day (needs the backup permissions).
 

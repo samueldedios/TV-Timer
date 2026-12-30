@@ -8,7 +8,7 @@ TV Timer is a parental control app for the TV. It is made by Samuel Dedios, in L
 
 | Data | What for | How long |
 |---|---|---|
-| Which apps are used, when and for how long | Applying limits and building the history | Detail: 31 days. Daily totals: about 3 years |
+| Which apps are used, when, for how long and which child started | Applying limits and building the history | Detail: 31 days. Daily totals: about 3 years |
 | List of installed apps | So you can choose their limits | Not stored; read when shown |
 | Limits, schedules and names you type | Applying your rules | Until you change them |
 | Your PIN and the web password | So only a grown-up gets in | Stored in a form that cannot be read back |

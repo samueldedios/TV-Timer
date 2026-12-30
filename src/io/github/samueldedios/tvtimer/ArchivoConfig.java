@@ -28,7 +28,7 @@ import java.util.TreeSet;
  */
 final class ArchivoConfig {
     static final String FORMATO = "tvtimer-configuracion";
-    static final int VERSION = 1, MAX_LARGO = 256 << 10, MAX_HONDO = 6;
+    static final int VERSION = 2, MAX_LARGO = 256 << 10, MAX_HONDO = 6;
 
     private static final String[] COLORES = {
         "azul", "turquesa", "verde", "amarillo", "naranja", "rojo", "rosado", "morado"
@@ -41,6 +41,7 @@ final class ArchivoConfig {
     private static final String[] IDIOMAS = {"", "es", "en", "pt"};
     private static final String[] N_IDIOMAS = {"el_del_tv", "espanol", "ingles", "portugues"};
     private static final String SIN_LIMITE = "sin_limite", BLOQUEADA = "bloqueada", NO = "no";
+    private static final String TODO_EL_DIA = "todo_el_dia";
 
     /** Cómo se escribe cada opción: sí o no, una hora, un número o una palabra de la lista. */
     private static final String[] SI_NO = {}, HORA = {}, NUMERO = {};
@@ -76,6 +77,7 @@ final class ArchivoConfig {
             new String[] {"pin", "operacion_y_pin", "operacion"}
         },
         {"proteccion", "operacion", "nivelReto", new String[] {"basica", "mas_de_12"}},
+        {"proteccion", "control_web_con_el_tv_apagado", "enEspera", SI_NO},
         {
             "youtube",
             "canales",
@@ -143,10 +145,8 @@ final class ArchivoConfig {
                         hijos(),
                         "tiempo_de_tv",
                         porDia(reglas.tv),
-                        "el_dia_se_reinicia",
-                        hora(reglas.reinicio * 60),
-                        "hora_de_dormir",
-                        dormir(),
+                        "horario_permitido",
+                        horario(),
                         "youtube",
                         youtube(),
                         "ingreso",
@@ -174,7 +174,7 @@ final class ArchivoConfig {
                             + BLOQUEADA
                             + ", entre comillas.",
                     "Un tiempo puede ser uno para todos los días o uno por día: " + unir(DIAS),
-                    "Las horas van como 20:30, entre comillas. Una noche sin hora de dormir: no",
+                    "Las horas van como 20:30, entre comillas. Un día sin horario: " + TODO_EL_DIA,
                     "No incluye el PIN ni las contraseñas.");
 
     /** Pares de nombre y valor, que conservan su orden; JSONObject no lo promete. */
@@ -245,18 +245,18 @@ final class ArchivoConfig {
         return r;
     }
 
-    private Map<String, Object> dormir() {
+    private Map<String, Object> horario() {
         Map<String, Object> r = mapa();
-        for (int i = 0; i < 4; i++) {
+        for (int d = 0; d < 7; d++) {
             r.put(
-                    NOCHES[i],
-                    reglas.duerme[i] < 0
-                            ? NO
+                    DIAS[d],
+                    reglas.desde[d] == 0 && reglas.cierra[d] == Reglas.TODO
+                            ? TODO_EL_DIA
                             : mapa(
-                                    "duerme",
-                                    hora(reglas.duerme[i]),
-                                    "despierta",
-                                    hora(reglas.despierta[i])));
+                                    "desde",
+                                    hora(reglas.desde[d]),
+                                    "hasta",
+                                    hora(reglas.cierra[d])));
         }
         return r;
     }
@@ -361,22 +361,16 @@ final class ArchivoConfig {
                     o,
                     "",
                     "formato,version,app,tv,ayuda,hijos,tiempo_de_tv,el_dia_se_reinicia,"
-                            + "hora_de_dormir,youtube,solo_apps_permitidas,apps,ingreso,pantalla,"
-                            + "proteccion");
+                        + "horario_permitido,hora_de_dormir,youtube,solo_apps_permitidas,apps,ingreso,pantalla,"
+                        + "proteccion");
             JSONArray faltan = apps(o);
             JSONObject r = new JSONObject();
             if (o.has("tiempo_de_tv")) {
                 r.put("tv", new JSONArray(lista(porDia(o.get("tiempo_de_tv"), "tiempo_de_tv"))));
             }
-            if (o.has("el_dia_se_reinicia")) {
-                int m = hora(o, "el_dia_se_reinicia", "");
-                if (m % 60 != 0 || m > 720) {
-                    throw new Error(
-                            "el_dia_se_reinicia", o.get("el_dia_se_reinicia"), "00:00 – 12:00");
-                }
-                r.put("reinicio", m / 60);
-            }
-            dormir(seccion(o, "hora_de_dormir"), r);
+            // "el_dia_se_reinicia", de los archivos de antes, ya no hace nada: el día va de 0 a 24.
+            if (o.has("hora_de_dormir")) dormir(seccion(o, "hora_de_dormir"), r);
+            horario(seccion(o, "horario_permitido"), r);
             youtube(seccion(o, "youtube"), r);
             JSONObject i = seccion(o, "ingreso");
             if (i.has("turno_del_padre_minutos")) {
@@ -442,13 +436,21 @@ final class ArchivoConfig {
                 r.add(h);
             }
             if (!aplica) return;
-            for (int i = tv.hijos().size(); i > r.size(); i--) tv.quitarHijo(i - 1);
+            // Cada uno sigue siendo quien era por su nombre, aunque el archivo cambie el orden.
+            int habia = tv.hijos().size(), circulos = tv.opcion("modoHijos");
+            boolean igual = habia == r.size();
+            for (int i = 0; igual && i < habia; i++) {
+                igual = tv.hijos().get(i).nombre.equals(r.get(i).nombre);
+            }
+            for (int i = igual ? 0 : habia; i > 0; i--) tv.quitarHijo(i - 1);
             for (int i = 0; i < r.size(); i++) tv.ponerHijo(i, r.get(i));
+            if (!igual && r.size() <= habia) tv.ponerOpcion("modoHijos", circulos);
         }
 
         private void dormir(JSONObject o, JSONObject r) throws Error, JSONException {
             claves(o, "hora_de_dormir", unir(NOCHES).replace(" ", ""));
-            int[] d = reglas.duerme.clone(), p = reglas.despierta.clone();
+            // Los archivos de antes de la 3.50 traen una hora por noche, no un horario por día.
+            int[] d = {-1, -1, -1, -1}, p = {7 * 60, 8 * 60, 8 * 60, 7 * 60};
             for (int i = 0; i < 4; i++) {
                 if (!o.has(NOCHES[i])) continue;
                 String donde = "hora_de_dormir, " + NOCHES[i];
@@ -469,7 +471,40 @@ final class ArchivoConfig {
                 p[i] = hora(x, "despierta", donde);
                 if (d[i] == p[i]) throw new Error(donde, x.get("duerme"), "duerme ≠ despierta");
             }
-            r.put("duerme", new JSONArray(lista(d))).put("despierta", new JSONArray(lista(p)));
+            Reglas x = new Reglas();
+            x.ponerNoches(d, p);
+            r.put("desde", new JSONArray(lista(x.desde)))
+                    .put("cierra", new JSONArray(lista(x.cierra)));
+        }
+
+        private void horario(JSONObject o, JSONObject r) throws Error, JSONException {
+            if (o.length() == 0) return;
+            claves(o, "horario_permitido", unir(DIAS).replace(" ", ""));
+            int[] a = reglas.desde.clone(), c = reglas.cierra.clone();
+            for (int i = 0; i < 7; i++) {
+                if (!o.has(DIAS[i])) continue;
+                String donde = "horario_permitido, " + DIAS[i];
+                JSONObject x = o.optJSONObject(DIAS[i]);
+                if (x == null) {
+                    if (!TODO_EL_DIA.equals(llano(o.get(DIAS[i])))) {
+                        throw new Error(
+                                donde,
+                                o.get(DIAS[i]),
+                                "\"todo_el_dia\", {\"desde\": \"07:00\", \"hasta\": \"20:30\"}");
+                    }
+                    a[i] = 0;
+                    c[i] = Reglas.TODO;
+                    continue;
+                }
+                claves(x, donde, "desde,hasta");
+                a[i] = hora(x, "desde", donde);
+                // La medianoche del final se escribe 24:00 o 00:00.
+                boolean fin = "24:00".equals(x.opt("hasta"));
+                c[i] = fin ? 0 : hora(x, "hasta", donde);
+                if (c[i] == 0) c[i] = Reglas.TODO;
+                if (c[i] <= a[i]) throw new Error(donde, x.opt("hasta"), "desde < hasta");
+            }
+            r.put("desde", new JSONArray(lista(a))).put("cierra", new JSONArray(lista(c)));
         }
 
         private void youtube(JSONObject o, JSONObject r) throws Error, Ordenes.Mal, JSONException {

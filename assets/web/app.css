@@ -525,3 +525,16 @@ footer { margin-top: 20px; }
 #seguro .boton { width: 100%; }
 #seguro ol { margin: 16px 0; padding-left: 22px; display: grid; gap: 10px; }
 #seguro .chico { margin-top: 12px; }
+
+/* Quién vio: una etiqueta con su color en cada rato, y los mismos nombres para filtrar */
+.quien::before { content: ''; display: inline-block; width: 10px; height: 10px; margin-right: 7px; border-radius: 50%; background: var(--tinte, var(--suave)); }
+.quien.sin { font-weight: 400; }
+.filtro { display: flex; flex-wrap: wrap; gap: 8px; margin: 12px 0; }
+.filtro button { min-height: 44px; padding: 0 14px; border: 2px solid var(--linea); border-radius: 22px; background: var(--panel); color: var(--tinta); font-weight: 700; }
+.filtro button[aria-pressed=true] { border-color: var(--marca); background: var(--hueco); }
+.filtro .quien { margin: 0; padding: 0; background: none; font-size: inherit; }
+.barra-arriba { flex-wrap: wrap; }
+.barra-arriba .filtro { flex-basis: 100%; margin: 4px 0 0; }
+.gente li { grid-template-columns: 1fr auto; }
+.gente .quien { justify-self: start; margin: 0; }
+.gente .via { grid-column: 1 / -1; }

@@ -38,7 +38,8 @@ Esto no se puede comprobar en la PC. Conviene hacerlo en un TV con la marca que 
 - [ ] **App pesada:** la bienvenida no aparece mientras carga.
 - [ ] **Padre:** entra con el PIN, abre TV Timer y pulsa Atrás. Su turno sigue.
 - [ ] **Un programa más:** se da de 10 minutos, se apaga y se prende el TV. Al cumplirse pide el código de un adulto.
-- [ ] **Hora de dormir:** se pone dentro de 5 minutos. El TV se bloquea y salen los personajes durmiendo.
+- [ ] **Horario permitido:** el cierre de hoy se pone dentro de 5 minutos. El TV se bloquea y salen los personajes durmiendo.
+- [ ] **Control web con el TV apagado:** se activa, se apaga el TV con el control y a los 10 minutos la página sigue abriendo desde el celular.
 - [ ] **PIN equivocado** tres veces: hay que esperar 5 minutos, también después de reiniciar.
 - [ ] **Activar todas las funciones:** desde la app recién instalada, con y sin la depuración encendida. Se cierra, vuelve sola, conserva el PIN y los límites, y dice «Todas las funciones están activas».
 - [ ] **Acceso a uso:** la primera vez explica qué mide; con **Ahora no** no abre los ajustes.

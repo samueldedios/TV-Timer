@@ -3,7 +3,6 @@
 package io.github.samueldedios.tvtimer;
 
 import java.util.ArrayList;
-import java.util.Arrays;
 import java.util.HashMap;
 import java.util.HashSet;
 import java.util.List;
@@ -29,13 +28,15 @@ final class Reglas {
     boolean ciclo = true;
     final Map<String, int[]> limites = new HashMap<String, int[]>();
     int[] tv = {-1, -1, -1, -1, -1, -1, -1};
-    int reinicio = 4;
+
+    /** Cierra a la medianoche. */
+    static final int TODO = 1440;
 
     /**
-     * Una hora por noche, en minutos del día; -1 si no hay: [0] de lunes a jueves, [1] viernes, [2]
-     * sábado, [3] domingo. despierta es la mañana siguiente a esa noche.
+     * Horario permitido de cada día, en minutos: se puede usar desde uno y hasta el otro. De 0 a
+     * {@link #TODO} es el día entero. Como el día empieza a las 00:00, un rato nunca lo cruza.
      */
-    int[] duerme = {-1, -1, -1, -1}, despierta = {7 * 60, 8 * 60, 8 * 60, 7 * 60};
+    final int[] desde = new int[7], cierra = {TODO, TODO, TODO, TODO, TODO, TODO, TODO};
 
     // Estado
     final Map<String, Long> usado = new HashMap<String, Long>(), bono = new HashMap<String, Long>();
@@ -79,11 +80,11 @@ final class Reglas {
     }
 
     long diaDe(long pared) {
-        return div(pared + zona - reinicio * HORA, DIA);
+        return div(pared + zona, DIA);
     }
 
     long finDia(long pared) {
-        return (diaDe(pared) + 1) * DIA + reinicio * HORA - zona;
+        return (diaDe(pared) + 1) * DIA - zona;
     }
 
     static int semana(long d) {
@@ -146,7 +147,7 @@ final class Reglas {
      */
     boolean juntas = true;
 
-    /** Sesión, descanso y hora de dormir (domingo a jueves, viernes y sábado), en minutos. */
+    /** Sesión, descanso y cierre (domingo a jueves, viernes y sábado), en minutos. */
     static final int[][] PERFILES = {
         {20, 180, 20 * 60, 21 * 60}, {30, 120, 20 * 60 + 30, 22 * 60}, {60, 60, 22 * 60, 23 * 60}
     };
@@ -156,7 +157,13 @@ final class Reglas {
         ciclo = true;
         motor.limite = k[0] * MIN;
         motor.bloqueo = k[1] * MIN;
-        duerme = noches(new int[] {k[2], k[3]});
+        Reglas base = new Reglas();
+        base.horarioInicial();
+        for (int d = 0; d < 7; d++) {
+            cierra[d] = cierreDePerfil(k, d);
+            // La hora de abrir que ya eligió un adulto se conserva.
+            if (desde[d] == 0 || desde[d] >= cierra[d]) desde[d] = base.desde[d];
+        }
     }
 
     /** Perfil que coincide con los valores actuales, o -1 si se ajustaron a mano. */
@@ -166,11 +173,20 @@ final class Reglas {
             if (ciclo
                     && motor.limite == k[0] * MIN
                     && motor.bloqueo == k[1] * MIN
-                    && Arrays.equals(duerme, noches(new int[] {k[2], k[3]}))) {
+                    && cierraComo(k)) {
                 return i;
             }
         }
         return -1;
+    }
+
+    private static int cierreDePerfil(int[] k, int d) {
+        return d == 4 || d == 5 ? k[3] : k[2];
+    }
+
+    private boolean cierraComo(int[] k) {
+        for (int d = 0; d < 7; d++) if (cierra[d] != cierreDePerfil(k, d)) return false;
+        return true;
     }
 
     /**
@@ -266,7 +282,7 @@ final class Reglas {
         }
         boolean cuenta = activo && decidir(pared, app, youtube) == LIBRE,
                 aparte = suspendida(pared);
-        motor.tick(pared, elapsed, zona - reinicio * HORA, ciclo && cuenta && youtube && !aparte);
+        motor.tick(pared, elapsed, zona, ciclo && cuenta && youtube && !aparte);
         if (!cuenta) return termina;
         long x = Math.min(delta, 5000);
         if (aparte) {
@@ -296,7 +312,7 @@ final class Reglas {
         permisoSueno = mover(permisoSueno, pared, delta);
         permisoManip = mover(permisoManip, pared, delta);
         dia = Math.min(dia, diaDe(pared));
-        motor.corregirHora(pared, delta, zona - reinicio * HORA);
+        motor.corregirHora(pared, delta, zona);
     }
 
     /**
@@ -419,9 +435,7 @@ final class Reglas {
         List<int[]> r = new ArrayList<int[]>();
         int[] l = app == null ? null : limites.get(clave(app));
         for (int d = 0; d < 7; d++) {
-            // La noche anterior decide a qué hora abre; la de hoy, a qué hora cierra.
-            int a = noche(d + 4 + 6), g = noche(d + 4);
-            int x = duerme[a] < 0 ? 0 : despierta[a], y = duerme[g] < 0 ? 1440 : duerme[g];
+            int x = desde[d], y = cierra[d];
             int m = l == null || tv[d] == 0 ? tv[d] : l[d];
             int[] u = r.isEmpty() ? null : r.get(r.size() - 1);
             if (u != null && u[2] == x && u[3] == y && u[4] == m) {
@@ -445,16 +459,13 @@ final class Reglas {
         return Math.min(q, faltaSueno(pared));
     }
 
-    /** Fin del horario de dormir vigente, o 0. */
+    /** Cuándo empieza el próximo rato permitido, si ahora no lo es; 0 si se puede usar. */
     long finSueno(long pared) {
-        long local = pared + zona, c = div(local, DIA);
-        for (long d = c; d >= c - 1; d--) {
-            int g = noche(d);
-            if (duerme[g] < 0) continue;
-            long i = d * DIA + duerme[g] * MIN, f = finNoche(d, g);
-            if (local >= i && local < f) return f - zona;
-        }
-        return 0;
+        long local = pared + zona, c = div(local, DIA), m = local - c * DIA;
+        int d = semana(c);
+        if (m < desde[d] * MIN) return c * DIA + desde[d] * MIN - zona;
+        if (m < cierra[d] * MIN) return 0;
+        return (c + 1) * DIA + desde[semana(c + 1)] * MIN - zona;
     }
 
     /** Desde aquí, si el TV aún no abre, los personajes ya no duermen: se alistan. */
@@ -466,7 +477,15 @@ final class Reglas {
         return m >= MANANA && m < MEDIODIA && finSueno(pared) > 0;
     }
 
-    /** Es sábado o domingo en el calendario, sin contar a qué hora se reinicia el día. */
+    /**
+     * Pasó el mediodía y el horario de hoy aún no empieza: no es hora de dormir ni de alistarse.
+     */
+    boolean espera(long pared) {
+        long local = pared + zona, c = div(local, DIA), m = (local - c * DIA) / MIN;
+        return m >= MEDIODIA && m < desde[semana(c)];
+    }
+
+    /** Es sábado o domingo. */
     boolean finde(long pared) {
         return semana(div(pared + zona, DIA)) > 4;
     }
@@ -478,29 +497,64 @@ final class Reglas {
                     ? permisoSueno - pared
                     : INF;
         }
-        long falta = duerme[noche(d)] < 0 ? -1 : d * DIA + duerme[noche(d)] * MIN - local;
-        return falta > 0 ? falta : INF;
+        int cierre = cierre(d);
+        return cierre < 0 ? INF : d * DIA + cierre * MIN - local;
     }
 
-    /** Hora de apagado de esta noche, en minutos del día; -1 si no hay. */
-    int duermeHoy(long pared) {
-        return duerme[noche(div(pared + zona, DIA))];
+    /** Minuto en que deja de poder usarse ese día; -1 si sigue abierto al pasar la medianoche. */
+    private int cierre(long d) {
+        int x = cierra[semana(d)];
+        return x == TODO && desde[semana(d + 1)] == 0 ? -1 : x;
     }
 
-    private static int noche(long d) {
-        return Math.max(0, semana(d) - 3);
+    /** Hora de cierre de hoy, en minutos del día; -1 si hoy no cierra. */
+    int cierraHoy(long pared) {
+        return cierre(div(pared + zona, DIA));
+    }
+
+    /** Algún día tiene un horario; sin ninguno, de madrugada se podría usar. */
+    boolean conHorario() {
+        for (int d = 0; d < 7; d++) if (desde[d] > 0 || cierra[d] < TODO) return true;
+        return false;
+    }
+
+    /** El horario recomendado, que trae una instalación nueva. */
+    void horarioInicial() {
+        for (int d = 0; d < 7; d++) {
+            desde[d] = d < 4 ? 7 * 60 : 8 * 60;
+            cierra[d] = d == 4 || d == 5 ? 22 * 60 : 20 * 60 + 30;
+        }
     }
 
     /**
-     * Hasta la 3.26 había dos grupos, de domingo a jueves y de viernes y sábado: se reparten entre
-     * los cuatro de ahora sin cambiar ningún horario.
+     * Pasa la hora de dormir de antes de la 3.50 al horario de cada día. Había una por noche: de
+     * lunes a jueves, viernes, sábado y domingo. duerme es -1 si no había, y despierta, la mañana
+     * siguiente. Con dos valores, son de domingo a jueves y de viernes y sábado.
      */
-    static int[] noches(int[] v) {
-        return v.length == 2 ? new int[] {v[0], v[1], v[1], v[0]} : v;
+    void ponerNoches(int[] duerme, int[] despierta) {
+        int[] n = noches(duerme), p = noches(despierta);
+        for (int d = 0; d < 7; d++) {
+            desde[d] = 0;
+            cierra[d] = TODO;
+        }
+        for (int d = 0; d < 7; d++) {
+            int g = Math.max(0, d - 3), manana = (d + 1) % 7;
+            if (n[g] < 0) continue;
+            if (p[g] > n[g]) {
+                // Se dormía pasada la medianoche: es la madrugada de ese mismo día.
+                desde[d] = Math.max(desde[d], p[g]);
+            } else {
+                cierra[d] = Math.max(1, n[g]);
+                desde[manana] = Math.max(desde[manana], p[g]);
+            }
+        }
+        // Un cierre anterior a la apertura dejaría el día sin horas: gana la apertura.
+        for (int d = 0; d < 7; d++) if (cierra[d] <= desde[d]) cierra[d] = TODO;
     }
 
-    private long finNoche(long d, int g) {
-        return d * DIA + despierta[g] * MIN + (despierta[g] <= duerme[g] ? DIA : 0);
+    /** Hasta la 3.26 había dos grupos: se reparten entre los cuatro que hubo después. */
+    private static int[] noches(int[] v) {
+        return v.length == 2 ? new int[] {v[0], v[1], v[1], v[0]} : v;
     }
 
     /**

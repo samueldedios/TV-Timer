@@ -471,7 +471,7 @@ public class MainActivity extends Activity {
         p.topMargin = dp(16);
         lado.addView(e, p);
         long a = control.ahora();
-        int lim = reglas.tv[reglas.hoy(a)], noche = reglas.duermeHoy(a);
+        int lim = reglas.tv[reglas.hoy(a)], noche = reglas.cierraHoy(a);
         long tope = lim * Motor.MIN + reglas.bonoTv;
         medidor(
                 t(R.string.usado_hoy)

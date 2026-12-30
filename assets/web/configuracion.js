@@ -15,7 +15,7 @@ const TEMAS = {
   tiempo: {icono: 'reloj', titulo: 'c_tiempo', valor: a => diceSemana(a.tv), ver: temaTiempo},
   youtube: {icono: 'video', titulo: 'c_youtube', valor: a => a.ciclo ? dur(a.sesion * MIN) + ' / ' + dur(a.descanso * MIN) : t('apagado_v'), ver: temaYoutube},
   apps: {icono: 'apps', titulo: 'c_apps', valor: a => { const n = a.apps.filter(x => x.limite).length; return n ? t('apps_con', n) : t('sin_limite'); }, ver: temaApps},
-  dormir: {icono: 'luna', titulo: 'c_dormir', valor: a => { const h = a.duerme[nocheDeHoy()]; return a.duerme.every(x => x < 0) ? t('apagado_v') : h < 0 ? t('nunca') : t('a_las', hm(h)); }, ver: temaDormir},
+  dormir: {icono: 'luna', titulo: 'c_dormir', valor: a => { const d = mod(estado.dia + 3, 7); return !conHorario(a) ? t('ha_falta') : hm(a.desde[d]) + ' – ' + hm(a.cierra[d]); }, ver: temaDormir},
   rapida: {icono: 'rayo', titulo: 'rapida', valor: a => a.perfil < 0 ? t('a_mano') : t('perfil_' + (a.perfil + 1)), ver: temaRapida},
   ninos: {icono: 'persona', titulo: 'in_t', valor: a => a.opciones.ingreso && a.opciones.modoHijos && a.hijos.length ? a.hijos.map(h => h.nombre).join(', ') : siNo(a.opciones.ingreso), ver: temaNinos},
   seguridad: {icono: 'escudo', titulo: 'c_seguridad', valor: a => t(['acc_pin', 'acc_mixto', 'acc_op'][a.opciones.acceso]), ver: temaSeguridad},
@@ -33,11 +33,8 @@ const GRUPOS = [
   ['g_tv', ['pantalla', 'tv', 'copia', 'conexiones']],
 ];
 
-/** Las noches van de domingo a jueves, viernes y sábado: índices 0 y 3, 1 y 2. */
-function nocheDeHoy() {
-  const s = mod(estado.dia + 3, 7);
-  return s === 4 ? 1 : s === 5 ? 2 : s === 6 ? 3 : 0;
-}
+/** Algún día tiene un horario; sin ninguno, de madrugada se puede usar. */
+const conHorario = a => a.desde.some(x => x > 0) || a.cierra.some(x => x < 1440);
 
 function diceSemana(l) {
   if (!l || l.every(m => m < 0)) return t('sin_limite');
@@ -121,8 +118,7 @@ async function temaRapida(c) {
 
 async function temaTiempo(c) {
   const s = semana(aj.tv, t('r_tv'));
-  c.append(grupo(t('r_tv'), el('p.chico', {}, t('r_tv_d')), s.caja, botonGuardar(() => ({tv: s.valor()}))),
-    grupo(t('sb_cambio'), elegir(t('reinicio_dia'), t('qa_reinicio'), aj.reinicio, Array.from({length: 13}, (_, h) => [h, hm(h * 60)]), v => guardar({reinicio: +v}))));
+  c.append(grupo(t('r_tv'), el('p.chico', {}, t('r_tv_d')), s.caja, botonGuardar(() => ({tv: s.valor()}))));
 }
 
 async function temaYoutube(c) {
@@ -171,13 +167,18 @@ async function temaApps(c) {
 }
 
 async function temaDormir(c) {
-  const noches = ['n_semana', 'n_viernes', 'n_sabado', 'n_domingo'].map((k, i) => {
-    const de = el('input', {type: 'time', 'aria-label': t(k) + ', ' + t('de'), valor: hm24(aj.duerme[i] < 0 ? 1260 : aj.duerme[i])}), hasta = el('input', {type: 'time', 'aria-label': t(k) + ', ' + t('a'), valor: hm24(aj.despierta[i])});
-    const horas = el('div.noche', {hidden: aj.duerme[i] < 0}, el('label', {}, el('small', {}, t('de')), de), el('label', {}, el('small', {}, t('a')), hasta));
-    let si = aj.duerme[i] >= 0;
-    return {caja: el('div', {}, llave(t(k), '', si, async n => { si = n; horas.hidden = !n; return true; }), horas), duerme: () => si ? aMinutos(de) : -1, despierta: () => aMinutos(hasta)};
+  // Quien aún no tiene horario ve el recomendado, listo para guardar.
+  const falta = !conHorario(aj), propuesta = i => i < 4 ? [420, 1230] : i < 6 ? [480, 1320] : [480, 1230];
+  const largos = t('dias_largos').split(' ').map(x => x[0].toUpperCase() + x.slice(1));
+  const dias = largos.map((n, i) => {
+    let si = falta || aj.desde[i] > 0 || aj.cierra[i] < 1440;
+    const [a, b] = !falta && si ? [aj.desde[i], aj.cierra[i]] : propuesta(i);
+    const de = el('input', {type: 'time', 'aria-label': n + ', ' + t('de'), valor: hm24(a)}), hasta = el('input', {type: 'time', 'aria-label': n + ', ' + t('a'), valor: hm24(b % 1440)});
+    const horas = el('div.noche', {hidden: !si}, el('label', {}, el('small', {}, t('de')), de), el('label', {}, el('small', {}, t('a')), hasta));
+    // Las 00:00 de «Hasta» son la medianoche con que termina el día.
+    return {caja: el('div', {}, llave(n, '', si, async x => { si = x; horas.hidden = !x; return true; }), horas), desde: () => si ? aMinutos(de) : 0, cierra: () => si && aMinutos(hasta) || 1440};
   });
-  c.append(grupo(t('sb_noches'), el('p.chico', {}, t('dormir_d')), noches.map(x => x.caja), botonGuardar(() => ({duerme: noches.map(x => x.duerme()), despierta: noches.map(x => x.despierta())}))),
+  c.append(falta ? el('div.nota', {}, el('p', {}, t('ha_aviso'))) : '', grupo(t('sb_noches'), el('p.chico', {}, t('dormir_d')), dias.map(x => x.caja), botonGuardar(() => ({desde: dias.map(x => x.desde()), cierra: dias.map(x => x.cierra())}))),
     grupo(t('ma_titulo'), el('p.chico', {}, t('ma_d', hm(360))), llave(t('ma_colegio'), t('ma_colegio_d'), aj.opciones.colegio, n => opcion('colegio', n ? 1 : 0))));
 }
 
@@ -253,6 +254,7 @@ async function temaSeguridad(c) {
       o.acceso > 0 && [elegir(t('dificultad'), t('nota_op'), o.nivelReto, [[1, t('dif_1')], [0, t('dif_0')]], v => opcion('nivelReto', v))]),
     grupo(t('sb_encender'), elegir(t('al_encender'), t('qa_encender'), o.alEncender, [[0, t('nunca')], [1, t('enc_reinicio')], [2, t('enc_siempre')]], v => opcion('alEncender', v))),
     grupo(t('r_suspender'), elegir(t('su_dura'), t('suspender_d'), aj.suspension, minutos([15, 30, 60, 90, 120, 180, 240, 300, 360, 480, 720], aj.suspension), v => guardar({suspension: +v}))),
+    grupo(t('es_t'), llave(t('es_si'), t('es_d'), o.enEspera, n => opcion('enEspera', n ? 1 : 0))),
     grupoPin(),
     soloTv(['st_permisos']));
 }

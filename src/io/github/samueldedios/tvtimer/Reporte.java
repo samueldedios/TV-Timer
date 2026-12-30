@@ -51,7 +51,9 @@ final class Reporte {
             n.put(
                     new JSONObject()
                             .put("id", UUID.randomUUID().toString())
-                            .put("t", System.currentTimeMillis() / 1000)
+                            // La hora de la app: con la del TV mal puesta, el servidor los
+                            // descartaba.
+                            .put("t", control.ahora() / 1000)
                             .put("tipo", tipo)
                             .put("motivo", motivo)
                             .put("minutos", minutos));

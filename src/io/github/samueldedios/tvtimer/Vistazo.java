@@ -172,7 +172,7 @@ final class Vistazo extends Pantalla {
         v.addView(f, new LinearLayout.LayoutParams(-1, -2));
 
         long a = control.ahora();
-        int lim = reglas.tv[reglas.hoy(a)], noche = reglas.duermeHoy(a);
+        int lim = reglas.tv[reglas.hoy(a)], noche = reglas.cierraHoy(a);
         long tope = lim * Motor.MIN + reglas.bonoTv;
         tarjeta(
                 f,
