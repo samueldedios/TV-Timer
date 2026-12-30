@@ -1,6 +1,6 @@
 name: Emulador
 
-# Instala los APK publicados en un Android TV y pulsa los botones. Se corre a mano o al cambiar la prueba.
+# Instala los APK publicados en un Android emulado y pulsa los botones. Se corre a mano o al cambiar la prueba.
 on:
   workflow_dispatch:
   push:
@@ -18,8 +18,8 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - {api: 30, objetivo: android-tv, arq: x86}
-          - {api: 34, objetivo: android-tv, arq: x86}
+          - {api: 30, objetivo: google_apis, arq: x86_64}
+          - {api: 34, objetivo: google_apis, arq: x86_64}
     steps:
       - uses: actions/checkout@v4
         with:
@@ -33,7 +33,7 @@ jobs:
           api-level: ${{ matrix.api }}
           target: ${{ matrix.objetivo }}
           arch: ${{ matrix.arq }}
-          profile: tv_1080p
+          profile: pixel_tablet
           disable-animations: false
           emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -no-snapshot
           script: python3 test/emulador/prueba.py apk/TV-Timer-3*.apk

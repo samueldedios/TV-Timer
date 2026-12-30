@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
-"""Instala la app en un emulador de Android TV, pulsa los botones y mira qué pantalla queda.
-Uso: prueba.py APK...   Necesita un emulador con "adb root" (las imágenes sin Google Play).
+"""Instala la app en un emulador, pulsa los botones y mira qué pantalla queda.
+Uso: prueba.py APK...   Necesita un emulador con "adb root" (las de Android TV no lo permiten).
 Guarda capturas y registros en salida/."""
 import base64, hashlib, pathlib, re, subprocess, sys, time
 
@@ -89,6 +89,13 @@ def correr(apk, hijos):
     teclas(ATRAS); time.sleep(4); comprobar(c + "-5-vuelve", BLOQUEO, "al salir vuelve el bloqueo")
     teclas(DER, DER, DER, DER, OK); time.sleep(4); comprobar(c + "-6-otra-vez", AJUSTES, "el engranaje sirve otra vez")
     teclas(ATRAS); time.sleep(4)
+    # Los ajustes quedan abiertos debajo, se apaga el TV y otro lo enciende.
+    sh(f"am start -n {P}/.MainActivity --ez pin true"); time.sleep(3)
+    teclas("HOME", "SLEEP"); time.sleep(4); teclas("WAKEUP"); time.sleep(12)
+    comprobar(c + "-6b-encendido", BLOQUEO, "al encender salen los círculos")
+    teclas(DER, DER, DER, DER, OK); time.sleep(4)
+    comprobar(c + "-6c-un-toque", AJUSTES, "el engranaje abre al primer toque con los ajustes detenidos debajo")
+    teclas(ATRAS); time.sleep(4)
     teclas(IZQ, IZQ, IZQ, IZQ, IZQ, OK); time.sleep(5); comprobar(c + "-7-bienvenida", BLOQUEO, "la bienvenida del niño")
     teclas(ABA, DER, OK); time.sleep(4); comprobar(c + "-8-engranaje", AJUSTES, "el engranaje de la bienvenida")
     r = sh(f"cat /data/data/{P}/files/registro.txt; find /data/data/{P} -name 'registro.txt*'")
@@ -100,7 +107,8 @@ def correr(apk, hijos):
         fallas.append(c + "-caida"); print(l[l.index("FATAL") - 80:][:3500])
 
 
-adb("root"); time.sleep(4); adb("wait-for-device")
+print(adb("root")); time.sleep(5); adb("wait-for-device"); print(sh("id"))
+sh("settings put system accelerometer_rotation 0; settings put system user_rotation 0; locksettings set-disabled true; settings put global window_animation_scale 1; settings put secure show_ime_with_hard_keyboard 0")
 for apk in sys.argv[1:]:
     for hijos in (False, True): correr(apk, hijos)
 print("\nFallas:", ", ".join(fallas) if fallas else "ninguna")
