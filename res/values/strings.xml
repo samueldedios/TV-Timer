@@ -630,7 +630,7 @@
         <item>Purple</item>
     </string-array>
     <string-array name="ac_cambios">
-        <item>3.47.5|The PIN screen shows a QR code, the name and the IP to open web control from your phone. Children added from the web show up right away. Simpler permissions in the first setup. Buttons to select or clear all apps. Protection is on: press it and children see today\'s rules. You can go back to the official version. Padlock from the web: closes the TV for a while.</item>
+        <item>3.47.6|The PIN screen shows a QR code, the name and the IP to open web control from your phone. Children added from the web show up right away. Simpler permissions in the first setup. Buttons to select or clear all apps. Protection is on: press it and children see today\'s rules. You can go back to the official version. Padlock from the web: closes the TV for a while.</item>
         <item>3.46.1|The opening animation has the new logo, in each TV\'s colors: light by day and dark at night.</item>
         <item>3.45|A color for each TV: Blue, Night, Red or Navy, in Appearance or on the web page. New logo.</item>
         <item>3.44|A single download: Turn on all features adds Shorts and channel blocking from the TV, with no PC. Privacy policy in About.</item>

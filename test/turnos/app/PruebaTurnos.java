@@ -313,7 +313,31 @@ public final class PruebaTurnos {
         pasar(10 * 60);
         ok(k.cubierto() && k.reglas.usadoTv - antes <= 2000, "candado: su tiempo no se gasta");
         pasar(5 * 60);
-        ok(libre() && k.ingreso.quien.equals("Mateo"), "candado: se abre solo y sigue el nino");
+        ok(
+                k.ingreso.bienvenida && k.ingreso.quien.equals("Mateo") && !k.reglas.conCandado(),
+                "candado: se abre solo y vuelve la bienvenida del nino");
+        k.abrirApp(YT);
+        pasar(3);
+        ok(libre(), "candado: y puede seguir viendo");
+
+        nuevo(LUNES_10);
+        entraYabre(YT);
+        k.candado(15);
+        pasar(2);
+        k.conceder(Reglas.MANUAL, -1);
+        pasar(2);
+        ok(
+                k.cubierto() && k.ingreso.bienvenida && k.ingreso.quien.equals("Mateo"),
+                "candado: si un adulto lo quita, vuelve la bienvenida del nino");
+
+        nuevo(LUNES_10, "ingreso", 0);
+        k.conceder(Reglas.MANUAL, -1);
+        pasar(2);
+        k.candado(15);
+        pasar(2);
+        k.conceder(Reglas.MANUAL, -1);
+        pasar(2);
+        ok(libre(), "candado: sin preguntar quien va a ver, el TV queda libre");
 
         nuevo(LUNES_10);
         entraYabre(YT);
@@ -337,7 +361,9 @@ public final class PruebaTurnos {
         ok(k.cubierto() && k.reglas.conCandado(), "candado: sin hora, espera a un adulto");
         k.conceder(Reglas.MANUAL, -1);
         pasar(2);
-        ok(libre() && !k.reglas.conCandado(), "candado: un adulto lo quita");
+        ok(
+                k.ingreso.pregunta && k.cubierto() && !k.reglas.conCandado(),
+                "candado: sin haber elegido, al quitarlo salen los circulos");
 
         nuevo(20 * 60 + 20, "duerme", "1230,1230", "despierta", "420,420");
         entraYabre(YT);

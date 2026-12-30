@@ -355,6 +355,10 @@ final class Control {
         if (!datos.hayPin() || !Permisos.configurada(contexto, datos)) return;
         if (reglas.conCandado()) {
             trasCandado(true);
+            // Quien vuelva a encender puede ser otro: al abrirse, se pregunta.
+            ingreso.quien = "";
+            ingreso.sesion = false;
+            guardarIngreso();
             Registro.nota("encendido: sigue el candado de un adulto");
             return;
         }
@@ -456,8 +460,7 @@ final class Control {
         if (cerrado && !reglas.conCandado()) {
             Registro.nota("candado: se cumplió el tiempo");
             boolean falta = datos.prefs.getBoolean("trasCandado", false);
-            trasCandado(false);
-            if (falta) bloquearEncendido(false);
+            if (!volverDelCandado() && falta) bloquearEncendido(false);
             guardar();
         }
         if (termina) {
@@ -583,6 +586,20 @@ final class Control {
     /** Al abrirse el candado hay que hacer lo que se hace al encender: preguntar quién ve. */
     private void trasCandado(boolean si) {
         datos.prefs.edit().putBoolean("trasCandado", si).apply();
+    }
+
+    /**
+     * Se abrió el candado: vuelve la bienvenida del niño que estaba viendo o, si nadie había
+     * elegido, los círculos. Falso si aquí no se pregunta o el niño no entra solo: el TV queda
+     * libre.
+     */
+    private boolean volverDelCandado() {
+        trasCandado(false);
+        String quien = ingreso.quien;
+        if (!conIngreso() || alEncender() == 0 || (!quien.isEmpty() && !ninoSolo())) return false;
+        bloquearEncendido(false);
+        if (!quien.isEmpty()) entrarNino(quien);
+        return true;
     }
 
     /** Cuánto dura una suspensión, en minutos. */
@@ -1032,6 +1049,7 @@ final class Control {
 
     /** Tiempo extra para el bloqueo de ahora; ms menor que cero lo quita. */
     void conceder(int cual, long ms) {
+        boolean candado = cual == Reglas.MANUAL && ms < 0 && reglas.conCandado();
         reglas.extra(cual, app, ms, ahora());
         // Más tiempo para seguir viendo no termina el turno del niño; quitar el bloqueo, sí.
         boolean sigue = ingreso.sesion && cual != Reglas.MANUAL;
@@ -1040,8 +1058,24 @@ final class Control {
         guardarIngreso();
         suceso("extra", Reglas.MOTIVOS[cual], (int) (ms < 0 ? -1 : ms / Reglas.MIN));
         sinEncendido();
+        if (candado) volverDelCandado();
         guardar();
-        retirarBloqueo();
+        if (candado && reglas.manual) {
+            cambiarBloqueo();
+        } else {
+            retirarBloqueo();
+        }
+    }
+
+    /** Pasa de una pantalla de bloqueo a otra sin que se vea el TV entre las dos. */
+    private void cambiarBloqueo() {
+        principal.post(
+                new Runnable() {
+                    @Override
+                    public void run() {
+                        if (bloqueo.capa != null) rehacer();
+                    }
+                });
     }
 
     /** Fuera del despacho de la tecla, para no retirar la vista que la procesa. */
