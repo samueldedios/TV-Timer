@@ -1,7 +1,7 @@
 {
   "formato": "tvtimer-version",
-  "codigo": 76,
-  "version": "3.47.4",
+  "codigo": 78,
+  "version": "3.47.5",
   "minimo": 21,
   "notas": {
     "es": "La pantalla del PIN muestra un código QR, el nombre y la IP para entrar al control web desde el celular. Los hijos creados desde la web salen al momento. Primera configuración con permisos más simples. Botones para seleccionar o quitar todas las apps. Protección activa cuenta las reglas del día a los niños. Se puede volver a la versión oficial. Candado desde la web: cierra el TV por un tiempo.",
@@ -9,26 +9,26 @@
     "pt": "A tela do PIN mostra um código QR, o nome e o IP para abrir o controle web pelo celular. Os filhos criados pela web aparecem na hora. Permissões mais simples na primeira configuração. Botões para selecionar ou limpar todos os apps. Proteção ativa conta as regras do dia às crianças. Dá para voltar à versão oficial. Cadeado pela web: fecha a TV por um tempo."
   },
   "completa": {
-    "archivo": "TV-Timer-3.47.4.apk",
-    "sha256": "234d78b6dca7490c940ff51960459108bae3e6f9588979ce96c9bdd4200611bf",
+    "archivo": "TV-Timer-3.47.5.apk",
+    "sha256": "d48dfe0199daaba052e7505fd36cf9e687385e54c724df5d7bedaf2fa5fb26a6",
     "bytes": 802395
   },
   "directa": {
-    "archivo": "TV-Timer-3.47.4-directa.apk",
-    "sha256": "ccf71b28d9cc3792e5fe6ec8ffa9d5d1692328c455f36607751e41b110e3e9db",
+    "archivo": "TV-Timer-3.47.5-directa.apk",
+    "sha256": "e7cfb252a81090798d3d9a8bd0a88dc66ccb8bc36debed5bfb888b698ceb0e64",
     "bytes": 802186
   },
   "regreso": {
-    "codigo": 77,
+    "codigo": 79,
     "version": "3.46.1",
     "completa": {
       "archivo": "TV-Timer-3.46.1-regreso.apk",
-      "sha256": "c53a5786842ab355d3249a84b12ba7e0c10d697dcfcb90e6fbf984f30117048b",
+      "sha256": "98e113d96427f5133f4d650949cba5239a22bf27a31f9bf436b072ebbbe2c6f6",
       "bytes": 789881
     },
     "directa": {
       "archivo": "TV-Timer-3.46.1-directa-regreso.apk",
-      "sha256": "b82f7efcf7a94d02186a7ca1c6ad285969d0651a7c88ef815b9c04cdac4662c5",
+      "sha256": "c5a3f52d21b722f354b055e886b84a125f46987fd3ba44df3ccde61c5b0901b9",
       "bytes": 785576
     }
   }
