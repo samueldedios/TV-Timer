@@ -1,34 +1,34 @@
 {
   "formato": "tvtimer-version",
-  "codigo": 80,
-  "version": "3.47.6",
+  "codigo": 82,
+  "version": "3.47.7",
   "minimo": 21,
   "notas": {
-    "es": "La pantalla del PIN muestra un código QR, el nombre y la IP para entrar al control web desde el celular. Los hijos creados desde la web salen al momento. Primera configuración con permisos más simples. Botones para seleccionar o quitar todas las apps. Protección activa cuenta las reglas del día a los niños. Se puede volver a la versión oficial. Candado desde la web: cierra el TV por un tiempo.",
-    "en": "The PIN screen shows a QR code, the name and the IP to open web control from your phone. Children added from the web show up right away. Simpler permissions in the first setup. Buttons to select or clear all apps. Protection is on: press it and children see today's rules. You can go back to the official version. Padlock from the web: closes the TV for a while.",
-    "pt": "A tela do PIN mostra um código QR, o nome e o IP para abrir o controle web pelo celular. Os filhos criados pela web aparecem na hora. Permissões mais simples na primeira configuração. Botões para selecionar ou limpar todos os apps. Proteção ativa conta as regras do dia às crianças. Dá para voltar à versão oficial. Cadeado pela web: fecha a TV por um tempo."
+    "es": "La pantalla del PIN muestra un código QR, el nombre y la IP para entrar al control web desde el celular. Los hijos creados desde la web salen al momento. Primera configuración con permisos más simples. Botones para seleccionar o quitar todas las apps. Protección activa cuenta las reglas del día a los niños. Se puede volver a la versión oficial. Candado desde la web: cierra el TV por un tiempo. Temperatura en °C o °F.",
+    "en": "The PIN screen shows a QR code, the name and the IP to open web control from your phone. Children added from the web show up right away. Simpler permissions in the first setup. Buttons to select or clear all apps. Protection is on: press it and children see today's rules. You can go back to the official version. Padlock from the web: closes the TV for a while. Temperature in °C or °F.",
+    "pt": "A tela do PIN mostra um código QR, o nome e o IP para abrir o controle web pelo celular. Os filhos criados pela web aparecem na hora. Permissões mais simples na primeira configuração. Botões para selecionar ou limpar todos os apps. Proteção ativa conta as regras do dia às crianças. Dá para voltar à versão oficial. Cadeado pela web: fecha a TV por um tempo. Temperatura em °C ou °F."
   },
   "completa": {
-    "archivo": "TV-Timer-3.47.6.apk",
-    "sha256": "9728deb51f4eaca20547c497720e18370e56de0e2ebf64e0689722f3757196c3",
-    "bytes": 802395
+    "archivo": "TV-Timer-3.47.7.apk",
+    "sha256": "da2399c276a6273b87f7c2768c07b2470a444e97f6e69c7c6523170ed9b375f9",
+    "bytes": 806491
   },
   "directa": {
-    "archivo": "TV-Timer-3.47.6-directa.apk",
-    "sha256": "dc783356eb5706e737ced7acd55996f03a537a7f3e37c2cae4da79be5df2378d",
+    "archivo": "TV-Timer-3.47.7-directa.apk",
+    "sha256": "a234ee43bb0b33621d9248ef6f2855825f08502a3c0f7431790cf7e30306f8e0",
     "bytes": 802186
   },
   "regreso": {
-    "codigo": 81,
+    "codigo": 83,
     "version": "3.46.1",
     "completa": {
       "archivo": "TV-Timer-3.46.1-regreso.apk",
-      "sha256": "36e5c7b92e3d57588befc4b948ad3cfbab12a45fe3ebc0c065e8fc145bc2ab94",
+      "sha256": "35e8c5cff4ccdbd96b5d6723cb9dd84c2663812ba853ecee0a6aeda805094ed9",
       "bytes": 789881
     },
     "directa": {
       "archivo": "TV-Timer-3.46.1-directa-regreso.apk",
-      "sha256": "8bca4b0b828ada8dcbb6ed63b2468b0865a673fb0941ea67af95504a6618ea28",
+      "sha256": "2a76d9902a5464c4f3c9de50031b90112bc143fbcc436358e1dbabc0815d325c",
       "bytes": 785576
     }
   }
