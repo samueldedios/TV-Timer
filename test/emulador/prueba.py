@@ -76,8 +76,10 @@ def preparar(apk, hijos):
     adb("push", str(SALIDA / "p.xml"), "/data/local/tmp/p.xml")
     sh(f"mkdir -p {d}; cp /data/local/tmp/p.xml {d}/tvtimer.xml; chown $(stat -c %u:%g /data/data/{P}) {d} {d}/tvtimer.xml; chmod 660 {d}/tvtimer.xml; restorecon -R /data/data/{P}")
     if completa:
-        sh("settings put secure enabled_accessibility_services ''"); time.sleep(1)
-        sh(f"settings put secure enabled_accessibility_services {P}/{P}.BloqueoService; settings put secure accessibility_enabled 1")
+        # Tras un cierre forzado, Android 11 no vuelve a conectar el servicio si no ve el cambio.
+        sh("settings put secure accessibility_enabled 0; settings delete secure enabled_accessibility_services"); time.sleep(5)
+        sh(f"settings put secure enabled_accessibility_services {P}/{P}.BloqueoService; settings put secure accessibility_enabled 1"); time.sleep(5)
+        print("accesibilidad:", sh("settings get secure enabled_accessibility_services").strip())
     adb("logcat", "-c")
 
 
