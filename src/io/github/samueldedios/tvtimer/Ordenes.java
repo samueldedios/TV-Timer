@@ -224,6 +224,7 @@ final class Ordenes {
         {"colegio", 1},
         {"unidad", 1},
         {"horaDe", 2},
+        {"formatoHora", 1},
         {"padreCada", 120}
     };
 
@@ -287,6 +288,7 @@ final class Ordenes {
                 .put("foto", c[2])
                 .put("bloqueo", Reglas.MOTIVOS[tipo])
                 .put("candado", reglas.conCandado())
+                .put("doce", tv.opcion("formatoHora") == 1)
                 .put("abre", reglas.abre(t, tipo, tipo == Reglas.APP ? app : null))
                 .put("queda", tiempo(tipo == Reglas.LIBRE ? reglas.queda(t, app, yt) : 0))
                 .put("usadoTv", reglas.usadoTv)

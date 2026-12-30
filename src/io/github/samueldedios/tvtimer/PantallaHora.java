@@ -50,6 +50,18 @@ final class PantallaHora extends Pantalla {
             }
         }.run();
 
+        final boolean doce = Equipo.doce;
+        fila(
+                        v,
+                        t(R.string.ho_formato),
+                        new AlPulsar() {
+                            void pulsar() {
+                                control.ponerDoce(!doce);
+                                hora();
+                            }
+                        })
+                .sub(t(R.string.cl_unidad_d))
+                .valor(t(doce ? R.string.ho_12 : R.string.ho_24));
         seccion(v, t(R.string.ho_fuente));
         int[] n = {R.string.ho_internet, R.string.ho_tv, R.string.ho_mano},
                 d = {R.string.ho_internet_d, R.string.ho_tv_d, R.string.ho_mano_d};

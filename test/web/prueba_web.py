@@ -142,8 +142,8 @@ ok([pide("/api/orden", {"que": "ajustes", "suspension": x}, s1)[0] for x in (45,
 orden = lambda g=s1, **x: pide("/api/orden", x, g)[0]
 aju = lambda: json.loads(pide("/api/ajustes", galleta=s1)[2])
 a = aju()
-ok(set(a["opciones"]) == {"cronometro", "alEncender", "acceso", "nivelReto", "intro", "tema", "colorTv", "claroDesde", "oscuroDesde", "reposo", "modoCanales", "ingreso", "modoHijos", "ninoSolo", "padreCada", "datosTv", "colegio", "unidad", "horaDe"} and len(a["perfiles"]) == 3, "ajustes: estan todos los de la app")
-topes = {"cronometro": 2, "alEncender": 2, "acceso": 2, "nivelReto": 1, "intro": 1, "tema": 2, "colorTv": 3, "claroDesde": 1439, "oscuroDesde": 1439, "reposo": 10, "modoCanales": 2, "ingreso": 1, "modoHijos": 1, "ninoSolo": 1, "padreCada": 120, "datosTv": 1, "colegio": 1, "unidad": 1, "horaDe": 2}
+ok(set(a["opciones"]) == {"cronometro", "alEncender", "acceso", "nivelReto", "intro", "tema", "colorTv", "claroDesde", "oscuroDesde", "reposo", "modoCanales", "ingreso", "modoHijos", "ninoSolo", "padreCada", "datosTv", "colegio", "unidad", "horaDe", "formatoHora"} and len(a["perfiles"]) == 3, "ajustes: estan todos los de la app")
+topes = {"cronometro": 2, "alEncender": 2, "acceso": 2, "nivelReto": 1, "intro": 1, "tema": 2, "colorTv": 3, "claroDesde": 1439, "oscuroDesde": 1439, "reposo": 10, "modoCanales": 2, "ingreso": 1, "modoHijos": 1, "ninoSolo": 1, "padreCada": 120, "datosTv": 1, "colegio": 1, "unidad": 1, "horaDe": 2, "formatoHora": 1}
 ok(all(orden(que="opcion", cual=k, valor=v) == 200 and aju()["opciones"][k] == v for k, t in topes.items() for v in (t, 0)), "opcion: cada una se guarda")
 ok(all(orden(que="opcion", cual=k, valor=v) == 400 for k, t in topes.items() for v in (t + 1, -1, "x", None)) and orden(que="opcion", cual="reposo", valor=3) == 400 and orden(que="opcion", cual="pin", valor=1) == 400, "opcion: fuera de rango o desconocida se rechaza")
 for i in range(3): orden(que="perfil", cual=i); ok(aju()["perfil"] == i and aju()["sesion"] == a["perfiles"][i][0], f"configuracion rapida {i + 1}")

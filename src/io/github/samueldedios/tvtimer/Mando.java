@@ -631,6 +631,7 @@ final class Mando implements Web.Fuente, Ordenes.Aparato, Mandos.Imagenes {
         if (k.equals("ninoSolo")) return control.ninoSolo() ? 1 : 0;
         if (k.equals("colegio")) return control.conColegio() ? 1 : 0;
         if (k.equals("horaDe")) return control.hora.fuente();
+        if (k.equals("formatoHora")) return Equipo.doce ? 1 : 0;
         if (k.equals("unidad")) return control.clima.fahrenheit() ? 1 : 0;
         if (k.equals("datosTv")) return control.conDatos() ? 1 : 0;
         if (k.equals("padreCada")) return control.padreCada();
@@ -640,6 +641,10 @@ final class Mando implements Web.Fuente, Ordenes.Aparato, Mandos.Imagenes {
     @Override
     public void ponerOpcion(String k, int v) {
         Registro.nota("control web: " + k + " = " + v);
+        if (k.equals("formatoHora")) {
+            control.ponerDoce(v == 1);
+            return;
+        }
         if (k.equals("horaDe")) {
             control.hora.ponerFuente(v);
             return;

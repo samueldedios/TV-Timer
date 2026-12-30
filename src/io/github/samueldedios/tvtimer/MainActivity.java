@@ -23,7 +23,6 @@ import android.widget.TextView;
 import android.widget.Toast;
 
 import java.util.HashMap;
-import java.util.Locale;
 
 /**
  * Los ajustes, siempre detrás del PIN. Guarda lo común a todas las pantallas; cada grupo se dibuja
@@ -761,7 +760,7 @@ public class MainActivity extends Activity {
     }
 
     static String reloj(int m) {
-        return String.format(Locale.ROOT, "%02d:%02d", m / 60, m % 60);
+        return Equipo.hora(m);
     }
 
     // ---- Menú ----

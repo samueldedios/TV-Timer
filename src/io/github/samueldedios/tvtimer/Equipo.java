@@ -103,6 +103,25 @@ final class Equipo {
     }
 
     /** 150 es "2 h 30 min": cabe en las tarjetas y se lee igual en los tres idiomas. */
+    /** Las horas se escriben con AM y PM. Lo elige un adulto; lo lee Control al arrancar. */
+    static boolean doce;
+
+    /** Una hora del día, en minutos: "20:30" o "8:30 PM". */
+    static String hora(int min) {
+        return sinSufijo(min) + sufijo(min);
+    }
+
+    static String sinSufijo(int min) {
+        int h = min / 60 % 24, m = min % 60;
+        return doce
+                ? String.format(Locale.ROOT, "%d:%02d", h % 12 == 0 ? 12 : h % 12, m)
+                : String.format(Locale.ROOT, "%02d:%02d", h, m);
+    }
+
+    static String sufijo(int min) {
+        return !doce ? "" : min / 60 % 24 < 12 ? " AM" : " PM";
+    }
+
     static String breve(int min) {
         return min < 60
                 ? min + " min"

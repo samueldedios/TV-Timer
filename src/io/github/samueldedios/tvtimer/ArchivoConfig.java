@@ -60,6 +60,7 @@ final class ArchivoConfig {
         {"pantalla", "cronometro", "cronometro", new String[] {NO, "en_youtube", "en_todas"}},
         {"pantalla", "atenuar_en_minutos", "reposo", NUMERO},
         {"pantalla", "animacion_de_entrada", "intro", SI_NO},
+        {"pantalla", "formato_de_hora", "formatoHora", new String[] {"24_horas", "12_horas"}},
         {"pantalla", "hora_de", "horaDe", new String[] {"internet", "el_tv", "a_mano"}},
         {"pantalla", "temperatura_en", "unidad", new String[] {"celsius", "fahrenheit"}},
         {

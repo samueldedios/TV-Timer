@@ -172,13 +172,13 @@ async function temaApps(c) {
 
 async function temaDormir(c) {
   const noches = ['n_semana', 'n_viernes', 'n_sabado', 'n_domingo'].map((k, i) => {
-    const de = el('input', {type: 'time', 'aria-label': t(k) + ', ' + t('de'), valor: hm(aj.duerme[i] < 0 ? 1260 : aj.duerme[i])}), hasta = el('input', {type: 'time', 'aria-label': t(k) + ', ' + t('a'), valor: hm(aj.despierta[i])});
+    const de = el('input', {type: 'time', 'aria-label': t(k) + ', ' + t('de'), valor: hm24(aj.duerme[i] < 0 ? 1260 : aj.duerme[i])}), hasta = el('input', {type: 'time', 'aria-label': t(k) + ', ' + t('a'), valor: hm24(aj.despierta[i])});
     const horas = el('div.noche', {hidden: aj.duerme[i] < 0}, el('label', {}, el('small', {}, t('de')), de), el('label', {}, el('small', {}, t('a')), hasta));
     let si = aj.duerme[i] >= 0;
     return {caja: el('div', {}, llave(t(k), '', si, async n => { si = n; horas.hidden = !n; return true; }), horas), duerme: () => si ? aMinutos(de) : -1, despierta: () => aMinutos(hasta)};
   });
   c.append(grupo(t('sb_noches'), el('p.chico', {}, t('dormir_d')), noches.map(x => x.caja), botonGuardar(() => ({duerme: noches.map(x => x.duerme()), despierta: noches.map(x => x.despierta())}))),
-    grupo(t('ma_titulo'), el('p.chico', {}, t('ma_d')), llave(t('ma_colegio'), t('ma_colegio_d'), aj.opciones.colegio, n => opcion('colegio', n ? 1 : 0))));
+    grupo(t('ma_titulo'), el('p.chico', {}, t('ma_d', hm(360))), llave(t('ma_colegio'), t('ma_colegio_d'), aj.opciones.colegio, n => opcion('colegio', n ? 1 : 0))));
 }
 
 async function temaContenido(c) {
@@ -195,7 +195,7 @@ async function temaContenido(c) {
 
 async function temaPantalla(c) {
   const o = aj.opciones, tres = (k, l) => l.map((x, i) => [i, t(x)]);
-  const hora = (texto, nota, k) => { const e = el('input', {type: 'time', valor: hm(o[k]), onchange: () => opcion(k, aMinutos(e))}); return el('label.campo', {}, el('span', {}, texto, el('br'), el('small', {}, t(nota))), e); };
+  const hora = (texto, nota, k) => { const e = el('input', {type: 'time', valor: hm24(o[k]), onchange: () => opcion(k, aMinutos(e))}); return el('label.campo', {}, el('span', {}, texto, el('br'), el('small', {}, t(nota))), e); };
   c.append(
     grupo(t('tema'), elegir(t('sb_colores'), t('qa_colores'), o.tema, tres('', ['tema_hora', 'tema_claro', 'tema_oscuro']), async v => { const si = await opcion('tema', v); if (si) redibujar(); return si; }),
       o.tema === 0 && [hora(t('claro_desde'), 'qa_claro', 'claroDesde'), hora(t('oscuro_desde'), 'qa_oscuro', 'oscuroDesde')],
@@ -217,6 +217,7 @@ function grupoHora() {
   // Puede venir de un archivo de configuración una que no está en la lista.
   if (h.zona && !h.zonas.some(z => z[0] === h.zona)) zonas.push([h.zona, h.nombreZona]);
   return grupo(t('ho_t'), el('p.chico', {}, t('ho_nota')), el('p', {role: 'status'}, h.estado),
+    elegir(t('ho_formato'), '', aj.opciones.formatoHora, [[0, t('ho_24')], [1, t('ho_12')]], async v => { const si = await opcion('formatoHora', v); if (si) { await refrescar(); redibujar(); } return si; }),
     elegir(t('ho_fuente'), '', de, [[0, t('ho_internet')], [1, t('ho_tv')], [2, t('ho_mano')]], async v => { const si = await opcion('horaDe', v); if (si) redibujar(); return si; }),
     de === 0 && [el('label.campo.ancho', {}, el('span', {}, t('ho_servidor'), el('br'), el('small', {}, t('ho_servidor_d'))), servidor), el('button.boton', {onclick: ev => otra(guardarOrden({que: 'hora', servidor: servidor.value}, t('guardado'), ev.currentTarget))}, t('ho_guardar'))],
     de === 2 && [el('label.campo.ancho', {}, el('span', {}, t('ho_fecha')), fecha), el('button.boton', {onclick: ev => otra(guardarOrden({que: 'hora', manual: fecha.value.slice(0, 16)}, t('guardado'), ev.currentTarget))}, t('ho_poner'))],

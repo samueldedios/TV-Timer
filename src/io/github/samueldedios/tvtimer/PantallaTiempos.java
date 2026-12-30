@@ -615,7 +615,7 @@ final class PantallaTiempos extends Pantalla {
                         }
                     });
         }
-        seccion(v, t(R.string.ma_titulo));
+        seccion(v, t(R.string.ma_titulo, Equipo.hora(360)));
         final boolean si = control.conColegio();
         fila(
                         v,

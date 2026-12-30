@@ -188,7 +188,7 @@ const porciento = x => { const n = Math.round(x * 100); return (n < 1 && x > 0 ?
 function preguntas(d) {
   const r = [];
   if (d.comparable && d.finde > d.laborables * 1.3) r.push(t('i_p_finde', dur(d.finde), dur(d.laborables)));
-  if (d.noche >= .1) r.push(t('i_p_noche', porciento(d.noche)));
+  if (d.noche >= .1) r.push(t('i_p_noche', porciento(d.noche), hm(1260)));
   if (d.pasados > 0) r.push(t('i_p_limite', d.pasados, d.conLimite));
   if (d.apps[0].parte >= .4) r.push(t('i_p_app', d.apps[0].nombre, porciento(d.apps[0].parte)));
   return [...r, t('i_p_juntos'), t('i_p_plan')].slice(0, 3);
@@ -204,7 +204,7 @@ function hechos(d) {
   if (d.conLimite) datos.push([t('i_de', d.pasados, d.conLimite), t(d.pasados ? 'i_pasados' : 'i_ninguno')]);
   datos.push([porciento(d.apps[0].parte), t('i_app', d.apps[0].nombre)]);
   datos.push([hm(d.pico * 60), t('i_pico', hm(d.pico * 60), hm((d.pico + 1) % 24 * 60))]);
-  datos.push([porciento(d.noche), t('i_noche')]);
+  datos.push([porciento(d.noche), t('i_noche', hm(1260))]);
   if (!d.antes) datos.push([dur(d.total), t('i_total', d.dias.length)]);
   return datos.slice(0, 5);
 }
@@ -298,7 +298,7 @@ function laminas(pdf, d, periodo, barrasDias) {
   r.push(() => {
     const y = titulo(t('i_horas_t', hm(d.pico * 60), hm((d.pico + 1) % 24 * 60)), t('i_horas_d'));
     // El día empieza a las 4:00, así la noche queda junta a la derecha.
-    const dias = d.dias.length, l = Array.from({length: 24}, (_, i) => (i + 4) % 24).map(h => ({ms: d.horas[h] / dias, eje: h % 3 === 1 ? hm(h * 60) : ''}));
+    const dias = d.dias.length, l = Array.from({length: 24}, (_, i) => (i + 4) % 24).map(h => ({ms: d.horas[h] / dias, eje: h % 3 === 1 ? enEje(h) : ''}));
     columnas(pdf, l, 0, y + 24, 450 - y - 24);
   });
 

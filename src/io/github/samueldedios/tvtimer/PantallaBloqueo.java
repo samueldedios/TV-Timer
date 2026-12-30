@@ -723,7 +723,8 @@ final class PantallaBloqueo {
                                     + (hoyHorario == null
                                             ? ""
                                             : "\n" + t(R.string.h_hoy, hoyHorario)));
-            s.setSpan(new RelativeSizeSpan(1.9f), 0, 5, 0);
+            int min = control.minutoDelDia(control.ahora());
+            s.setSpan(new RelativeSizeSpan(1.9f), 0, Equipo.sinSufijo(min).length(), 0);
             horaTenue.setText(s);
             grupoTenue.setTranslationX(
                     control.dp(48)
@@ -766,7 +767,7 @@ final class PantallaBloqueo {
     }
 
     private String hora(int m) {
-        return String.format(Locale.ROOT, "%02d:%02d", m / 60, m % 60);
+        return Equipo.hora(m);
     }
 
     private String franja(int[] g) {
@@ -906,9 +907,7 @@ final class PantallaBloqueo {
         long d =
                 Reglas.div(t + control.reglas.zona, Reglas.DIA)
                         - Reglas.div(control.ahora() + control.reglas.zona, Reglas.DIA);
-        SimpleDateFormat f = new SimpleDateFormat("HH:mm", Locale.ROOT);
-        f.setTimeZone(control.zona());
-        String h = f.format(new Date(t));
+        String h = control.horaTexto(t);
         if (d <= 0) return t(abre ? R.string.abre_hoy : R.string.vuelve_hoy, h);
         if (d == 1) return t(abre ? R.string.abre_manana : R.string.vuelve_manana, h);
         return Idioma.n(control.contexto, R.plurals.vuelve_dias, (int) d, (int) d, h);
@@ -1034,8 +1033,11 @@ final class PantallaBloqueo {
     }
 
     private void actualizarReloj(long t) {
-        String hm = control.horaTexto(t),
-                sg = String.format(Locale.ROOT, ":%02d", Reglas.div(t, 1000) % 60);
+        int min = control.minutoDelDia(t);
+        String hm = Equipo.sinSufijo(min),
+                sg =
+                        String.format(Locale.ROOT, ":%02d", Reglas.div(t, 1000) % 60)
+                                + Equipo.sufijo(min);
         // Los segundos van más pequeños: se lee primero la hora.
         SpannableString reloj = new SpannableString(hm + sg);
         reloj.setSpan(new RelativeSizeSpan(.55f), hm.length(), hm.length() + sg.length(), 0);

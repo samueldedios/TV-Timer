@@ -66,7 +66,13 @@ function cuenta(ms) {
   const s = Math.max(0, Math.ceil(ms / 1000)), dos = x => String(x).padStart(2, '0');
   return s >= 3600 ? Math.floor(s / 3600) + ':' + dos(Math.floor(s / 60) % 60) + ':' + dos(s % 60) : Math.floor(s / 60) + ':' + dos(s % 60);
 }
-const hm = min => String(Math.floor(min / 60)).padStart(2, '0') + ':' + String(min % 60).padStart(2, '0');
+/** Siempre "20:30", como la piden los campos de hora. */
+const hm24 = min => String(Math.floor(min / 60)).padStart(2, '0') + ':' + String(min % 60).padStart(2, '0');
+const doce = () => !!estado && estado.doce, mitad = h => mod(h, 24) < 12 ? ' AM' : ' PM';
+/** Para leer: "20:30" o "8:30 PM", según lo elegido para el TV. */
+const hm = min => doce() ? (Math.floor(min / 60) % 12 || 12) + ':' + String(min % 60).padStart(2, '0') + mitad(Math.floor(min / 60)) : hm24(min);
+/** En los ejes de las gráficas no caben los minutos. */
+const enEje = h => doce() ? (h % 12 || 12) + mitad(h) : hm24(h * 60);
 const mod = (a, b) => (a % b + b) % b;
 /** La hora es la del TV, aunque el celular esté en otra zona. */
 const hora = ms => hm(Math.floor(mod(ms + estado.zona, DIA) / MIN));
@@ -451,7 +457,7 @@ async function verEstadisticas(v) {
       tabla([t('dia'), t('tiempo'), t('bloqueos')], [...con].reverse().map(d => [estado.dia - d.dia > 30 ? fecha(d.dia, {day: 'numeric', month: 'short', year: 'numeric'}) : el('button.enlace', {onclick: () => { diaVisto = d.dia; ir('historial'); }}, fecha(d.dia, {weekday: 'short', day: 'numeric', month: 'short'})), dur(d.ms), d.bloqueos]))),
     el('section.tarjeta', {}, el('h2', {}, t('por_app')), el('p.chico', {}, t('q_por_app')), lista, apps.length > 8 && el('button.enlace', {onclick: ev => { pintar(apps.length); ev.currentTarget.remove(); }}, t('ver_mas'))),
     el('section.tarjeta', {}, el('h2', {}, t('por_hora')), el('p.chico', {}, t('q_por_hora')),
-      barras(e.horas.map((ms, h) => ({ms, eje: h % 6 === 0 ? hm(h * 60) : '', pista: hm(h * 60) + '–' + hm((h + 1) % 24 * 60) + ': ' + dur(ms)})), 0),
+      barras(e.horas.map((ms, h) => ({ms, eje: h % 6 === 0 ? enEje(h) : '', pista: hm(h * 60) + '–' + hm((h + 1) % 24 * 60) + ': ' + dur(ms)})), 0),
       tabla([t('hora'), t('tiempo')], e.horas.map((ms, h) => [hm(h * 60), dur(ms)]).filter((_, h) => e.horas[h] >= MIN / 2))));
 }
 
@@ -601,7 +607,7 @@ function resumenDeDia(cab, {resumen: x, nombres}) {
   const apps = Object.entries(x.apps).sort((a, b) => b[1] - a[1]), total = apps.reduce((a, [, ms]) => a + ms, 0);
   return el('div.linea.resumen', {}, cab, el('p.total-dia', {}, t('total_dia', dur(total))), el('p.chico', {}, t('cal_resumen')),
     apps.length > 0 && el('section.tarjeta', {}, el('h2', {}, t('por_app')), el('ul.apps', {}, apps.map(([k, ms]) => filaApp({app: k, nombre: nombres[k] || k, ms, limite: -1}, ms / Math.max(1, apps[0][1]))))),
-    total > 0 && el('section.tarjeta', {}, el('h2', {}, t('por_hora')), barras(x.horas.map((ms, h) => ({ms, eje: h % 6 === 0 ? hm(h * 60) : '', pista: hm(h * 60) + '–' + hm((h + 1) % 24 * 60) + ': ' + dur(ms)})), 0)),
+    total > 0 && el('section.tarjeta', {}, el('h2', {}, t('por_hora')), barras(x.horas.map((ms, h) => ({ms, eje: h % 6 === 0 ? enEje(h) : '', pista: hm(h * 60) + '–' + hm((h + 1) % 24 * 60) + ': ' + dur(ms)})), 0)),
     x.bloqueos > 0 && el('p.chico', {}, t('bloqueos') + ': ' + x.bloqueos));
 }
 

@@ -13,7 +13,6 @@ import android.widget.LinearLayout;
 import android.widget.TextView;
 
 import java.util.List;
-import java.util.Locale;
 
 /**
  * Lo que ve un niño al entrar con tiempo disponible: su personaje le dice cuánto tiene y qué puede
@@ -191,10 +190,7 @@ final class Bienvenida extends LinearLayout {
         int visto = (int) (control.reglas.usadoTv / Reglas.MIN), d = control.reglas.duermeHoy(t);
         dato(0, R.string.ni_queda, queda < 0 ? "\u2014" : Equipo.breve(queda));
         dato(1, R.string.ni_visto, Equipo.breve(visto));
-        dato(
-                2,
-                R.string.ni_duerme,
-                d < 0 ? "\u2014" : String.format(Locale.ROOT, "%02d:%02d", d / 60, d % 60));
+        dato(2, R.string.ni_duerme, d < 0 ? "\u2014" : Equipo.hora(d));
         for (int i = 0; i < apps.size(); i++) {
             LinearLayout v = (LinearLayout) fila.getChildAt(i);
             boolean es = i == cual;

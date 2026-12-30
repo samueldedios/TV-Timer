@@ -13,6 +13,10 @@ final class Control {
         return System.currentTimeMillis() + java.util.TimeZone.getDefault().getRawOffset() * 0;
     }
 
+    String horaTexto(long t) {
+        return "20:30";
+    }
+
     String nombre(String p) {
         return p.equals("com.rara") ? "App\nrara\t" : p.equals("com.vacia") ? "" : "YouTube";
     }

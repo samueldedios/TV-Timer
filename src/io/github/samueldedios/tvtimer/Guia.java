@@ -21,7 +21,6 @@ import android.widget.TextView;
 
 import java.util.ArrayList;
 import java.util.List;
-import java.util.Locale;
 
 /**
  * Piezas ilustradas de la primera configuración: avance, tarjetas, anillos de tiempo y la barra del
@@ -392,7 +391,7 @@ final class Guia {
         }
 
         private static String hora(int m) {
-            return String.format(Locale.ROOT, "%02d:%02d", m / 60, m % 60);
+            return Equipo.hora(m);
         }
 
         @Override

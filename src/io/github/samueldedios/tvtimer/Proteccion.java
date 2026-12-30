@@ -11,7 +11,6 @@ import android.widget.LinearLayout;
 import android.widget.TextView;
 
 import java.util.LinkedHashSet;
-import java.util.Locale;
 import java.util.Set;
 
 /**
@@ -123,9 +122,7 @@ final class Proteccion extends LinearLayout {
         int d = r.duermeHoy(t);
         dato(
                 DORMIR,
-                d < 0
-                        ? t(R.string.pr_sin_hora)
-                        : String.format(Locale.ROOT, "%02d:%02d", d / 60, d % 60),
+                d < 0 ? t(R.string.pr_sin_hora) : Equipo.hora(d),
                 t(d < 0 ? R.string.pr_sin_hora_d : R.string.pr_dormir));
 
         Set<String> apps = new LinkedHashSet<String>(control.instaladas().values());

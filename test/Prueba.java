@@ -135,6 +135,16 @@ public class Prueba {
                         && Zonas.nombre("America/Lima", real).equals("Lima (GMT-5)")
                         && Zonas.nombre("Asia/Kolkata", real).equals("Kolkata (GMT+5:30)"),
                 "zonas horarias");
+        int[] m = {0, 30, 419, 720, 1230, 1439};
+        String h24 = "", h12 = "";
+        for (int x : m) h24 += Equipo.hora(x) + ",";
+        Equipo.doce = true;
+        for (int x : m) h12 += Equipo.hora(x) + ",";
+        Equipo.doce = false;
+        ok(
+                h24.equals("00:00,00:30,06:59,12:00,20:30,23:59,")
+                        && h12.equals("12:00 AM,12:30 AM,6:59 AM,12:00 PM,8:30 PM,11:59 PM,"),
+                "horas de 24 y de 12");
         for (String z : Zonas.LISTA) ok(Zonas.valida(z), "zona " + z);
     }
 

@@ -27,10 +27,7 @@ import java.security.KeyStore;
 import java.security.PrivateKey;
 import java.security.spec.ECGenParameterSpec;
 import java.security.spec.PKCS8EncodedKeySpec;
-import java.text.SimpleDateFormat;
-import java.util.Date;
 import java.util.HashSet;
-import java.util.Locale;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 
@@ -97,7 +94,10 @@ final class Panel {
     // Solo los usa el hilo de red
     private long ultimo, desfase;
 
+    private final Control control;
+
     Panel(Context c, Control k) {
+        control = k;
         contexto = c;
         prefs = c.getSharedPreferences("panel", Context.MODE_PRIVATE);
         reporte = new Reporte(c, prefs, k);
@@ -558,7 +558,7 @@ final class Panel {
 
     private void enviado(int codigo, String llamado, HashSet<String> ids) {
         resultado = codigo;
-        cuando = new SimpleDateFormat("HH:mm", Locale.ROOT).format(new Date());
+        cuando = control.horaTexto(control.ahora());
         if (codigo == 200) {
             fallos = 0;
             reporte.confirmar(ids);

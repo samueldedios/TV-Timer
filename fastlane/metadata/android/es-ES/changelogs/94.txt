@@ -1,0 +1,1 @@
+Hora de internet, configurable, en 24 o 12 horas. Candado desde la web por un tiempo. Control web instalable en el celular y con cambio de PIN. QR grande y estado del servidor en la pantalla del PIN. Permisos más simples. Seleccionar o quitar todas las apps. Protección activa cuenta las reglas a los niños. Se puede volver a la versión oficial. Temperatura en °C o °F.

@@ -19,10 +19,7 @@ import java.nio.charset.Charset;
 import java.nio.charset.StandardCharsets;
 import java.security.Key;
 import java.security.KeyStore;
-import java.text.SimpleDateFormat;
-import java.util.Date;
 import java.util.HashSet;
-import java.util.Locale;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 
@@ -50,7 +47,10 @@ final class Enlace {
 
     private String cuando = "";
 
+    private final Control control;
+
     Enlace(Context c, Control k) {
+        control = k;
         contexto = c;
         prefs = c.getSharedPreferences("enlace", Context.MODE_PRIVATE);
         reporte = new Reporte(c, prefs, k);
@@ -209,7 +209,7 @@ final class Enlace {
     private void terminar(int codigo, HashSet<String> ids) {
         ocupado = false;
         resultado = codigo;
-        cuando = new SimpleDateFormat("HH:mm", Locale.ROOT).format(new Date());
+        cuando = control.horaTexto(control.ahora());
         if (codigo >= 200 && codigo < 300) {
             fallos = 0;
             reporte.confirmar(ids);

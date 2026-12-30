@@ -156,6 +156,7 @@ final class Control {
         panel = new Panel(c, this);
         historial = new Historial(new File(c.getFilesDir(), "historial"));
         capturas = new Capturas(this);
+        Equipo.doce = datos.prefs.getInt("formatoHora", 0) == 1;
         clima = new Clima(this);
         hora = new Hora(this);
         mando = new Mando(this);
@@ -717,9 +718,7 @@ final class Control {
     /** "Duerme 20:30", o vacío si esta noche no hay hora de dormir. */
     String duermeTexto() {
         int m = reglas.duermeHoy(ahora());
-        return m < 0
-                ? ""
-                : t(R.string.in_duerme, String.format(Locale.ROOT, "%02d:%02d", m / 60, m % 60));
+        return m < 0 ? "" : t(R.string.in_duerme, Equipo.hora(m));
     }
 
     List<Ingreso.Hijo> hijos() {
@@ -1166,6 +1165,8 @@ final class Control {
                 + Idioma.elegido(contexto)
                 + "|"
                 + reglas.conCandado()
+                + "|"
+                + Equipo.doce
                 + "|"
                 + (conNombres() ? datos.prefs.getString("hijosLista", "") : "");
     }
@@ -1638,9 +1639,17 @@ final class Control {
     }
 
     String horaTexto(long t) {
-        SimpleDateFormat f = new SimpleDateFormat("HH:mm", Locale.ROOT);
-        f.setTimeZone(zona());
-        return f.format(new Date(t));
+        return Equipo.hora(minutoDelDia(t));
+    }
+
+    int minutoDelDia(long t) {
+        long local = t + zona().getOffset(t);
+        return (int) (Reglas.div(local, Reglas.MIN) - Reglas.div(local, Reglas.DIA) * 1440);
+    }
+
+    void ponerDoce(boolean si) {
+        datos.prefs.edit().putInt("formatoHora", si ? 1 : 0).apply();
+        Equipo.doce = si;
     }
 
     /**
