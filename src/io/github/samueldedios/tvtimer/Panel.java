@@ -150,6 +150,9 @@ final class Panel {
         return cuando;
     }
 
+    /** El servidor no acepta el día: el reloj del TV está muy lejos del suyo. */
+    private static final int MALA_FECHA = -2;
+
     static final int SIN = 0, ESPERA = 1, ENVIA = 2, FALLA = 3;
 
     /** Cómo va el envío: no hay servidor, aún no responde, llegó el último o falló. */
@@ -168,7 +171,9 @@ final class Panel {
                         ? t(R.string.est_red)
                         : resultado == 403
                                 ? t(R.string.pn_suspendida)
-                                : t(R.string.est_codigo, resultado));
+                                : resultado == MALA_FECHA
+                                        ? t(R.string.pn_fecha)
+                                        : t(R.string.est_codigo, resultado));
     }
 
     // ---- Vincular ----
@@ -239,7 +244,14 @@ final class Panel {
                         });
                 return;
             }
-            mal = r.codigo == 429 ? R.string.pn_e_espera : R.string.pn_e_no;
+            mal =
+                    r.codigo == 429
+                            ? R.string.pn_e_espera
+                            : r.codigo >= 500
+                                    ? R.string.pn_e_servidor
+                                    : r.codigo >= 300 && r.codigo < 400
+                                            ? R.string.pn_e_https
+                                            : R.string.pn_e_no;
         } catch (SSLException x) {
             Log.w("TVTimer", "panel", x);
             mal = R.string.pn_e_cert;
@@ -258,10 +270,11 @@ final class Panel {
         falloDe(este, mal);
     }
 
-    private static byte[] raiz(String s) throws GeneralSecurityException {
+    /** null si no hay o no se entiende: entonces vale el primer error, que dice la causa. */
+    private static byte[] raiz(String s) {
         try {
             return RedPanel.traerRaiz(s);
-        } catch (IOException x) {
+        } catch (IOException | GeneralSecurityException x) {
             return null;
         }
     }
@@ -521,6 +534,10 @@ final class Panel {
                             RedPanel.Respuesta r = firmado(d, "/v1/tv/estado", cuerpo);
                             c = r.codigo;
                             if (c == 200) n = new JSONObject(r.texto()).optString("nombre");
+                            if (c == 422
+                                    && new JSONObject(r.texto()).optString("error").equals("dia")) {
+                                c = MALA_FECHA;
+                            }
                         } catch (Exception x) {
                             c = -1;
                             Log.w("TVTimer", "panel", x);

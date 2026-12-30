@@ -303,7 +303,7 @@ final class Demo implements Web.Fuente, Ordenes.Aparato {
     }
 
     public String version() {
-        return "3.47.10";
+        return "3.47.11";
     }
 
     public String[] contenido() {
