@@ -59,15 +59,8 @@ def preparar(apk, hijos):
     print(adb("install", "-g", apk).strip().splitlines()[-1])
     completa = P + "/.BloqueoService" in sh(f"dumpsys package {P}") or "BIND_ACCESSIBILITY" in sh(f"dumpsys package {P}")
     sh(f"appops set {P} SYSTEM_ALERT_WINDOW allow; appops set {P} GET_USAGE_STATS allow; appops set {P} ACCESS_RESTRICTED_SETTINGS allow")
-    if completa:
-        sh(f"settings put secure enabled_accessibility_services {P}/{P}.BloqueoService; settings put secure accessibility_enabled 1")
-    sh(f"am start -n {P}/.MainActivity"); time.sleep(12)
-    sh(f"am force-stop {P}"); time.sleep(1)
     d = f"/data/data/{P}/shared_prefs"
-    x = sh(f"cat {d}/tvtimer.xml")
-    if "<map" not in x: x = "<?xml version='1.0' encoding='utf-8' standalone='yes' ?>\n<map>\n</map>\n"
-    x = x.replace("<map />", "<map>\n</map>")
-    for k in ("tuvoDirecta", "tuvoAcceso", "intro", "manual", "encendido"): x = re.sub(rf'\s*<boolean name="{k}"[^>]*/>', "", x)
+    x = "<?xml version='1.0' encoding='utf-8' standalone='yes' ?>\n<map>\n</map>\n"
     sal = "sal-de-prueba"
     n = f'<string name="sal">{sal}</string><string name="pin">{RESUMEN(sal)}</string><boolean name="tuvoDirecta" value="true" /><boolean name="tuvoAcceso" value="true" /><boolean name="intro" value="false" />'
     if hijos: n += '<string name="hijosLista">0&#9;0&#9;Mateo&#10;1&#9;1&#9;Lucía&#10;</string>'
@@ -76,8 +69,7 @@ def preparar(apk, hijos):
     adb("push", str(SALIDA / "p.xml"), "/data/local/tmp/p.xml")
     sh(f"mkdir -p {d}; cp /data/local/tmp/p.xml {d}/tvtimer.xml; chown $(stat -c %u:%g /data/data/{P}) {d} {d}/tvtimer.xml; chmod 660 {d}/tvtimer.xml; restorecon -R /data/data/{P}")
     if completa:
-        # Tras un cierre forzado, Android 11 no vuelve a conectar el servicio si no ve el cambio.
-        sh("settings put secure accessibility_enabled 0; settings delete secure enabled_accessibility_services"); time.sleep(5)
+        # Los datos ya están: un cierre forzado después dejaría el servicio sin conectar en Android 11.
         sh(f"settings put secure enabled_accessibility_services {P}/{P}.BloqueoService; settings put secure accessibility_enabled 1"); time.sleep(5)
         print("accesibilidad:", sh("settings get secure enabled_accessibility_services").strip())
     adb("logcat", "-c")
