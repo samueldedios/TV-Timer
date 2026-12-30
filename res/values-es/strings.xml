@@ -44,6 +44,34 @@
     <string name="servidor">Medición en mi servidor</string>
     <string name="permisos_pin">Permisos y PIN</string>
     <string name="idioma">Idioma</string>
+    <string name="idioma_hora">Idioma y hora</string>
+    <string name="ho_titulo">Hora</string>
+    <string name="ho_nota">Con esta hora se cuentan los límites y la hora de dormir. No cambia el reloj de Android.</string>
+    <string name="ho_fuente">De dónde sale</string>
+    <string name="ho_internet">De internet</string>
+    <string name="ho_internet_d">Un servidor público de hora. Lo recomendado</string>
+    <string name="ho_tv">La del TV</string>
+    <string name="ho_tv_d">La que muestra Android</string>
+    <string name="ho_mano">A mano</string>
+    <string name="ho_mano_d">Tú pones la fecha y la hora</string>
+    <string name="ho_servidor">Servidor de hora</string>
+    <string name="ho_servidor_d">Vacío usa los públicos. Puedes poner el de tu router</string>
+    <string name="ho_servidor_mal">Escribe solo el nombre o la IP, sin puerto.</string>
+    <string name="ho_sincronizar">Guardar y sincronizar</string>
+    <string name="ho_hora">Hora</string>
+    <string name="ho_minuto">Minuto</string>
+    <string name="ho_dia">Día</string>
+    <string name="ho_mes">Mes</string>
+    <string name="ho_ano">Año</string>
+    <string name="ho_zona">Zona horaria</string>
+    <string name="ho_zona_tv">La del TV</string>
+    <string name="ho_zona_otra">Elegida</string>
+    <string name="ho_zona_d">Si la hora sale corrida en horas enteras, elige tu ciudad.</string>
+    <string name="ho_de_tv">Hora del TV</string>
+    <string name="ho_de_mano">Puesta a mano</string>
+    <string name="ho_bien">De %1$s, a las %2$s</string>
+    <string name="ho_falla">Sin respuesta del servidor de hora. Se sigue con la que había</string>
+    <string name="ho_buscando">Buscando la hora…</string>
     <string name="idioma_auto">Automático (el del TV)</string>
     <string name="r_quedan">quedan %1$s</string>
     <string name="reinicia">Se reinicia a las %1$s</string>
@@ -192,7 +220,6 @@
     <string name="f_tv">Tiempo de TV</string>
     <string name="f_dormir">Dormir</string>
     <string name="f_permisos">Permisos y PIN</string>
-    <string name="f_auto">Automático</string>
     <string name="f_falta">Falta activar</string>
     <string name="k_pausa">¡Hora de una pausa!</string>
     <string name="k_dormir">Shh… ya es hora de dormir</string>
@@ -382,7 +409,7 @@
     <string name="us_3">Los datos quedan en este TV. Solo salen si activas el control web o lo vinculas con tu propio servidor. No se venden ni se comparten.</string>
     <string name="us_si">Acepto, abrir Acceso a uso</string>
     <string name="pv_titulo">Política de privacidad</string>
-    <string name="pv_d">TV Timer no tiene cuentas, publicidad ni estadísticas para el autor.\n\nGuarda en este TV qué apps se usan y por cuánto tiempo, los límites y los nombres que escribas. Los títulos y las capturas solo si los activas.\n\nNada sale del TV por su cuenta. El control web funciona dentro de tu casa y el envío a un servidor, solo hacia el que tú vincules. Si pones tu ciudad, se consulta la temperatura en open-meteo.com.\n\nTodo se borra al desinstalar la app.</string>
+    <string name="pv_d">TV Timer no tiene cuentas, publicidad ni estadísticas para el autor.\n\nGuarda en este TV qué apps se usan y por cuánto tiempo, los límites y los nombres que escribas. Los títulos y las capturas solo si los activas.\n\nNingún dato tuyo sale del TV por su cuenta. La hora se pide a un servidor público, y se puede apagar. El control web funciona dentro de tu casa y el envío a un servidor, solo hacia el que tú vincules. Si pones tu ciudad, se consulta la temperatura en open-meteo.com.\n\nTodo se borra al desinstalar la app.</string>
     <string name="pv_celular">La política completa, en el celular</string>
     <string name="pv_url">https://github.com/samueldedios/TV-Timer/blob/main/docs/PRIVACIDAD.md</string>
     <string name="p_go_no">Este equipo tiene poca memoria y Android no permite mostrar sobre otras apps: los límites no se pueden aplicar.</string>
@@ -650,7 +677,7 @@
         <item>Morado</item>
     </string-array>
     <string-array name="ac_cambios">
-        <item>3.47.11|El QR del PIN es grande y muestra si llegan datos al servidor. Hijos creados desde la web, al momento. Permisos más simples. Candado desde la web por un tiempo. PIN nuevo desde la web. Web instalable en el celular. Seleccionar o quitar todas las apps. Protección activa cuenta las reglas a los niños. Se puede volver a la versión oficial. Temperatura en °C o °F.</item>
+        <item>3.48|Hora de internet, configurable. Candado desde la web por un tiempo. Control web instalable en el celular y con cambio de PIN. QR grande y estado del servidor en la pantalla del PIN. Permisos más simples. Seleccionar o quitar todas las apps. Protección activa cuenta las reglas a los niños. Se puede volver a la versión oficial. Temperatura en °C o °F.</item>
         <item>3.46.1|La animación de entrada lleva el logo nuevo, en los colores de cada TV: clara de día y oscura de noche.</item>
         <item>3.45|Un color para cada TV: Azul, Noche, Rojo o Marino, en Apariencia o en la web. Logo nuevo.</item>
         <item>3.44|Una sola descarga: Activar todas las funciones agrega el bloqueo de Shorts y canales desde el TV, sin PC. Política de privacidad en Acerca de.</item>

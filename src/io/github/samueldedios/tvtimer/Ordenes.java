@@ -6,6 +6,7 @@ import org.json.JSONArray;
 import org.json.JSONException;
 import org.json.JSONObject;
 
+import java.text.ParsePosition;
 import java.text.SimpleDateFormat;
 import java.util.ArrayList;
 import java.util.Arrays;
@@ -152,6 +153,24 @@ final class Ordenes {
 
         String ciudad();
 
+        /** De dónde salió la hora y si está al día. */
+        String estadoHora();
+
+        /** El servidor de hora elegido; vacío, los públicos. */
+        String servidorHora();
+
+        void ponerServidorHora(String s);
+
+        TimeZone zona();
+
+        /** La zona elegida; vacía, la del TV. */
+        String zonaElegida();
+
+        void ponerZona(String id);
+
+        /** La fecha y la hora puestas a mano. */
+        void ponerHora(long t);
+
         /** Busca la ciudad en segundo plano; vacía, la quita. */
         void ponerCiudad(String s);
 
@@ -204,6 +223,7 @@ final class Ordenes {
         {"datosTv", 1},
         {"colegio", 1},
         {"unidad", 1},
+        {"horaDe", 2},
         {"padreCada", 120}
     };
 
@@ -284,6 +304,43 @@ final class Ordenes {
                 .put("apps", apps);
     }
 
+    private JSONObject hora() throws JSONException {
+        JSONArray l = new JSONArray();
+        long t = tv.ahora();
+        for (String id : Zonas.LISTA) l.put(new JSONArray().put(id).put(Zonas.nombre(id, t)));
+        String z = tv.zonaElegida();
+        return new JSONObject()
+                .put("estado", tv.estadoHora())
+                .put("servidor", tv.servidorHora())
+                .put("publico", Ntp.PUBLICOS[0])
+                .put("zona", z)
+                .put("nombreZona", z.length() == 0 ? "" : Zonas.nombre(z, t))
+                .put("ahora", t)
+                .put("desfase", reglas.zona)
+                .put("zonas", l);
+    }
+
+    /** Un dato a la vez: el servidor, la zona o la fecha y la hora, como las ve quien las pone. */
+    private void hora(JSONObject o) throws JSONException, Mal {
+        if (o.has("servidor")) {
+            String s = o.getString("servidor").trim();
+            if (s.length() > 0 && !Ntp.valido(s)) throw new Mal("servidor_hora");
+            tv.ponerServidorHora(s);
+        } else if (o.has("zona")) {
+            String z = o.getString("zona");
+            if (z.length() > 0 && !Zonas.valida(z)) throw new Mal("valor");
+            tv.ponerZona(z);
+        } else {
+            SimpleDateFormat f = new SimpleDateFormat("yyyy-MM-dd'T'HH:mm", Locale.ROOT);
+            String z = tv.zonaElegida();
+            f.setTimeZone(z.length() > 0 ? TimeZone.getTimeZone(z) : tv.zona());
+            f.setLenient(false);
+            Date d = f.parse(o.getString("manual"), new ParsePosition(0));
+            if (d == null || d.getTime() < Ntp.MINIMA) throw new Mal("valor");
+            tv.ponerHora(d.getTime());
+        }
+    }
+
     JSONObject ajustes() throws JSONException {
         JSONArray apps = new JSONArray();
         for (String p : new TreeSet<String>(tv.instaladas())) {
@@ -321,6 +378,7 @@ final class Ordenes {
                 .put("canales", canales())
                 .put("hijos", hijos())
                 .put("colores", lista(Ingreso.COLORES))
+                .put("hora", hora())
                 .put("ciudad", tv.ciudad())
                 .put("clima", tv.clima())
                 .put("soloPermitidas", reglas.permitidas != null)
@@ -431,6 +489,8 @@ final class Ordenes {
                 tv.permitir(app, o.getBoolean("si"));
             } else if (que.equals("permitirTodas")) {
                 tv.permitirTodas(o.optBoolean("si", true));
+            } else if (que.equals("hora")) {
+                hora(o);
             } else if (que.equals("ciudad")) {
                 String s = o.getString("nombre");
                 if (s.length() > Pronostico.MAX_CIUDAD) throw new Mal("valor");

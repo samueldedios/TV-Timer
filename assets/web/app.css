@@ -518,3 +518,4 @@ footer { margin-top: 20px; }
 .colores-tv img { width: 44px; height: 44px; border-radius: 22%; }
 .pasos { list-style: decimal; margin: 8px 0 12px; padding-left: 1.4em; }
 .pasos li { padding: 4px 0; }
+.campo.ancho { display: block; } .campo.ancho input { display: block; width: 100%; max-width: 340px; margin-top: 8px; }

@@ -303,6 +303,35 @@ public final class PruebaTurnos {
         ok(k.cubierto() && !k.ingreso.bienvenida, "y termina a su hora");
     }
 
+    /** El TV arranca con otra hora y, con el niño viendo, llega la de internet. */
+    private static void horaDeInternet() throws Exception {
+        nuevo(LUNES_10, "tv", "60,60,60,60,60,60,60");
+        entraYabre(YT);
+        pasar(20 * 60);
+        long visto = k.reglas.usadoTv;
+        k.hora.fuente = Hora.INTERNET;
+        k.corregirHora(k.ahora() - 3 * 3600000L);
+        pasar(5);
+        ok(
+                libre() && Math.abs(k.reglas.usadoTv - visto) < 10000,
+                "hora de internet: no se pierde ni se regala tiempo");
+        k.aceptarHora();
+        pasar(39 * 60);
+        ok(libre(), "hora de internet: el limite sigue igual");
+        pasar(2 * 60);
+        ok(k.tipo == Reglas.TV, "hora de internet: y se cumple");
+        nuevo(LUNES_10, "duerme", "1230,1230", "despierta", "420,420");
+        entraYabre(YT);
+        k.hora.zona = "Asia/Tokyo";
+        k.cambioZona();
+        pasar(3);
+        ok(libre(), "zona: a las 19:00 todavia no toca dormir");
+        k.hora.zona = "Asia/Kamchatka";
+        k.cambioZona();
+        pasar(3);
+        ok(k.tipo == Reglas.SUENO, "zona: con la correcta, ya es hora de dormir");
+    }
+
     private static void abrir() throws Exception {
         nuevo(LUNES_10);
         entraYabre(YT);
@@ -561,6 +590,7 @@ public final class PruebaTurnos {
         programa();
         limites();
         candado();
+        horaDeInternet();
         abrir();
         nocheYmanana();
         int fijas = hechas;

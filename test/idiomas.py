@@ -4,7 +4,7 @@ import xml.etree.ElementTree as ET
 R = pathlib.Path(__file__).resolve().parents[1]
 
 # Nombres propios y claves internas
-PROPIOS = {"ingreso", "permitidas", "clima", "hijo", "dispositivo", "panel", "nombre", "usuario", "YouTube: ", "guia", "YouTube ", "registro", "compartir", "acerca", "desarrollador", "tecnologias", "licencia", "novedades", "GPL-3.0", "TV Timer ", "asistente", "tema", "temas", "claroDesde", "oscuroDesde", "cronometro", "nivelReto", "acceso", "mano", "inicio", "rapida", "Shorts", "\\u2039  TV Timer", "menu", "idiomas", "apps", "semana", "ciclo", "dormir", "unaMas", "contenido", "permisos", "consentir", "aceptarUso", "servidor", "sans-serif-medium", "OVERLAY_PERMISSION", "package:", "TV Timer", "limite", "YouTube"}
+PROPIOS = {"hora", "zonas", "ingreso", "permitidas", "clima", "hijo", "dispositivo", "panel", "nombre", "usuario", "YouTube: ", "guia", "YouTube ", "registro", "compartir", "acerca", "desarrollador", "tecnologias", "licencia", "novedades", "GPL-3.0", "TV Timer ", "asistente", "tema", "temas", "claroDesde", "oscuroDesde", "cronometro", "nivelReto", "acceso", "mano", "inicio", "rapida", "Shorts", "\\u2039  TV Timer", "menu", "idiomas", "apps", "semana", "ciclo", "dormir", "unaMas", "contenido", "permisos", "consentir", "aceptarUso", "servidor", "sans-serif-medium", "OVERLAY_PERMISSION", "package:", "TV Timer", "limite", "YouTube"}
 
 
 def leer(d):

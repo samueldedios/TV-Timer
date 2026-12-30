@@ -48,7 +48,7 @@ Google Play no permite que una app [se actualice o baje código por su cuenta](h
 
 **Acceso a uso y mostrar sobre otras apps.** Son la función principal: saber qué app está abierta y poner encima la pantalla de bloqueo.
 
-**Seguridad de los datos.** El autor no recibe datos. Con el control web o un servidor propio, los datos van a donde el usuario decide. Si se pone una ciudad, open-meteo.com recibe la ubicación aproximada: decláralo como dato opcional, para el funcionamiento de la app y enviado con cifrado. Lee las definiciones de «recopilar» y «compartir» en el formulario antes de responder; la respuesta debe coincidir con la política de privacidad.
+**Seguridad de los datos.** El autor no recibe datos. Con el control web o un servidor propio, los datos van a donde el usuario decide. La hora se pide a time.cloudflare.com o time.google.com sin enviar datos. Si se pone una ciudad, open-meteo.com recibe la ubicación aproximada: decláralo como dato opcional, para el funcionamiento de la app y enviado con cifrado. Lee las definiciones de «recopilar» y «compartir» en el formulario antes de responder; la respuesta debe coincidir con la política de privacidad.
 
 **Acceso para los revisores.** No hay cuentas. El PIN se crea al abrir la app.
 

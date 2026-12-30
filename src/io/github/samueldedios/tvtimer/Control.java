@@ -74,6 +74,7 @@ final class Control {
     final Capturas capturas;
     final Mando mando;
     final Clima clima;
+    final Hora hora;
     private final Reloj reloj = new Reloj();
     final Context contexto;
 
@@ -156,6 +157,7 @@ final class Control {
         historial = new Historial(new File(c.getFilesDir(), "historial"));
         capturas = new Capturas(this);
         clima = new Clima(this);
+        hora = new Hora(this);
         mando = new Mando(this);
         cargarIngreso();
         long t = ahora();
@@ -249,7 +251,8 @@ final class Control {
                 reloj.ahora(
                         System.currentTimeMillis(),
                         SystemClock.elapsedRealtime(),
-                        auto("auto_time"));
+                        // Al reiniciar, hasta tener la hora propia vale la que se guardó.
+                        auto("auto_time") && hora.fuente() != Hora.MANUAL);
         String z = datos.prefs.getString("zona", null);
         // Una zona nueva solo se acepta cuando un adulto entra con PIN: cambiarla adelantaría el
         // día.
@@ -258,7 +261,10 @@ final class Control {
         return t;
     }
 
+    /** La que eligió un adulto o, si no, la del TV. */
     TimeZone zona() {
+        String z = hora.zona();
+        if (z.length() > 0) return TimeZone.getTimeZone(z);
         return TimeZone.getTimeZone(datos.prefs.getString("zona", TimeZone.getDefault().getID()));
     }
 
@@ -268,8 +274,38 @@ final class Control {
 
     /** Un adulto entró con PIN: se acepta la hora que muestra el TV. */
     void aceptarHora() {
-        reloj.desfase = 0;
+        if (!hora.propia()) reloj.desfase = 0;
         fijarZona();
+    }
+
+    /** La hora verdadera, de un servidor o puesta por un adulto: desde aquí avanza sola. */
+    void corregirHora(long real) {
+        long antes = ahora();
+        reloj.fijar(real, SystemClock.elapsedRealtime());
+        corrida(antes);
+    }
+
+    /** Vuelve a la que muestra el TV. */
+    void horaDelTv() {
+        long antes = ahora();
+        reloj.soltar();
+        corrida(antes);
+    }
+
+    void cambioZona() {
+        reglas.corregirHora(ahora(), 0);
+        guardar();
+    }
+
+    private void corrida(long antes) {
+        long t = ahora(), delta = t - antes;
+        // Un par de segundos no mueve nada: es lo normal en cada consulta.
+        if (Math.abs(delta) > 2000) {
+            Registro.nota("hora: se corrige en " + delta / 1000 + " s");
+            reglas.corregirHora(t, delta);
+            if (ingreso.proxima > 0 && ingreso.proxima != Long.MAX_VALUE) ingreso.proxima += delta;
+        }
+        guardar();
     }
 
     int alEncender() {
@@ -431,6 +467,7 @@ final class Control {
 
     void paso(Anfitrion a, String actual) {
         pasos++;
+        hora.revisar();
         // Con la pantalla propia delante, lo que cuenta es la app que quedó detrás.
         if (actual.equals(contexto.getPackageName())
                 && Cubierta.puesta()

@@ -262,8 +262,8 @@ final class PantallaMenu extends Pantalla {
         ficha(
                 v,
                 R.drawable.i_idioma,
-                t(R.string.idioma),
-                i == 0 ? t(R.string.f_auto) : Idioma.NOMBRES[i],
+                t(R.string.idioma_hora),
+                (i == 0 ? "" : Idioma.NOMBRES[i] + ", ") + control.horaTexto(control.ahora()),
                 new AlPulsar() {
                     void pulsar() {
                         idiomas();
@@ -478,8 +478,27 @@ final class PantallaMenu extends Pantalla {
                 });
     }
 
+    final Runnable alIdioma =
+            new Runnable() {
+                @Override
+                public void run() {
+                    idiomas();
+                }
+            };
+
     private void idiomas() {
-        LinearLayout v = base("idiomas", t(R.string.idioma), t(R.string.d_idioma), act.alMenu);
+        LinearLayout v = base("idiomas", t(R.string.idioma_hora), t(R.string.d_idioma), act.alMenu);
+        fila(
+                        v,
+                        t(R.string.ho_titulo),
+                        new AlPulsar() {
+                            void pulsar() {
+                                act.pantallaHora.hora();
+                            }
+                        })
+                .sub(control.hora.estado())
+                .valor(control.horaTexto(control.ahora()));
+        seccion(v, t(R.string.idioma));
         String e = Idioma.elegido(act);
         for (int i = 0; i < Idioma.CODIGOS.length; i++) {
             final String k = Idioma.CODIGOS[i];

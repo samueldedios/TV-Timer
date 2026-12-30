@@ -83,7 +83,77 @@ public class Prueba {
         ok(true, "nombre: 200000 paquetes dañados no lo tumban");
     }
 
-    public static void main(String[] a) {
+    /** Un servidor de hora de mentira: responde lo que arma cada caso. */
+    static void hora() throws Exception {
+        final long real = Ntp.MINIMA + 123456789L;
+        String[] casos = {"bien", "ajena", "sin hora", "corta", "imposible", "2036"};
+        for (final String caso : casos) {
+            final java.net.DatagramSocket s =
+                    new java.net.DatagramSocket(0, java.net.InetAddress.getLoopbackAddress());
+            Thread t =
+                    new Thread() {
+                        @Override
+                        public void run() {
+                            try {
+                                java.net.DatagramPacket p =
+                                        new java.net.DatagramPacket(new byte[48], 48);
+                                s.receive(p);
+                                s.send(
+                                        new java.net.DatagramPacket(
+                                                respuesta(p.getData(), caso, real),
+                                                caso.equals("corta") ? 20 : 48,
+                                                p.getSocketAddress()));
+                            } catch (java.io.IOException e) {
+                                throw new IllegalStateException(e);
+                            }
+                        }
+                    };
+            t.start();
+            long r = 0;
+            try {
+                r = Ntp.pedir("127.0.0.1", s.getLocalPort())[0];
+            } catch (java.io.IOException e) {
+                /* rechazada */
+            }
+            t.join();
+            s.close();
+            long debe =
+                    caso.equals("bien") ? real : caso.equals("2036") ? 2085978496000L + 5000 : 0;
+            ok(debe == 0 ? r == 0 : Math.abs(r - debe) < 2000, "hora de internet: " + caso);
+        }
+        ok(
+                Ntp.valido("time.cloudflare.com")
+                        && Ntp.valido("192.168.88.1")
+                        && !Ntp.valido("a b")
+                        && !Ntp.valido("x:123")
+                        && !Ntp.valido("http://x")
+                        && !Ntp.valido(""),
+                "servidor de hora: nombre o IP");
+        ok(
+                Zonas.valida("America/Lima")
+                        && !Zonas.valida("Luna/Mar")
+                        && Zonas.nombre("America/Lima", real).equals("Lima (GMT-5)")
+                        && Zonas.nombre("Asia/Kolkata", real).equals("Kolkata (GMT+5:30)"),
+                "zonas horarias");
+        for (String z : Zonas.LISTA) ok(Zonas.valida(z), "zona " + z);
+    }
+
+    private static byte[] respuesta(byte[] q, String caso, long real) {
+        byte[] r = new byte[48];
+        r[0] = 0x24;
+        r[1] = (byte) (caso.equals("sin hora") ? 0 : 3);
+        System.arraycopy(q, 40, r, 24, 8);
+        if (caso.equals("ajena")) r[24]++;
+        long s =
+                caso.equals("2036")
+                        ? 5
+                        : caso.equals("imposible") ? 2208988800L : real / 1000 + 2208988800L;
+        for (int i = 0; i < 4; i++) r[40 + i] = (byte) (s >> 24 - 8 * i);
+        return r;
+    }
+
+    public static void main(String[] a) throws Exception {
+        hora();
         long M = Motor.MIN;
         Motor m = new Motor();
         long t = T, e = 5000;
@@ -288,6 +358,29 @@ public class Prueba {
         k2.desfase = k.desfase;
         ok(Math.abs(k2.ahora(lunes(35), 500, false) - lunes(11)) <= 1000, "tampoco tras reiniciar");
         ok(k2.ahora(lunes(12), 900, true) == lunes(12), "con hora automatica usa la real");
+        Reloj k3 = new Reloj();
+        k3.fijar(lunes(10), 1000);
+        ok(
+                k3.ahora(lunes(50), 61000, true) == lunes(10) + 60000
+                        && k3.ahora(lunes(3), 62000, false) == lunes(10) + 61000,
+                "con hora de internet, la del TV no importa");
+        Reloj k4 = new Reloj();
+        k4.desfase = k3.desfase;
+        ok(k4.ahora(lunes(4), 5, false) == lunes(11) + 61000, "y al reiniciar sigue corregida");
+        k3.soltar();
+        ok(k3.ahora(lunes(3), 63000, true) == lunes(3), "al volver a la del TV, manda la del TV");
+
+        // El TV venía 30 horas adelantado
+        Reglas ad = nueva();
+        ad.tick(lunes(40), 0, "", false, false);
+        ad.usadoTv = 20 * M;
+        ad.ponerCandado(lunes(40), 15 * M);
+        ad.corregirHora(lunes(10), -30 * H);
+        ok(
+                ad.dia == ad.diaDe(lunes(10))
+                        && ad.usadoTv == 20 * M
+                        && ad.abre(lunes(10), Reglas.MANUAL, null) == lunes(10) + 15 * M,
+                "corregir la hora: vuelve el dia, sigue lo visto y el candado dura lo mismo");
 
         java.util.Set<String> l = new java.util.HashSet<String>();
         l.add("Canal A");

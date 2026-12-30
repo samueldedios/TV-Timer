@@ -23,6 +23,7 @@ import java.util.Collection;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
+import java.util.TimeZone;
 import java.util.concurrent.Callable;
 import java.util.concurrent.FutureTask;
 import java.util.concurrent.TimeUnit;
@@ -629,6 +630,7 @@ final class Mando implements Web.Fuente, Ordenes.Aparato, Mandos.Imagenes {
         if (k.equals("modoHijos")) return control.modoHijos() ? 1 : 0;
         if (k.equals("ninoSolo")) return control.ninoSolo() ? 1 : 0;
         if (k.equals("colegio")) return control.conColegio() ? 1 : 0;
+        if (k.equals("horaDe")) return control.hora.fuente();
         if (k.equals("unidad")) return control.clima.fahrenheit() ? 1 : 0;
         if (k.equals("datosTv")) return control.conDatos() ? 1 : 0;
         if (k.equals("padreCada")) return control.padreCada();
@@ -638,6 +640,10 @@ final class Mando implements Web.Fuente, Ordenes.Aparato, Mandos.Imagenes {
     @Override
     public void ponerOpcion(String k, int v) {
         Registro.nota("control web: " + k + " = " + v);
+        if (k.equals("horaDe")) {
+            control.hora.ponerFuente(v);
+            return;
+        }
         SharedPreferences.Editor e = control.datos.prefs.edit();
         if (k.equals("intro")) {
             e.putBoolean(k, v == 1).apply();
@@ -719,6 +725,41 @@ final class Mando implements Web.Fuente, Ordenes.Aparato, Mandos.Imagenes {
     @Override
     public void quitarHijo(int i) {
         control.quitarHijo(i);
+    }
+
+    @Override
+    public String estadoHora() {
+        return control.hora.estado();
+    }
+
+    @Override
+    public String servidorHora() {
+        return control.hora.servidor();
+    }
+
+    @Override
+    public void ponerServidorHora(String s) {
+        control.hora.ponerServidor(s);
+    }
+
+    @Override
+    public TimeZone zona() {
+        return control.zona();
+    }
+
+    @Override
+    public String zonaElegida() {
+        return control.hora.zona();
+    }
+
+    @Override
+    public void ponerZona(String id) {
+        control.hora.ponerZona(id);
+    }
+
+    @Override
+    public void ponerHora(long t) {
+        control.hora.ponerManual(t);
     }
 
     @Override

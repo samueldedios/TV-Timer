@@ -1,0 +1,1 @@
+Internet time, configurable. Padlock from the web for a while. Web control installs on your phone and can change the PIN. Big QR and server status on the PIN screen. Simpler permissions. Select or clear all apps. Children can see today's rules. You can go back to the official version. Temperature in °C or °F.

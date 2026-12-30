@@ -1,1 +1,0 @@
-Big QR on the PIN screen, plus server status. Children added from the web show up right away. Simpler permissions. Padlock from the web for a while. New PIN from the web. Web control installs on your phone. Select or clear all apps. Children can see today's rules. You can go back to the official version. Temperature in °C or °F.

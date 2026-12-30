@@ -44,6 +44,34 @@
     <string name="servidor">Metrics on my server</string>
     <string name="permisos_pin">Permissions and PIN</string>
     <string name="idioma">Language</string>
+    <string name="idioma_hora">Language and time</string>
+    <string name="ho_titulo">Time</string>
+    <string name="ho_nota">Limits and bedtime follow this time. It does not change the Android clock.</string>
+    <string name="ho_fuente">Where it comes from</string>
+    <string name="ho_internet">From the internet</string>
+    <string name="ho_internet_d">A public time server. Recommended</string>
+    <string name="ho_tv">From the TV</string>
+    <string name="ho_tv_d">The one Android shows</string>
+    <string name="ho_mano">By hand</string>
+    <string name="ho_mano_d">You set the date and time</string>
+    <string name="ho_servidor">Time server</string>
+    <string name="ho_servidor_d">Empty uses the public ones. You can type your router</string>
+    <string name="ho_servidor_mal">Type just the name or the IP, without a port.</string>
+    <string name="ho_sincronizar">Save and sync</string>
+    <string name="ho_hora">Hour</string>
+    <string name="ho_minuto">Minute</string>
+    <string name="ho_dia">Day</string>
+    <string name="ho_mes">Month</string>
+    <string name="ho_ano">Year</string>
+    <string name="ho_zona">Time zone</string>
+    <string name="ho_zona_tv">From the TV</string>
+    <string name="ho_zona_otra">Chosen</string>
+    <string name="ho_zona_d">If the time is off by whole hours, choose your city.</string>
+    <string name="ho_de_tv">TV time</string>
+    <string name="ho_de_mano">Set by hand</string>
+    <string name="ho_bien">From %1$s, at %2$s</string>
+    <string name="ho_falla">No answer from the time server. The previous time is still used</string>
+    <string name="ho_buscando">Getting the time…</string>
     <string name="idioma_auto">Automatic (same as the TV)</string>
     <string name="r_quedan">%1$s left</string>
     <string name="reinicia">Resets at %1$s</string>
@@ -192,7 +220,6 @@
     <string name="f_tv">TV time</string>
     <string name="f_dormir">Bedtime</string>
     <string name="f_permisos">Permissions, PIN</string>
-    <string name="f_auto">Automatic</string>
     <string name="f_falta">Not set up</string>
     <string name="k_pausa">Time for a break!</string>
     <string name="k_dormir">Shh… it is time to sleep</string>
@@ -382,7 +409,7 @@
     <string name="us_3">The data stays on this TV. It only leaves if you turn on web control or link it to your own server. It is not sold or shared.</string>
     <string name="us_si">I agree, open Usage access</string>
     <string name="pv_titulo">Privacy policy</string>
-    <string name="pv_d">TV Timer has no accounts, no ads and no statistics for the author.\n\nIt stores on this TV which apps are used and for how long, the limits and the names you type. Titles and captures only if you turn them on.\n\nNothing leaves the TV on its own. Web control works inside your home, and data is only sent to a server you link yourself. If you set your city, the temperature is requested from open-meteo.com.\n\nEverything is deleted when you uninstall the app.</string>
+    <string name="pv_d">TV Timer has no accounts, no ads and no statistics for the author.\n\nIt stores on this TV which apps are used and for how long, the limits and the names you type. Titles and captures only if you turn them on.\n\nNone of your data leaves the TV on its own. The time comes from a public server, and you can turn that off. Web control works inside your home, and data is only sent to a server you link yourself. If you set your city, the temperature is requested from open-meteo.com.\n\nEverything is deleted when you uninstall the app.</string>
     <string name="pv_celular">The full policy, on your phone</string>
     <string name="pv_url">https://github.com/samueldedios/TV-Timer/blob/main/docs/PRIVACY.md</string>
     <string name="p_go_no">This device has little memory and Android does not allow displaying over other apps: limits cannot be applied.</string>
@@ -650,7 +677,7 @@
         <item>Purple</item>
     </string-array>
     <string-array name="ac_cambios">
-        <item>3.47.11|Big QR on the PIN screen, plus server status. Children added from the web show up right away. Simpler permissions. Padlock from the web for a while. New PIN from the web. Web control installs on your phone. Select or clear all apps. Children can see today\'s rules. You can go back to the official version. Temperature in °C or °F.</item>
+        <item>3.48|Internet time, configurable. Padlock from the web for a while. Web control installs on your phone and can change the PIN. Big QR and server status on the PIN screen. Simpler permissions. Select or clear all apps. Children can see today\'s rules. You can go back to the official version. Temperature in °C or °F.</item>
         <item>3.46.1|The opening animation has the new logo, in each TV\'s colors: light by day and dark at night.</item>
         <item>3.45|A color for each TV: Blue, Night, Red or Navy, in Appearance or on the web page. New logo.</item>
         <item>3.44|A single download: Turn on all features adds Shorts and channel blocking from the TV, with no PC. Privacy policy in About.</item>

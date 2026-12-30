@@ -26,6 +26,7 @@
 - **One more show:** a countdown of 5 minutes to 2 hours, then the TV locks.
 - **Lock the TV now**, until the PIN is entered.
 - **Padlock for a while**, from the web: closes the whole screen even with time left.
+- **Internet time:** limits and bedtime follow a public time server, even if the TV clock is wrong. In **Language and time**, or on the web, choose another server, the TV time or set it by hand, and also the time zone.
 - **Suspend protection:** a button on the lock screen, with PIN, leaves the TV with no limits or locks for 3 hours. Change the time in **Permissions and PIN** or on the web, from 15 minutes to 12 hours. Viewing shows in the statistics but does not use up the daily time. It warns 5 minutes before returning, and you can resume it early. If the TV is turned off and on meanwhile, it stays suspended and does not ask for the PIN.
 - **Extra time** of 15, 30 or 60 minutes from the lock screen, with the PIN.
 - **Warnings** at 5 minutes and 1 minute.

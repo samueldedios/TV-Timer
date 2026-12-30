@@ -60,6 +60,7 @@ final class ArchivoConfig {
         {"pantalla", "cronometro", "cronometro", new String[] {NO, "en_youtube", "en_todas"}},
         {"pantalla", "atenuar_en_minutos", "reposo", NUMERO},
         {"pantalla", "animacion_de_entrada", "intro", SI_NO},
+        {"pantalla", "hora_de", "horaDe", new String[] {"internet", "el_tv", "a_mano"}},
         {"pantalla", "temperatura_en", "unidad", new String[] {"celsius", "fahrenheit"}},
         {
             "proteccion",
@@ -123,6 +124,8 @@ final class ArchivoConfig {
         int i = Arrays.asList(IDIOMAS).indexOf(tv.idiomaApp());
         pantalla.put("idioma", N_IDIOMAS[Math.max(0, i)]);
         pantalla.put("ciudad", tv.ciudad());
+        pantalla.put("servidor_de_hora", tv.servidorHora());
+        pantalla.put("zona_horaria", tv.zonaElegida());
         Map<String, Object> r =
                 mapa(
                         "formato",
@@ -385,11 +388,25 @@ final class ArchivoConfig {
             // Los hijos van antes que las opciones: agregar uno activa su círculo.
             if (o.has("hijos")) hijos(o);
             opciones(i, "ingreso", ",turno_del_padre_minutos");
-            opciones(p, "pantalla", ",idioma,ciudad");
+            opciones(p, "pantalla", ",idioma,ciudad,servidor_de_hora,zona_horaria");
             opciones(seccion(o, "proteccion"), "proteccion", "");
             if (aplica) {
                 ordenes.ajustar(r);
                 tv.guardarConfig();
+            }
+            if (p.has("servidor_de_hora")) {
+                String s = texto(p, "servidor_de_hora", "pantalla", 100);
+                if (s.length() > 0 && !Ntp.valido(s)) {
+                    throw new Error("pantalla, servidor_de_hora", s, Ntp.PUBLICOS[0]);
+                }
+                if (aplica && !s.equals(tv.servidorHora())) tv.ponerServidorHora(s);
+            }
+            if (p.has("zona_horaria")) {
+                String z = texto(p, "zona_horaria", "pantalla", 60);
+                if (z.length() > 0 && !Zonas.valida(z)) {
+                    throw new Error("pantalla, zona_horaria", z, "America/Lima");
+                }
+                if (aplica && !z.equals(tv.zonaElegida())) tv.ponerZona(z);
             }
             if (p.has("ciudad")) {
                 String c = texto(p, "ciudad", "pantalla", Pronostico.MAX_CIUDAD);

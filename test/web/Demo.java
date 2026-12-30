@@ -303,7 +303,7 @@ final class Demo implements Web.Fuente, Ordenes.Aparato {
     }
 
     public String version() {
-        return "3.47.11";
+        return "3.48";
     }
 
     public String[] contenido() {
@@ -437,6 +437,38 @@ final class Demo implements Web.Fuente, Ordenes.Aparato {
 
     public String ciudad() {
         return ciudad;
+    }
+
+    String servidorHora = "", zonaElegida = "";
+    long puesta;
+
+    public String estadoHora() {
+        return "time.cloudflare.com, 16:20";
+    }
+
+    public String servidorHora() {
+        return servidorHora;
+    }
+
+    public void ponerServidorHora(String s) {
+        servidorHora = s;
+    }
+
+    public java.util.TimeZone zona() {
+        return java.util.TimeZone.getTimeZone("America/Lima");
+    }
+
+    public String zonaElegida() {
+        return zonaElegida;
+    }
+
+    public void ponerZona(String id) {
+        zonaElegida = id;
+    }
+
+    public void ponerHora(long t) {
+        opciones.put("horaDe", 2);
+        puesta = t;
     }
 
     public String clima() {

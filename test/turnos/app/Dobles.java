@@ -132,6 +132,29 @@ final class Mando {
     }
 }
 
+/** Los ajustes de verdad, sin red: la prueba corrige la hora. */
+final class Hora {
+    static final int INTERNET = 0, TV = 1, MANUAL = 2;
+    int fuente = TV;
+    String zona = "";
+
+    Hora(Control c) {}
+
+    int fuente() {
+        return fuente;
+    }
+
+    boolean propia() {
+        return fuente != TV;
+    }
+
+    String zona() {
+        return zona;
+    }
+
+    void revisar() {}
+}
+
 final class Clima {
     Clima(Control c) {}
 }

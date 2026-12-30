@@ -9,7 +9,7 @@
 | Accesibilidad | Saber qué app está en pantalla y mostrar el bloqueo |
 | Mostrar sobre otras apps y Acceso a uso | Respaldo si se desactiva Accesibilidad |
 | Notificaciones | Ver título y canal de lo que suena en YouTube. No lee notificaciones |
-| Internet | Control web dentro de tu red y envío a tu servidor. Los dos vienen apagados. Si pones tu ciudad, también la temperatura de open-meteo.com |
+| Internet | Control web dentro de tu red y envío a tu servidor. Los dos vienen apagados. La hora se pide a un servidor público; se puede apagar. Si pones tu ciudad, también la temperatura de open-meteo.com |
 | Instalar apps | Solo para que TV Timer instale sus propias versiones nuevas, cuando lo pides |
 | Administrador (opcional) | Dificultar la desinstalación |
 

@@ -205,7 +205,22 @@ async function temaPantalla(c) {
     grupo(t('sb_pantalla'), elegir(t('crono'), t('qa_crono'), o.cronometro, tres('', ['crono_0', 'crono_1', 'crono_2']), v => opcion('cronometro', v)),
       llave(t('intro'), t('qa_intro'), o.intro, n => opcion('intro', n ? 1 : 0)),
       elegir(t('reposo'), t('reposo_nota'), o.reposo, [0, 1, 2, 5, 10].map(m => [m, m ? dur(m * MIN) : t('nunca')]), v => opcion('reposo', v))),
-    grupoClima());
+    grupoHora(), grupoClima());
+}
+
+/** De dónde sale la hora con que se aplican los límites, y la zona. */
+function grupoHora() {
+  const h = aj.hora, de = aj.opciones.horaDe, otra = async si => { if (await si) redibujar(); };
+  const servidor = el('input', {type: 'text', maxlength: 100, autocomplete: 'off', autocapitalize: 'none', spellcheck: 'false', placeholder: h.publico, valor: h.servidor});
+  const fecha = el('input', {type: 'datetime-local', required: true, valor: new Date(h.ahora + h.desfase).toISOString().slice(0, 16)});
+  const zonas = [['', t('ho_zona_tv')], ...h.zonas];
+  // Puede venir de un archivo de configuración una que no está en la lista.
+  if (h.zona && !h.zonas.some(z => z[0] === h.zona)) zonas.push([h.zona, h.nombreZona]);
+  return grupo(t('ho_t'), el('p.chico', {}, t('ho_nota')), el('p', {role: 'status'}, h.estado),
+    elegir(t('ho_fuente'), '', de, [[0, t('ho_internet')], [1, t('ho_tv')], [2, t('ho_mano')]], async v => { const si = await opcion('horaDe', v); if (si) redibujar(); return si; }),
+    de === 0 && [el('label.campo.ancho', {}, el('span', {}, t('ho_servidor'), el('br'), el('small', {}, t('ho_servidor_d'))), servidor), el('button.boton', {onclick: ev => otra(guardarOrden({que: 'hora', servidor: servidor.value}, t('guardado'), ev.currentTarget))}, t('ho_guardar'))],
+    de === 2 && [el('label.campo.ancho', {}, el('span', {}, t('ho_fecha')), fecha), el('button.boton', {onclick: ev => otra(guardarOrden({que: 'hora', manual: fecha.value.slice(0, 16)}, t('guardado'), ev.currentTarget))}, t('ho_poner'))],
+    elegir(t('ho_zona'), t('ho_zona_d'), h.zona, zonas, async v => { const si = await guardarOrden({que: 'hora', zona: v}, t('guardado')); if (si) redibujar(); return si; }));
 }
 
 /** La ciudad de la temperatura. La busca el TV, que tarda unos segundos en responder. */

@@ -48,6 +48,7 @@ public class MainActivity extends Activity {
     PantallaGuia pantallaGuia;
     PantallaAcerca pantallaAcerca;
     PantallaActualizar pantallaActualizar;
+    PantallaHora pantallaHora;
     private Vistazo vistazo;
     PantallaServidor pantallaServidor;
     PantallaWeb pantallaWeb;
@@ -102,6 +103,7 @@ public class MainActivity extends Activity {
         pantallaGuia = new PantallaGuia(this);
         pantallaAcerca = new PantallaAcerca(this);
         pantallaActualizar = new PantallaActualizar(this);
+        pantallaHora = new PantallaHora(this);
         vistazo = new Vistazo(this);
         actual = this;
         control.diagnostico.hito("mano");

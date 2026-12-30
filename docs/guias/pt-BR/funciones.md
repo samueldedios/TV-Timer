@@ -26,6 +26,7 @@
 - **Mais um programa:** contagem de 5 minutos a 2 horas e depois a TV bloqueia.
 - **Bloquear a TV agora**, até digitar o PIN.
 - **Cadeado por um tempo**, pela web: fecha a tela toda mesmo com tempo sobrando.
+- **Hora da internet:** os limites e a hora de dormir seguem um servidor público de hora, mesmo com o relógio da TV errado. Em **Idioma e hora**, ou na web, escolha outro servidor, a hora da TV ou ajuste à mão, e também o fuso horário.
 - **Suspender a proteção:** um botão na tela de bloqueio, com PIN, deixa a TV sem limites nem bloqueios por 3 horas. O tempo se muda em **Permissões e PIN** ou na web, de 15 minutos a 12 horas. O que for visto aparece nas estatísticas, mas não gasta o tempo do dia. Avisa 5 minutos antes de voltar, e dá para retomar antes. Se a TV for desligada e ligada nesse período, continua suspensa e não pede o PIN.
 - **Tempo extra** de 15, 30 ou 60 minutos na tela de bloqueio, com PIN.
 - **Avisos** quando faltam 5 minutos e 1 minuto.

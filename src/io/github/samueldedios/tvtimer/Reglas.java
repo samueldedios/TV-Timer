@@ -286,6 +286,19 @@ final class Reglas {
         candado = 0;
     }
 
+    /**
+     * La hora se corrigió en delta. Lo que dura hasta una hora se mueve con ella, para que nadie
+     * gane ni pierda tiempo. Si el reloj venía adelantado, el día vuelve al verdadero.
+     */
+    void corregirHora(long pared, long delta) {
+        if (candado > 0 && candado != SIN_HORA) candado += delta;
+        if (suspendido > 0) suspendido += delta;
+        if (permisoSueno > 0) permisoSueno += delta;
+        if (permisoManip > 0) permisoManip += delta;
+        dia = Math.min(dia, diaDe(pared));
+        motor.corregirHora(pared, delta, zona - reinicio * HORA);
+    }
+
     boolean suspendida(long pared) {
         return pared < suspendido && suspendido - pared <= MAX_SUSPENSION + HORA;
     }

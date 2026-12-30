@@ -37,6 +37,15 @@ final class Motor {
         reloj = pared;
     }
 
+    /** La hora se corrigió en delta: el descanso no se acorta ni se alarga. */
+    void corregirHora(long pared, long delta, long desfaseZona) {
+        // Recién arrancado, lo guardado era con otra hora: no se sabe cuánto estuvo apagado.
+        if (pendiente && pared < reloj) pendiente = false;
+        if (!pendiente) reloj = pared;
+        if (ultimoUso > 0) ultimoUso += delta;
+        dia = Math.min(dia, (pared + desfaseZona) / 86400000L);
+    }
+
     int tick(long pared, long elapsed, long desfaseZona, boolean youtube) {
         long delta = ultimo < 0 ? 0 : Math.max(0, elapsed - ultimo);
         ultimo = elapsed;

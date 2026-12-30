@@ -17,8 +17,9 @@ O TV Timer é um app de controle parental para a TV. É feito por Samuel Dedios,
 
 ## O que sai da TV
 
-Nada, a não ser que você ative:
+Só a consulta da hora e a de versões novas, que podem ser desligadas. O resto, apenas se você ativar:
 
+- **Hora:** é pedida a time.cloudflare.com ou, se não responder, a time.google.com a cada seis horas. A consulta não leva nenhum dado seu. Dá para desligar ou usar seu próprio servidor em **Idioma e hora**.
 - **Controle web:** mostra estes dados em um celular ou computador da sua rede, com usuário e senha. A conexão é http e não sai da sua casa.
 - **Seu servidor:** se você vincular a TV a um TV Timer Server ou ativar a medição, os dados vão só para o endereço que você puser.
 - **Temperatura:** se você escrever sua cidade, o nome e depois a localização aproximada são enviados a [open-meteo.com](https://open-meteo.com/en/terms).
