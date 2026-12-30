@@ -41,7 +41,9 @@ jobs:
           profile: pixel_tablet
           disable-animations: false
           emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -no-snapshot
-          script: python3 test/emulador/prueba.py TV-Timer-directa.apk TV-Timer.apk
+          script: |
+            python3 test/emulador/consumo.py TV-Timer-directa.apk
+            python3 test/emulador/prueba.py TV-Timer-directa.apk TV-Timer.apk
       - uses: actions/upload-artifact@v4
         if: always()
         with:

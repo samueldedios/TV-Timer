@@ -129,5 +129,5 @@ print(adb("root")); time.sleep(5); adb("wait-for-device"); print(sh("id"))
 sh("settings put system accelerometer_rotation 0; settings put system user_rotation 0; locksettings set-disabled true; settings put global window_animation_scale 1; settings put secure show_ime_with_hard_keyboard 0")
 for apk in sys.argv[1:]:
     for hijos in (False, True): correr(apk, hijos)
-print("\nFallas:", ", ".join(fallas) if fallas else "ninguna")
-sys.exit(bool(fallas))
+if __name__ == "__main__": print("\nFallas:", ", ".join(fallas) if fallas else "ninguna")
+if __name__ == "__main__": sys.exit(bool(fallas))
