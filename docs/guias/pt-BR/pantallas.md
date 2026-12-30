@@ -8,7 +8,7 @@
 |:---:|:---:|
 | ![Quem vai assistir?](../../../docs/img/pt-BR/n-ingreso.gif)<br>Quem vai assistir? | ![As boas-vindas de cada criança](../../../docs/img/pt-BR/bienvenida.png)<br>As boas-vindas de cada criança |
 | ![Marcar os apps permitidos](../../../docs/img/pt-BR/permitidas.png)<br>Marcar os apps permitidos | ![O adulto responde a cada hora](../../../docs/img/pt-BR/ingreso-sigue.png)<br>O adulto responde a cada hora |
-| ![As regras de hoje, para as crianças](../../../docs/img/pt-BR/proteccion.png)<br>As regras de hoje, para as crianças | ![Um círculo por filho](../../../docs/img/pt-BR/ingreso-hijos.png)<br>Um círculo por filho |
+| ![As regras de hoje, para as crianças](../../../docs/img/pt-BR/proteccion.png)<br>As regras de hoje, para as crianças | ![O cadeado de um adulto](../../../docs/img/pt-BR/candado.png)<br>O cadeado de um adulto |
 | ![Hora de uma pausa: brincar](../../../docs/img/pt-BR/n-pelota.gif)<br>Hora de uma pausa: brincar | ![Pintar](../../../docs/img/pt-BR/n-pintar.gif)<br>Pintar |
 | ![Andar de bicicleta, com capacete](../../../docs/img/pt-BR/n-bicicleta.gif)<br>Andar de bicicleta, com capacete | ![Patinar](../../../docs/img/pt-BR/n-patines.gif)<br>Patinar |
 | ![Ler uma história](../../../docs/img/pt-BR/n-libro.gif)<br>Ler uma história | ![Dançar](../../../docs/img/pt-BR/n-baile.gif)<br>Dançar |

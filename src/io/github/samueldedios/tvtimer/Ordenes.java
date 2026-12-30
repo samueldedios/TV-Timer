@@ -72,6 +72,9 @@ final class Ordenes {
 
         void bloquear();
 
+        /** Cierra el TV con candado por esos minutos; 0, hasta que se quite. */
+        void candado(int min);
+
         /** ms menor que cero quita el bloqueo por completo. */
         void conceder(int tipo, long ms);
 
@@ -259,6 +262,7 @@ final class Ordenes {
                 .put("canal", c[1])
                 .put("foto", c[2])
                 .put("bloqueo", Reglas.MOTIVOS[tipo])
+                .put("candado", reglas.conCandado())
                 .put("abre", reglas.abre(t, tipo, tipo == Reglas.APP ? app : null))
                 .put("queda", tiempo(tipo == Reglas.LIBRE ? reglas.queda(t, app, yt) : 0))
                 .put("usadoTv", reglas.usadoTv)
@@ -368,6 +372,9 @@ final class Ordenes {
             if (que.equals("bloquear")) {
                 if (!tv.protegido()) throw new Mal("sin_permisos");
                 tv.bloquear();
+            } else if (que.equals("candado")) {
+                if (!tv.protegido()) throw new Mal("sin_permisos");
+                tv.candado(entero(o, "min", 0, 720));
             } else if (que.equals("conceder")) {
                 conceder(entero(o, "min", -1, 240));
             } else if (que.equals("unaMas")) {

@@ -300,7 +300,7 @@ final class Demo implements Web.Fuente, Ordenes.Aparato {
     }
 
     public String version() {
-        return "3.47.3";
+        return "3.47.4";
     }
 
     public String[] contenido() {
@@ -311,6 +311,10 @@ final class Demo implements Web.Fuente, Ordenes.Aparato {
 
     public void bloquear() {
         reglas.manual = true;
+    }
+
+    public void candado(int min) {
+        reglas.ponerCandado(ahora(), min * Reglas.MIN);
     }
 
     public void conceder(int tipo, long ms) {

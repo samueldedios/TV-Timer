@@ -261,6 +261,11 @@
     <string name="k_pausa_n">%1$s, time for a break!</string>
     <string name="k_falta_n">%2$s, almost done! %1$s</string>
     <string name="k_llamar">%1$s!</string>
+    <string name="ca_titulo">The TV is locked</string>
+    <string name="ca_titulo_n">%1$s, the TV is locked</string>
+    <string name="ca_solo">A grown-up locked it. When it reaches zero, it opens by itself.</string>
+    <string name="ca_adulto">Talk to a grown-up to open it.</string>
+    <string name="ca_ayuda">Grown-ups: press OK and enter your code</string>
     <string name="pr_titulo">How the TV looks after you today</string>
     <string name="pr_d">When something is over, I show up and the TV takes a rest.</string>
     <string name="pr_tiempo">left to watch TV today</string>
@@ -625,7 +630,7 @@
         <item>Purple</item>
     </string-array>
     <string-array name="ac_cambios">
-        <item>3.47.3|The PIN screen shows a QR code, the name and the IP to open web control from your phone. Children added from the web show up right away. Simpler permissions in the first setup. Buttons to select or clear all apps. Protection is on: press it and children see today\'s rules. You can go back to the official version.</item>
+        <item>3.47.4|The PIN screen shows a QR code, the name and the IP to open web control from your phone. Children added from the web show up right away. Simpler permissions in the first setup. Buttons to select or clear all apps. Protection is on: press it and children see today\'s rules. You can go back to the official version. Padlock from the web: closes the TV for a while.</item>
         <item>3.46.1|The opening animation has the new logo, in each TV\'s colors: light by day and dark at night.</item>
         <item>3.45|A color for each TV: Blue, Night, Red or Navy, in Appearance or on the web page. New logo.</item>
         <item>3.44|A single download: Turn on all features adds Shorts and channel blocking from the TV, with no PC. Privacy policy in About.</item>

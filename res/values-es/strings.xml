@@ -261,6 +261,11 @@
     <string name="k_pausa_n">¡%1$s, hora de una pausa!</string>
     <string name="k_falta_n">¡%2$s, falta poco! %1$s</string>
     <string name="k_llamar">¡%1$s!</string>
+    <string name="ca_titulo">La tele está con candado</string>
+    <string name="ca_titulo_n">%1$s, la tele está con candado</string>
+    <string name="ca_solo">Un adulto lo puso. Al llegar a cero, se abre sola.</string>
+    <string name="ca_adulto">Habla con un adulto para abrirla.</string>
+    <string name="ca_ayuda">Adultos: pulsen OK y pongan su código</string>
     <string name="pr_titulo">Así te cuida la tele hoy</string>
     <string name="pr_d">Cuando algo termina, aparezco yo y la tele descansa.</string>
     <string name="pr_tiempo">te quedan para ver tele hoy</string>
@@ -625,7 +630,7 @@
         <item>Morado</item>
     </string-array>
     <string-array name="ac_cambios">
-        <item>3.47.3|La pantalla del PIN muestra un código QR, el nombre y la IP para entrar al control web desde el celular. Los hijos creados desde la web salen al momento. Primera configuración con permisos más simples. Botones para seleccionar o quitar todas las apps. Protección activa cuenta las reglas del día a los niños. Se puede volver a la versión oficial.</item>
+        <item>3.47.4|La pantalla del PIN muestra un código QR, el nombre y la IP para entrar al control web desde el celular. Los hijos creados desde la web salen al momento. Primera configuración con permisos más simples. Botones para seleccionar o quitar todas las apps. Protección activa cuenta las reglas del día a los niños. Se puede volver a la versión oficial. Candado desde la web: cierra el TV por un tiempo.</item>
         <item>3.46.1|La animación de entrada lleva el logo nuevo, en los colores de cada TV: clara de día y oscura de noche.</item>
         <item>3.45|Un color para cada TV: Azul, Noche, Rojo o Marino, en Apariencia o en la web. Logo nuevo.</item>
         <item>3.44|Una sola descarga: Activar todas las funciones agrega el bloqueo de Shorts y canales desde el TV, sin PC. Política de privacidad en Acerca de.</item>

@@ -49,6 +49,7 @@ final class Datos {
         r.permisoManip = prefs.getLong("permisoManip", 0);
         r.suspendido = prefs.getLong("suspendido", 0);
         r.manual = prefs.getBoolean("manual", false);
+        r.leerCandado(prefs.getLong("candado", 0));
         try {
             JSONObject u = json("apps"), b = json("bonos"), z = json("pausas"), v = json("previo");
             for (Iterator<String> i = v.keys(); i.hasNext(); ) {
@@ -91,6 +92,7 @@ final class Datos {
                 .putLong("permisoManip", r.permisoManip)
                 .putLong("suspendido", r.suspendido)
                 .putBoolean("manual", r.manual)
+                .putLong("candado", r.candado())
                 .putString("apps", new JSONObject(r.usado).toString())
                 .putString("bonos", new JSONObject(r.bono).toString())
                 .putString("pausas", new JSONObject(r.pausas).toString())

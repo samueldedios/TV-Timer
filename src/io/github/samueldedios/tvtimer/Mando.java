@@ -542,6 +542,11 @@ final class Mando implements Web.Fuente, Ordenes.Aparato, Mandos.Imagenes {
     }
 
     @Override
+    public void candado(int min) {
+        control.candado(min);
+    }
+
+    @Override
     public void conceder(int tipo, long ms) {
         Registro.nota("control web: tiempo extra o desbloqueo");
         control.conceder(tipo, ms);

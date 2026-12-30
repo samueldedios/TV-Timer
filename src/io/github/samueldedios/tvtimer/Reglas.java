@@ -47,6 +47,15 @@ final class Reglas {
     final Map<String, Integer> pausas = new HashMap<String, Integer>();
     long usadoTv, bonoTv, dia, unaMas, permisoSueno, permisoManip, zona;
 
+    /** Candado sin hora: hasta que un adulto lo quite. */
+    static final long SIN_HORA = Long.MAX_VALUE;
+
+    /**
+     * Hasta cuándo dura el candado que puso un adulto; 0 si el bloqueo manual no es un candado.
+     * Solo vale con {@link #manual}.
+     */
+    private long candado;
+
     /** Hasta cuándo un adulto suspendió la protección; 0 si no lo hizo. */
     long suspendido;
 
@@ -96,6 +105,32 @@ final class Reglas {
                 && app.length() > 0
                 && !permitidas.contains(app)
                 && !sistema.contains(app);
+    }
+
+    /** Cierra el TV aunque quede tiempo. ms = 0: hasta que un adulto lo quite. */
+    void ponerCandado(long pared, long ms) {
+        manual = true;
+        candado = ms > 0 ? pared + ms : SIN_HORA;
+        unaMas = 0;
+        suspendido = 0;
+    }
+
+    boolean conCandado() {
+        return manual && candado > 0;
+    }
+
+    /** Para guardarlo; 0 si no hay. */
+    long candado() {
+        return conCandado() ? candado : 0;
+    }
+
+    void leerCandado(long fin) {
+        candado = fin;
+    }
+
+    /** Se cumplió el tiempo del candado. */
+    private boolean vencido(long pared) {
+        return conCandado() && pared >= candado;
     }
 
     int limiteApp(long pared, String app) {
@@ -209,6 +244,7 @@ final class Reglas {
         long delta = ultimo < 0 ? 0 : Math.max(0, elapsed - ultimo);
         boolean seguido = ultimo >= 0 && delta < 10 * MIN;
         ultimo = elapsed;
+        if (vencido(pared)) soltar();
         long d = diaDe(pared);
         if (d > dia) {
             // Si el TV estuvo apagado, un programa a medias no pasa de un día a otro.
@@ -224,6 +260,7 @@ final class Reglas {
             if (unaMas <= 0) {
                 unaMas = 0;
                 manual = true;
+                candado = 0;
                 suspendido = 0;
             }
         }
@@ -243,6 +280,12 @@ final class Reglas {
         return termina;
     }
 
+    /** Quita el bloqueo de un adulto, con candado o sin él. */
+    void soltar() {
+        manual = false;
+        candado = 0;
+    }
+
     boolean suspendida(long pared) {
         return pared < suspendido && suspendido - pared <= MAX_SUSPENSION + HORA;
     }
@@ -251,7 +294,7 @@ final class Reglas {
     void suspender(long pared, long ms) {
         suspendido = ms > 0 ? pared + Math.min(ms, MAX_SUSPENSION) : 0;
         if (ms <= 0) return;
-        manual = false;
+        soltar();
         unaMas = 0;
     }
 
@@ -261,7 +304,7 @@ final class Reglas {
             return LIBRE;
         }
         hasta = -1;
-        if (manual) return MANUAL;
+        if (manual && !vencido(pared)) return MANUAL;
         if (motor.restante > 0) {
             hasta = pared + motor.restante;
             return CICLO;
@@ -324,8 +367,10 @@ final class Reglas {
      * TV. -1 si depende de un adulto.
      */
     long abre(long pared, int tipo, String app) {
-        if (tipo == LIBRE || tipo == MANUAL || tipo == MANIPULADO) return -1;
-        long c = tipo == CICLO ? pared + motor.restante : pared, hoy = diaDe(pared);
+        boolean conHora = tipo == MANUAL && conCandado() && candado != SIN_HORA;
+        if (tipo == LIBRE || (tipo == MANUAL && !conHora) || tipo == MANIPULADO) return -1;
+        long c = tipo == CICLO ? pared + motor.restante : conHora ? candado : pared,
+                hoy = diaDe(pared);
         for (int i = 0; i < 20; i++) {
             long s = finSueno(c);
             if (s > 0 && c >= permisoSueno) {
@@ -467,13 +512,14 @@ final class Reglas {
      */
     void bloquearAlEncender() {
         manual = true;
+        candado = 0;
     }
 
     /** Tiempo extra autorizado con PIN. ms < 0 quita el bloqueo por completo. */
     void extra(int tipo, String app, long ms, long pared) {
         long fin = hasta;
         if (tipo == MANUAL) {
-            manual = false;
+            soltar();
             unaMas = Math.max(0, ms);
         } else if (tipo == CICLO) {
             motor.liberar();

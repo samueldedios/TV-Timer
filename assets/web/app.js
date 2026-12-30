@@ -323,7 +323,7 @@ function pintarTv(v) {
     if (detalles.length) sala.append(el('ul.detalles', {}, detalles.map(x => el('li', {}, x))));
   } else {
     const d = Math.floor((s.abre + s.zona) / DIA);
-    sala.append(el('h1', {}, soloApp ? t('app_bloqueada', s.nombre) : t('bloqueado')), s.elige || s.bienvenida ? el('p', {}, t(s.bienvenida ? 'ni_elige' : 'in_elige', s.quien)) : '',
+    sala.append(el('h1', {}, soloApp ? t('app_bloqueada', s.nombre) : t(s.candado ? 'ca_puesto' : 'bloqueado')), s.elige || s.bienvenida ? el('p', {}, t(s.bienvenida ? 'ni_elige' : 'in_elige', s.quien)) : '',
       el('p', {}, s.abre < 0 ? t('solo_adulto') : falta < 20 * HORA ? t('abre', hora(s.abre)) : t('abre_dia', fecha(d, {weekday: 'long'}), hora(s.abre))));
   }
 
@@ -344,10 +344,16 @@ function pintarTv(v) {
       mando.append(el('div.programa', {}, el('span', {}, el('b', {}, t('un_programa')), el('br'), el('small', {}, t('un_programa_d'))), m,
         el('button.boton', {onclick: ev => ordenar({que: 'unaMas', min: +m.value}, t('h_programa'), ev.currentTarget)}, t('empezar'))));
     }
+  } else if (s.candado) {
+    mando.append(el('button.boton.fuerte', {onclick: orden({que: 'conceder', min: -1}, 'h_quitado')}, t('ca_quitar')), dice('qb_quitar'));
   } else {
     mando.append(el('button.boton.fuerte', {onclick: orden({que: 'conceder', min: -1}, 'h_quitado')}, t('quitar')), dice('qb_quitar'),
       el('h2', {}, t('mas_tiempo')), dice('qb_dar'), el('div.tres', {}, [15, 30, 60].map(x => el('button.boton', {onclick: orden({que: 'conceder', min: x}, 'h_dado')}, t('dar', dur(x * MIN))))));
   }
+  // El candado se puede poner en cualquier momento, también encima de otro bloqueo.
+  const cuanto = el('select', {'aria-label': t('ca_cuanto')}, [5, 10, 15, 30, 45, 60, 120, 0].map(x => el('option', {value: x, selected: x === 15}, x ? dur(x * MIN) : t('ca_sin'))));
+  mando.append(el('div.programa.candado', {}, el('span', {}, el('b', {}, t(s.candado ? 'ca_hay' : 'ca_t')), el('br'), el('small', {}, t(s.candado ? 'ca_hay_d' : 'ca_d'))), cuanto,
+    el('button.boton', {onclick: ev => ordenar({que: 'candado', min: +cuanto.value}, t('h_candado'), ev.currentTarget)}, icono('candado'), t(s.candado ? 'ca_cambiar' : 'ca_poner'))));
   const dura = dur(s.suspension * MIN);
   mando.append(el('h2', {}, t('ac_tiempo')), el('div.acciones', {},
     !s.suspendida && accion('pausa', t('suspender_corto', dura), 'qb_suspender', () => confirmar(t('suspender', dura), t('suspender_d'), () => ordenar({que: 'suspender', activo: true}, t('h_suspendida')))),

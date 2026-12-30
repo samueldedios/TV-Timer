@@ -8,7 +8,7 @@
 |:---:|:---:|
 | ![Who is watching?](../../../docs/img/en/n-ingreso.gif)<br>Who is watching? | ![Each child's welcome](../../../docs/img/en/bienvenida.png)<br>Each child's welcome |
 | ![Checking the allowed apps](../../../docs/img/en/permitidas.png)<br>Checking the allowed apps | ![The parent answers every hour](../../../docs/img/en/ingreso-sigue.png)<br>The parent answers every hour |
-| ![Today's rules, for children](../../../docs/img/en/proteccion.png)<br>Today's rules, for children | ![One circle per child](../../../docs/img/en/ingreso-hijos.png)<br>One circle per child |
+| ![Today's rules, for children](../../../docs/img/en/proteccion.png)<br>Today's rules, for children | ![The padlock set by a grown-up](../../../docs/img/en/candado.png)<br>The padlock set by a grown-up |
 | ![Time for a break: play](../../../docs/img/en/n-pelota.gif)<br>Time for a break: play | ![Paint](../../../docs/img/en/n-pintar.gif)<br>Paint |
 | ![Ride a bike, helmet on](../../../docs/img/en/n-bicicleta.gif)<br>Ride a bike, helmet on | ![Skate](../../../docs/img/en/n-patines.gif)<br>Skate |
 | ![Read a story](../../../docs/img/en/n-libro.gif)<br>Read a story | ![Dance](../../../docs/img/en/n-baile.gif)<br>Dance |

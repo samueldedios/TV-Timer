@@ -115,6 +115,11 @@ ok(c == 200 and a["usadoTv"] > 0 and b["usadoTv"] == 0 and b["apps"] == [] and b
 ok(pide("/api/estadisticas?dias=31", galleta=s1)[2] == sa, "las estadisticas no cambian al ponerlo en cero")
 # Suspender la protección
 est = lambda g=None: json.loads(pide("/api/estado", galleta=g or s1)[2])
+def orden_(m): return pide("/api/orden", {"que": "candado", "min": m}, s1)[0]
+def est(): return json.loads(pide("/api/estado", galleta=s1)[2])
+ok(orden_(15) == 200 and est()["candado"] and est()["bloqueo"] == "manual" and 14 * 60000 < est()["abre"] - est()["ahora"] <= 15 * 60000, "candado: por un tiempo")
+ok(orden_(0) == 200 and est()["candado"] and est()["abre"] == -1 and orden_(-1) == 400 and orden_(721) == 400, "candado: hasta que se quite, y solo tiempos validos")
+ok(pide("/api/orden", {"que": "conceder", "min": -1}, s1)[0] == 200 and not est()["candado"] and est()["bloqueo"] == "ninguno", "candado: se quita desde la web")
 pide("/api/orden", {"que": "bloquear"}, s1)
 c = pide("/api/orden", {"que": "suspender", "activo": True}, s1)[0]
 b = est()

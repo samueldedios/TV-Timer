@@ -114,6 +114,9 @@ final class PantallaBloqueo {
 
     private LinearLayout cuerpo;
 
+    /** El candado de un adulto; null con cualquier otro bloqueo. */
+    private Candado candado;
+
     /** Nombre, dirección y tiempos, al pie de los círculos. */
     private PieDeInicio datos;
 
@@ -176,6 +179,11 @@ final class PantallaBloqueo {
         ponerPin(c, cuerpo);
         ponerOpciones(c, cuerpo);
         ponerPie(c, cuerpo);
+        candado = null;
+        if (conCandado()) {
+            candado = new Candado(c, control);
+            v.addView(candado, new LinearLayout.LayoutParams(-2, -2));
+        }
         quienes = new Quienes(c, control);
         v.addView(quienes, new LinearLayout.LayoutParams(-2, -2));
         f.addView(v, new FrameLayout.LayoutParams(-1, -1));
@@ -199,6 +207,10 @@ final class PantallaBloqueo {
         control.audio.requestAudioFocus(
                 foco, AudioManager.STREAM_MUSIC, AudioManager.AUDIOFOCUS_GAIN);
         control.pausar();
+    }
+
+    private boolean conCandado() {
+        return control.tipo == Reglas.MANUAL && control.reglas.conCandado();
     }
 
     private void ponerEsquina(Context c, FrameLayout f) {
@@ -929,7 +941,13 @@ final class PantallaBloqueo {
             bienvenida = null;
         }
         actualizarEsquina(elige, ve);
-        cuerpo.setVisibility(elige || ve ? View.GONE : View.VISIBLE);
+        // Con el candado no hay nada más en pantalla, hasta que un adulto pide su código.
+        boolean cerrado =
+                candado != null
+                        && pin.getVisibility() != View.VISIBLE
+                        && opciones.getVisibility() != View.VISIBLE;
+        if (candado != null) candado.setVisibility(cerrado ? View.VISIBLE : View.GONE);
+        cuerpo.setVisibility(elige || ve || cerrado ? View.GONE : View.VISIBLE);
         quienes.setVisibility(elige ? View.VISIBLE : View.GONE);
         // Con la entrada del encendido encima, los círculos esperan a que termine.
         if (elige && intro == null) {
@@ -950,6 +968,12 @@ final class PantallaBloqueo {
             barraHora.setVisibility(View.VISIBLE);
             mensaje.setText(t(R.string.ni_elige));
             bienvenida.actualizar(t);
+            return;
+        }
+        if (cerrado) {
+            barraHora.setVisibility(View.VISIBLE);
+            mensaje.setText(t(R.string.ca_titulo));
+            candado.actualizar(t, hasta);
             return;
         }
         String s = motivo(t), m;
@@ -1295,6 +1319,11 @@ final class PantallaBloqueo {
 
     /** Nada abierto: los botones del pie. */
     private boolean teclaInicio(int k) {
+        if (candado != null) {
+            // Ningún botón hace nada, salvo OK, que pide el código de un adulto.
+            if (!PinVista.esOk(k)) return false;
+            sitio = ADULTOS;
+        }
         if (k == KeyEvent.KEYCODE_DPAD_RIGHT || k == KeyEvent.KEYCODE_DPAD_LEFT) {
             int x = k == KeyEvent.KEYCODE_DPAD_RIGHT ? 1 : -1;
             sitio = Math.max(ADULTOS, Math.min(puedeCambiar() ? CAMBIAR : ENGRANAJE, sitio + x));
@@ -1329,7 +1358,7 @@ final class PantallaBloqueo {
             }
             if (!pinMal) {
                 // Al encender, lo normal es querer usar el TV: viene elegido quitar el bloqueo.
-                opcion = control.encendido ? 3 : 0;
+                opcion = control.encendido || candado != null ? 3 : 0;
                 pin.setVisibility(View.GONE);
                 opciones.setVisibility(View.VISIBLE);
             } else {

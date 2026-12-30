@@ -1,0 +1,1 @@
+The PIN screen shows a QR code, the name and the IP to open web control from your phone. Children added from the web show up right away. Simpler permissions in the first setup. Buttons to select or clear all apps. Protection is on: press it and children see today's rules. You can go back to the official version. Padlock from the web: closes the TV for a while.

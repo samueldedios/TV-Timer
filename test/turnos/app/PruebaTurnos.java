@@ -303,6 +303,51 @@ public final class PruebaTurnos {
         ok(k.cubierto() && !k.ingreso.bienvenida, "y termina a su hora");
     }
 
+    private static void candado() throws Exception {
+        nuevo(LUNES_10);
+        entraYabre(YT);
+        long antes = k.reglas.usadoTv;
+        k.candado(15);
+        pasar(2);
+        ok(k.cubierto() && k.tipo == Reglas.MANUAL, "candado: cierra aunque quede tiempo");
+        pasar(10 * 60);
+        ok(k.cubierto() && k.reglas.usadoTv - antes <= 2000, "candado: su tiempo no se gasta");
+        pasar(5 * 60);
+        ok(libre() && k.ingreso.quien.equals("Mateo"), "candado: se abre solo y sigue el nino");
+
+        nuevo(LUNES_10);
+        entraYabre(YT);
+        k.candado(15);
+        pasar(2);
+        apagar();
+        prender();
+        ok(
+                k.reglas.conCandado() && !k.ingreso.pregunta && k.cubierto(),
+                "candado: apagar no lo quita");
+        pasar(16 * 60);
+        ok(k.cubierto() && k.ingreso.pregunta, "candado: al terminar pregunta quien va a ver");
+
+        nuevo(LUNES_10);
+        pasar(2);
+        k.candado(5);
+        pasar(2);
+        ok(!k.ingreso.pregunta && k.cubierto(), "candado: tapa los circulos");
+        k.candado(0);
+        pasar(3 * 3600);
+        ok(k.cubierto() && k.reglas.conCandado(), "candado: sin hora, espera a un adulto");
+        k.conceder(Reglas.MANUAL, -1);
+        pasar(2);
+        ok(libre() && !k.reglas.conCandado(), "candado: un adulto lo quita");
+
+        nuevo(20 * 60 + 20, "duerme", "1230,1230", "despierta", "420,420");
+        entraYabre(YT);
+        k.candado(30);
+        pasar(20 * 60);
+        ok(k.reglas.conCandado(), "candado: sigue puesto al llegar la hora de dormir");
+        pasar(15 * 60);
+        ok(k.tipo == Reglas.SUENO && k.cubierto(), "candado: si termina de noche, toca dormir");
+    }
+
     private static void limites() throws Exception {
         nuevo(LUNES_10, "tv", "30,30,30,30,30,30,30");
         entraYabre(YT);
@@ -473,6 +518,7 @@ public final class PruebaTurnos {
         abrirLaApp();
         programa();
         limites();
+        candado();
         nocheYmanana();
         int fijas = hechas;
         azar(a.length > 0 ? Integer.parseInt(a[0]) : 300);

@@ -25,6 +25,7 @@
 - **Hora de dormir**, con horarios separados para las noches de lunes a jueves, viernes, sábado y domingo.
 - **Un programa más:** cuenta de 5 minutos a 2 horas y luego se bloquea.
 - **Bloquear el TV ahora**, hasta ingresar el PIN.
+- **Candado por un tiempo**, desde la web: cierra toda la pantalla aunque quede tiempo.
 - **Tiempo extra** de 15, 30 o 60 minutos desde la pantalla de bloqueo, con PIN.
 - **Suspender la protección:** un botón en la pantalla de bloqueo, con PIN, deja el TV sin límites ni bloqueos por 3 horas. El tiempo se cambia en **Permisos y PIN** o en la web, de 15 minutos a 12 horas. Lo que se vea sale en las estadísticas, pero no gasta el tiempo del día. Avisa 5 minutos antes de volver, y se puede reanudar antes. Si apagas y prendes el TV mientras tanto, sigue suspendida y no pide PIN.
 - **Avisos** a los 5 minutos y a 1 minuto.

@@ -353,6 +353,11 @@ final class Control {
     private void bloquearEncendido(boolean entrada) {
         antes = null;
         if (!datos.hayPin() || !Permisos.configurada(contexto, datos)) return;
+        if (reglas.conCandado()) {
+            trasCandado(true);
+            Registro.nota("encendido: sigue el candado de un adulto");
+            return;
+        }
         // El turno de un padre no pasa de un encendido a otro: el siguiente puede ser un niño.
         if (ingreso.padre) {
             Registro.nota("encendido: termina el turno del padre");
@@ -444,7 +449,18 @@ final class Control {
                         && !app.contains("screensaver");
         boolean yt = esYoutube(app);
         long t = ahora();
-        if (reglas.tick(t, SystemClock.elapsedRealtime(), app, activo && esApp(app), yt)) {
+        boolean cerrado = reglas.conCandado(),
+                termina =
+                        reglas.tick(
+                                t, SystemClock.elapsedRealtime(), app, activo && esApp(app), yt);
+        if (cerrado && !reglas.conCandado()) {
+            Registro.nota("candado: se cumplió el tiempo");
+            boolean falta = datos.prefs.getBoolean("trasCandado", false);
+            trasCandado(false);
+            if (falta) bloquearEncendido(false);
+            guardar();
+        }
+        if (termina) {
             // Terminó "un programa más": es el bloqueo de un adulto, y un niño no lo quita
             // eligiendo.
             Registro.nota("termina un programa más");
@@ -536,12 +552,37 @@ final class Control {
     /** Un adulto bloquea el TV hasta que se ponga el PIN o se quite desde el control web. */
     void bloquear() {
         reglas.unaMas = 0;
+        reglas.soltar();
         reglas.manual = true;
         reglas.suspendido = 0;
         salirIngreso();
         finAjustes();
         sinEncendido();
         guardar();
+    }
+
+    /**
+     * Un adulto cierra el TV con candado aunque al niño le quede tiempo, que no se gasta. min = 0:
+     * hasta que lo quite. Se recuerda quién estaba viendo; si aún no se había elegido, se pregunta
+     * al terminar.
+     */
+    void candado(int min) {
+        Registro.nota("candado: " + (min > 0 ? min + " min" : "hasta que un adulto lo quite"));
+        // Si ya había uno, se cambia la hora y lo pendiente sigue pendiente.
+        if (!reglas.conCandado()) trasCandado(encendido || ingreso.pregunta);
+        reglas.ponerCandado(ahora(), min * Reglas.MIN);
+        antes = null;
+        if (ingreso.padre) ingreso.salir();
+        ingreso.pregunta = ingreso.bienvenida = false;
+        guardarIngreso();
+        finAjustes();
+        sinEncendido();
+        guardar();
+    }
+
+    /** Al abrirse el candado hay que hacer lo que se hace al encender: preguntar quién ve. */
+    private void trasCandado(boolean si) {
+        datos.prefs.edit().putBoolean("trasCandado", si).apply();
     }
 
     /** Cuánto dura una suspensión, en minutos. */
@@ -766,7 +807,7 @@ final class Control {
         Antes x = antes;
         antes = null;
         Registro.nota("ingreso: vuelven al TV sin elegir");
-        reglas.manual = false;
+        reglas.soltar();
         reglas.suspendido = x.suspendido;
         ingreso.pregunta = false;
         ingreso.padre = x.padre;
@@ -803,7 +844,7 @@ final class Control {
 
     /** Deja de valer el bloqueo del encendido, sin olvidar quién inició. */
     private void quitarEncendido() {
-        reglas.manual = false;
+        reglas.soltar();
         ingreso.bienvenida = false;
         sinEncendido();
         guardarIngreso();
@@ -1037,6 +1078,8 @@ final class Control {
                 + nivelReto()
                 + "|"
                 + Idioma.elegido(contexto)
+                + "|"
+                + reglas.conCandado()
                 + "|"
                 + (conNombres() ? datos.prefs.getString("hijosLista", "") : "");
     }

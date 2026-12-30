@@ -142,6 +142,7 @@ h4 { margin: 10px 0 0; font-size: 16px; }
 
 .programa { display: grid; grid-template-columns: 1fr auto; gap: 8px 10px; align-items: center; padding: 6px 0; }
 .programa > span { grid-column: 1 / -1; }
+.programa.candado > select, .programa.candado > .boton { grid-column: 1 / -1; justify-content: center; }
 .via.total { height: 14px; border-radius: 7px; margin: 10px 0 6px; }
 
 /* Estadísticas */
