@@ -1,0 +1,45 @@
+name: Emulador
+
+# Instala los APK publicados en un Android TV y pulsa los botones. Se corre a mano o al cambiar la prueba.
+on:
+  workflow_dispatch:
+  push:
+    branches: [develop]
+    paths: [test/emulador/**, .github/workflows/emulador.yml]
+
+permissions:
+  contents: read
+
+jobs:
+  tv:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - {api: 30, objetivo: android-tv, arq: x86}
+          - {api: 34, objetivo: android-tv, arq: x86}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Permitir KVM
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules && sudo udevadm trigger --name-match=kvm
+      - uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: ${{ matrix.api }}
+          target: ${{ matrix.objetivo }}
+          arch: ${{ matrix.arq }}
+          profile: tv_1080p
+          disable-animations: false
+          emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -no-snapshot
+          script: python3 test/emulador/prueba.py apk/TV-Timer-3*.apk
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: salida-${{ matrix.api }}
+          path: salida
+          retention-days: 7
