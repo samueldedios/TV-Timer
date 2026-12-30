@@ -291,12 +291,21 @@ final class Reglas {
      * gane ni pierda tiempo. Si el reloj venía adelantado, el día vuelve al verdadero.
      */
     void corregirHora(long pared, long delta) {
-        if (candado > 0 && candado != SIN_HORA) candado += delta;
-        if (suspendido > 0) suspendido += delta;
-        if (permisoSueno > 0) permisoSueno += delta;
-        if (permisoManip > 0) permisoManip += delta;
+        if (candado != SIN_HORA) candado = mover(candado, pared, delta);
+        suspendido = mover(suspendido, pared, delta);
+        permisoSueno = mover(permisoSueno, pared, delta);
+        permisoManip = mover(permisoManip, pared, delta);
         dia = Math.min(dia, diaDe(pared));
         motor.corregirHora(pared, delta, zona - reinicio * HORA);
+    }
+
+    /**
+     * Solo se mueve lo que estaba corriendo. Lo vencido sigue vencido, y lo que quedaba a más de un
+     * día se guardó con la hora verdadera, antes de que el TV arrancara con otra.
+     */
+    private static long mover(long fin, long pared, long delta) {
+        long falta = fin - (pared - delta);
+        return falta <= 0 ? Math.min(fin, pared) : falta <= DIA ? fin + delta : fin;
     }
 
     boolean suspendida(long pared) {

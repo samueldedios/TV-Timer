@@ -392,6 +392,32 @@ public class Prueba {
                         && ad.abre(lunes(10), Reglas.MANUAL, null) == lunes(10) + 15 * M,
                 "corregir la hora: vuelve el dia, sigue lo visto y el candado dura lo mismo");
 
+        // Corte de luz: el TV arranca 400 días atrás y la hora de internet llega antes que Android
+        long real = lunes(500 * 24), atras = 400 * 24 * H;
+        Reglas luz = nueva();
+        luz.tick(real, 0, "", false, false);
+        luz.permisoSueno = luz.permisoManip = real - 5 * 24 * H;
+        luz.ponerCandado(real, 15 * M);
+        luz.corregirHora(real, atras);
+        ok(
+                luz.permisoSueno < real
+                        && luz.permisoManip < real
+                        && luz.abre(real, Reglas.MANUAL, null) == real + 15 * M,
+                "tras un corte de luz, corregir la hora no revive permisos ni alarga el candado");
+        Reglas adel = nueva();
+        adel.permisoSueno = lunes(35);
+        adel.corregirHora(lunes(10), -30 * H);
+        ok(adel.permisoSueno <= lunes(10), "un permiso vencido sigue vencido al atrasar la hora");
+        Reloj k5 = new Reloj();
+        k5.minima = real;
+        k5.ahora(real - atras, 1000, false);
+        ok(
+                k5.ahora(real + 9000, 10000, false) == real + 9000,
+                "a mano: Android recupera la fecha tras un corte");
+        ok(
+                k5.ahora(real + 9000 + 5 * H, 11000, false) == real + 10000,
+                "y después un salto se ignora");
+
         java.util.Set<String> l = new java.util.HashSet<String>();
         l.add("Canal A");
         ok(

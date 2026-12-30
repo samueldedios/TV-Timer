@@ -680,7 +680,7 @@
         <item>Roxo</item>
     </string-array>
     <string-array name="ac_cambios">
-        <item>3.48.1|Hora da internet, configurável, em 24 ou 12 horas. Cadeado pela web por um tempo. Controle web instalável no celular e com troca de PIN. QR grande e estado do servidor na tela do PIN. Permissões mais simples. Selecionar ou limpar todos os apps. Proteção ativa conta as regras às crianças. Dá para voltar à versão oficial. Temperatura em °C ou °F.</item>
+        <item>3.48.2|Hora da internet, configurável, em 24 ou 12 horas. Cadeado pela web por um tempo. Controle web instalável no celular e com troca de PIN. QR grande e estado do servidor na tela do PIN. Permissões mais simples. Selecionar ou limpar todos os apps. Proteção ativa conta as regras às crianças. Dá para voltar à versão oficial. Temperatura em °C ou °F.</item>
         <item>3.46.1|A animação de abertura traz o logo novo, nas cores de cada TV: clara de dia e escura à noite.</item>
         <item>3.45|Uma cor para cada TV: Azul, Noite, Vermelho ou Marinho, em Aparência ou na web. Logo novo.</item>
         <item>3.44|Um só download: Ativar todas as funções acrescenta o bloqueio de Shorts e canais pela TV, sem PC. Política de privacidade em Sobre.</item>
@@ -756,6 +756,13 @@
     <string name="gu_listo">✓ Pronto</string>
     <string name="gu_falta">Falta</string>
     <string name="gu_ver">A verificar</string>
+    <string name="tu_titulo">Proteção desativada por um responsável</string>
+    <string name="tu_hasta">Volta a ativar às %1$s</string>
+    <string name="tu_seguir">Continuar assistindo</string>
+    <string name="tu_activar">Ativar agora</string>
+    <string name="tu_renovar">Renovar por %1$s</string>
+    <string name="tu_ayuda">OK para ver quanto falta para ativar</string>
+    <string name="tu_estado">Sem proteção</string>
     <string name="su_boton">Suspender %1$s</string>
     <string name="su_titulo">Suspender a proteção</string>
     <string name="su_sub">A TV fica sem limites nem bloqueios por um tempo. Depois eles voltam sozinhos.</string>

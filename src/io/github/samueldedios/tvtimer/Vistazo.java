@@ -83,9 +83,11 @@ final class Vistazo extends Pantalla {
     /** Se llama cada segundo: el servidor puede responder mientras se ve la pantalla. */
     void refrescar() {
         if (proteccion == null) return;
-        boolean ok = Permisos.activa(act);
-        if (ok && reglas.suspendida(control.ahora())) {
-            proteccion.poner(Ui.LUZ, t(R.string.su_estado, control.horaTexto(reglas.suspendido)));
+        boolean ok = Permisos.activa(act), libre = reglas.suspendida(control.ahora());
+        proteccion.dibujo.setImageResource(
+                ok && !libre ? R.drawable.i_candado : R.drawable.i_candado_abierto);
+        if (ok && libre) {
+            proteccion.poner(Ui.FALLA, t(R.string.su_estado, control.horaTexto(reglas.suspendido)));
         } else {
             proteccion.poner(
                     ok ? Ui.BIEN : Ui.FALLA, t(ok ? R.string.activa : R.string.pi_inactiva));

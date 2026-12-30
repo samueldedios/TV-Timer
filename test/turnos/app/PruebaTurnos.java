@@ -246,6 +246,16 @@ public final class PruebaTurnos {
         ok(libre() && k.ingreso.padre && k.reglas.suspendido == fin, "Atras sigue su turno");
         k.llamarIngreso();
         pasar(1);
+        ok(k.padreHasta() == fin, "los circulos dicen hasta cuando no hay proteccion");
+        k.activarYa();
+        pasar(1);
+        ok(
+                k.padreHasta() == 0 && !k.puedeVolver() && k.cubierto() && k.reglas.suspendido == 0,
+                "activarla ya termina el turno del padre");
+        k.entrarPadre();
+        pasar(2);
+        k.llamarIngreso();
+        pasar(1);
         entraYabre(YT);
         frente = INICIO;
         pasar(2);

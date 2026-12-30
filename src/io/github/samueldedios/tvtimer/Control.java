@@ -148,6 +148,7 @@ final class Control {
         energia = (PowerManager) c.getSystemService(Context.POWER_SERVICE);
         medios = (MediaSessionManager) c.getSystemService(Context.MEDIA_SESSION_SERVICE);
         reloj.desfase = datos.prefs.getLong("desfase", 0);
+        reloj.minima = datos.prefs.getLong("ultimaHora", 0);
         datos.cargar(reglas);
         Ui.tema(false, colorTv());
         cargarContenido();
@@ -248,12 +249,14 @@ final class Control {
 
     /** Hora protegida contra cambios manuales del reloj y de la zona horaria. */
     long ahora() {
+        boolean auto = auto("auto_time"), manual = hora.fuente() == Hora.MANUAL;
+        if (!auto || !manual) reloj.minima = 0;
         long t =
                 reloj.ahora(
                         System.currentTimeMillis(),
                         SystemClock.elapsedRealtime(),
                         // Al reiniciar, hasta tener la hora propia vale la que se guardó.
-                        auto("auto_time") && hora.fuente() != Hora.MANUAL);
+                        auto && !manual);
         String z = datos.prefs.getString("zona", null);
         // Una zona nueva solo se acepta cuando un adulto entra con PIN: cambiarla adelantaría el
         // día.
@@ -304,6 +307,7 @@ final class Control {
         if (Math.abs(delta) > 2000) {
             Registro.nota("hora: se corrige en " + delta / 1000 + " s");
             reglas.corregirHora(t, delta);
+            if (this.antes != null && this.antes.suspendido > 0) this.antes.suspendido += delta;
             if (ingreso.proxima > 0 && ingreso.proxima != Long.MAX_VALUE) ingreso.proxima += delta;
         }
         guardar();
@@ -452,8 +456,10 @@ final class Control {
     }
 
     void guardar() {
+        long t = ahora();
         datos.prefs
                 .edit()
+                .putLong("ultimaHora", Math.max(t, reloj.minima))
                 .putLong("desfase", reloj.desfase)
                 .putLong("latido", SystemClock.elapsedRealtime())
                 .putInt("latidoN", numero())
@@ -831,7 +837,7 @@ final class Control {
 
     /** Lo que se deja en pausa mientras se elige quién va a ver, por si se arrepienten. */
     private final class Antes {
-        final long suspendido = reglas.suspendido;
+        long suspendido = reglas.suspendido;
         final long proxima = ingreso.proxima;
         final boolean padre = ingreso.padre, sesion = ingreso.sesion;
         final String quien = ingreso.quien;
@@ -847,7 +853,7 @@ final class Control {
                 || !Permisos.configurada(contexto, datos)
                 || !Permisos.activa(contexto)) return false;
         finAjustes();
-        if (cubierto()) return true;
+        if (cubierto() || reglas.conCandado()) return true;
         Registro.nota("ingreso: se abrió la app");
         antes = new Antes();
         reglas.suspendido = 0;
@@ -862,6 +868,18 @@ final class Control {
         guardarIngreso();
         guardar();
         return true;
+    }
+
+    /** Un padre ya había entrado: cuándo se activa sola la protección; 0 si está activa. */
+    long padreHasta() {
+        return antes != null && antes.suspendido > ahora() ? antes.suspendido : 0;
+    }
+
+    /** El padre termina su turno antes de hora: para usar el TV hay que elegir quién ve. */
+    void activarYa() {
+        Registro.nota("ingreso: un adulto activa la protección");
+        antes = null;
+        guardar();
     }
 
     /** Se puede volver al TV sin elegir: ya estaba libre cuando abrieron la app. */
@@ -1278,6 +1296,13 @@ final class Control {
         }
     }
 
+    /** Se pulsó el engranaje y los ajustes aún no aparecen. */
+    boolean abriendoAjustes() {
+        return ajustesDesde > 0
+                && !vioAjustes
+                && SystemClock.elapsedRealtime() - ajustesDesde < 8000;
+    }
+
     /** El bloqueo se aparta solo mientras se ven los ajustes, y no si nadie los toca. */
     private boolean enAjustes() {
         if (ajustesDesde == 0) return false;
@@ -1518,6 +1543,11 @@ final class Control {
         } else {
             intentos.mal(SystemClock.elapsedRealtime());
         }
+        guardarIntentos();
+        return ok;
+    }
+
+    void guardarIntentos() {
         int falta = intentos.espera(SystemClock.elapsedRealtime());
         // Se escribe al momento: desenchufar el TV no debe borrar la espera.
         datos.prefs
@@ -1525,7 +1555,6 @@ final class Control {
                 .putInt("fallosPin", intentos.fallos)
                 .putLong("esperaPin", falta > 0 ? ahora() + falta * 1000L : 0)
                 .commit();
-        return ok;
     }
 
     /** Tema: 0 según la hora, 1 claro, 2 oscuro. */

@@ -276,13 +276,17 @@ final class PantallaBloqueo {
                                         || (elige
                                                 && intro == null
                                                 && !quienes.conPin()
+                                                && !quienes.conTurno()
                                                 && !quienes.conReglas()))
                         ? View.VISIBLE
                         : View.GONE);
         esquina.getChildAt(0).setVisibility(ve ? View.VISIBLE : View.GONE);
         estado.setVisibility(ve ? View.GONE : esquina.getVisibility());
-        boolean activa = Permisos.activa(control.contexto);
-        estado.setText(t(activa ? R.string.activa : R.string.in_inactiva));
+        // En rojo y con el candado abierto si falta un permiso o si un padre la desactivó.
+        boolean permisos = Permisos.activa(control.contexto),
+                activa = permisos && control.padreHasta() == 0;
+        estado.setText(
+                t(activa ? R.string.activa : permisos ? R.string.tu_estado : R.string.in_inactiva));
         GradientDrawable fondo = Ui.caja(control.contextoTele, activa ? Ui.BIEN : Ui.FALLA, 14);
         if (quienes.enEstado()) fondo.setStroke(control.dp(3), Ui.LUZ);
         estado.setBackground(fondo);
@@ -1277,7 +1281,14 @@ final class PantallaBloqueo {
                 && k != KeyEvent.KEYCODE_DPAD_DOWN) {
             return true;
         }
-        if (control.intentos.espera(e) > 0) return true;
+        // Tras varios errores no se aceptan códigos; elegir a un niño o ir a los ajustes, que piden
+        // el suyo con la misma espera, sí.
+        if (control.intentos.espera(e) > 0
+                && !(control.ingreso.pregunta
+                        ? !quienes.pideCodigo(k)
+                        : control.ingreso.bienvenida)) {
+            return true;
+        }
         ultimaTecla = e;
         if (control.ingreso.pregunta) {
             quienes.tecla(k, e);

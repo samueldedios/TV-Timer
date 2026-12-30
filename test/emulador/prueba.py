@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Instala la app en un emulador, pulsa los botones y mira qué pantalla queda.
-Uso: prueba.py APK...   Necesita un emulador con "adb root" (las de Android TV no lo permiten).
+Uso, tras ./compilar.sh: prueba.py TV-Timer-directa.apk TV-Timer.apk.   Necesita un emulador con "adb root" (las de Android TV no lo permiten).
 Guarda capturas y registros en salida/."""
 import base64, hashlib, pathlib, re, subprocess, sys, time
 
@@ -26,6 +26,19 @@ def pantalla():
     a = re.findall(r"(?:topResumedActivity|mResumedActivity|ResumedActivity)[=:].*?(\S+/\S+)", sh("dumpsys activity activities"))
     f = re.search(r"mCurrentFocus=(.*)", sh("dumpsys window"))
     return (a[0] if a else "?"), (f.group(1).strip() if f else "?")
+
+
+def textos():
+    """Lo que dice la ventana con el foco, con su lugar en la pantalla."""
+    sh("uiautomator dump /data/local/tmp/v.xml")
+    return re.findall(r'text="([^"]+)"[^>]*?bounds="([^"]+)"', sh("cat /data/local/tmp/v.xml"))
+
+
+def dice(caso, *esperado):
+    l = textos(); foto(caso); todo = " | ".join(x for x, _ in l)
+    bien = all(e in todo for e in esperado)
+    print(("ok    " if bien else "FALLA ") + f"{caso}: dice {esperado}. " + " ".join(f"{x!r}{b}" for x, b in l), flush=True)
+    if not bien: fallas.append(caso)
 
 
 def foto(n):
@@ -81,7 +94,9 @@ def correr(apk, hijos):
     c = pathlib.Path(apk).stem.replace("TV-Timer-", "") + ("-hijos" if hijos else "")
     print(f"\n== {c}", flush=True)
     preparar(apk, hijos)
-    abrir(); comprobar(c + "-1-circulos", BLOQUEO, "salen los círculos")
+    abrir()
+    if "directa" in c: teclas("HOME"); abrir()  # la primera vez arranca el servicio
+    comprobar(c + "-1-circulos", BLOQUEO, "salen los círculos")
     teclas(DER, DER, DER, DER, OK); time.sleep(4)
     comprobar(c + "-2-engranaje", AJUSTES, "el engranaje de los círculos pide el PIN")
     time.sleep(6); comprobar(c + "-3-sigue", AJUSTES, "y sigue ahí diez segundos después")
@@ -98,6 +113,13 @@ def correr(apk, hijos):
     teclas(ATRAS); time.sleep(4)
     teclas(IZQ, IZQ, IZQ, IZQ, IZQ, OK); time.sleep(5); comprobar(c + "-7-bienvenida", BLOQUEO, "la bienvenida del niño")
     teclas(ABA, DER, OK); time.sleep(4); comprobar(c + "-8-engranaje", AJUSTES, "el engranaje de la bienvenida")
+    # Un padre entra, y vuelve a los círculos con la protección desactivada.
+    teclas(ATRAS); time.sleep(4); sh("input keyevent KEYCODE_BACK"); time.sleep(2)
+    teclas(DER, DER, DER, DER, IZQ, OK); time.sleep(1); teclas(*PIN); time.sleep(4)
+    comprobar(c + "-9-padre", lambda a, f: "TV Timer" not in f, "el padre usa el TV")
+    abrir(); dice(c + "-10-indicador", "Protection off")
+    teclas(DER, DER, DER, DER, IZQ, OK); time.sleep(2); dice(c + "-11-turno", "turned off by a parent", "Keep watching", "Renew for 3 h")
+    teclas(DER, OK); time.sleep(2); dice(c + "-12-activar", "Protection is on")
     r = sh(f"cat /data/data/{P}/files/registro.txt; find /data/data/{P} -name 'registro.txt*'")
     (SALIDA / f"{c}.txt").write_text(r)
     l = adb("logcat", "-d", "-s", "AndroidRuntime:E", "TVTimer:*", "ActivityTaskManager:*")

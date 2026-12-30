@@ -95,6 +95,16 @@ final class Proteccion extends LinearLayout {
         return t;
     }
 
+    /** Mirar las apps instaladas tarda en un TV lento: una vez, al abrir. */
+    void contarApps() {
+        Set<String> apps = new LinkedHashSet<String>(control.instaladas().values());
+        total = apps.size();
+        permitidas = 0;
+        for (String p : apps) if (!control.reglas.negada(p)) permitidas++;
+    }
+
+    private int total, permitidas;
+
     void actualizar() {
         Reglas r = control.reglas;
         long t = control.ahora();
@@ -125,13 +135,10 @@ final class Proteccion extends LinearLayout {
                 d < 0 ? t(R.string.pr_sin_hora) : Equipo.hora(d),
                 t(d < 0 ? R.string.pr_sin_hora_d : R.string.pr_dormir));
 
-        Set<String> apps = new LinkedHashSet<String>(control.instaladas().values());
-        int si = 0;
-        for (String p : apps) if (!r.negada(p)) si++;
         boolean todas = r.permitidas == null;
         dato(
                 APPS,
-                todas ? t(R.string.ap_vale) : t(R.string.ap_valor, "" + si, "" + apps.size()),
+                todas ? t(R.string.ap_vale) : t(R.string.ap_valor, "" + permitidas, "" + total),
                 t(todas ? R.string.pr_apps_todas : R.string.pr_apps));
     }
 

@@ -4,6 +4,7 @@ package io.github.samueldedios.tvtimer;
 
 import android.content.Context;
 import android.graphics.drawable.GradientDrawable;
+import android.os.SystemClock;
 import android.view.Gravity;
 import android.widget.ImageView;
 import android.widget.LinearLayout;
@@ -57,7 +58,13 @@ final class Candado extends LinearLayout {
         falta.setVisibility(abre > t ? VISIBLE : GONE);
         if (abre > t) falta.setText(Motor.cuenta(abre - t));
         detalle.setText(t(abre > t ? R.string.ca_solo : R.string.ca_adulto));
-        ayuda.setText(t(R.string.ca_ayuda));
+        int espera = control.intentos.espera(SystemClock.elapsedRealtime());
+        ayuda.setText(
+                espera > 0
+                        ? t(
+                                control.reto(false) >= 0 ? R.string.op_espera : R.string.pin_espera,
+                                Equipo.corto(espera * 1000L))
+                        : t(R.string.ca_ayuda));
     }
 
     private String t(int id, Object... a) {

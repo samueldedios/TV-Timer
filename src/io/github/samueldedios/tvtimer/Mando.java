@@ -181,6 +181,7 @@ final class Mando implements Web.Fuente, Ordenes.Aparato, Mandos.Imagenes {
                     public void run() {
                         control.datos.ponerPin(pin);
                         control.intentos.bien();
+                        control.guardarIntentos();
                     }
                 });
     }

@@ -680,7 +680,7 @@
         <item>Purple</item>
     </string-array>
     <string-array name="ac_cambios">
-        <item>3.48.1|Internet time, configurable, in 24 or 12 hours. Padlock from the web for a while. Web control installs on your phone and can change the PIN. Big QR and server status on the PIN screen. Simpler permissions. Select or clear all apps. Children can see today\'s rules. You can go back to the official version. Temperature in °C or °F.</item>
+        <item>3.48.2|Internet time, configurable, in 24 or 12 hours. Padlock from the web for a while. Web control installs on your phone and can change the PIN. Big QR and server status on the PIN screen. Simpler permissions. Select or clear all apps. Children can see today\'s rules. You can go back to the official version. Temperature in °C or °F.</item>
         <item>3.46.1|The opening animation has the new logo, in each TV\'s colors: light by day and dark at night.</item>
         <item>3.45|A color for each TV: Blue, Night, Red or Navy, in Appearance or on the web page. New logo.</item>
         <item>3.44|A single download: Turn on all features adds Shorts and channel blocking from the TV, with no PC. Privacy policy in About.</item>
@@ -756,6 +756,13 @@
     <string name="gu_listo">✓ Ready</string>
     <string name="gu_falta">Missing</string>
     <string name="gu_ver">To be checked</string>
+    <string name="tu_titulo">Protection turned off by a parent</string>
+    <string name="tu_hasta">It turns back on at %1$s</string>
+    <string name="tu_seguir">Keep watching</string>
+    <string name="tu_activar">Turn on now</string>
+    <string name="tu_renovar">Renew for %1$s</string>
+    <string name="tu_ayuda">OK to see when it turns back on</string>
+    <string name="tu_estado">Protection off</string>
     <string name="su_boton">Suspend %1$s</string>
     <string name="su_titulo">Suspend protection</string>
     <string name="su_sub">No limits or locks for a while. Then they come back on their own.</string>

@@ -186,7 +186,8 @@ public class MainActivity extends Activity {
             alVolver();
         } else if (control.datos.hayPin()) {
             // Desde el inicio del TV salen los círculos; el PIN es para el engranaje.
-            if (conDestino() || !control.llamarIngreso()) {
+            // Si estaba detenida, Android avisa aquí antes de entregar el pedido del engranaje.
+            if (conDestino() || control.abriendoAjustes() || !control.llamarIngreso()) {
                 pedirPin(ENTRAR);
                 // Vale una vez: Android repite el mismo pedido al volver a abrir la app.
                 getIntent().removeExtra("pin");
