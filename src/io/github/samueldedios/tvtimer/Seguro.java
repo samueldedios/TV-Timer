@@ -68,12 +68,12 @@ final class Seguro {
     }
 
     /**
-     * El certificado de la página sirve para este nombre y esta dirección, y no está por vencer.
+     * El certificado de la página sirve para este nombre y estas direcciones, y no está por vencer.
      */
-    boolean alDia(String nombre, String ip, long t) {
+    boolean alDia(String nombre, String ips, long t) {
         String[] p = partes();
         return p != null
-                && p[0].equals(nombre + "|" + ip)
+                && p[0].equals(nombre + "|" + ips)
                 && t >= Long.parseLong(p[1])
                 && t < Long.parseLong(p[2]) - ANTES;
     }
@@ -85,9 +85,9 @@ final class Seguro {
     }
 
     /** Abre el puerto. Solo TLS 1.2 y 1.3. */
-    SSLServerSocket abrir(int puerto, String nombre, String ip, long t)
+    SSLServerSocket abrir(int puerto, String nombre, String ips, long t)
             throws IOException, GeneralSecurityException {
-        if (!alDia(nombre, ip, t)) firmarHoja(nombre, ip, t);
+        if (!alDia(nombre, ips, t)) firmarHoja(nombre, ips, t);
         KeyStore k = KeyStore.getInstance(KeyStore.getDefaultType());
         k.load(null, null);
         k.setKeyEntry(
@@ -191,7 +191,7 @@ final class Seguro {
         guardar("httpsRaizDatos", juntar(new byte[] {(byte) id.length}, id, quien));
     }
 
-    private void firmarHoja(String nombre, String ip, long t)
+    private void firmarHoja(String nombre, String ips, long t)
             throws GeneralSecurityException, IOException {
         // Un TV recién encendido puede creer que está en 1970.
         t = Math.max(t, Ntp.MINIMA);
@@ -203,7 +203,9 @@ final class Seguro {
         KeyPair p = par();
         ByteArrayOutputStream vale = new ByteArrayOutputStream();
         for (String s : LOCALES) vale.write(der(0x82, ascii(nombre + "." + s)));
-        vale.write(der(0x87, InetAddress.getByName(ip).getAddress()));
+        for (String ip : ips.split(",")) {
+            vale.write(der(0x87, InetAddress.getByName(ip).getAddress()));
+        }
         byte[] extras =
                 sec(
                         extra("2.5.29.19", true, sec()),
@@ -224,7 +226,7 @@ final class Seguro {
                         extras);
         guardar("httpsHojaClave", p.getPrivate().getEncoded());
         guardar("httpsHoja", c);
-        almacen.escribir("httpsPara", nombre + "|" + ip + " " + desde + " " + hasta);
+        almacen.escribir("httpsPara", nombre + "|" + ips + " " + desde + " " + hasta);
     }
 
     private void guardar(String k, byte[] b) {

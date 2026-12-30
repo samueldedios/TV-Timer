@@ -164,14 +164,15 @@ final class Mando implements Web.Fuente, Ordenes.Aparato, Mandos.Imagenes {
 
     /** Lo abre, y lo cambia si el TV tiene otra dirección u otro nombre o si está por vencer. */
     private void revisarSeguro() {
-        String ip = Compartir.ip();
-        if (!conHttps() || !abierto() || ip == null) return;
+        if (!conHttps() || !abierto()) return;
+        String ips = Compartir.direcciones();
+        if (ips.length() == 0) return;
         long t = control.ahora();
-        if (web.conSeguro() && seguro.alDia(nombreRed(), ip, t)) return;
+        if (web.conSeguro() && seguro.alDia(nombreRed(), ips, t)) return;
         try {
             // El puerto es el mismo: primero se suelta.
             web.soltarSeguro();
-            web.asegurar(seguro.abrir(Seguro.PUERTO, nombreRed(), ip, t), seguro.raiz());
+            web.asegurar(seguro.abrir(Seguro.PUERTO, nombreRed(), ips, t), seguro.raiz());
             falloSeguro = "";
             Registro.nota("control web por https en el puerto " + Seguro.PUERTO);
         } catch (IOException | GeneralSecurityException | RuntimeException e) {

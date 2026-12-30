@@ -12,7 +12,9 @@ import java.net.Socket;
 import java.net.URLEncoder;
 import java.nio.charset.StandardCharsets;
 import java.security.SecureRandom;
+import java.util.ArrayList;
 import java.util.Collections;
+import java.util.List;
 
 /**
  * Página de solo lectura con el registro, para abrirla en el celular. Existe solo mientras se ve
@@ -194,12 +196,25 @@ final class Compartir {
 
     /** {interfaz, dirección} de esa red, o null. */
     static String[] red() {
+        List<String[]> l = redes();
+        return l.isEmpty() ? null : l.get(0);
+    }
+
+    /** Las direcciones de casa, separadas por comas: con cable y wifi a la vez son dos. */
+    static String direcciones() {
+        StringBuilder b = new StringBuilder();
+        for (String[] r : redes()) b.append(b.length() > 0 ? "," : "").append(r[1]);
+        return b.toString();
+    }
+
+    private static List<String[]> redes() {
+        List<String[]> l = new ArrayList<String[]>();
         try {
             for (NetworkInterface n : Collections.list(NetworkInterface.getNetworkInterfaces())) {
                 if (n.isUp()) {
                     for (InetAddress a : Collections.list(n.getInetAddresses())) {
                         if (a instanceof Inet4Address && a.isSiteLocalAddress()) {
-                            return new String[] {n.getName(), a.getHostAddress()};
+                            l.add(new String[] {n.getName(), a.getHostAddress()});
                         }
                     }
                 }
@@ -207,6 +222,6 @@ final class Compartir {
         } catch (Exception e) {
             /* sin red */
         }
-        return null;
+        return l;
     }
 }

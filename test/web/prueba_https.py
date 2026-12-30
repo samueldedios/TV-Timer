@@ -78,8 +78,8 @@ e, s = entra("clave-de-prueba", ctx); k = s.split(";")[0]
 ok(e == 200 and s.startswith("__Host-tvtimer=") and "; Secure" in s and "HttpOnly" in s and "SameSite=Strict" in s, "la sesion no puede salir sin cifrar")
 ok(pide("/api/estado", ctx, Cookie=k)[0] == 200 and pide("/api/estado", ctx, Cookie=k.replace("__Host-", ""))[0] == 401 and pide("/api/estado", Cookie=k)[0] == 403, "y solo vale por https")
 # El router cambia la dirección: otra hoja con la misma raíz
-ok(manda("https 192.168.1.77") == huella, "al cambiar la direccion, la raiz es la misma")
+ok(manda("https 192.168.1.77,10.0.0.8") == huella, "al cambiar la direccion, la raiz es la misma")
 hoja.write_text(ssl.get_server_certificate(("127.0.0.1", 9995)))
-ok(openssl("verify", "-CAfile", str(raiz), "-verify_ip", "192.168.1.77", str(hoja)).returncode == 0 and openssl("verify", "-CAfile", str(raiz), "-verify_ip", "127.0.0.1", str(hoja)).returncode != 0, "la hoja nueva es para la direccion nueva")
+ok(openssl("verify", "-CAfile", str(raiz), "-verify_ip", "192.168.1.77", str(hoja)).returncode == 0 and openssl("verify", "-CAfile", str(raiz), "-verify_ip", "10.0.0.8", str(hoja)).returncode == 0 and openssl("verify", "-CAfile", str(raiz), "-verify_ip", "127.0.0.1", str(hoja)).returncode != 0, "la hoja nueva es para las direcciones nuevas, por cable y wifi")
 D.kill(); shutil.rmtree(dir_)
 print(n, "pruebas de https correctas")
