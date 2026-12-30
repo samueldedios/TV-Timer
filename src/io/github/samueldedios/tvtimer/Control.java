@@ -565,6 +565,21 @@ final class Control {
     }
 
     /**
+     * Desde el control de la web, como si se abriera en el inicio del TV: salen los círculos o, si
+     * aquí no se pregunta, el PIN. Con TV Timer ya delante no hace nada.
+     */
+    void abrirTvTimer() {
+        if (cubierto() || MainActivity.visible || llamarIngreso()) return;
+        try {
+            contexto.startActivity(
+                    new Intent(contexto, MainActivity.class)
+                            .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK));
+        } catch (RuntimeException e) {
+            Registro.error("no se pudo abrir TV Timer", e);
+        }
+    }
+
+    /**
      * Un adulto cierra el TV con candado aunque al niño le quede tiempo, que no se gasta. min = 0:
      * hasta que lo quite. Se recuerda quién estaba viendo; si aún no se había elegido, se pregunta
      * al terminar.

@@ -72,6 +72,9 @@ final class Ordenes {
 
         void bloquear();
 
+        /** Abre TV Timer en el TV, como desde su inicio. */
+        void abrirTvTimer();
+
         /** Cierra el TV con candado por esos minutos; 0, hasta que se quite. */
         void candado(int min);
 
@@ -373,6 +376,8 @@ final class Ordenes {
             if (que.equals("bloquear")) {
                 if (!tv.protegido()) throw new Mal("sin_permisos");
                 tv.bloquear();
+            } else if (que.equals("abrirTvTimer")) {
+                tv.abrirTvTimer();
             } else if (que.equals("candado")) {
                 if (!tv.protegido()) throw new Mal("sin_permisos");
                 tv.candado(entero(o, "min", 0, 720));

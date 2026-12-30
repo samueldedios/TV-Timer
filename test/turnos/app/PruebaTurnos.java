@@ -303,6 +303,22 @@ public final class PruebaTurnos {
         ok(k.cubierto() && !k.ingreso.bienvenida, "y termina a su hora");
     }
 
+    private static void abrir() throws Exception {
+        nuevo(LUNES_10);
+        entraYabre(YT);
+        k.abrirTvTimer();
+        pasar(2);
+        ok(k.cubierto() && k.ingreso.pregunta, "abrir desde la web: salen los circulos");
+        k.volverAlTv();
+        pasar(2);
+        ok(libre(), "abrir desde la web: con Atras se vuelve a lo que se veia");
+        k.candado(0);
+        pasar(2);
+        k.abrirTvTimer();
+        pasar(2);
+        ok(k.reglas.conCandado() && !k.ingreso.pregunta, "abrir desde la web: no quita un candado");
+    }
+
     private static void candado() throws Exception {
         nuevo(LUNES_10);
         entraYabre(YT);
@@ -545,6 +561,7 @@ public final class PruebaTurnos {
         programa();
         limites();
         candado();
+        abrir();
         nocheYmanana();
         int fijas = hechas;
         azar(a.length > 0 ? Integer.parseInt(a[0]) : 300);

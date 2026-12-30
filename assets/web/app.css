@@ -410,6 +410,8 @@ a.boton:not(.fuerte){color:inherit}
 .tecla:active:not(:disabled) { background: var(--luz); color: var(--tinta-luz); }
 .tecla:disabled { opacity: .4; }
 .poder { border-radius: 50%; }
+.remoto .abre-app { flex-direction: row; width: 100%; min-height: 52px; gap: 10px; font-size: 16px; }
+.abre-app img { width: 28px; height: 28px; margin: 0; }
 .cruz { width: min(244px, 74vw); aspect-ratio: 1; border-radius: 50%; background: var(--fondo); overflow: hidden; display: grid; grid-template: "x a y" 1fr "i o d" 1.15fr "z b w" 1fr / 1fr 1.15fr 1fr; }
 .cruz .tecla { border-radius: 0; background: none; min-width: 0; min-height: 0; }
 .cruz .tecla:active:not(:disabled) { background: var(--luz); }

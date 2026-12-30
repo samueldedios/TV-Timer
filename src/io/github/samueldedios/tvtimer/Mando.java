@@ -554,6 +554,11 @@ final class Mando implements Web.Fuente, Ordenes.Aparato, Mandos.Imagenes {
     }
 
     @Override
+    public void abrirTvTimer() {
+        control.abrirTvTimer();
+    }
+
+    @Override
     public void candado(int min) {
         control.candado(min);
     }

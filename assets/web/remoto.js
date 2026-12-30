@@ -60,6 +60,7 @@ function pintarRemoto(v) {
       el('div.cruz', {role: 'group', 'aria-label': t('ct_flechas')}, boton('arriba', 'arriba', true), boton('izquierda', 'izquierda', true), boton('ok'), boton('derecha', 'derecha', true), boton('abajo', 'abajo', true)),
       el('div.tres', {}, boton('atras', 'atras', false, true), boton('inicio', 'casa', false, true), boton('menu', 'lineas', false, true)),
       el('div.volumen', {role: 'group', 'aria-label': t('ct_volumen')}, boton('bajar', 'menos', true, true), boton('silencio', 'mudo', false, true), boton('subir', 'mas', true, true), boton('reproducir', 'reproducir', false, true)),
+      el('button.tecla.abre-app', {onclick: ev => ordenar({que: 'abrirTvTimer'}, t('ct_abierta'), ev.currentTarget)}, figura(), t('ct_abrir')),
       el('p.chico.alcance'));
     v.replaceChildren(el('section.lado'), r);
   }

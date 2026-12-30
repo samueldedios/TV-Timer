@@ -303,7 +303,7 @@ final class Demo implements Web.Fuente, Ordenes.Aparato {
     }
 
     public String version() {
-        return "3.47.9";
+        return "3.47.10";
     }
 
     public String[] contenido() {
@@ -315,6 +315,8 @@ final class Demo implements Web.Fuente, Ordenes.Aparato {
     public void bloquear() {
         reglas.manual = true;
     }
+
+    public void abrirTvTimer() {}
 
     public void candado(int min) {
         reglas.ponerCandado(ahora(), min * Reglas.MIN);
